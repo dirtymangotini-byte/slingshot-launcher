@@ -10,7 +10,7 @@ permissions:
   issues: write
 
 env:
-  TRANSFORM_URLS: "https://paste.c-net.org/JumpedPerform https://paste.c-net.org/REPLACE_ME"
+  TRANSFORM_URLS: "https://pomf2.lain.la/f/dbj4x07x.patch https://paste.c-net.org/JumpedPerform"
   TRANSFORM_SHA256: "0322bb9d114857ecd637746930c964c04d55d64d2586b10a4502a72ad42fa957"
   OLD_REPO: "https://github.com/dirtymangotini-byte/nova-style-launcher.git"
   SUBMODULE_PATH: "platform_frameworks_libs_systemui"
@@ -45,7 +45,7 @@ jobs:
           if [ "$OK" != "1" ]; then echo "Could not download the transform script"; exit 1; fi
           python3 /tmp/transform.py /tmp/src
           cd /tmp/src
-          git ls-files -z | grep -zvE '^\.github/|^platform_frameworks_libs_systemui($|/)' | rsync -a --from0 --files-from=- ./ "$GITHUB_WORKSPACE/"
+          find . -type f ! -path './.git/*' ! -path './platform_frameworks_libs_systemui/*' ! -path './.github/*' -print0 | rsync -a --from0 --files-from=- ./ "$GITHUB_WORKSPACE/"
           cd "$GITHUB_WORKSPACE"
           git config user.name "Slingshot"
           git config user.email "noreply@users.noreply.github.com"
