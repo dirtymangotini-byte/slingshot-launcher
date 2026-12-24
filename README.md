@@ -1,0 +1,142 @@
+# Slingshot
+
+Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
+way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
+16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
+Version 0.2.0, versionCode 2, Android 17 (SDK 37).
+
+No account. No cloud. No analytics. All data stays on the phone, with export.
+
+## Download
+
+- **Latest release APK:** https://github.com/dirtymangotini-byte/slingshot-launcher/releases/latest
+  (file `slingshot-<version>-debug.apk`, also on the [Releases page](https://github.com/dirtymangotini-byte/slingshot-launcher/releases))
+- **Direct file on the `android-latest` branch:**
+  https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
+  (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
+- **This version:** [v0.2.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v0.2.0),
+  file `slingshot-0.2.0-debug.apk`
+- The app can also check for updates itself: **Slingshot settings → Check for updates**.
+
+## What the app does
+
+- **Home screen and app drawer** with grids, dock pages, icon packs, icon shapes, themed icons,
+  widget overlap and resize, hidden apps, drawer folders, search bar providers, gestures and
+  notification dots. Most of this comes from Lawnchair.
+- **Slingshot settings menu** ("Slingshot settings") with Nova's sub-menu layout: Home screen,
+  App drawer, Folders, Icon layout, Gestures and inputs, Dock, Search, General,
+  Backup and import, What's new, Check for updates, About.
+- **Nova Launcher backup import (`.novabackup`)** with an honest report per file: what is
+  imported and what is not decoded yet.
+  - Home layout: apps, shortcuts, folders, smart folders, deep shortcuts, widgets (right place
+    and size, unbound), pages and dock slots.
+  - Grid, dock columns and dock pages, icon pack, scroll or static wallpaper.
+  - App drawer as vertical list or paged grid, alphabet fast scroll.
+  - Drawer tabs and drawer folders (from Nova `drawer_groups`, `appgroups` and drawer group items).
+  - Nova folder style data: Window or Immersive token, folder grid, background colour and opacity,
+    preview layout token.
+  - Per-icon swipe actions (swipe up / swipe down) from Nova `flingUpIntent` / `flingDownIntent`.
+  - Gestures: swipe up/down, two finger swipe up/down, double tap, home and back button.
+  - Nova Settings and Nova Actions shortcuts and gestures, remapped to Slingshot: Nova Settings
+    opens Slingshot settings; App drawer, App search, Search, Recent apps, Notifications, Quick
+    settings, Sleep and Assistant actions run in Slingshot.
+  - Not decoded yet (the app lists these before restore): widget bound state, hidden apps,
+    icon and label sizes, margins, search bar style, page indicator, home page transitions,
+    drawer scroll effects, drawer grid size and background, pinch gestures, screen orientation,
+    night mode and other Nova-only keys. See the gap list below.
+- **Own backup format (`.slingshotbackup`)**: a ZIP with `manifest.json` plus layout, settings and
+  optional wallpaper. Create and restore from Slingshot settings → Backup and import. Restore is
+  staged and all or nothing.
+- **In-app What's new screen**, offline, read from [CHANGELOG.md](CHANGELOG.md).
+- **In-app GitHub Releases updater** that compares the build number (`versionCode`).
+- **New icon**: an amber star with an orbit line on a dark blue background. Adaptive icon with a
+  themed monochrome layer.
+
+## How to install
+
+1. Open the [latest release](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/latest)
+   on the phone and download `slingshot-<version>-debug.apk`.
+2. Open the file. If Android asks, allow **Install unknown apps** for the browser or file manager.
+3. Tap **Install**. The package id is `com.mangotini.slingshot` (debug build: `.debug`). Debug
+   builds are signed with the key in this repo, so a new version installs over the old one and
+   keeps layout, settings and backups.
+
+## Set Slingshot as the default home app
+
+On Samsung phones (One UI, Android 17):
+
+1. Open **Settings → Apps → Choose default apps → Home app**.
+2. Pick **Slingshot**.
+3. Press the Home button or gesture.
+
+You can also long-press an empty part of the home screen → **Settings** → **Home app**.
+
+## Restore a Nova backup
+
+1. In Nova Launcher, make a backup: **Nova Settings → Backup & Restore → Backup**. It creates a
+   `.novabackup` file.
+2. Copy the file to the phone's **Downloads** folder (the system file picker reads it best from there).
+3. In Slingshot: long-press the home screen → **Home settings** → **Slingshot settings** →
+   **Restore Nova backup** (also under **Backup and import**).
+4. Pick the file. Slingshot reads it and shows a report: **Imports**, **Not decoded yet** and
+   skipped items. Check the report, then restore.
+5. Widgets are placed at the right place and size, but they must be opened once to bind them
+   again. Android does not let one launcher copy widget state from another.
+
+## Gap list, changelog and licence
+
+- Feature gap list (what is done, what is already in Lawnchair, what Android does not allow):
+  [docs/NOVA_GAP_LIST.md](docs/NOVA_GAP_LIST.md)
+- Changelog and what the Nova import maps: [CHANGELOG.md](CHANGELOG.md)
+- Licence: Apache License 2.0 ([LICENSE.txt](LICENSE.txt)). Slingshot is based on Lawnchair
+  (Copyright Lawnchair contributors) and AOSP Launcher3 (Copyright The Android Open Source
+  Project). Lawnchair's original README is kept below the line.
+- The debug signing key is in this repo (`keystore/slingshot-debug.jks`, `keystore.properties`).
+  Do not use it for a Play Store upload.
+
+## Build and test
+
+You need JDK 21 and the Android SDK with platform `android-37.2` and build-tools `37.0.0`.
+
+```shell
+./gradlew testLawnWithQuickstepGithubDebugUnitTest
+./gradlew assembleLawnWithQuickstepGithubDebug
+```
+
+The debug APK is written to
+`build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.<version>.github.debug.apk`.
+The GitHub Actions workflow `.github/workflows/slingshot-build-release.yml` runs the unit tests,
+builds the APK, publishes release `v<version>` with `slingshot-<version>-debug.apk`, and updates the
+`android-latest` branch.
+
+---
+
+## Upstream: Lawnchair 16
+
+[![Build debug APK](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/ci.yml/badge.svg)](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/ci.yml)
+[![Build release APK](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/release_update.yml/badge.svg)](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/release_update.yml)
+[![Crowdin](https://badges.crowdin.net/e/188ba69d884418987f0b7f1dd55e3a4e/localized.svg)](https://lawnchair.crowdin.com/lawnchair)
+[![OpenCollective](https://img.shields.io/opencollective/all/lawnchair?label=financial%20contributors&logo=open-collective)](https://opencollective.com/lawnchair)
+[![Telegram](https://img.shields.io/endpoint?url=https%3A%2F%2Ftg.sumanjay.workers.dev%2Flccommunity)](https://t.me/lccommunity)
+[![Discord](https://img.shields.io/discord/803299970169700402?label=server&logo=discord)](https://discord.gg/3x8qNWxgGZ)
+
+Lawnchair is a free, open-source home app for Android. Taking Launcher3—Android’s default home app—as a starting point, it ports Pixel Launcher features and introduces rich customization options.
+
+This branch houses the codebase of Lawnchair 16, which is currently in beta and is based on Launcher3 from Android 16. For Lawnchair 9 to 15, see the branches with the `9-` to `15-` prefixes, respectively.
+
+### Lawnchair features
+
+- Material 3 Expressive theming that follows your wallpaper and system colors.
+- At a Glance widget support, with integration for [Smartspacer](https://github.com/KieronQuinn/Smartspacer).
+- QuickSwitch support for Android Recents integration on Android 15-16 (root required).
+- Global search for apps, contacts, and web results from the home screen.
+- Customization options for icon packs, fonts, and color settings.
+
+### Lawnchair links
+
+- [Website](https://lawnchair.app)
+- [Documentation](https://docs.lawnchair.app/)
+- [News on Telegram](https://t.me/lawnchairci)
+- [Discord](https://discord.com/invite/3x8qNWxgGZ)
+- [X (formerly Twitter)](https://x.com/lawnchairapp)
+- [Contributing guidelines](CONTRIBUTING.md)

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nova_deep_shortcut_label">Deep shortcuts</string>
+    <string name="nova_page_label">Home pages</string>
+    <string name="nova_skipped_nova_label">Skipped Nova-only items</string>
+    <string name="nova_skipped_unknown_label">Skipped unknown items</string>
+    <string name="nova_skipped_drawer_group_label">Skipped drawer group items</string>
+    <string name="nova_import_mapped_heading">Imports</string>
+    <string name="nova_import_not_decoded_heading">Not decoded yet</string>
+    <string name="nova_import_mapped_badge">Imported</string>
+    <string name="nova_import_not_decoded_badge">Not decoded yet</string>
+
+    <string name="slingshot_settings_label">Slingshot settings</string>
+    <string name="slingshot_settings_description">Slingshot menu for home screen, drawer, folders, icons, gestures, backups and updates</string>
+    <string name="slingshot_home_screen">Home screen</string>
+    <string name="slingshot_home_screen_desc">Grid, margins, scrolling, wallpaper and status bar</string>
+    <string name="slingshot_app_drawer">App drawer</string>
+    <string name="slingshot_app_drawer_desc">List or paged grid, tabs, hidden apps, search</string>
+    <string name="slingshot_folders">Folders</string>
+    <string name="slingshot_folders_desc">Folder style, grid and background</string>
+    <string name="slingshot_icon_layout">Icon layout</string>
+    <string name="slingshot_icon_layout_desc">Icon pack, icon shape, icon and label size</string>
+    <string name="slingshot_gestures">Gestures and inputs</string>
+    <string name="slingshot_gestures_desc">Swipe, double tap, two finger, buttons</string>
+    <string name="slingshot_notification_badges">Notification badges</string>
+    <string name="slingshot_notification_badges_desc">Unread dots and counts where the system exposes them</string>
+    <string name="slingshot_search">Search</string>
+    <string name="slingshot_search_desc">Search bar and search providers</string>
+    <string name="slingshot_dock">Dock</string>
+    <string name="slingshot_dock_desc">Dock pages, grid and background</string>
+    <string name="slingshot_backup_import">Backup and import</string>
+    <string name="slingshot_backup_import_desc">Nova import, Slingshot backup and restore</string>
+    <string name="slingshot_general">General</string>
+    <string name="slingshot_general_desc">Theme, apps and launcher basics</string>
+    <string name="slingshot_whats_new">What\'s new</string>
+    <string name="slingshot_whats_new_desc">Changes in this version, offline</string>
+    <string name="slingshot_check_updates">Check for updates</string>
+    <string name="slingshot_check_updates_desc">Reads GitHub Releases for Slingshot</string>
+    <string name="slingshot_about">About and licence</string>
+    <string name="slingshot_about_desc">Based on Lawnchair, Apache License 2.0</string>
+
+    <string name="slingshot_backup_create">Back up to .slingshotbackup</string>
+    <string name="slingshot_backup_create_desc">Own format: layout, settings and optional wallpaper</string>
+    <string name="slingshot_backup_restore">Restore .slingshotbackup</string>
+    <string name="slingshot_backup_restore_desc">Reads a backup made by this app</string>
+    <string name="slingshot_backup_invalid">Not a valid Slingshot backup</string>
+    <string name="slingshot_backup_success">Backup saved</string>
+
+    <string name="slingshot_update_checking">Checking GitHub Releases…</string>
+    <string name="slingshot_update_up_to_date">This is the newest version (build %1$d).</string>
+    <string name="slingshot_update_available">Update available: v%1$s (build %2$d). This app: build %3$d.</string>
+    <string name="slingshot_update_download">Download and install</string>
+    <string name="slingshot_update_downloading">Downloading… %1$d%%</string>
+    <string name="slingshot_update_downloaded">Downloaded. Tap install to finish.</string>
+    <string name="slingshot_update_install">Install update</string>
+    <string name="slingshot_update_failed">Could not check for updates. Check the internet connection.</string>
+    <string name="slingshot_update_install_permission">Allow this app to install updates, then try again.</string>
+    <string name="slingshot_update_not_available">No release found yet.</string>
+</resources>

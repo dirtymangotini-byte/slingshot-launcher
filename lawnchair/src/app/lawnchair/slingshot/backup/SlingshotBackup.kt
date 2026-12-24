@@ -1,0 +1,170 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.backup
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.util.Log
+import app.lawnchair.backup.LawnchairBackup
+import com.android.launcher3.BuildConfig
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+
+/**
+ * Slingshot's own backup format: `.slingshotbackup`.
+ *
+ * It is a ZIP file that holds:
+ *  - `manifest.json` – format name, format version, app version, build number, time and contents
+ *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
+ *
+ * The layout and settings payload reuses Lawnchair's well-tested staged restore, so a restore
+ * is applied on the next launcher start and is all or nothing.
+ */
+object SlingshotBackup {
+    const val EXTENSION = "slingshotbackup"
+    const val MIME_TYPE = "application/zip"
+    const val FORMAT_NAME = "slingshot-backup"
+    const val FORMAT_VERSION = 1
+    const val MANIFEST_ENTRY = "manifest.json"
+    const val PAYLOAD_ENTRY = "backup.zip"
+
+    private const val TAG = "SlingshotBackup"
+
+    data class Manifest(
+        val format: String,
+        val version: Int,
+        val appVersion: String,
+        val versionCode: Int,
+        val createdAt: Long,
+        val contents: Int,
+    ) {
+        fun isValid(): Boolean = format == FORMAT_NAME && version == FORMAT_VERSION
+    }
+
+    fun generateFileName(): String {
+        val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm").format(Date())
+        return "Slingshot_Backup_$stamp.$EXTENSION"
+    }
+
+    fun manifestJson(contents: Int, createdAt: Long = System.currentTimeMillis()): String = buildString {
+        append('{')
+        append("\"format\":\"").append(FORMAT_NAME).append("\",")
+        append("\"version\":").append(FORMAT_VERSION).append(',')
+        append("\"appVersion\":\"").append(BuildConfig.VERSION_NAME).append("\",")
+        append("\"versionCode\":").append(BuildConfig.VERSION_CODE).append(',')
+        append("\"createdAt\":").append(createdAt).append(',')
+        append("\"contents\":").append(contents)
+        append('}')
+    }
+
+    fun parseManifest(text: String): Manifest? = runCatching {
+        val obj = Json.parseToJsonElement(text).jsonObject
+        Manifest(
+            format = obj["format"]?.jsonPrimitive?.content ?: return null,
+            version = obj["version"]?.jsonPrimitive?.intOrNull ?: return null,
+            appVersion = obj["appVersion"]?.jsonPrimitive?.content ?: "",
+            versionCode = obj["versionCode"]?.jsonPrimitive?.intOrNull ?: 0,
+            createdAt = obj["createdAt"]?.jsonPrimitive?.longOrNull ?: 0L,
+            contents = obj["contents"]?.jsonPrimitive?.intOrNull ?: 1,
+        ).takeIf { it.isValid() }
+    }.getOrNull()
+
+    suspend fun create(
+        context: Context,
+        uri: Uri,
+        contents: Int,
+        screenshot: Bitmap,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val temp = File(context.cacheDir, "slingshot_payload_${System.nanoTime()}.zip")
+        try {
+            LawnchairBackup.create(context, contents, screenshot, Uri.EMPTY, temp)
+            val output = context.contentResolver.openOutputStream(uri)
+                ?: error("Cannot open output file")
+            output.use { os ->
+                ZipOutputStream(os.buffered()).use { zip ->
+                    zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
+                    zip.write(manifestJson(contents).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
+                    temp.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+            Result.success(Unit)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to create Slingshot backup", t)
+            Result.failure(t)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    /**
+     * Reads a `.slingshotbackup` file, checks its manifest, stages the layout and settings, and
+     * returns the parsed manifest. The caller restarts the launcher to apply the restore.
+     */
+    suspend fun restore(context: Context, uri: Uri): Result<Manifest> = withContext(Dispatchers.IO) {
+        val payload = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.zip")
+        try {
+            var manifest: Manifest? = null
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                ZipInputStream(input.buffered()).use { zip ->
+                    var entry = zip.nextEntry
+                    while (entry != null) {
+                        when (entry.name) {
+                            MANIFEST_ENTRY -> {
+                                val text = zip.readBytes().toString(Charsets.UTF_8)
+                                manifest = parseManifest(text)
+                            }
+                            PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
+                        }
+                        entry = zip.nextEntry
+                    }
+                }
+            } ?: error("Cannot open backup file")
+            val parsed = manifest ?: error("Missing or unsupported manifest")
+            check(payload.exists()) { "Missing backup payload" }
+            val backup = LawnchairBackup(context, Uri.EMPTY, payload)
+            backup.readInfoAndPreview()
+            val contents = LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
+                (backup.info.contents and LawnchairBackup.INCLUDE_WALLPAPER)
+            backup.restore(contents)
+            Result.success(parsed)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to restore Slingshot backup", t)
+            Result.failure(t)
+        } finally {
+            payload.delete()
+        }
+    }
+
+    /** Returns true when the manifest text describes a supported Slingshot backup. */
+    fun isSupportedManifest(text: String): Boolean = parseManifest(text) != null
+}

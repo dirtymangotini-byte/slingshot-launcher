@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slingshot launcher icon, adaptive round. Forked from Lawnchair (Apache License 2.0). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_slingshot_background" />
+    <foreground android:drawable="@drawable/ic_slingshot_foreground" />
+    <monochrome android:drawable="@drawable/ic_slingshot_monochrome" />
+</adaptive-icon>
