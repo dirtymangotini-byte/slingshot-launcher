@@ -1,57 +1,68 @@
-# Nova Launcher feature gap list (updated 2026-12-24, Slingshot 1.1.0)
+# Nova Launcher feature gap list (updated 2026-12-24, Slingshot 1.2.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
-This list says what Lawnchair already does, what Slingshot adds, what is done in 1.1.0, what is still open, and what is not possible on Android.
+This list says what Lawnchair already does, what Slingshot adds, what is done in 1.2.0, what is still open, and what is not possible on Android.
+See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.2.0
+- **Nova-style settings list**: Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects, About, and a Backup and restore group with Backup and Import from Nova. Each row opens the matching Slingshot or Lawnchair screen.
+- **Icon style screen**: Icon theme (icon pack), Icon shape, Themed icons, Adaptive icon settings, plus Home screen and App drawer groups with icon size slider, label switch and label size slider.
+- **Page effects pickers**: choose the home screen transition and the app drawer scroll effect from a dialog list.
+- **Backup screen**: Back up to .slingshotbackup and Restore .slingshotbackup are on their own screen.
+- **Nova home screen menu**: long-press the desktop for Wallpaper, Widgets, Slingshot settings, Add page and Edit pages. "Add page" adds one empty page at the end and shows it. The old default menu order is moved to the new one once.
+- **Nova app shortcut menu order**: App info, Edit (was Customize), Uninstall, Remove, then the app's shortcuts and the Widgets row.
+- **Long-press on empty app drawer space**: opens Slingshot settings, Widgets and Wallpaper.
+- **Pinch on the home screen**: pinch in with two fingers to show the page overview.
+- **Pinch in the app drawer**: pinch in or out changes the drawer grid columns by one (3 to 10) and shows a toast.
+- **Folder long-press menu**: Edit (rename and cover mode) and a new Folder style row that opens the Folders settings.
+- **Use icon pack for all apps**: from Lawnchair PR #7697 (Apache 2.0). Apps an icon pack does not cover use the pack icon for another activity of the same app, or the pack's `iconback`, `iconmask` and `iconupon` fallback. Toggle: Icon style → Adaptive icon settings.
+- **Edge swipe gestures and Side drawer**: from Lawnchair PR #7698 (Apache 2.0). Gestures and inputs → Swipe in from left edge and Swipe in from right edge, each with a chosen action; a Side drawer action; Side drawer width and letter strip settings.
+- **Leftover Settings rows**: Notification badges and Search are still reachable from the Lawnchair dashboard (General tab), not repeated inside Slingshot settings.
 
 ## Done in Slingshot 1.1.0
-- **Vertical app drawer scroll effects**: **done**. Simple, Zoom, Cube, Card stack and Stack. Rows scale, fade, lift or turn as the drawer scrolls. Set in Slingshot settings → Page effects. Imported from Nova `drawer_scroll_effect` (SIMPLE, ZOOM, CUBE, CARDSTACK, STACK).
-- **Home screen transition effects**: **done**. Simple, Zoom, Stack, Cube and Card stack. Set in Slingshot settings → Page effects. Imported from Nova `scroll_effect` (SIMPLE, ZOOM, STACK, CUBE, CARDSTACK).
-- **Nova hidden apps from a backup**: **done**. `appgroups` rows with `groupId = -1` are decoded and added to Slingshot hidden apps. Existing hidden apps are kept.
-- **Nova icon and label sizes**: **done**. `desktop_cellspecs`, `drawer_cellspecs` and `folder_cellspecs` are decoded into icon size, label size and label on/off for the home screen, app drawer and folder labels (Nova scale 1.25 = 100 %, label 13 sp = 100 %).
-- **Nova home screen side margins**: **done**. `desktop_width_margin` (NONE, SMALL, MEDIUM, LARGE) maps to the home screen side margin factor.
-- **Nova app drawer grid and background**: **done for columns and colour**. `drawer_grid` or `drawer_app_grid_cols` sets the drawer column count (3 to 10); `drawer_background_color` sets the drawer background colour.
-- **Nova drawer search bar on/off**: **done**. `drawer_searchbar_position` = NONE turns the app drawer search bar off; TOP or BOTTOM turns it on.
-- **Nova action tokens**: **done** for `SCREEN_OFF`, `GLOBAL_SEARCH`, `GOOGLE_SEARCH` and `ASSIST` in addition to the tokens added in 1.0.0.
-- **Drawer tabs and drawer folders**: **done**. `drawer_groups`, `appgroups` and drawer group items (`container = -200 - groupId`) are imported as Slingshot drawer folders. Smart folders that Nova made itself (`flags` bit 128) are skipped. Tab "hide apps from this tab" flags are still not used.
-- **Nova-only shortcuts**: **done**. Nova Settings opens Slingshot settings. Nova Actions run as Slingshot actions.
-- **Icon swipe actions from a Nova backup**: **done**. `favorites.flingUpIntent` and `favorites.flingDownIntent` are set as the per-icon swipe up and swipe down gestures.
+- **Vertical app drawer scroll effects**: Simple, Zoom, Cube, Card stack and Stack. Imported from Nova `drawer_scroll_effect` (SIMPLE, ZOOM, CUBE, CARDSTACK, STACK).
+- **Home screen transition effects**: Simple, Zoom, Stack, Cube and Card stack. Imported from Nova `scroll_effect` (SIMPLE, ZOOM, STACK, CUBE, CARDSTACK).
+- **Nova hidden apps from a backup**: `appgroups` rows with `groupId = -1` are added to Slingshot hidden apps.
+- **Nova icon and label sizes**, **home screen side margins**, **app drawer grid and background colour**, **drawer search bar on/off**, **Nova action tokens** (`SCREEN_OFF`, `GLOBAL_SEARCH`, `GOOGLE_SEARCH`, `ASSIST`).
 
 ## Done in Slingshot 1.0.0
-- **Nova folder styles for the data that maps**: `folder_window_config` (Window or Immersive token, rows, columns, background colour, opacity) and `folder_icon_config` (preview layout token) are decoded and applied to Slingshot folder settings (rows, columns, background colour, opacity) and shown in the import report.
+- **Nova folder styles for the data that maps**: `folder_window_config` (Window or Immersive token, rows, columns, background colour, opacity) and `folder_icon_config` (preview layout token).
 - **Nova-only shortcuts and gestures**: Nova Settings and Nova Actions are remapped to Slingshot.
+- **Drawer tabs and drawer folders** from a Nova backup. Smart folders that Nova made itself (`flags` bit 128) are skipped.
 
 ## Already covered by Lawnchair (not rebuilt)
-- **Home screens**: grid size (rows and columns), icon size, label size, screen margins, infinite scroll,
-  search bar providers and styles, dock as pages, dock background, scrolling wallpaper, status bar toggle.
-- **Icons**: icon packs through the Launcher3 icon pack protocol, icon shape (including custom shape),
-  themed icons, legacy and adaptive icon handling, icon normalisation options, widget overlap, resize any widget.
-- **App drawer**: vertical list or paged grid, work profile tabs, hidden apps, folders in the drawer,
-  alphabet fast scroll (scrollbar), swipe up to open, search in the drawer.
-- **Folders**: shape, grid rows, background colour and opacity, icon previews, cover mode with swipe up.
-- **Gestures**: swipe up and down, two-finger swipe up and down, double tap, home and back button actions,
-  per-app icon gestures (swipe left, right, up, down).
-- **Apps**: notification dots and counts where Android exposes them (needs notification access),
-  long-press shortcuts, app info, uninstall, shortcut editing.
+- **Home screens**: grid size (rows and columns), icon size, label size, screen margins, infinite scroll, search bar providers and styles, dock as pages, dock background, scrolling wallpaper, status bar toggle.
+- **Icons**: icon packs through the Launcher3 icon pack protocol, icon shape (including custom shape), themed icons, legacy and adaptive icon handling, icon normalisation options, widget overlap, resize any widget.
+- **App drawer**: vertical list or paged grid, work profile tabs, hidden apps, folders in the drawer, alphabet fast scroll, swipe up to open, search in the drawer.
+- **Folders**: shape, grid rows, background colour and opacity, icon previews, cover mode with swipe up, cover mode gestures on a folder (from Lawnchair 16).
+- **Gestures**: swipe up and down, two-finger swipe up and down, double tap (default: sleep), home and back button actions, per-app icon gestures (swipe left, right, up, down), left and right edge swipes, side drawer.
+- **Apps**: notification dots and counts where Android exposes them, long-press shortcuts, app info, uninstall, shortcut editing (Edit), pause app, open in store.
 - **Widgets**: widget picker, resize, restore of the launcher database, widget state inside backups.
 - **Backup**: own `.lawnchairbackup` format with staged, all-or-nothing restore.
 
 ## Added by Slingshot
-- Slingshot settings screen with Nova's sub-menu layout that links to the Lawnchair screens.
-- Page effects section: home screen transition and app drawer scroll effect.
+- Slingshot settings screen with Nova's list order and wording.
+- Icon style and Page effects screens, Backup screen, What's new screen, Updates screen.
+- Page effects engine (home screen and vertical app drawer).
 - Stronger `.novabackup` import with an honest per-file report of what maps and what does not.
 - Own `.slingshotbackup` format with a manifest, layout, settings and optional wallpaper.
 - In-app GitHub Releases updater that compares the build number.
 - In-app What's new screen read from `CHANGELOG.md`.
+- Nova-style home, shortcut, drawer and folder menus, home pinch to overview and drawer pinch for grid columns.
 - Adaptive app icon (amber star with orbit line) and themed monochrome layer.
 
 ## Blocked by Android (cannot be done by any normal launcher)
 - **Nova widget state**: Android ties widget ids and bound widget state to the host launcher. No launcher can move bound widget state from Nova. Slingshot restores widgets at the right place and size, unbound; open each widget once to bind it.
 - **Hiding the status bar on Android 17**: Android does not let an ordinary launcher hide the system status bar on phones. Lawnchair has a status bar preference for what the OS allows. The OS limit is not faked.
 
-## Still open in 1.1.0 (not blocked by Android)
-Each of these is reported by the import report when the key is in the backup.
+## Still open in 1.2.0 (not blocked by Android)
+Each of these is reported by the import report when the key is in the backup, or is a known missing setting.
+- **Multi-row dock** (Smart Launcher 6.6): not built. The dock is still one AOSP row with optional pages; a multi-row dock needs a new hotseat layout and drag target model.
+- **Per-folder colour** (Smart Launcher 6.6): not built. Slingshot has one folder background colour and opacity for all folders, plus the folder shape; a colour per folder needs a new field on folder items and a new folder edit control.
+- **Folder sorting** (Nova: folder edit sort): not built. Rename and cover mode are in the folder Edit sheet; folder style is one tap away; sort by name or usage is not in the menu.
+- **Two-finger rotate gestures** and **assignable pinch actions**: not built. Pinch on the home screen is fixed to the page overview and pinch in the drawer is fixed to grid size. Nova `gesture_pinch` / `gesture_pinch_out` are not mapped and are reported.
+- **Kill-app on back / edge gesture**: not built. Android 17 does not let a launcher kill another app's process through a back gesture; a launcher can only force-stop itself or open system app info.
 - **Nova Immersive folder look and exact preview shapes**: not built. The Immersive token, grid, colour and opacity are imported, but the folder is drawn with Lawnchair's window-style folder look. A separate full-screen Immersive skin needs a new folder renderer.
-- **Pinch gestures** (`gesture_pinch`, `gesture_pinch_out`): not built. Slingshot's gesture system has no pinch gesture slot; adding one needs a new touch detector on the workspace.
 - **Screen orientation** (`screen_orientation`): not built. Slingshot keeps the system rotation setting; the Nova value is not applied.
 - **Night mode** (`night_mode`): not built. Slingshot follows the system theme; there is no separate Nova-style night mode setting to map to.
 - **Page indicator style** (`desktop_scroll_indicator`): not built. Slingshot has one page indicator style and only its height setting.

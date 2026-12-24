@@ -53,10 +53,14 @@ import app.lawnchair.ui.preferences.destinations.SearchProviderPreferences
 import app.lawnchair.ui.preferences.destinations.SelectAppsForDrawerFolder
 import app.lawnchair.ui.preferences.destinations.SelectIconPreference
 import app.lawnchair.ui.preferences.destinations.ShapePreference
+import app.lawnchair.ui.preferences.destinations.SideDrawerPreferences
 import app.lawnchair.ui.preferences.destinations.SmartspacePreferences
 import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
+import app.lawnchair.slingshot.ui.SlingshotBackupPreference
+import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
+import app.lawnchair.slingshot.ui.SlingshotPageEffectsPreference
 import app.lawnchair.slingshot.ui.SlingshotSettingsPreference
 import app.lawnchair.slingshot.ui.SlingshotUpdatePreference
 import app.lawnchair.slingshot.ui.SlingshotWhatsNewPreference
@@ -201,6 +205,7 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(Gestures),
         ) { GesturePreferences() }
         composable<GesturesPickApp> { PickAppForGesture() }
+        composable<GesturesSideDrawer> { SideDrawerPreferences() }
 
         composable<Quickstep>(
             deepLinks = getDeepLink(Quickstep),
@@ -214,6 +219,9 @@ fun PreferenceNavigation(
         ) { SlingshotSettingsPreference() }
         composable<SlingshotWhatsNew> { SlingshotWhatsNewPreference() }
         composable<SlingshotUpdate> { SlingshotUpdatePreference() }
+        composable<SlingshotIconStyle> { SlingshotIconStylePreference() }
+        composable<SlingshotPageEffects> { SlingshotPageEffectsPreference() }
+        composable<SlingshotBackup> { SlingshotBackupPreference() }
 
         composable<About>(
             deepLinks = getDeepLink(About),

@@ -218,6 +218,21 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
     }
 
     /**
+     * Options shown on a long press on empty space inside the app drawer.
+     */
+    public static ArrayList<OptionItem> getDrawerOptions(Launcher launcher) {
+        ArrayList<OptionItem> options = new ArrayList<>();
+        options.add(new OptionItem(launcher, R.string.slingshot_settings_label,
+                R.drawable.ic_setting, IGNORE, OptionsPopupView::startSettings));
+        options.add(new OptionItem(launcher, R.string.widget_button_text,
+                com.android.launcher3.popup.SystemShortcut.Widgets.getDrawableId(), IGNORE,
+                OptionsPopupView::onWidgetsClicked));
+        options.add(new OptionItem(launcher, R.string.wallpapers, R.drawable.ic_wallpaper,
+                IGNORE, OptionsPopupView::startWallpaperPicker));
+        return options;
+    }
+
+    /**
      * Used by the options to open All Apps.
      */
     public static boolean enterAllApps(View view) {

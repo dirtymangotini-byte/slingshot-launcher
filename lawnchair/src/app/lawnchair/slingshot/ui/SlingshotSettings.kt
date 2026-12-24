@@ -21,13 +21,19 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,8 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
+import app.lawnchair.preferences.getAdapter
+import app.lawnchair.preferences.preferenceManager
+import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.slingshot.backup.SlingshotBackup
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.slingshot.effects.SlingshotEffects
@@ -49,20 +59,27 @@ import app.lawnchair.slingshot.update.SlingshotUpdater
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalPreferenceInteractor
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.SliderPreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.destinations.iconShapeEntries
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
-import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
-import app.lawnchair.ui.preferences.navigation.General
+import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
+import app.lawnchair.ui.preferences.navigation.GeneralIconPack
+import app.lawnchair.ui.preferences.navigation.GeneralIconShape
+import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
 import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.HomeScreen
-import app.lawnchair.ui.preferences.navigation.Search
-import app.lawnchair.ui.preferences.destinations.SearchRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
+import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
 import kotlinx.coroutines.Dispatchers
@@ -70,15 +87,288 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Slingshot settings menu. The layout follows Nova's own settings list and links to the
- * matching Lawnchair preference screens.
+ * Slingshot settings menu. The list order and the wording follow Nova's own settings list:
+ * Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects,
+ * Backup and restore (Backup, Import from Nova), About. Each row opens the matching screen.
  */
 @Composable
 fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val nav = app.lawnchair.ui.preferences.LocalNavController.current
     val novaImport = restoreNovaBackupOpener()
+    val homeEffect = SlingshotEffectPrefs.homeEffect(context)
+
+    PreferenceLayout(
+        label = stringResource(R.string.slingshot_settings_label),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_home_screen),
+                subtitle = stringResource(R.string.slingshot_home_screen_desc),
+                destination = HomeScreen,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_app_drawer),
+                subtitle = stringResource(R.string.slingshot_app_drawer_desc),
+                destination = AppDrawer,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_folders),
+                subtitle = stringResource(R.string.slingshot_folders_desc),
+                destination = Folders,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_dock),
+                subtitle = stringResource(R.string.slingshot_dock_desc),
+                destination = Dock,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_icon_style),
+                subtitle = stringResource(R.string.slingshot_icon_style_desc),
+                destination = SlingshotIconStyle,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_gestures),
+                subtitle = stringResource(R.string.slingshot_gestures_desc),
+                destination = Gestures,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_page_effects),
+                subtitle = stringResource(
+                    R.string.slingshot_effect_current_short,
+                    SlingshotEffects.homeEffectName(homeEffect),
+                ),
+                destination = SlingshotPageEffects,
+            )
+        }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_backup),
+                subtitle = stringResource(R.string.slingshot_backup_desc),
+                destination = SlingshotBackupRoute,
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_import_nova),
+                subtitle = stringResource(R.string.slingshot_import_nova_desc),
+                onClick = novaImport,
+            )
+        }
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_whats_new),
+                subtitle = stringResource(R.string.slingshot_whats_new_desc),
+                destination = app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_check_updates),
+                subtitle = stringResource(R.string.slingshot_check_updates_desc),
+                destination = app.lawnchair.ui.preferences.navigation.SlingshotUpdate,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_about_entry),
+                subtitle = stringResource(R.string.slingshot_about_desc),
+                destination = About,
+            )
+        }
+    }
+}
+
+/** Nova-style Icon style screen: icon theme, shape, adaptive options and icon/label size. */
+@Composable
+fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val prefs = preferenceManager()
+    val prefs2 = preferenceManager2()
+    val iconPacks by LocalPreferenceInteractor.current.iconPacks.collectAsStateWithLifecycle()
+    val currentIconPackName = iconPacks
+        .find { it.packageName == prefs.iconPackPackage.get() }
+        ?.name
+    val iconShapeAdapter = prefs2.iconShape.getAdapter()
+    val iconShapeSubtitle = iconShapeEntries(context)
+        .firstOrNull { it.value == iconShapeAdapter.state.value }
+        ?.label?.invoke()
+        ?: stringResource(id = R.string.custom)
+    val homeLabels = prefs2.showIconLabelsOnHomeScreen.getAdapter()
+    val drawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
+
+    PreferenceLayout(
+        label = stringResource(R.string.slingshot_icon_style),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_icon_theme),
+                subtitle = currentIconPackName ?: stringResource(R.string.slingshot_icon_theme_desc),
+                destination = GeneralIconPack,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.icon_shape_label),
+                subtitle = iconShapeSubtitle,
+                destination = GeneralIconShape(),
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.themed_icon_title),
+                subtitle = stringResource(R.string.slingshot_themed_icons_desc),
+                destination = GeneralThemedIcons,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_adaptive_icons),
+                subtitle = stringResource(R.string.slingshot_adaptive_icons_desc),
+                destination = GeneralAdvancedIcons,
+            )
+        }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_home_screen_group)) {
+            SliderPreference(
+                label = stringResource(R.string.slingshot_icon_size),
+                adapter = prefs2.homeIconSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+            )
+            SwitchPreference(
+                adapter = homeLabels,
+                label = stringResource(R.string.slingshot_label),
+            )
+            SliderPreference(
+                label = stringResource(R.string.slingshot_label_size),
+                adapter = prefs2.homeIconLabelSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+                enabled = homeLabels.state.value,
+            )
+        }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_app_drawer_group)) {
+            SliderPreference(
+                label = stringResource(R.string.slingshot_icon_size),
+                adapter = prefs2.drawerIconSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+            )
+            SwitchPreference(
+                adapter = drawerLabels,
+                label = stringResource(R.string.slingshot_label),
+            )
+            SliderPreference(
+                label = stringResource(R.string.slingshot_label_size),
+                adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+                enabled = drawerLabels.state.value,
+            )
+        }
+    }
+}
+
+/** Nova-style Page effects screen with a picker for the home transition and drawer scroll effect. */
+@Composable
+fun SlingshotPageEffectsPreference(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var homeEffect by remember { mutableStateOf(SlingshotEffectPrefs.homeEffect(context)) }
+    var drawerEffect by remember { mutableStateOf(SlingshotEffectPrefs.drawerEffect(context)) }
+    var pickHome by remember { mutableStateOf(false) }
+    var pickDrawer by remember { mutableStateOf(false) }
+
+    PreferenceLayout(
+        label = stringResource(R.string.slingshot_page_effects),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_home_effect),
+                subtitle = stringResource(
+                    R.string.slingshot_effect_current,
+                    SlingshotEffects.homeEffectName(homeEffect),
+                ),
+                onClick = { pickHome = true },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_drawer_effect),
+                subtitle = stringResource(
+                    R.string.slingshot_effect_current,
+                    SlingshotEffects.drawerEffectName(drawerEffect),
+                ),
+                onClick = { pickDrawer = true },
+            )
+        }
+    }
+
+    if (pickHome) {
+        EffectPickerDialog(
+            title = stringResource(R.string.slingshot_effect_pick_home),
+            effects = SlingshotEffects.HOME_EFFECTS,
+            current = homeEffect,
+            nameFor = { SlingshotEffects.homeEffectName(it) },
+            onPick = {
+                SlingshotEffectPrefs.setHomeEffect(context, it)
+                homeEffect = it
+                pickHome = false
+            },
+            onDismiss = { pickHome = false },
+        )
+    }
+    if (pickDrawer) {
+        EffectPickerDialog(
+            title = stringResource(R.string.slingshot_effect_pick_drawer),
+            effects = SlingshotEffects.DRAWER_EFFECTS,
+            current = drawerEffect,
+            nameFor = { SlingshotEffects.drawerEffectName(it) },
+            onPick = {
+                SlingshotEffectPrefs.setDrawerEffect(context, it)
+                drawerEffect = it
+                pickDrawer = false
+            },
+            onDismiss = { pickDrawer = false },
+        )
+    }
+}
+
+@Composable
+private fun EffectPickerDialog(
+    title: String,
+    effects: List<String>,
+    current: String,
+    nameFor: (String) -> String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                effects.forEach { effect ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(effect) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = effect == current, onClick = null)
+                        Text(text = nameFor(effect), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.slingshot_effect_cancel))
+            }
+        },
+    )
+}
+
+/** Nova-style Backup screen: back up and restore the Slingshot backup file. */
+@Composable
+fun SlingshotBackupPreference(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val restoreOwnLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -113,58 +403,11 @@ fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
     }
 
     PreferenceLayout(
-        label = stringResource(R.string.slingshot_settings_label),
+        label = stringResource(R.string.slingshot_backup),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_home_screen),
-                subtitle = stringResource(R.string.slingshot_home_screen_desc),
-                destination = HomeScreen,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_app_drawer),
-                subtitle = stringResource(R.string.slingshot_app_drawer_desc),
-                destination = AppDrawer,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_folders),
-                subtitle = stringResource(R.string.slingshot_folders_desc),
-                destination = Folders,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_icon_layout),
-                subtitle = stringResource(R.string.slingshot_icon_layout_desc),
-                destination = General,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_gestures),
-                subtitle = stringResource(R.string.slingshot_gestures_desc),
-                destination = Gestures,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_dock),
-                subtitle = stringResource(R.string.slingshot_dock_desc),
-                destination = Dock,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_search),
-                subtitle = stringResource(R.string.slingshot_search_desc),
-                destination = Search(SearchRoute.DOCK_SEARCH),
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_general),
-                subtitle = stringResource(R.string.slingshot_general_desc),
-                destination = General,
-            )
-        }
-        PreferenceGroup(heading = stringResource(R.string.slingshot_backup_import)) {
-            ClickablePreference(
-                label = stringResource(R.string.restore_nova_backup),
-                subtitle = stringResource(R.string.restore_nova_backup_description),
-                onClick = novaImport,
-            )
             ClickablePreference(
                 label = stringResource(R.string.slingshot_backup_create),
                 subtitle = stringResource(R.string.slingshot_backup_create_desc),
@@ -187,48 +430,6 @@ fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
                     }
                     restoreOwnLauncher.launch(intent)
                 },
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_backup_import),
-                subtitle = stringResource(R.string.slingshot_backup_import_desc),
-                destination = BackupAndRestore,
-            )
-        }
-        PreferenceGroup(heading = stringResource(R.string.slingshot_effects_heading)) {
-            var homeEffect by remember { mutableStateOf(SlingshotEffectPrefs.homeEffect(context)) }
-            ClickablePreference(
-                label = stringResource(R.string.slingshot_home_effect),
-                subtitle = stringResource(
-                    R.string.slingshot_effect_current,
-                    SlingshotEffects.homeEffectName(homeEffect),
-                ),
-                onClick = { homeEffect = SlingshotEffectPrefs.nextHomeEffect(context) },
-            )
-            var drawerEffect by remember { mutableStateOf(SlingshotEffectPrefs.drawerEffect(context)) }
-            ClickablePreference(
-                label = stringResource(R.string.slingshot_drawer_effect),
-                subtitle = stringResource(
-                    R.string.slingshot_effect_current,
-                    SlingshotEffects.drawerEffectName(drawerEffect),
-                ),
-                onClick = { drawerEffect = SlingshotEffectPrefs.nextDrawerEffect(context) },
-            )
-        }
-        PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_whats_new),
-                subtitle = stringResource(R.string.slingshot_whats_new_desc),
-                destination = app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_check_updates),
-                subtitle = stringResource(R.string.slingshot_check_updates_desc),
-                destination = app.lawnchair.ui.preferences.navigation.SlingshotUpdate,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_about),
-                subtitle = stringResource(R.string.slingshot_about_desc),
-                destination = About,
             )
         }
     }

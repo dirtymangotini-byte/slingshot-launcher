@@ -3,6 +3,32 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.2.0] - 2026-12-24
+
+Slingshot 1.2.0 makes the app feel like Nova Launcher to use. The settings list follows Nova's order and wording, the home screen and app menus follow Nova's layout, and the biggest open rival features are added.
+
+### New
+- **Nova-style settings list**: Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects, About, plus a Backup and restore group with Backup and Import from Nova.
+- **Icon style screen**: Icon theme (icon pack), Icon shape, Themed icons, Adaptive icon settings, and Home screen and App drawer groups with icon size and label size sliders and a label switch.
+- **Page effects pickers**: choose the home screen transition and the app drawer scroll effect from a list instead of tapping to cycle.
+- **Backup screen**: Back up to .slingshotbackup and Restore .slingshotbackup are on their own screen under Backup and restore.
+- **Nova home screen menu**: long-press the desktop for Wallpaper, Widgets, Slingshot settings, Add page and Edit pages. Add page adds a new empty page and shows it. The old default menu order is moved to the new one once.
+- **Nova app shortcut menu order**: App info, Edit, Uninstall, Remove, then the app's shortcuts and Widgets. "Customize" is now called "Edit".
+- **Long-press on empty app drawer space**: opens a menu with Slingshot settings, Widgets and Wallpaper.
+- **Pinch on the home screen**: pinch in with two fingers to show the page overview.
+- **Pinch in the app drawer**: pinch in or out to change the drawer grid columns by one (3 to 10), with a toast.
+- **Folder long-press menu**: Edit (rename and cover mode) and a new Folder style row that opens the Folders settings.
+- **Use icon pack for all apps** (Lawnchair PR #7697): apps that an icon pack does not cover use the pack's icon for another activity of the same app, or the pack's iconback, iconmask and iconupon artwork. Toggle: Icon style → Adaptive icon settings.
+- **Edge swipe gestures** (Lawnchair PR #7698): swipe in from the left or right edge to run a chosen action. New gesture rows in Gestures and inputs, plus a Side drawer action and side drawer width and letter strip settings.
+
+### Changed
+- **Gestures and inputs** now lists the left and right edge swipes and Side drawer settings.
+- **App drawer touch**: pinch and empty-space long press work in the A-Z list.
+- All data stays on the phone. Still no account, no cloud, no analytics and no ad SDK.
+
+### Still open
+- Multi-row dock, per-folder colour, two-finger rotate, assignable pinch actions, folder sorting in the folder menu, and the remaining Nova import items listed in docs/NOVA_GAP_LIST.md.
+
 ## [1.1.0] - 2026-12-24
 
 Slingshot 1.1.0 closes most of the Nova Launcher gap list. It adds page and drawer scroll effects, imports Nova hidden apps, and imports more Nova settings. A new `docs/RIVAL_FEATURES.md` compares Lawnchair 16, Smart Launcher 6 and Nova Launcher with Slingshot.

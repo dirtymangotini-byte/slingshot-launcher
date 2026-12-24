@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 1.1.0, versionCode 4, Android 17 (SDK 37).
+Version 1.2.0, versionCode 5, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v1.1.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.1.0),
-  file `slingshot-1.1.0-debug.apk`
+- **This version:** [v1.2.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.2.0),
+  file `slingshot-1.2.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -26,9 +26,19 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Page effects** (Slingshot settings → Page effects): home screen transition effect (Simple,
   Zoom, Stack, Cube, Card stack) and vertical app drawer scroll effect (Simple, Zoom, Cube,
   Card stack, Stack).
-- **Slingshot settings menu** with Nova's sub-menu layout: Home screen, App drawer, Folders,
-  Icon layout, Gestures and inputs, Dock, Search, General, Backup and import, What's new,
-  Check for updates, About.
+- **Nova-style settings menu**: Home screen, App drawer, Folders, Dock, Icon style, Gestures
+  and inputs, Page effects, Backup and restore (Backup, Import from Nova), What's new, Check
+  for updates, About. Icon style has icon theme, icon shape, themed icons, adaptive icon settings,
+  and icon size, label switch and label size sliders for the home screen and the app drawer.
+- **Nova-style interactions**: long-press the desktop for Wallpaper, Widgets, Slingshot settings,
+  Add page and Edit pages; long-press an app for App info, Edit, Uninstall, Remove, shortcuts
+  and Widgets; long-press empty app drawer space for Slingshot settings, Widgets and Wallpaper;
+  pinch in on the home screen for the page overview; pinch in or out in the app drawer to change
+  the grid columns; double tap to sleep; swipe up for the drawer and swipe down for notifications.
+- **Edge swipe gestures** (from Lawnchair 16): swipe in from the left or right screen edge to run
+  a chosen action, and an optional Side drawer.
+- **Use icon pack for all apps** (from Lawnchair 16): with an icon pack on, restyle apps the pack
+  does not cover with that pack's fallback background, mask and foreground.
 - **Nova Launcher backup import (`.novabackup`)** with an honest report per file: what is
   imported and what is not decoded yet.
   - Home layout: apps, shortcuts, folders, smart folders, deep shortcuts, widgets (right place

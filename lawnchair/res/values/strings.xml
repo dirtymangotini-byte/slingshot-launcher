@@ -34,7 +34,7 @@
     <string name="action_lock">Lock</string>
 
     <string name="action_apply">Apply</string>
-    <string name="action_customize">Customize</string>
+    <string name="action_customize">Edit</string>
 
     <string name="always_choice">Always</string>
     <string name="never_choice">Never</string>
@@ -339,6 +339,9 @@
     <string name="transparent_background_icons_label">Transparent icon backgrounds</string>
 
     <string name="auto_adaptive_icons_label">Auto-adaptive icons</string>
+    <string name="icon_pack_fallback_label">Use icon pack for all apps</string>
+    <string name="icon_pack_fallback_description">Restyle apps your icon pack doesn\'t cover, using its icon for another part of the same app, or its own background and mask</string>
+    <string name="icon_pack_fallback_unavailable">Not available with themed icons</string>
     <string name="shadow_bg_icons_label">Show shadow behind icons</string>
     <string name="background_lightness_label">Background lightness</string>
     <string name="adaptive_icon_background_description">Use 100% background lightness for white</string>
@@ -667,6 +670,17 @@
     <string name="gesture_back_tap">Back button</string>
     <string name="gesture_swipe_left">Swipe left</string>
     <string name="gesture_swipe_right">Swipe right</string>
+    <string name="gesture_left_edge_swipe">Swipe in from left edge</string>
+    <string name="gesture_right_edge_swipe">Swipe in from right edge</string>
+    <string name="side_drawer_label">Side drawer</string>
+    <string name="side_drawer_settings_description">Width and letter strip</string>
+    <string name="side_drawer_width">Width</string>
+    <string name="side_drawer_width_standard">Standard</string>
+    <string name="side_drawer_width_fit">Fit the longest app name</string>
+    <string name="side_drawer_width_custom">Custom</string>
+    <string name="side_drawer_custom_width">Custom width</string>
+    <string name="side_drawer_letters_full_height">Spread letters over the full height</string>
+    <string name="side_drawer_letters_at_edge">Letters next to the screen edge</string>
 
     <string name="gesture_handler_no_op">Do nothing</string>
     <string name="gesture_handler_sleep">Sleep</string>
@@ -679,6 +693,8 @@
     <string name="gesture_handler_open_app_search">Open app search</string>
     <string name="gesture_handler_open_search">Open search</string>
     <string name="gesture_handler_open_assistant">Open assistant</string>
+    <string name="gesture_handler_open_side_drawer">Open side drawer</string>
+    <string name="gesture_handler_open_feed">Open feed</string>
 
     <string name="pick_app_for_gesture">Pick app</string>
 

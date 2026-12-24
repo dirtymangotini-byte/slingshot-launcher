@@ -95,6 +95,8 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
         super(context, attrs, defStyleAttr);
         mNumAppsPerRow = LauncherAppState.getIDP(context).numColumns;
         mFastScrollHelper = new AllAppsFastScrollHelper(this);
+        // Slingshot: pinch to change the drawer grid, long press on empty space for the menu.
+        app.lawnchair.slingshot.interactions.SlingshotDrawerTouch.install(this);
     }
 
     /**

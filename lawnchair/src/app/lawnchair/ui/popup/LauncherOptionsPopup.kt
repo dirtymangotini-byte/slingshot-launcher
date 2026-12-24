@@ -16,24 +16,36 @@ import com.patrykmichalik.opto.core.setBlocking
 import kotlinx.coroutines.flow.first
 
 object LauncherOptionsPopup {
+    // "carousel" is an internal flag that keeps Slingshot's own popup in use (not shown).
+    // The shown items follow Nova's home screen menu: Wallpapers, Widgets, Settings,
+    // Add page and Edit pages.
     val DEFAULT_ORDER = listOf(
         LauncherOptionPopupItem("carousel", true),
-        LauncherOptionPopupItem("lock", false),
-        LauncherOptionPopupItem("edit_mode", false),
         LauncherOptionPopupItem("wallpaper", true),
         LauncherOptionPopupItem("widgets", true),
-        LauncherOptionPopupItem("all_apps", true),
         LauncherOptionPopupItem("home_settings", true),
+        LauncherOptionPopupItem("add_page", true),
+        LauncherOptionPopupItem("edit_mode", true),
+        LauncherOptionPopupItem("lock", false),
+        LauncherOptionPopupItem("all_apps", false),
         LauncherOptionPopupItem("sys_settings", false),
         LauncherOptionPopupItem("default_page", false),
     )
+
+    /** Order stored by Slingshot 1.0.0 and 1.1.0. It is replaced once by [DEFAULT_ORDER]. */
+    private const val LEGACY_DEFAULT_ORDER =
+        "+carousel|-lock|+edit_mode|+wallpaper|+widgets|+all_apps|+home_settings|-sys_settings|-default_page"
 
     suspend fun restoreMissingPopupOptions(
         launcher: Launcher,
     ) {
         val prefs2 = getInstance(launcher)
 
-        val currentOrder = prefs2.launcherPopupOrder.get().first()
+        var currentOrder = prefs2.launcherPopupOrder.get().first()
+        if (currentOrder == LEGACY_DEFAULT_ORDER) {
+            currentOrder = DEFAULT_ORDER.toOptionOrderString()
+            prefs2.launcherPopupOrder.set(currentOrder)
+        }
         val currentOptions = currentOrder.toLauncherOptions()
         val existingIds = currentOptions.mapTo(HashSet()) { it.identifier }
 
@@ -89,10 +101,17 @@ object LauncherOptionsPopup {
             ),
             "edit_mode" to OptionItem(
                 launcher,
-                R.string.edit_home_screen,
+                R.string.slingshot_edit_pages,
                 R.drawable.enter_home_gardening_icon,
                 LauncherEvent.LAUNCHER_SETTINGS_BUTTON_TAP_OR_LONGPRESS,
                 onStartEditMode,
+            ),
+            "add_page" to OptionItem(
+                launcher,
+                R.string.slingshot_add_page,
+                R.drawable.ic_plus,
+                LauncherEvent.IGNORE,
+                ::addPage,
             ),
             "all_apps" to OptionItem(
                 launcher,
@@ -124,8 +143,8 @@ object LauncherOptionsPopup {
             ),
             "home_settings" to OptionItem(
                 launcher,
-                R.string.settings_button_text,
-                R.drawable.ic_home_screen,
+                R.string.slingshot_settings_label,
+                R.drawable.ic_setting,
                 LauncherEvent.LAUNCHER_SETTINGS_BUTTON_TAP_OR_LONGPRESS,
                 onStartHomeSettings,
             ),
@@ -145,7 +164,8 @@ object LauncherOptionsPopup {
             }
             .filter {
                 if (lockHomeScreen) {
-                    it.identifier != "edit_mode" && it.identifier != "widgets"
+                    it.identifier != "edit_mode" && it.identifier != "widgets" &&
+                        it.identifier != "add_page"
                 } else {
                     true
                 }
@@ -155,6 +175,18 @@ object LauncherOptionsPopup {
             .forEach { options.add(it) }
 
         return options
+    }
+
+    /** Adds one empty home screen page at the end and shows it. */
+    private fun addPage(v: View): Boolean {
+        val launcher = Launcher.getLauncher(v.context)
+        val workspace = launcher.workspace
+        workspace.addExtraEmptyScreens()
+        val pages = workspace.commitExtraEmptyScreens()
+        if (pages.isEmpty()) return true
+        val screenId = pages.getArray().get(0)
+        workspace.currentPage = workspace.getPageIndexForScreenId(screenId)
+        return true
     }
 
     private fun setAsDefaultHomePage(v: View): Boolean {
@@ -184,8 +216,13 @@ object LauncherOptionsPopup {
             )
 
             "edit_mode" -> LauncherOptionMetadata(
-                label = R.string.edit_home_screen,
+                label = R.string.slingshot_edit_pages,
                 icon = R.drawable.enter_home_gardening_icon,
+            )
+
+            "add_page" -> LauncherOptionMetadata(
+                label = R.string.slingshot_add_page,
+                icon = R.drawable.ic_plus,
             )
 
             "wallpaper" -> LauncherOptionMetadata(
@@ -204,8 +241,8 @@ object LauncherOptionsPopup {
             )
 
             "home_settings" -> LauncherOptionMetadata(
-                label = R.string.settings_button_text,
-                icon = R.drawable.ic_home_screen,
+                label = R.string.slingshot_settings_label,
+                icon = R.drawable.ic_setting,
             )
 
             "default_page" -> LauncherOptionMetadata(

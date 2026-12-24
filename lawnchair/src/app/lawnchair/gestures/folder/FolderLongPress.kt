@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.lawnchair.override.CustomizeFolderDialog
+import app.lawnchair.ui.preferences.PreferenceActivity
+import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.views.ComposeBottomSheet
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.DropTarget
@@ -114,6 +116,18 @@ object FolderLongPress {
                             },
                         )
                     }
+                    true
+                },
+                OptionsPopupView.OptionItem(
+                    launcher,
+                    R.string.slingshot_folder_style,
+                    R.drawable.ic_folder,
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    AbstractFloatingView.closeAllOpenViews(launcher)
+                    launcher.startActivity(
+                        PreferenceActivity.createIntent(launcher, Folders),
+                    )
                     true
                 },
             ),

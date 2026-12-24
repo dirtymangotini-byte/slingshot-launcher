@@ -109,6 +109,15 @@ data object SlingshotWhatsNew : PreferenceRoute
 data object SlingshotUpdate : PreferenceRoute
 
 @Serializable
+data object SlingshotIconStyle : PreferenceRoute
+
+@Serializable
+data object SlingshotPageEffects : PreferenceRoute
+
+@Serializable
+data object SlingshotBackup : PreferenceRoute
+
+@Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/experimental-features"
 }
@@ -202,6 +211,9 @@ data object SmartspaceWidget : PreferenceRoute
 // Gestures section routes
 @Serializable
 data object GesturesPickApp : PreferenceRoute
+
+@Serializable
+data object GesturesSideDrawer : PreferenceRoute
 
 // About section routes
 @Serializable

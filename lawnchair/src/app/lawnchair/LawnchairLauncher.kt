@@ -35,7 +35,9 @@ import app.lawnchair.LawnchairApp.Companion.showQuickstepWarningIfNecessary
 import app.lawnchair.compat.LawnchairQuickstepCompat
 import app.lawnchair.data.AppDatabase
 import app.lawnchair.data.wallpaper.service.WallpaperService
+import app.lawnchair.gestures.EdgeSwipeTouchController
 import app.lawnchair.gestures.GestureController
+import app.lawnchair.gestures.SlingshotPinchTouchController
 import app.lawnchair.gestures.VerticalSwipeTouchController
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.ui.LawnchairShortcutActivity
@@ -281,13 +283,30 @@ class LawnchairLauncher : QuickstepLauncher() {
         }
     }
 
-    override fun getSupportedShortcuts(container: Int): Stream<SystemShortcut.Factory<*>> = Stream.concat(
-        super.getSupportedShortcuts(container),
-        Stream.concat(
-            Stream.of(LawnchairShortcut.UNINSTALL, LawnchairShortcut.CUSTOMIZE, LawnchairShortcut.OPEN_IN_STORE),
-            Stream.of(LawnchairShortcut.PAUSE_APPS),
-        ),
-    )
+    override fun getSupportedShortcuts(container: Int): Stream<SystemShortcut.Factory<*>> {
+        val all: List<SystemShortcut.Factory<*>> =
+            super.getSupportedShortcuts(container).toList() + listOf<SystemShortcut.Factory<*>>(
+                LawnchairShortcut.CUSTOMIZE,
+                LawnchairShortcut.UNINSTALL,
+                LawnchairShortcut.OPEN_IN_STORE,
+                LawnchairShortcut.PAUSE_APPS,
+            )
+        // Nova order for the app shortcut menu: App info, Edit, Uninstall, Remove.
+        // Widgets are shown in their own row below by PopupContainerWithArrow.
+        val order = listOf<SystemShortcut.Factory<*>>(
+            SystemShortcut.APP_INFO,
+            LawnchairShortcut.CUSTOMIZE,
+            LawnchairShortcut.UNINSTALL,
+            SystemShortcut.REMOVE,
+            LawnchairShortcut.PAUSE_APPS,
+            LawnchairShortcut.OPEN_IN_STORE,
+            SystemShortcut.WIDGETS,
+            SystemShortcut.INSTALL,
+        )
+        return all.sortedBy { factory ->
+            order.indexOfFirst { it === factory }.let { if (it < 0) order.size else it }
+        }.stream()
+    }
 
     fun updateTheme() {
         if (themeProvider.colorScheme != colorScheme) {
@@ -309,8 +328,14 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun createTouchControllers(): Array<TouchController> {
+        val edgeSwipeController = EdgeSwipeTouchController(this, gestureController)
+        val pinchController = SlingshotPinchTouchController(this)
         val verticalSwipeController = VerticalSwipeTouchController(this, gestureController)
-        return arrayOf<TouchController>(verticalSwipeController) + super.createTouchControllers()
+        return arrayOf<TouchController>(
+            edgeSwipeController,
+            pinchController,
+            verticalSwipeController,
+        ) + super.createTouchControllers()
     }
 
     override fun handleHomeTap() {

@@ -11,7 +11,7 @@
     <string name="nova_import_not_decoded_badge">Not decoded yet</string>
 
     <string name="slingshot_settings_label">Slingshot settings</string>
-    <string name="slingshot_settings_description">Slingshot menu for home screen, drawer, folders, icons, gestures, backups and updates</string>
+    <string name="slingshot_settings_description">Slingshot menu for home screen, drawer, folders, dock, icons, gestures, backups and updates</string>
     <string name="slingshot_home_screen">Home screen</string>
     <string name="slingshot_home_screen_desc">Grid, margins, scrolling, wallpaper and status bar</string>
     <string name="slingshot_app_drawer">App drawer</string>
@@ -20,8 +20,10 @@
     <string name="slingshot_folders_desc">Folder style, grid and background</string>
     <string name="slingshot_icon_layout">Icon layout</string>
     <string name="slingshot_icon_layout_desc">Icon pack, icon shape, icon and label size</string>
+    <string name="slingshot_icon_style">Icon style</string>
+    <string name="slingshot_icon_style_desc">Icon theme, shape, size, labels and adaptive icons</string>
     <string name="slingshot_gestures">Gestures and inputs</string>
-    <string name="slingshot_gestures_desc">Swipe, double tap, two finger, buttons</string>
+    <string name="slingshot_gestures_desc">Swipe, edge swipe, double tap, two finger, buttons</string>
     <string name="slingshot_notification_badges">Notification badges</string>
     <string name="slingshot_notification_badges_desc">Unread dots and counts where the system exposes them</string>
     <string name="slingshot_search">Search</string>
@@ -40,9 +42,40 @@
     <string name="slingshot_about_desc">Based on Lawnchair, Apache License 2.0</string>
 
     <string name="slingshot_effects_heading">Page effects</string>
+    <string name="slingshot_page_effects">Page effects</string>
+    <string name="slingshot_page_effects_desc">Home screen transition and app drawer scroll effect</string>
     <string name="slingshot_home_effect">Home screen transition</string>
     <string name="slingshot_drawer_effect">App drawer scroll effect</string>
     <string name="slingshot_effect_current">Now: %1$s. Tap to change.</string>
+    <string name="slingshot_effect_current_short">Now: %1$s</string>
+    <string name="slingshot_effect_pick_home">Home screen transition</string>
+    <string name="slingshot_effect_pick_drawer">App drawer scroll effect</string>
+    <string name="slingshot_effect_cancel">Cancel</string>
+
+    <string name="slingshot_backup_restore_heading">Backup and restore</string>
+    <string name="slingshot_backup">Backup</string>
+    <string name="slingshot_backup_desc">Back up or restore a .slingshotbackup file</string>
+    <string name="slingshot_import_nova">Import from Nova</string>
+    <string name="slingshot_import_nova_desc">Read a .novabackup file and show what imports</string>
+    <string name="slingshot_about_entry">About</string>
+    <string name="slingshot_about_entry_desc">Version, what\'s new, updates and licence</string>
+
+    <string name="slingshot_icon_theme">Icon theme</string>
+    <string name="slingshot_icon_theme_desc">Apply an icon pack to the home screen, dock and drawer</string>
+    <string name="slingshot_icon_shape_desc">Shape of adaptive icons</string>
+    <string name="slingshot_themed_icons_desc">Match the wallpaper colour scheme</string>
+    <string name="slingshot_adaptive_icons">Adaptive icon settings</string>
+    <string name="slingshot_adaptive_icons_desc">Use icon pack for all apps, reshape icons and reload options</string>
+    <string name="slingshot_icon_size">Icon size</string>
+    <string name="slingshot_label">Label</string>
+    <string name="slingshot_label_size">Label size</string>
+    <string name="slingshot_home_screen_group">Home screen</string>
+    <string name="slingshot_app_drawer_group">App drawer</string>
+
+    <string name="slingshot_folder_style">Folder style</string>
+    <string name="slingshot_add_page">Add page</string>
+    <string name="slingshot_edit_pages">Edit pages</string>
+    <string name="slingshot_drawer_columns_toast">App drawer grid: %1$d columns</string>
 
     <string name="slingshot_backup_create">Back up to .slingshotbackup</string>
     <string name="slingshot_backup_create_desc">Own format: layout, settings and optional wallpaper</string>
