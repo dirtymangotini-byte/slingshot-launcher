@@ -31,7 +31,7 @@ class ReleaseParserTest {
         {
           "tag_name": "v1.0.0",
           "html_url": "https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.0.0",
-          "body": "Slingshot 0.2.0\n\nversionCode: 2\n\n- Import more settings",
+          "body": "Slingshot 1.0.0\n\nversionCode: 3\n\n- Import more settings",
           "assets": [
             {"name": "notes.txt", "browser_download_url": "https://example.com/notes.txt"},
             {"name": "slingshot-1.0.0-debug.apk", "browser_download_url": "https://example.com/app.apk"}

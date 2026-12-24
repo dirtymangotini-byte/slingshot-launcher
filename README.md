@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 0.2.0, versionCode 2, Android 17 (SDK 37).
+Version 1.0.0, versionCode 3, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v0.2.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v0.2.0),
-  file `slingshot-0.2.0-debug.apk`
+- **This version:** [v1.0.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.0.0),
+  file `slingshot-1.0.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -23,9 +23,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Home screen and app drawer** with grids, dock pages, icon packs, icon shapes, themed icons,
   widget overlap and resize, hidden apps, drawer folders, search bar providers, gestures and
   notification dots. Most of this comes from Lawnchair.
-- **Slingshot settings menu** ("Slingshot settings") with Nova's sub-menu layout: Home screen,
-  App drawer, Folders, Icon layout, Gestures and inputs, Dock, Search, General,
-  Backup and import, What's new, Check for updates, About.
+- **Slingshot settings menu** with Nova's sub-menu layout: Home screen, App drawer, Folders,
+  Icon layout, Gestures and inputs, Dock, Search, General, Backup and import, What's new,
+  Check for updates, About.
 - **Nova Launcher backup import (`.novabackup`)** with an honest report per file: what is
   imported and what is not decoded yet.
   - Home layout: apps, shortcuts, folders, smart folders, deep shortcuts, widgets (right place
@@ -49,7 +49,7 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   staged and all or nothing.
 - **In-app What's new screen**, offline, read from [CHANGELOG.md](CHANGELOG.md).
 - **In-app GitHub Releases updater** that compares the build number (`versionCode`).
-- **New icon**: an amber star with an orbit line on a dark blue background. Adaptive icon with a
+- **App icon**: an amber star with an orbit line on a dark blue background. Adaptive icon with a
   themed monochrome layer.
 
 ## How to install
@@ -60,6 +60,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 3. Tap **Install**. The package id is `com.mangotini.slingshot` (debug build: `.debug`). Debug
    builds are signed with the key in this repo, so a new version installs over the old one and
    keeps layout, settings and backups.
+
+Slingshot has a new package id, so it installs as a new app next to older builds. Import your
+Nova backup again, or restore a Slingshot backup.
 
 ## Set Slingshot as the default home app
 
@@ -106,8 +109,8 @@ You need JDK 21 and the Android SDK with platform `android-37.2` and build-tools
 The debug APK is written to
 `build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.<version>.github.debug.apk`.
 The GitHub Actions workflow `.github/workflows/slingshot-build-release.yml` runs the unit tests,
-builds the APK, publishes release `v<version>` with `slingshot-<version>-debug.apk`, and updates the
-`android-latest` branch.
+builds the APK, publishes release `v<version>` with `slingshot-<version>-debug.apk`, and updates
+the `android-latest` branch.
 
 ---
 
