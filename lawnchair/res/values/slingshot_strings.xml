@@ -39,6 +39,11 @@
     <string name="slingshot_about">About and licence</string>
     <string name="slingshot_about_desc">Based on Lawnchair, Apache License 2.0</string>
 
+    <string name="slingshot_effects_heading">Page effects</string>
+    <string name="slingshot_home_effect">Home screen transition</string>
+    <string name="slingshot_drawer_effect">App drawer scroll effect</string>
+    <string name="slingshot_effect_current">Now: %1$s. Tap to change.</string>
+
     <string name="slingshot_backup_create">Back up to .slingshotbackup</string>
     <string name="slingshot_backup_create_desc">Own format: layout, settings and optional wallpaper</string>
     <string name="slingshot_backup_restore">Restore .slingshotbackup</string>

@@ -509,6 +509,8 @@ public abstract class PagedView<T extends View & PageIndicator> extends ViewGrou
      * to provide custom behavior during animation.
      */
     protected void onPageEndTransition() {
+        // Slingshot: put the pages back in their resting transform.
+        app.lawnchair.slingshot.effects.SlingshotEffectHooks.applyHomeEffect(this);
         mCurrentPageScrollDiff = 0;
         AccessibilityManagerCompat.sendTestProtocolEventToTest(getContext(),
                 SCROLL_FINISHED_MESSAGE);
@@ -1953,6 +1955,8 @@ public abstract class PagedView<T extends View & PageIndicator> extends ViewGrou
 
     @Override
     protected void onScrollChanged(int l, int t, int oldl, int oldt) {
+        // Slingshot: home page transition effect (simple, zoom, stack, cube, card stack).
+        app.lawnchair.slingshot.effects.SlingshotEffectHooks.applyHomeEffect(this);
         if (mScroller.isFinished()) {
             // This was not caused by the scroller, skip it.
             return;

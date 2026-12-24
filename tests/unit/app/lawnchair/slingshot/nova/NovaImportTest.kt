@@ -140,8 +140,35 @@ class NovaImportTest {
         assertTrue(plan.mapped.any { it.contains("Folder style Window (3 rows, 4 columns") })
         assertFalse(plan.notDecoded.any { it.contains("Folder style") })
         assertFalse(plan.notDecoded.any { it.contains("App drawer tabs") })
-        assertTrue(plan.notDecoded.any { it.contains("App drawer grid columns") })
+        assertFalse(plan.notDecoded.any { it.contains("App drawer grid columns") })
+        assertTrue(plan.mapped.any { it.contains("App drawer grid 7 columns") })
         assertTrue(plan.notDecoded.any { it.contains("Pinch gesture") })
+
+        // Icon and label sizes come from Nova cellspecs (1.25 scale = 100 %, 13 sp = 100 %).
+        val floats = plan.dataStoreFloats.toMap()
+        assertEquals(1.2f, floats.getValue("home_icon_size_factor"), 0.0001f)
+        assertEquals(1.08f, floats.getValue("home_icon_label_size_factor"), 0.0001f)
+        assertEquals(0.8f, floats.getValue("drawer_icon_size_factor"), 0.0001f)
+        assertEquals(0.92f, floats.getValue("drawer_icon_label_size_factor"), 0.0001f)
+        assertEquals(1.0f, floats.getValue("home_icon_label_folder_size_factor"), 0.0001f)
+        assertEquals(1.5f, floats.getValue("workspace_padding_horizontal"), 0.0001f)
+        val dsBools = plan.dataStoreBools.toMap()
+        assertEquals(true, dsBools["show_icon_labels_on_home_screen"])
+        assertEquals(false, dsBools["show_icon_labels_in_drawer"])
+        assertEquals(true, dsBools["hide_app_drawer_search_bar"])
+        assertEquals(7, plan.dataStoreInts.toMap()["drawer_columns"])
+        assertEquals("custom|#ff112233", plan.dataStoreStrings.toMap()["app_drawer_bg_color"])
+
+        // Scroll effects.
+        assertEquals("cube", plan.homeEffect)
+        assertEquals("zoom", plan.drawerEffect)
+        assertTrue(plan.mapped.any { it.contains("Home page effect Cube") })
+        assertTrue(plan.mapped.any { it.contains("App drawer scroll effect Zoom") })
+
+        // Settings with no Slingshot match stay open and say why.
+        assertTrue(plan.notDecoded.any { it.contains("Dark theme mode") })
+        assertTrue(plan.notDecoded.any { it.contains("Screen orientation") })
+        assertTrue(plan.notDecoded.any { it.contains("Page indicator style") })
         assertTrue(plan.notDecoded.any { it.contains("Other Nova settings") })
         assertFalse(plan.notDecoded.any { it.contains("Home grid") })
     }
@@ -179,6 +206,9 @@ class NovaImportTest {
         assertEquals("\"openNotificationdata\"", NovaSettingsMapper.resolveNovaAction("EXPAND_STATUS_BAR"))
         assertEquals("\"openQuickSettings\"", NovaSettingsMapper.resolveNovaAction("QUICK_SETTINGS"))
         assertEquals("\"sleep\"", NovaSettingsMapper.resolveNovaAction("SCREEN_LOCK"))
+        assertEquals("\"sleep\"", NovaSettingsMapper.resolveNovaAction("SCREEN_OFF"))
+        assertEquals("\"openSearch\"", NovaSettingsMapper.resolveNovaAction("GLOBAL_SEARCH"))
+        assertEquals("\"openAssistant\"", NovaSettingsMapper.resolveNovaAction("ASSIST"))
         assertNull(NovaSettingsMapper.resolveNovaAction("SOMETHING_NEW"))
     }
 
@@ -195,11 +225,13 @@ class NovaImportTest {
                 NovaDrawerGroupRow(2, "Social", "FOLDER_APP_GROUP", false),
                 NovaDrawerGroupRow(3, "Empty", "TAB_APP_GROUP", false),
                 NovaDrawerGroupRow(4, "Category", "CATEGORY", false),
+                NovaDrawerGroupRow(5, "Smart", "TAB_APP_GROUP", false, flags = NOVA_AUTO_FOLDER_FLAG),
             ),
             mapOf(
                 1 to listOf("com.example.game/.Main#-1", "com.example.game/.Main#-1"),
                 2 to listOf("com.example.social/com.example.social.Home", "bad"),
                 4 to listOf("com.example.cat/.Main"),
+                5 to listOf("com.example.smart/.Main"),
             ),
         )
         assertEquals(2, tabs.size)

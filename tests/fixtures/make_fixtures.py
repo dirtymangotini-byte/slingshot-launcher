@@ -28,7 +28,8 @@ CREATE TABLE allapps (
 );
 CREATE TABLE drawer_groups (
   _id INTEGER PRIMARY KEY, title TEXT, groupType TEXT, tabOrder INTEGER DEFAULT -1,
-  hideApps BOOLEAN, icon BLOB, modified INTEGER NOT NULL DEFAULT 0
+  tabColor INTEGER DEFAULT -1, hideApps BOOLEAN, flags INTEGER NOT NULL DEFAULT 0,
+  icon BLOB, modified INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE appgroups (_id INTEGER PRIMARY KEY, groupId INTEGER, component TEXT, modified INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE workspaceScreens (_id INTEGER, screenRank INTEGER, modified INTEGER NOT NULL DEFAULT 0);
@@ -59,9 +60,18 @@ NOVA_XML = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
     <string name="gesture_two_finger_scroll_down">Search$#Intent;action=com.teslacoilsw.launcher.ACTION;component=com.teslacoilsw.launcher/.NovaShortcutHandler;S.LAUNCHER_ACTION=TEXT_SEARCH;end</string>
     <string name="folder_window_config">WINDOW:172:-1:24:true:true:3:4:VERTICAL</string>
     <string name="folder_icon_config">ROUNDED_SQUARE:GRID_9:true:#40302:0:false:false</string>
-    <string name="drawer_scroll_effect">SIMPLE</string>
-    <int name="drawer_app_grid_cols" value="4" />
-    <int name="drawer_app_grid_rows" value="5" />
+    <string name="drawer_scroll_effect">ZOOM</string>
+    <string name="scroll_effect">CUBE</string>
+    <string name="desktop_cellspecs">1.5:true:14.0:262914:true:sans-serif-condensed:true:false</string>
+    <string name="drawer_cellspecs">1.0:false:12.0:262914:false:sans-serif-condensed:true:true</string>
+    <string name="folder_cellspecs">1.25:true:13.0:262914:false:sans-serif-condensed:true:true</string>
+    <string name="desktop_width_margin">LARGE</string>
+    <string name="drawer_grid">5x7</string>
+    <string name="drawer_background_color">#ff112233</string>
+    <string name="drawer_searchbar_position">NONE</string>
+    <string name="night_mode">ALWAYS</string>
+    <string name="screen_orientation">PORTRAIT</string>
+    <string name="desktop_scroll_indicator">DOT</string>
     <string name="desktop_searchbar_style">{false:true:#ffffffff:1.0}:false:{{APP_SEARCH:{favicon://}}}:{DATE:ASSIST}</string>
     <boolean name="did_quickstart" value="true" />
     <string name="some_future_setting">value</string>
@@ -81,10 +91,15 @@ def build_fixture(path: Path, rows, xml: str) -> None:
         db.execute("INSERT INTO workspaceScreens (_id, screenRank, modified) VALUES (0, 0, 0)")
         db.execute("INSERT INTO allapps (componentName, title) VALUES ('com.android.chrome/com.google.android.apps.chrome.Main', 'Chrome')")
         db.execute("INSERT INTO allapps (componentName, title) VALUES ('com.example.hidden/com.example.hidden.Main', 'Hidden')")
-        db.execute("INSERT INTO drawer_groups (_id, title, groupType, tabOrder, hideApps) VALUES (1, 'Games', 'TAB_APP_GROUP', 1, 0)")
-        db.execute("INSERT INTO drawer_groups (_id, title, groupType, tabOrder, hideApps) VALUES (2, 'Social', 'FOLDER_APP_GROUP', 2, 0)")
+        db.execute("INSERT INTO drawer_groups (_id, title, groupType, tabOrder, hideApps, flags) VALUES (1, 'Games', 'TAB_APP_GROUP', 1, 0, 0)")
+        db.execute("INSERT INTO drawer_groups (_id, title, groupType, tabOrder, hideApps, flags) VALUES (2, 'Social', 'FOLDER_APP_GROUP', 2, 0, 0)")
+        # Smart folder that Nova made itself (flags bit 128): must not be imported.
+        db.execute("INSERT INTO drawer_groups (_id, title, groupType, tabOrder, hideApps, flags) VALUES (3, 'Auto Smart', 'TAB_APP_GROUP', 3, 0, 128)")
         db.execute("INSERT INTO appgroups (groupId, component) VALUES (1, 'com.example.game/.Main#-1')")
         db.execute("INSERT INTO appgroups (groupId, component) VALUES (2, 'com.android.chrome/com.google.android.apps.chrome.Main#-1')")
+        db.execute("INSERT INTO appgroups (groupId, component) VALUES (3, 'com.example.social/.Main#-1')")
+        # Nova hidden apps: appgroups rows with groupId = -1.
+        db.execute("INSERT INTO appgroups (groupId, component) VALUES (-1, 'com.example.hidden/.Main#-1')")
         db.commit()
         db.close()
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:

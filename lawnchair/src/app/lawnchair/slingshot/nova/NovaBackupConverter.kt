@@ -32,6 +32,8 @@ import app.lawnchair.gestures.type.GestureType
 import app.lawnchair.theme.color.ColorOption
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences2.firstCached
+import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import com.android.launcher3.GridType
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherSettings.Favorites
@@ -98,6 +100,8 @@ class NovaBackupConverter(
         val swipeActionCount: Int = 0,
         val drawerTabCount: Int = 0,
         val drawerTabAppCount: Int = 0,
+        /** Apps Nova hid from the app drawer. */
+        val hiddenAppCount: Int = 0,
         /** Human readable list of Nova settings that will be applied. */
         val mapped: List<String> = emptyList(),
         /** Human readable list of Nova settings that are not decoded yet. */
@@ -122,6 +126,7 @@ class NovaBackupConverter(
             val layout = NovaLayoutMapper.map(rows)
             val pages = readScreenCount(dbFile, layout)
             val tabs = readDrawerTabs(dbFile, rows)
+            val hiddenApps = readHiddenApps(dbFile)
             val mapped = plan.mapped + buildList {
                 if (layout.mappedNovaShortcuts > 0) {
                     add("Nova Settings and Nova Actions shortcuts: ${layout.mappedNovaShortcuts} mapped to Slingshot")
@@ -131,6 +136,15 @@ class NovaBackupConverter(
                 }
                 if (tabs.isNotEmpty()) {
                     add("Drawer tabs and drawer folders: ${tabs.size} folders, ${tabs.sumOf { it.components.size }} apps")
+                }
+                if (hiddenApps.isNotEmpty()) {
+                    add("Hidden apps: ${hiddenApps.size}")
+                }
+                if (plan.homeEffect != null) {
+                    add("Home page effect: ${app.lawnchair.slingshot.effects.SlingshotEffects.homeEffectName(plan.homeEffect)}")
+                }
+                if (plan.drawerEffect != null) {
+                    add("App drawer scroll effect: ${app.lawnchair.slingshot.effects.SlingshotEffects.drawerEffectName(plan.drawerEffect)}")
                 }
             }
             val notDecoded = plan.notDecoded
@@ -156,6 +170,7 @@ class NovaBackupConverter(
                 swipeActionCount = layout.swipeActions.size,
                 drawerTabCount = tabs.size,
                 drawerTabAppCount = tabs.sumOf { it.components.size },
+                hiddenAppCount = hiddenApps.size,
                 mapped = mapped,
                 notDecoded = notDecoded,
             )
@@ -183,6 +198,9 @@ class NovaBackupConverter(
             writeGridAndPrefs(info, plan)
             applySwipeActions(layout.swipeActions)
             importDrawerTabs(tabs)
+            applyHiddenApps(readHiddenApps(novaDbFile))
+            plan.homeEffect?.let { SlingshotEffectPrefs.setHomeEffect(context, it) }
+            plan.drawerEffect?.let { SlingshotEffectPrefs.setDrawerEffect(context, it) }
 
             val restoredDbFile = context.getDatabasePath(LawnchairBackupCompat.RESTORED_DB_FILE_NAME)
             restoredDbFile.parentFile?.mkdirs()
@@ -243,8 +261,35 @@ class NovaBackupConverter(
             }
         }
         plan.dataStoreBools.forEach { (key, value) ->
-            if (key == NovaSettingsMapper.KEY_SHOW_SCROLLBAR) prefs2.showScrollbar.setBlocking(value)
+            when (key) {
+                NovaSettingsMapper.KEY_SHOW_SCROLLBAR -> prefs2.showScrollbar.setBlocking(value)
+                "show_icon_labels_on_home_screen" -> prefs2.showIconLabelsOnHomeScreen.setBlocking(value)
+                "show_icon_labels_in_drawer" -> prefs2.showIconLabelsInDrawer.setBlocking(value)
+                "hide_app_drawer_search_bar" -> prefs2.hideAppDrawerSearchBar.setBlocking(value)
+            }
         }
+        plan.dataStoreFloats.forEach { (key, value) ->
+            when (key) {
+                "home_icon_size_factor" -> prefs2.homeIconSizeFactor.setBlocking(value)
+                "home_icon_label_size_factor" -> prefs2.homeIconLabelSizeFactor.setBlocking(value)
+                "drawer_icon_size_factor" -> prefs2.drawerIconSizeFactor.setBlocking(value)
+                "drawer_icon_label_size_factor" -> prefs2.drawerIconLabelSizeFactor.setBlocking(value)
+                "home_icon_label_folder_size_factor" -> prefs2.homeIconLabelFolderSizeFactor.setBlocking(value)
+                "workspace_padding_horizontal" -> prefs2.workspacePaddingHorizontalFactor.setBlocking(value)
+            }
+        }
+        plan.dataStoreStrings.forEach { (key, value) ->
+            if (key == "app_drawer_bg_color") {
+                runCatching { prefs2.appDrawerBackgroundColor.setBlocking(ColorOption.fromString(value)) }
+                    .onFailure { Log.w(TAG, "Failed to apply Nova drawer background", it) }
+            }
+        }
+        runCatching {
+            plan.dataStoreInts.firstOrNull { it.first == "drawer_columns" }?.let { (_, cols) ->
+                val gridOption = InvariantDeviceProfile.INSTANCE.get(context).closestProfile
+                if (gridOption != null) prefs2.drawerColumns.set(cols, gridOption)
+            }
+        }.onFailure { Log.w(TAG, "Failed to apply Nova drawer grid", it) }
 
         // Nova folder style: grid, background colour and opacity.
         plan.folderRows?.let { rows -> legacy.sp.edit().putInt(KEY_FOLDER_ROWS, rows).commit() }
@@ -280,6 +325,42 @@ class NovaBackupConverter(
                         .onFailure { Log.w(TAG, "Failed to set swipe down action for ${action.component}", it) }
                 }
             }
+        }
+    }
+
+    /** Applies Nova hidden apps (appgroups rows with groupId -1) to Slingshot's hidden apps. */
+    private suspend fun applyHiddenApps(hiddenComponents: List<String>) {
+        if (hiddenComponents.isEmpty()) return
+        val prefs2 = PreferenceManager2.getInstance(context)
+        val user = Process.myUserHandle()
+        val keys = hiddenComponents.mapNotNull { flattened ->
+            val cn = ComponentName.unflattenFromString(flattened) ?: return@mapNotNull null
+            ComponentKey(cn, user).toString()
+        }.toSet()
+        if (keys.isEmpty()) return
+        runCatching {
+            val current = prefs2.hiddenApps.firstCached()
+            prefs2.hiddenApps.setBlocking(current + keys)
+        }.onFailure { Log.w(TAG, "Failed to apply Nova hidden apps", it) }
+    }
+
+    /** Reads Nova hidden apps: `appgroups` rows with `groupId = -1`. */
+    private fun readHiddenApps(dbFile: File): List<String> {
+        val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        return db.use { src ->
+            val tables = HashSet<String>()
+            src.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null).use { c ->
+                while (c.moveToNext()) tables += c.getString(0)
+            }
+            if ("appgroups" !in tables) return@use emptyList()
+            val out = ArrayList<String>()
+            src.rawQuery("SELECT component FROM appgroups WHERE groupId = -1", null).use { c ->
+                while (c.moveToNext()) {
+                    if (c.isNull(0)) continue
+                    NovaLayoutMapper.normalizeComponent(c.getString(0))?.let { out += it }
+                }
+            }
+            out.distinct()
         }
     }
 
@@ -319,6 +400,7 @@ class NovaBackupConverter(
                 val titleIdx = c.getColumnIndex("title")
                 val typeIdx = c.getColumnIndex("groupType")
                 val hideIdx = c.getColumnIndex("hideApps")
+                val flagsIdx = c.getColumnIndex("flags")
                 if (idIdx < 0) return@dbUse emptyList()
                 while (c.moveToNext()) {
                     groups += NovaDrawerGroupRow(
@@ -326,6 +408,7 @@ class NovaBackupConverter(
                         title = if (titleIdx >= 0 && !c.isNull(titleIdx)) c.getString(titleIdx) else "",
                         groupType = if (typeIdx >= 0 && !c.isNull(typeIdx)) c.getString(typeIdx) else "",
                         hideApps = hideIdx >= 0 && !c.isNull(hideIdx) && c.getInt(hideIdx) != 0,
+                        flags = if (flagsIdx >= 0 && !c.isNull(flagsIdx)) c.getInt(flagsIdx) else 0,
                     )
                 }
             }

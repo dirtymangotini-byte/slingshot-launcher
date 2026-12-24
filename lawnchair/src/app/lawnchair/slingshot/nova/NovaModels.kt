@@ -77,7 +77,12 @@ data class NovaDrawerGroupRow(
     val title: String,
     val groupType: String,
     val hideApps: Boolean,
+    /** Nova `drawer_groups.flags`; bit 128 marks a smart folder Nova made itself. */
+    val flags: Int = 0,
 )
+
+/** Nova `drawer_groups.flags` bit for a smart folder that Nova generated itself. */
+const val NOVA_AUTO_FOLDER_FLAG = 128
 
 /** One Nova drawer tab or drawer folder, ready to import as an Slingshot drawer folder. */
 data class NovaDrawerTab(

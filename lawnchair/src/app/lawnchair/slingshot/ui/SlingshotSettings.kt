@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.slingshot.backup.SlingshotBackup
+import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
+import app.lawnchair.slingshot.effects.SlingshotEffects
 import app.lawnchair.slingshot.update.SlingshotUpdater
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
@@ -190,6 +192,26 @@ fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
                 label = stringResource(R.string.slingshot_backup_import),
                 subtitle = stringResource(R.string.slingshot_backup_import_desc),
                 destination = BackupAndRestore,
+            )
+        }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_effects_heading)) {
+            var homeEffect by remember { mutableStateOf(SlingshotEffectPrefs.homeEffect(context)) }
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_home_effect),
+                subtitle = stringResource(
+                    R.string.slingshot_effect_current,
+                    SlingshotEffects.homeEffectName(homeEffect),
+                ),
+                onClick = { homeEffect = SlingshotEffectPrefs.nextHomeEffect(context) },
+            )
+            var drawerEffect by remember { mutableStateOf(SlingshotEffectPrefs.drawerEffect(context)) }
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_drawer_effect),
+                subtitle = stringResource(
+                    R.string.slingshot_effect_current,
+                    SlingshotEffects.drawerEffectName(drawerEffect),
+                ),
+                onClick = { drawerEffect = SlingshotEffectPrefs.nextDrawerEffect(context) },
             )
         }
         PreferenceGroup {

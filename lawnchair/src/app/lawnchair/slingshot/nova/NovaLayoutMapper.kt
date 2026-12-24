@@ -321,6 +321,8 @@ object NovaLayoutMapper {
     ): List<NovaDrawerTab> {
         return groups.mapNotNull { group ->
             if (group.groupType.uppercase() !in setOf("TAB_APP_GROUP", "FOLDER_APP_GROUP", "")) return@mapNotNull null
+            // Smart folders that Nova generated itself (flags bit 128) are not imported.
+            if (group.flags and NOVA_AUTO_FOLDER_FLAG != 0) return@mapNotNull null
             val components = (members[group.id] ?: emptyList())
                 .mapNotNull { normalizeComponent(it) }
                 .distinct()

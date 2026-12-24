@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 1.0.0, versionCode 3, Android 17 (SDK 37).
+Version 1.1.0, versionCode 4, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v1.0.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.0.0),
-  file `slingshot-1.0.0-debug.apk`
+- **This version:** [v1.1.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.1.0),
+  file `slingshot-1.1.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -23,6 +23,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Home screen and app drawer** with grids, dock pages, icon packs, icon shapes, themed icons,
   widget overlap and resize, hidden apps, drawer folders, search bar providers, gestures and
   notification dots. Most of this comes from Lawnchair.
+- **Page effects** (Slingshot settings → Page effects): home screen transition effect (Simple,
+  Zoom, Stack, Cube, Card stack) and vertical app drawer scroll effect (Simple, Zoom, Cube,
+  Card stack, Stack).
 - **Slingshot settings menu** with Nova's sub-menu layout: Home screen, App drawer, Folders,
   Icon layout, Gestures and inputs, Dock, Search, General, Backup and import, What's new,
   Check for updates, About.
@@ -37,13 +40,19 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
     preview layout token.
   - Per-icon swipe actions (swipe up / swipe down) from Nova `flingUpIntent` / `flingDownIntent`.
   - Gestures: swipe up/down, two finger swipe up/down, double tap, home and back button.
+  - Nova hidden apps (`appgroups` with `groupId = -1`) added to Slingshot hidden apps.
+  - Icon and label sizes (`desktop_cellspecs`, `drawer_cellspecs`, `folder_cellspecs`), home screen
+    side margins (`desktop_width_margin`), app drawer columns (`drawer_grid`), app drawer background
+    colour (`drawer_background_color`) and app drawer search bar on/off (`drawer_searchbar_position`).
+  - Home screen transition (`scroll_effect`) and app drawer scroll effect (`drawer_scroll_effect`)
+    for SIMPLE, ZOOM, STACK, CUBE and CARDSTACK.
   - Nova Settings and Nova Actions shortcuts and gestures, remapped to Slingshot: Nova Settings
     opens Slingshot settings; App drawer, App search, Search, Recent apps, Notifications, Quick
-    settings, Sleep and Assistant actions run in Slingshot.
-  - Not decoded yet (the app lists these before restore): widget bound state, hidden apps,
-    icon and label sizes, margins, search bar style, page indicator, home page transitions,
-    drawer scroll effects, drawer grid size and background, pinch gestures, screen orientation,
-    night mode and other Nova-only keys. See the gap list below.
+    settings, Sleep, Assistant and screen off actions run in Slingshot.
+  - Not decoded yet (the app lists these before restore, with the reason): widget bound state,
+    Nova's Immersive folder skin, pinch gestures, screen orientation, night mode, page indicator
+    style, home search bar style and position, dock side margins, drawer transparency and drawer
+    folder order. See the gap list below.
 - **Own backup format (`.slingshotbackup`)**: a ZIP with `manifest.json` plus layout, settings and
   optional wallpaper. Create and restore from Slingshot settings → Backup and import. Restore is
   staged and all or nothing.
@@ -88,8 +97,10 @@ You can also long-press an empty part of the home screen → **Settings** → **
 
 ## Gap list, changelog and licence
 
-- Feature gap list (what is done, what is already in Lawnchair, what Android does not allow):
+- Feature gap list (what is done, what is already in Lawnchair, what is still open and why):
   [docs/NOVA_GAP_LIST.md](docs/NOVA_GAP_LIST.md)
+- Rival feature review (Lawnchair 16, Smart Launcher 6, Nova Launcher 8.1): what Slingshot has,
+  should have or skips, and why: [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md)
 - Changelog and what the Nova import maps: [CHANGELOG.md](CHANGELOG.md)
 - Licence: Apache License 2.0 ([LICENSE.txt](LICENSE.txt)). Slingshot is based on Lawnchair
   (Copyright Lawnchair contributors) and AOSP Launcher3 (Copyright The Android Open Source

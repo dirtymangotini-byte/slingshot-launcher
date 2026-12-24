@@ -173,6 +173,8 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
                 mgr.logger().sendToInteractionJankMonitor(
                         LAUNCHER_ALLAPPS_VERTICAL_SWIPE_END, this);
                 logCumulativeVerticalScroll();
+                // Slingshot: settle the app drawer scroll effect rows.
+                app.lawnchair.slingshot.effects.SlingshotEffectHooks.applyDrawerEffect(this);
                 break;
         }
     }
@@ -181,6 +183,8 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
     public void onScrolled(int dx, int dy) {
         super.onScrolled(dx, dy);
         mCumulativeVerticalScroll += dy;
+        // Slingshot: vertical app drawer scroll effect (simple, zoom, cube, card stack, stack).
+        app.lawnchair.slingshot.effects.SlingshotEffectHooks.applyDrawerEffect(this);
     }
 
     /**

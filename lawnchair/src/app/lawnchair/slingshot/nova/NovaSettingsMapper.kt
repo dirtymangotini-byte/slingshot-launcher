@@ -15,6 +15,8 @@
  */
 package app.lawnchair.slingshot.nova
 
+import app.lawnchair.slingshot.effects.SlingshotEffects
+
 /**
  * Pure mapping from `nova.xml` values to Lawnchair settings.
  *
@@ -40,6 +42,16 @@ data class NovaSettingsPlan(
     val folderCols: Int? = null,
     val folderBackgroundColor: Int? = null,
     val folderBackgroundOpacity: Float? = null,
+    /** Lawnchair DataStore float key name to value (icon and label size factors, margins). */
+    val dataStoreFloats: List<Pair<String, Float>> = emptyList(),
+    /** Lawnchair DataStore int key name to value (`drawer_columns`). */
+    val dataStoreInts: List<Pair<String, Int>> = emptyList(),
+    /** Lawnchair DataStore string key name to value (`app_drawer_bg_color`). */
+    val dataStoreStrings: List<Pair<String, String>> = emptyList(),
+    /** Home page effect decoded from Nova `scroll_effect`, or null. */
+    val homeEffect: String? = null,
+    /** App drawer scroll effect decoded from Nova `drawer_scroll_effect`, or null. */
+    val drawerEffect: String? = null,
     /** Human-readable list of what will be applied. */
     val mapped: List<String>,
     /** Human-readable list of Nova settings that are not decoded yet. */
@@ -47,7 +59,9 @@ data class NovaSettingsPlan(
 ) {
     val hasAnythingToApply: Boolean
         get() = intPrefs.isNotEmpty() || stringPrefs.isNotEmpty() || boolPrefs.isNotEmpty() ||
-            gesturePrefs.isNotEmpty() || dataStoreBools.isNotEmpty()
+            gesturePrefs.isNotEmpty() || dataStoreBools.isNotEmpty() || dataStoreFloats.isNotEmpty() ||
+            dataStoreInts.isNotEmpty() || dataStoreStrings.isNotEmpty() ||
+            homeEffect != null || drawerEffect != null
 }
 
 object NovaSettingsMapper {
@@ -70,28 +84,23 @@ object NovaSettingsMapper {
     const val GESTURE_HOME_PRESS = "home_press_gesture_handler"
     const val GESTURE_BACK_PRESS = "back_press_gesture_handler"
 
-    /** Keys this mapper knows about and deliberately leaves alone. */
+    /**
+     * Keys this mapper knows about and deliberately leaves alone, each with the reason.
+     * These are Nova settings that Slingshot has no matching setting for.
+     */
     private val KNOWN_NOT_DECODED: List<Pair<String, String>> = listOf(
-        "folder_cellspecs" to "Folder icon and label size",
-        "desktop_cellspecs" to "Home screen icon and label size",
-        "drawer_cellspecs" to "App drawer icon and label size",
-        "desktop_searchbar_style" to "Home search bar style",
-        "qsb_style" to "Search bar look",
-        "searchbar_placement" to "Search bar position",
-        "desktop_width_margin" to "Home screen side margins",
-        "dock_width_margin" to "Dock side margins",
-        "desktop_scroll_indicator" to "Page indicator style",
-        "scroll_effect" to "Home page transition",
-        "drawer_scroll_effect" to "App drawer scroll effect",
-        "drawer_app_grid_cols" to "App drawer grid columns",
-        "drawer_app_grid_rows" to "App drawer grid rows",
-        "drawer_background_color" to "App drawer background color",
-        "drawer_transparency" to "App drawer transparency",
-        "drawer_folders_before_apps" to "Drawer folder order",
-        "gesture_pinch" to "Pinch gesture",
-        "gesture_pinch_out" to "Pinch out gesture",
-        "screen_orientation" to "Screen orientation",
-        "night_mode" to "Dark theme mode",
+        "desktop_searchbar_style" to "Home search bar style (Slingshot has one search bar look)",
+        "qsb_style" to "Search bar look (Slingshot has one search bar look)",
+        "searchbar_placement" to "Home search bar position (Slingshot has one search bar position)",
+        "dock_width_margin" to "Dock side margins (Slingshot has no separate dock margin setting)",
+        "desktop_scroll_indicator" to "Page indicator style (Slingshot has one page indicator style)",
+        "drawer_app_grid_rows" to "App drawer grid rows (Slingshot sets row height instead)",
+        "drawer_transparency" to "App drawer transparency (hidden by Slingshot theme colors)",
+        "drawer_folders_before_apps" to "Drawer folder order (Slingshot keeps folders in its own order)",
+        "gesture_pinch" to "Pinch gesture (Slingshot has no pinch gesture slot)",
+        "gesture_pinch_out" to "Pinch out gesture (Slingshot has no pinch gesture slot)",
+        "screen_orientation" to "Screen orientation (Slingshot keeps the system rotation setting)",
+        "night_mode" to "Dark theme mode (Slingshot follows the system theme)",
     )
 
     fun build(prefs: NovaPrefs): NovaSettingsPlan {
@@ -100,6 +109,9 @@ object NovaSettingsMapper {
         val bools = ArrayList<Pair<String, Boolean>>()
         val gestures = ArrayList<Pair<String, String>>()
         val dataStoreBools = ArrayList<Pair<String, Boolean>>()
+        val dataStoreFloats = ArrayList<Pair<String, Float>>()
+        val dataStoreInts = ArrayList<Pair<String, Int>>()
+        val dataStoreStrings = ArrayList<Pair<String, String>>()
         val mapped = ArrayList<String>()
         val notDecoded = ArrayList<String>()
 
@@ -165,6 +177,97 @@ object NovaSettingsMapper {
         prefs.boolean("drawer_fastscroll")?.let { fastScroll ->
             dataStoreBools += KEY_SHOW_SCROLLBAR to fastScroll
             mapped += if (fastScroll) "App drawer alphabet fast scroll" else "App drawer fast scroll off"
+        }
+
+        // Icon and label sizes (Nova cellspecs). Nova defaults: scale 1.25 = 100 %, label 13 sp.
+        val deskCells = parseCells(prefs.string("desktop_cellspecs"))
+        if (deskCells != null) {
+            val iconFactor = ratio(deskCells.scale, 1.25, 0.5f, 1.5f)
+            dataStoreFloats += "home_icon_size_factor" to iconFactor
+            val parts = ArrayList<String>()
+            parts += "icons ${percent(iconFactor)}%"
+            deskCells.labelSp?.let { sp ->
+                val labelFactor = ratio(sp, 13.0, 0.5f, 1.5f)
+                dataStoreFloats += "home_icon_label_size_factor" to labelFactor
+                parts += "labels ${percent(labelFactor)}%"
+            }
+            deskCells.labels?.let { labels ->
+                dataStoreBools += "show_icon_labels_on_home_screen" to labels
+                parts += if (labels) "labels on" else "labels off"
+            }
+            mapped += "Home screen icon and label size (${parts.joinToString(", ")})"
+        }
+        val drawerCells = parseCells(prefs.string("drawer_cellspecs"))
+        if (drawerCells != null) {
+            val iconFactor = ratio(drawerCells.scale, 1.25, 0.5f, 1.5f)
+            dataStoreFloats += "drawer_icon_size_factor" to iconFactor
+            val parts = ArrayList<String>()
+            parts += "icons ${percent(iconFactor)}%"
+            drawerCells.labelSp?.let { sp ->
+                val labelFactor = ratio(sp, 13.0, 0.5f, 1.5f)
+                dataStoreFloats += "drawer_icon_label_size_factor" to labelFactor
+                parts += "labels ${percent(labelFactor)}%"
+            }
+            drawerCells.labels?.let { labels ->
+                dataStoreBools += "show_icon_labels_in_drawer" to labels
+                parts += if (labels) "labels on" else "labels off"
+            }
+            mapped += "App drawer icon and label size (${parts.joinToString(", ")})"
+        }
+        val folderCells = parseCells(prefs.string("folder_cellspecs"))
+        if (folderCells != null) {
+            folderCells.labelSp?.let { sp ->
+                val labelFactor = ratio(sp, 13.0, 0.5f, 1.5f)
+                dataStoreFloats += "home_icon_label_folder_size_factor" to labelFactor
+                mapped += "Folder label size (${percent(labelFactor)}%)"
+            }
+        }
+
+        // Home screen side margins -----------------------------------------
+        prefs.string("desktop_width_margin")?.let { raw ->
+            val factor = resolveMarginFactor(raw)
+            if (factor != null) {
+                dataStoreFloats += "workspace_padding_horizontal" to factor
+                mapped += "Home screen side margins (${raw.trim().uppercase()})"
+            } else {
+                notDecoded += "Home screen side margins (unknown value)"
+            }
+        }
+
+        // App drawer grid, background and search bar -----------------------
+        val drawerCols = prefs.int("drawer_app_grid_cols")?.takeIf { it in 3..10 }
+            ?: parseGrid(prefs.string("drawer_grid"))?.second?.takeIf { it in 3..10 }
+        if (drawerCols != null) {
+            dataStoreInts += "drawer_columns" to drawerCols
+            mapped += "App drawer grid $drawerCols columns"
+        }
+        parseNovaColor(prefs.string("drawer_background_color"))?.let { color ->
+            dataStoreStrings += "app_drawer_bg_color" to "custom|#${String.format("%08x", color)}"
+            mapped += "App drawer background colour"
+        }
+        when (prefs.string("drawer_searchbar_position")?.trim()?.uppercase()) {
+            "NONE" -> {
+                dataStoreBools += "hide_app_drawer_search_bar" to true
+                mapped += "App drawer search bar off"
+            }
+            "TOP", "BOTTOM" -> {
+                dataStoreBools += "hide_app_drawer_search_bar" to false
+                mapped += "App drawer search bar on"
+            }
+        }
+
+        // Home page and app drawer scroll effects --------------------------
+        val homeEffect = SlingshotEffects.resolveNovaHomeEffect(prefs.string("scroll_effect"))
+        if (homeEffect != null) {
+            mapped += "Home page effect ${SlingshotEffects.homeEffectName(homeEffect)}"
+        } else if (prefs.values.containsKey("scroll_effect")) {
+            notDecoded += "Home page transition (Nova effect not supported)"
+        }
+        val drawerEffect = SlingshotEffects.resolveNovaDrawerEffect(prefs.string("drawer_scroll_effect"))
+        if (drawerEffect != null) {
+            mapped += "App drawer scroll effect ${SlingshotEffects.drawerEffectName(drawerEffect)}"
+        } else if (prefs.values.containsKey("drawer_scroll_effect")) {
+            notDecoded += "App drawer scroll effect (Nova effect not supported)"
         }
 
         // Gestures ---------------------------------------------------------
@@ -279,6 +382,15 @@ object NovaSettingsMapper {
             "wallpaper_scrolling",
             "drawer_style",
             "drawer_fastscroll",
+            "desktop_cellspecs",
+            "drawer_cellspecs",
+            "folder_cellspecs",
+            "desktop_width_margin",
+            "drawer_app_grid_cols",
+            "drawer_background_color",
+            "drawer_searchbar_position",
+            "scroll_effect",
+            "drawer_scroll_effect",
             "gesture_double_tap",
             "gesture_swipe_up",
             "gesture_swipe_up_action",
@@ -299,6 +411,11 @@ object NovaSettingsMapper {
             boolPrefs = bools,
             gesturePrefs = gestures,
             dataStoreBools = dataStoreBools,
+            dataStoreFloats = dataStoreFloats.distinctBy { it.first },
+            dataStoreInts = dataStoreInts.distinctBy { it.first },
+            dataStoreStrings = dataStoreStrings.distinctBy { it.first },
+            homeEffect = homeEffect,
+            drawerEffect = drawerEffect,
             folderStyle = folder?.style,
             folderPreviewStyle = folderIcon?.previewStyle,
             folderRows = folder?.rows,
@@ -309,6 +426,45 @@ object NovaSettingsMapper {
             notDecoded = notDecoded.distinct(),
         )
     }
+
+    /** Decoded Nova cellspecs: icon scale, label visibility and label size in sp. */
+    data class NovaCells(val scale: Double, val labels: Boolean?, val labelSp: Double?)
+
+    /**
+     * Nova stores a cell spec as `scale:labels:labelSp:color:int:font:oneLine:matchDesktop`.
+     * A scale of 1.25 is Nova's default 100 %, and 13 sp is the default label size.
+     */
+    fun parseCells(value: String?): NovaCells? {
+        if (value.isNullOrBlank()) return null
+        val f = value.split(":")
+        if (f.size < 3) return null
+        val scale = f[0].trim().toDoubleOrNull() ?: return null
+        if (scale !in 0.25..5.0) return null
+        val labels = when (f[1].trim().lowercase()) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
+        val labelSp = f[2].trim().toDoubleOrNull()?.takeIf { it in 4.0..48.0 }
+        return NovaCells(scale = scale, labels = labels, labelSp = labelSp)
+    }
+
+    /** Maps Nova `desktop_width_margin` tokens to Lawnchair's horizontal padding factor. */
+    fun resolveMarginFactor(raw: String): Float? = when (raw.trim().uppercase()) {
+        "NONE" -> 0f
+        "SMALL" -> 0.5f
+        "MEDIUM" -> 1f
+        "LARGE" -> 1.5f
+        "XLARGE" -> 2f
+        else -> null
+    }
+
+    private fun ratio(value: Double, base: Double, min: Float, max: Float): Float =
+        round2((value / base).toFloat().coerceIn(min, max))
+
+    private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
+
+    private fun percent(factor: Float): Int = Math.round(factor * 100f)
 
     /** Nova stores the grid as "ROWSxCOLS", optionally followed by " subgrid". */
     fun parseGrid(value: String?): Pair<Int, Int>? {
@@ -393,14 +549,15 @@ object NovaSettingsMapper {
             action == "APP_DRAWER" || lowerLabel == "app drawer" -> "\"openAppDrawer\""
             action == "APP_SEARCH" || lowerLabel in setOf("app search", "nova search") -> "\"openAppSearch\""
             action == "TEXT_SEARCH" || action == "SEARCH" || lowerLabel == "search" -> "\"openSearch\""
+            action in setOf("GLOBAL_SEARCH", "GOOGLE_SEARCH") || lowerLabel == "google search" -> "\"openSearch\""
             action in setOf("RECENTS", "SHOW_PREVIEWS", "SHOW_RECENT_APPS") ||
                 lowerLabel in setOf("recent apps", "show previews", "recents", "desktop previews") -> "\"recents\""
             action in setOf("NOTIFICATIONS", "EXPAND_STATUS_BAR") || lowerLabel == "expand notifications" ->
                 "\"openNotificationdata\""
             action in setOf("QUICK_SETTINGS", "EXPAND_QUICK_SETTINGS") || lowerLabel == "expand quick settings" ->
                 "\"openQuickSettings\""
-            action in setOf("SCREEN_LOCK", "SLEEP") || lowerLabel == "sleep" -> "\"sleep\""
-            action in setOf("ASSISTANT", "GOOGLE_ASSISTANT", "VOICE_SEARCH") ||
+            action in setOf("SCREEN_LOCK", "SCREEN_OFF", "SLEEP") || lowerLabel == "sleep" -> "\"sleep\""
+            action in setOf("ASSISTANT", "GOOGLE_ASSISTANT", "VOICE_SEARCH", "ASSIST") ||
                 lowerLabel in setOf("google", "google assistant", "assistant") -> "\"openAssistant\""
             rawValue.contains("NovaShortcutHandler") && action.isNotEmpty() -> null
             else -> null
