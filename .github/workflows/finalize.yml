@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   apply-patch:
-    if: github.event.head_commit.message == 'Slingshot 1.2.0: add finalize helper'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
