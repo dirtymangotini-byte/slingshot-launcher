@@ -25,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 
@@ -200,7 +201,7 @@ object IconGroupEditor {
         }
         content.addView(delete)
 
-        dialog = AlertDialog.Builder(launcher)
+        dialog = SlingshotDialogs.builder(launcher)
             .setTitle(R.string.slingshot_icon_group_title)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)

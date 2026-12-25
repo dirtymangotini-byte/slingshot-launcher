@@ -101,6 +101,61 @@ The normal grid still uses `AllAppsGridAdapter.setAppsPerRow` unchanged.
 - Checked the rest of the 1.9.0 to 2.0.2 diff for constructor-time view or field use in
 `init` blocks or overridden methods called from constructors. No other case was found.
 
+## Icon group picker crash fixed in 2.0.9
+
+Mango's log from 2.0.9 testing on the Galaxy S23 Ultra (Android 17) shows:
+
+```
+android.content.res.Resources$NotFoundException: Resource ID #0x0
+  at android.content.res.ResourcesImpl.getValue(ResourcesImpl.java)
+  at android.content.res.Resources.getLayout(Resources.java)
+  at android.view.LayoutInflater.inflate(LayoutInflater.java)
+  at android.app.AlertController$AlertParams.createListView(AlertController.java)
+  at android.app.AlertController.installContent(AlertController.java)
+  at android.app.AlertDialog.onCreate(AlertDialog.java)
+  at android.app.Dialog.show(Dialog.java)
+  at androidx.appcompat.app.AlertDialog$Builder.show(AlertDialog.java)
+  at app.lawnchair.slingshot.home.IconGroupPicker.pickApps(IconGroupPicker.kt:83)
+  at app.lawnchair.slingshot.home.IconGroupActions.pickAndCreate(IconGroupActions.kt:88)
+  at app.lawnchair.ui.popup.LauncherOptionsPopup.startIconGroupPicker(LauncherOptionsPopup.kt:191)
+```
+
+Cause: `IconGroupPicker.kt` built `androidx.appcompat.app.AlertDialog.Builder(launcher)`.
+The launcher activity theme is `LauncherTheme` (root `res/values/styles.xml`), which descends from
+the platform Material theme, not from an AppCompat theme. On that theme the AppCompat attributes
+`alertDialogTheme` and `alertDialogStyle` resolve to `0`. `AlertController` uses the alert dialog
+style to find the list layout, so `getLayout(0)` threw `Resources$NotFoundException` before the
+picker could show. The sibling view-based dialogs had the same pattern.
+
+Fix in 2.0.9:
+- `app.lawnchair.slingshot.SlingshotDialogs` wraps the context in `ContextThemeWrapper(context,
+  R.style.SlingshotDialogTheme)` before calling `AlertDialog.Builder`. `SlingshotDialogTheme` is a
+  `Theme.AppCompat.Dialog.Alert` theme that sets `alertDialogTheme`, `alertDialogStyle` and
+  `android:alertDialogTheme`.
+- Before returning a builder, `SlingshotDialogs` reads `alertDialogTheme` and `alertDialogStyle`
+  from the wrapped theme and calls `requireDialogAttributes`. If either is `0` it throws
+  `IllegalStateException("Dialog context has no alertDialogTheme/alertDialogStyle...")` instead of
+  letting the phone crash inside `AlertController`.
+- Every view-based Slingshot dialog now uses `SlingshotDialogs.builder`: the icon group picker,
+  `IconGroupActions.chooseGroupForApp` (Add to group), `IconGroupView.showMoreList`,
+  `IconGroupEditor`, `WidgetStackActions.chooseStackForWidget`, `WidgetStackEditor` and the app
+  Pause dialog in `LawnchairShortcut`. `SlingshotNewsSettings`, `SlingshotSettings`,
+  `SlingshotCategoriesSettings` and `SlingshotDockSearchSettings` use Compose `AlertDialog`, which
+  does not go through `AlertDialog.Builder`.
+- Folder edit opens `AppDrawerAppListToFolder` (Compose preferences) and folder rename is the
+  inline `FolderNameEditText` in `Folder.java`; neither builds an `AlertDialog.Builder`. Both were
+  checked for theme resource `0x0` use and need no change.
+
+Tests in 2.0.9 (`SlingshotDialogsTest`):
+- A zero `alertDialogTheme` fails the guard; a zero `alertDialogStyle` fails the guard.
+- A complete pair of ids passes.
+- `lawnchair/res/values/styles.xml` defines `SlingshotDialogTheme` with the AppCompat parent and
+  both dialog attributes.
+- A source scan finds no direct `AlertDialog.Builder(...)` call in `lawnchair/src/app/lawnchair/
+  slingshot` or `LawnchairShortcut.kt`, and the icon group picker uses `SlingshotDialogs.builder`.
+- These are plain JVM unit tests. They did not inflate the dialog on the phone or an emulator;
+  Mango's phone check is the real-device confirmation.
+
 ## Steps for Mango to send the crash text
 
 1. Install `slingshot-2.0.3-debug.apk` from the v2.0.3 release.

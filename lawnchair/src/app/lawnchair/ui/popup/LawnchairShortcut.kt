@@ -1,7 +1,6 @@
 package app.lawnchair.ui.popup
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.app.AppGlobals
 import android.content.ComponentName
 import android.content.Context
@@ -270,7 +269,7 @@ class LawnchairShortcut {
             val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return
             val appInfo = launcherApps.getApplicationInfo(packageName, 0, mItemInfo.user)
             val appLabel = context.packageManager.getApplicationLabel(appInfo)
-            AlertDialog.Builder(context)
+            app.lawnchair.slingshot.SlingshotDialogs.builder(context)
                 .setIcon(R.drawable.ic_hourglass_top)
                 .setTitle(context.getString(R.string.pause_apps_dialog_title, appLabel))
                 .setMessage(context.getString(R.string.pause_apps_dialog_message, appLabel))

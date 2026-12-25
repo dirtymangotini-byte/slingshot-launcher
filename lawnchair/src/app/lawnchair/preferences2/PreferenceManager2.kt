@@ -1010,6 +1010,17 @@ class PreferenceManager2 @Inject constructor(
             .launchIn(scope)
     }
 
+    /** Removes the named layout keys so the owning preferences return to their defaults. */
+    suspend fun clearLayoutPreferences(keys: Set<String>) {
+        preferencesDataStore.edit { prefs ->
+            val existing = prefs.asMap().keys.filter { it.name in keys }
+            for (key in existing) {
+                @Suppress("UNCHECKED_CAST")
+                prefs.remove(key as Preferences.Key<Any>)
+            }
+        }
+    }
+
     suspend fun setGestureForApp(
         key: ComponentKey,
         gestureType: GestureType,

@@ -19,7 +19,7 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.Process
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 
@@ -58,7 +58,7 @@ object IconGroupPicker {
 
         val checked = BooleanArray(pickable.size)
         val labels = pickable.map { it.label.ifBlank { it.component } }.toTypedArray()
-        val builder = AlertDialog.Builder(launcher)
+        val builder = SlingshotDialogs.builder(launcher)
             .setTitle(R.string.slingshot_icon_group_pick_title)
             .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
                 checked[which] = isChecked

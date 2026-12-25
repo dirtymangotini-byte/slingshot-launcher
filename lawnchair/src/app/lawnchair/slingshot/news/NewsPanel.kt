@@ -91,6 +91,7 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
     var error by remember { mutableStateOf<FeedError?>(null) }
+    var errorDetail by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var reloadToken by remember { mutableIntStateOf(0) }
     var forceNext by remember { mutableStateOf(false) }
@@ -110,11 +111,13 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             if (first) {
                 feed = NewsStore.cached(context, source.id)
                 error = null
+                errorDetail = null
                 loading = feed == null
             }
             val result = NewsStore.fetch(context, source, force = force && first)
             feed = result.feed
             error = result.error
+            errorDetail = result.errorDetail
             loading = false
             first = false
             delay(interval * 60_000L)
@@ -236,7 +239,7 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 reloadToken++
             }
             if (currentError != null && !savedMode && items.isNotEmpty()) {
-                ErrorBanner(error = currentError, feed = feed, onRetry = retry)
+                ErrorBanner(error = currentError, errorDetail = errorDetail, feed = feed, onRetry = retry)
             }
 
             when {
@@ -270,7 +273,7 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                             savedMode -> Text(stringResource(R.string.slingshot_news_saved_empty))
                             currentError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = feedErrorMessage(currentError),
+                                    text = feedErrorText(currentError, errorDetail),
                                     color = MaterialTheme.colorScheme.error,
                                 )
                                 Spacer(Modifier.height(8.dp))
@@ -337,9 +340,21 @@ private fun feedErrorMessage(error: FeedError): String = when (error) {
 }
 
 @Composable
-private fun ErrorBanner(error: FeedError, feed: CachedFeed?, onRetry: () -> Unit) {
+private fun feedErrorText(error: FeedError, detail: String?): String {
+    val base = feedErrorMessage(error)
+    if (detail.isNullOrBlank()) return base
+    return stringResource(R.string.slingshot_news_err_detail, base, detail)
+}
+
+@Composable
+private fun ErrorBanner(
+    error: FeedError,
+    errorDetail: String?,
+    feed: CachedFeed?,
+    onRetry: () -> Unit,
+) {
     val hasSaved = feed != null && feed.items.isNotEmpty()
-    val reason = feedErrorMessage(error)
+    val reason = feedErrorText(error, errorDetail)
     Column(
         modifier = Modifier
             .fillMaxWidth()
