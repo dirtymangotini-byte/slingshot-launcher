@@ -10,8 +10,8 @@ permissions:
   issues: write
 
 env:
-  PATCH_URLS: "https://pomf2.lain.la/f/wr9v5hsl.patch"
-  PATCH_SHA256: "ed631844a4acd58ac2111f4f990c0ad19e9258a073836a05e2c81e243ab6a54b"
+  PATCH_URLS: "https://pomf2.lain.la/f/karfjhzt.patch"
+  PATCH_SHA256: "a185530db73ef0222b56c30809201bfb4b9ab513fbb03ca194faf9b6bde59143"
 
 jobs:
   finalize:
