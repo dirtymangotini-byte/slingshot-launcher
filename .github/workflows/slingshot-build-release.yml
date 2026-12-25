@@ -22,7 +22,6 @@ env:
 
 jobs:
   build-test-release:
-    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -97,7 +96,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK="out/${APP_NAME}-${BUILD_NUMBER}-${BUILD_TYPE}.apk"
+          APK="out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           TEMP=$(mktemp -d)
@@ -106,8 +105,8 @@ jobs:
           git checkout --orphan android-latest
           git rm -rf --quiet . || true
           cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-latest-${BUILD_TYPE}.apk"
-          cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-1.2.1-${BUILD_TYPE}.apk"
-          printf 'version=%s\nversionCode=%s\napk=%s-1.2.1-%s.apk\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$BUILD_TYPE" > version.txt
+          cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
+          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "$BUILD_TYPE" > version.txt
           git add -A
           git commit --quiet -m "Update android-latest to ${VERSION} (build ${BUILD_NUMBER})"
           git push --force --quiet origin android-latest
