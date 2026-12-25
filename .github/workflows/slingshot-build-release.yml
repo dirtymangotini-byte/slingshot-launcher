@@ -16,8 +16,8 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.8
-  BUILD_NUMBER: 22
+  VERSION: 2.0.9
+  BUILD_NUMBER: 23
   BUILD_TYPE: debug
 
 jobs:
@@ -83,7 +83,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.8-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.9-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |
