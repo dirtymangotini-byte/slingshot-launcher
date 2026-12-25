@@ -159,6 +159,13 @@ public class LauncherSettings {
         public static final int ITEM_TYPE_WIDGET_STACK = 12;
 
         /**
+         * Slingshot: a home screen icon group. Two or more apps shown as a grid of small icons,
+         * each one tap away. Apps live in the icon_group_apps table; options holds the grid size
+         * preference (0 auto, 2 or 3).
+         */
+        public static final int ITEM_TYPE_ICON_GROUP = 13;
+
+        /**
          * The custom icon bitmap.
          * <P>Type: BLOB</P>
          */
@@ -231,6 +238,7 @@ public class LauncherSettings {
                 case ITEM_TYPE_PRIVATE_SPACE_INSTALL_APP_BUTTON:
                     return "PRIVATE_SPACE_INSTALL_APP_BUTTON";
                 case ITEM_TYPE_WIDGET_STACK: return "WIDGET_STACK";
+                case ITEM_TYPE_ICON_GROUP: return "ICON_GROUP";
                 default: return String.valueOf(type);
             }
         }

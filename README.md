@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.6, versionCode 20, Android 17 (SDK 37).
+Version 2.0.7, versionCode 21, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.6](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.6),
-  file `slingshot-2.0.6-debug.apk`
+- **This version:** [v2.0.7](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.7),
+  file `slingshot-2.0.7-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -67,7 +67,19 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   stack** when a stack is on the home screen. Stack layout, page order, widget ids and per-page
   state are stored in `favorites` + `widget_stack_pages` (schema 35) and included in
   `.slingshotbackup`; a page whose widget provider is missing becomes a labelled placeholder
-  while the rest of the stack stays. Apps and folders as stack pages are not in 2.0.6.
+  while the rest of the stack stays. Since 2.0.7 a stack page can also hold an icon group.
+- **Icon groups** (new in 2.0.7): one home screen item that shows two or more apps as a small
+  grid of icons; each small icon launches its app on one tap. A 1x1 group shows a 2x2 grid of
+  four icons and a larger group shows up to nine in a 3x3 grid; extra apps sit behind a small
+  **+N** tile that opens them as a list. Long press an empty home screen area and pick **Icon
+  group** to pick apps in multi-select, or drag an app icon onto another app icon to make a
+  group of the two. Long press a group to reorder, remove, add apps, choose Auto/2x2/3x3, resize,
+  **Ungroup** back to single icons, or delete. Long press an app and pick **Add to group** to add
+  it to a group. A widget stack can hold an icon group as a page (stack editor **Add icon group**
+  or the **Widget stack** tab **Icon group** button); swipe paging and taps work as on the home
+  screen. Groups are stored in `icon_groups` + `icon_group_apps` (favorites itemType 13, schema
+  36), included in `.slingshotbackup` with a readable `icon_groups.json`, and a missing app
+  shows as a labelled placeholder after a restore.
 - **Page effects** (Slingshot settings → Page effects): home screen transition effect (Simple,
   Zoom, Stack, Cube, Card stack) and vertical app drawer scroll effect (Simple, Zoom, Cube,
   Card stack, Stack).
@@ -76,7 +88,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   for updates, About. Icon style has icon theme, icon shape, themed icons, adaptive icon settings,
   and icon size, label switch and label size sliders for the home screen and the app drawer.
 - **Nova-style interactions**: long-press the desktop for Wallpaper, Widgets, Slingshot settings,
-  Add page and Edit pages; long-press an app for App info, Edit, Uninstall, Remove, shortcuts
+  Icon group, Add page and Edit pages; long-press an app for App info, Edit, Add to group,
+  Uninstall, Remove, shortcuts
   and Widgets; long-press empty app drawer space for Slingshot settings, Widgets and Wallpaper;
   pinch in on the home screen for the page overview; pinch in or out in the app drawer to change
   the grid columns; pinch in, pinch out and two-finger rotate on the home screen run the actions

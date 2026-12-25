@@ -43,8 +43,11 @@ import com.android.launcher3.model.data.CollectionInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
 import com.android.launcher3.model.data.WidgetStackInfo;
+import com.android.launcher3.model.data.IconGroupInfo;
 import app.lawnchair.slingshot.stack.StackPage;
 import app.lawnchair.slingshot.stack.WidgetStackDb;
+import app.lawnchair.slingshot.home.IconGroupApp;
+import app.lawnchair.slingshot.home.IconGroupDb;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.provider.LauncherDbUtils.SQLiteTransaction;
 import com.android.launcher3.util.ContentWriter;
@@ -426,6 +429,34 @@ public class ModelWriter {
             synchronized (mBgDataModel) {
                 checkItemInfoLocked(stack.id, stack, stackTrace);
                 mBgDataModel.addItems(mContext, Collections.singletonList(stack), mOwner);
+                verifier.verifyModel();
+            }
+        }).executeOnModelThread();
+    }
+
+    /**
+     * Adds an icon group and its ordered apps to the database. The apps are written in the same
+     * model task as the group row so the group never appears without its apps.
+     */
+    public void addIconGroupToDatabase(IconGroupInfo group, List<IconGroupApp> apps,
+            int container, int screenId, int cellX, int cellY) {
+        updateItemInfoProps(group, container, screenId, cellX, cellY);
+        group.pendingApps = apps;
+        group.id = mModel.getModelDbController().generateNewItemId();
+        notifyOtherCallbacks(c -> c.bindItemsAdded(Collections.singletonList(group)));
+
+        ModelVerifier verifier = new ModelVerifier();
+        final StackTraceElement[] stackTrace = new Throwable().getStackTrace();
+        newModelTask(() -> {
+            final ContentWriter writer = new ContentWriter(mContext);
+            group.onAddToDatabase(writer);
+            writer.put(Favorites._ID, group.id);
+            mModel.getModelDbController().insert(writer.getValues(mContext));
+            IconGroupDb.INSTANCE.writeGroup(mModel.getModelDbController().getDb(),
+                    group.id, "", group.options, apps);
+            synchronized (mBgDataModel) {
+                checkItemInfoLocked(group.id, group, stackTrace);
+                mBgDataModel.addItems(mContext, Collections.singletonList(group), mOwner);
                 verifier.verifyModel();
             }
         }).executeOnModelThread();

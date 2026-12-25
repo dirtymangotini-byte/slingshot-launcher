@@ -2097,6 +2097,12 @@ public class Launcher extends StatefulActivity<LauncherState>
                 app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
                         .deleteStack(this, stackInfo, getAppWidgetHolder(), reason);
             }
+        } else if (itemInfo instanceof com.android.launcher3.model.data.IconGroupInfo groupInfo) {
+            mWorkspace.removeWorkspaceItem(v);
+            if (deleteFromDb) {
+                app.lawnchair.slingshot.home.IconGroupActions.INSTANCE
+                        .deleteGroup(this, groupInfo, reason);
+            }
         } else {
             return false;
         }

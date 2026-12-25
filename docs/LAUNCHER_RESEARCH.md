@@ -149,7 +149,7 @@ added without a source link beside it.
 
 ### More Smart Launcher features checked on 2026-12-25
 
-Each item below names the rival that has it, the Slingshot state from the 2.0.6 tree (code read,
+Each item below names the rival that has it, the Slingshot state from the 2.0.7 tree (code read,
 not tested on a device), and a rough size. The small table at the end of this section lists only
 the missing parts.
 
@@ -307,8 +307,9 @@ the missing parts.
   ([Nova FAQ](https://novalauncher.com/faq/)); Smart Launcher collects its own usage analytics
   ([privacy](https://www.smartlauncher.net/privacy)); Microsoft Launcher collects 9 data types
   per Play's declaration ([AppDashboard](https://appdashboard.app/app/com.microsoft.launcher)).
-- **Where Slingshot is behind.** Widget stacks that hold app widgets are done in 2.0.6. Slingshot
-  is still behind on home-screen icon groups and Widget Stacks that hold them, free-form
+- **Where Slingshot is behind.** Widget stacks that hold app widgets are done in 2.0.6, and
+  home-screen icon groups plus Widget Stacks that hold them are done in 2.0.7. Slingshot
+  is still behind on the flower/honeycomb/arch container looks of icon groups, free-form
   placement with alignment, built-in notes/photo widgets and standalone responsive widgets,
   popup widgets, app shortcuts and custom search providers, reading mode, stickers, share home
   screen, an active-notifications view and Liquid Glass. It also lacks an alphabetical index on
@@ -322,9 +323,10 @@ the missing parts.
   inside apps, package tracking) plus AI themes/widgets/Agents, which Slingshot leaves out on
   purpose.
 
-### Missing items and rough size (after 2.0.6)
+### Missing items and rough size (after 2.0.7)
 
-Only the missing parts are listed. Already present in 2.0.6 and not listed: two-finger
+Only the missing parts are listed. Already present in 2.0.7 and not listed: widget stacks
+(2.0.6), home-screen icon groups and icon groups in widget stacks (2.0.7), two-finger
 pinch/rotate, screen-off and notification gestures, Google Fonts and custom fonts, base blur,
 infinite scroll, default page, hide status bar, notification dots and counts in the app list,
 and news topics, sources and bookmarks.
@@ -594,20 +596,20 @@ Source for ownership: [Nova is here to stay](https://novalauncher.com/nova-is-he
 ## 4. Ranked build list for Slingshot
 
 Ranked by what a person switching from Nova or Smart Launcher would miss first, after
-Slingshot 2.0.6 (revised 2026-12-25). Every item here fits free, local, no account unless it is
+Slingshot 2.0.7 (revised 2026-12-25). Every item here fits free, local, no account unless it is
 marked "stay out". Items already in Slingshot from 1.9.0 to 2.0.4 are collected once above the
 ranked list and are not repeated as new work.
 
 ### Already in Slingshot (1.9.0 to 2.0.4; do not list again)
 
-Rival holders are noted so no item is counted twice. Slingshot state is from the 2.0.6 tree and
+Rival holders are noted so no item is counted twice. Slingshot state is from the 2.0.7 tree and
 [README](../README.md), read on 2026-12-25.
 
 - App categories, automatic local sorting, sort orders, sections/pages/flat drawer, flower grid
   (Smart Launcher App page categories; added in Slingshot 1.9.0).
 - Icon packs, adaptive icons, **icon shapes**, themed icons, icon size. Slingshot has the System
   shape, **27 built-in presets** and a custom app/folder shape editor (`IconShape.kt`,
-  `IconShapePreference.kt`), present in the 2.0.6 tree. Rivals: Lawnchair 16 Beta 1 (release
+  `IconShapePreference.kt`), present in the 2.0.7 tree. Rivals: Lawnchair 16 Beta 1 (release
   says "10+ icon shapes", blog says "20+"), Smart Launcher 6.6 (30 icon shapes with Pro), Nova
   (reshape all icons). Already in Slingshot; not ranked.
 - Folders with colour, sorting, **cover mode**, immersive folder skin. Cover mode is in the
@@ -664,13 +666,30 @@ fix, the CI emulator launch test and the app/code reviews (2.0.4). See
   horizontal gestures and gestures that start on vertically scrollable widgets stay with the
   widget; clear vertical swipes elsewhere page the stack.
 - **Not built in 2.0.6:** apps and folders as stack pages (ranked item 2, Smart Launcher icon
-  groups and build 032 icon groups in stacks). Widget stacks hold app widgets only. Ranked item 2
-  stays open for a later patch.
+  groups and build 032 icon groups in stacks). Widget stacks held app widgets only in 2.0.6;
+  icon group pages were added in 2.0.7.
+
+### What 2.0.7 built (ranked item 2)
+
+- **Home screen icon groups** (done in 2.0.7): one home screen item (favorites itemType `13`)
+  shows two or more apps as small icon tiles in a normal cell, each one tap from launch. A 1x1
+  group shows a 2x2 grid; larger groups show up to 9 icons in a 3x3 grid; extra apps sit behind
+  a **+N** tile that opens them as a list. Create from the long-press **Icon group** option or by
+  dragging one app onto another (a folder dropped on an app keeps the folder behaviour). Long
+  press a group to reorder, remove, add, pick Auto/2x2/3x3, resize, **Ungroup** or delete; an
+  app's long-press menu has **Add to group**. Stored in `icon_groups` + `icon_group_apps`
+  (schema 36, non-destructive upgrade from 35, downgrade schema 36); `.slingshotbackup` writes
+  `icon_groups.json`; a missing app shows as a labelled placeholder after restore.
+- **Icon groups as widget stack pages** (Smart Launcher 6.6 build 032): stack editor **Add icon
+  group** and widget picker **Icon group** button; stack paging and taps apply. Stack pages
+  store `kind` and `groupId`.
+- **Not built in 2.0.7:** the flower/honeycomb/arch icon group container looks; apps and
+  folders as stack pages other than icon groups.
 
 ### Ranked next work (new items, biggest switching pain first; revised 2026-12-25)
 
 Only items not already in Slingshot appear here. Each item names the rival that has it; Slingshot
-status is from the 2.0.6 tree and [README](../README.md), read on 2026-12-25. "Was item N" keeps
+status is from the 2.0.7 tree and [README](../README.md), read on 2026-12-25. "Was item N" keeps
 the old numbering from the previous revision. Done items stay for history.
 
 1. **Widget stacks that hold other apps' widgets (DONE in Slingshot 2.0.6; kept for history).** Rivals: Smart Launcher 6.6 ("Widget stacks
@@ -682,12 +701,12 @@ the old numbering from the previous revision. Done items stay for history.
    [site](https://niagaralauncher.com/)), Octopi (auto-scrolling widget stacks:
    [Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Nova has Cards, not a
    widget stack (section 2.1). Slingshot built widget stacks in 2.0.6 (Android widgets only).
-2. **Home-screen icon groups, and Widget Stacks that can hold them (was item 2; still open; 2.0.6 built widget stacks only, without apps or folders as pages).** Rival: Smart Launcher
+2. **Home-screen icon groups, and Widget Stacks that can hold them (DONE in Slingshot 2.0.7; kept for history).** Rival: Smart Launcher
    Icon Groups, and build 032 adds "Widget Stacks can hold icon groups" with drag in or
-   long-press → Add icon ([Telegram build 032](https://t.me/smartlauncher/348)). Slingshot has
-   no home-screen icon group (flower/honeycomb/arch containers). Plan: a widget-like host view
-   backed by an AppWidget entry that draws apps from a list, with its own editor; a stack can
-   then hold one. Large. (Existing ranked item 2, merged with the stack case.)
+   long-press → Add icon ([Telegram build 032](https://t.me/smartlauncher/348)). Slingshot
+   built home-screen icon groups and icon group pages in widget stacks in 2.0.7 as tidy icon
+   grids with an editor, **Add to group**, **Ungroup**, backup and restore. The flower,
+   honeycomb and arch container looks stay open as a visual extra. (Existing ranked item 2.)
 3. **Free-form placement of icons and widgets, with alignment and per-icon resize (new; absorbs part of old item 11).** Rivals: Smart Launcher Fluid Grid lets you place any item
    freely and line up different widget sizes ([Site](https://www.smartlauncher.net/features),
    [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));

@@ -71,11 +71,12 @@ object WidgetStackEditor {
             pageText.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             val title = TextView(context).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                text = context.getString(
-                    R.string.slingshot_stack_editor_page,
-                    index + 1,
-                    page.label.ifBlank { context.getString(R.string.slingshot_stack_widget_default) },
-                )
+                val pageName = if (page.isIconGroup) {
+                    page.label.ifBlank { context.getString(R.string.slingshot_icon_group_title) }
+                } else {
+                    page.label.ifBlank { context.getString(R.string.slingshot_stack_widget_default) }
+                }
+                text = context.getString(R.string.slingshot_stack_editor_page, index + 1, pageName)
             }
             pageText.addView(title)
             val subtitle = TextView(context).apply {
@@ -83,6 +84,7 @@ object WidgetStackEditor {
                 setTextColor(Color.GRAY)
                 text = when {
                     index == view.currentPage -> context.getString(R.string.slingshot_stack_editor_current)
+                    page.isIconGroup -> context.getString(R.string.slingshot_stack_editor_tap_open)
                     page.appWidgetId <= 0 || page.state != StackPageState.READY ->
                         context.getString(R.string.slingshot_stack_needs_setup)
                     else -> context.getString(R.string.slingshot_stack_editor_tap_open)
@@ -122,6 +124,16 @@ object WidgetStackEditor {
             }
         }
         content.addView(add)
+
+        // Add icon group page (Slingshot 2.0.7)
+        val addGroup = Button(context).apply {
+            text = context.getString(R.string.slingshot_stack_add_icon_group)
+            setOnClickListener {
+                dialog?.dismiss()
+                app.lawnchair.slingshot.home.IconGroupActions.chooseGroupForStack(launcher, info, view)
+            }
+        }
+        content.addView(addGroup)
 
         // Size row
         val sizeRow = LinearLayout(context)

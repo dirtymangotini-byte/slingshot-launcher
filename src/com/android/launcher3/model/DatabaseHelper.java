@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 35;
+    public static final int SCHEMA_VERSION = 36;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -112,6 +112,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
 
         addTableToDb(db, getDefaultUserSerial(), false /* optional */);
         app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.createTable(db);
+        app.lawnchair.slingshot.home.IconGroupDb.INSTANCE.createTables(db);
 
         // Fresh and clean launcher DB.
         mMaxItemId.set(initializeMaxItemId(db));
@@ -304,6 +305,14 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 35: {
+                // Slingshot 2.0.7: home screen icon groups. The ordered apps live in
+                // icon_group_apps, the group rows in icon_groups. Widget stacks can also hold
+                // an icon group as a page, so widget_stack_pages gains kind and groupId.
+                app.lawnchair.slingshot.home.IconGroupDb.INSTANCE.createTables(db);
+                app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.ensureColumns(db);
+            }
+            // Fall through
+            case 36: {
                 // DB Upgraded successfully
                 return;
             }
@@ -334,6 +343,8 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             dropTable(db, Favorites.TABLE_NAME);
             dropTable(db, "workspaceScreens");
             dropTable(db, app.lawnchair.slingshot.stack.WidgetStackDb.TABLE);
+            dropTable(db, app.lawnchair.slingshot.home.IconGroupDb.TABLE_APPS);
+            dropTable(db, app.lawnchair.slingshot.home.IconGroupDb.TABLE_GROUPS);
             onCreate(db);
             t.commit();
         }

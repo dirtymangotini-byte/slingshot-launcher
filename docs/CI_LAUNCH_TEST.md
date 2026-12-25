@@ -1,4 +1,4 @@
-# CI launch test (2.0.6)
+# CI launch test (2.0.7)
 
 Slingshot 2.0.4 added a launch test that runs on an Android emulator in GitHub Actions **before**
 the GitHub release and the `android-latest` branch are updated. If the app crashes on launch, the
@@ -20,7 +20,7 @@ The workflow `.github/workflows/slingshot-build-release.yml` has these steps in 
    - `profile: pixel_6`
    - `ramsize: 2048M`, 2 cores
    - `-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot`
-   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.6-debug.apk`
+   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.7-debug.apk`
 4. Publish GitHub release and update `android-latest`. These steps have the default
    `if: success()`, so they only run when the emulator test step passes.
 
@@ -51,7 +51,7 @@ boots reliably on the runner.
      `com.mangotini.slingshot.debug/app.lawnchair.LawnchairLauncher`;
    - no `FATAL EXCEPTION` with `Process: com.mangotini.slingshot.debug`, and the crash buffer has
      no entry for the package.
-6. Sends HOME and checks the process is still alive. On the debug build it also checks that the launcher database contains the `widget_stack_pages` table added in 2.0.6.
+6. Sends HOME and checks the process is still alive. On the debug build it also checks that the launcher database contains the `widget_stack_pages` table added in 2.0.6 and the `icon_group_apps` and `icon_groups` tables added in 2.0.7.
 7. **Open the app drawer:** starts the launcher with the standard `android.intent.action.ALL_APPS`
    intent (the launcher handles it in `Launcher.java`, showing the app drawer on the main tab).
    This is not a new test hook; it uses the launcher's normal intent action. It waits 8 seconds,
@@ -66,7 +66,7 @@ With an Android emulator running and `adb` on PATH:
 
 ```bash
 ./gradlew assembleLawnWithQuickstepGithubDebug
-bash scripts/ci-launch-test.sh build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.2.0.6.github.debug.apk
+bash scripts/ci-launch-test.sh build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.2.0.7.github.debug.apk
 ```
 
 The APK is `com.mangotini.slingshot.debug`. The script uses that package name.

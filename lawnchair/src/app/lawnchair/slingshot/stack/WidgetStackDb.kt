@@ -36,6 +36,8 @@ object WidgetStackDb {
     const val COLUMN_PROVIDER = "provider"
     const val COLUMN_LABEL = "label"
     const val COLUMN_STATE = "state"
+    const val COLUMN_KIND = "kind"
+    const val COLUMN_GROUP_ID = "groupId"
 
     const val CREATE_SQL = "CREATE TABLE IF NOT EXISTS $TABLE (" +
         "$COLUMN_STACK_ID INTEGER NOT NULL, " +
@@ -44,6 +46,8 @@ object WidgetStackDb {
         "$COLUMN_PROVIDER TEXT, " +
         "$COLUMN_LABEL TEXT, " +
         "$COLUMN_STATE INTEGER NOT NULL DEFAULT 0, " +
+        "$COLUMN_KIND INTEGER NOT NULL DEFAULT 0, " +
+        "$COLUMN_GROUP_ID INTEGER NOT NULL DEFAULT -1, " +
         "PRIMARY KEY ($COLUMN_STACK_ID, $COLUMN_RANK))"
 
     const val DROP_SQL = "DROP TABLE IF EXISTS $TABLE"
@@ -56,12 +60,29 @@ object WidgetStackDb {
         db.execSQL(DROP_SQL)
     }
 
+    /** Schema 36 upgrade: adds the icon group page columns to an existing stack table. */
+    fun ensureColumns(db: SQLiteDatabase) {
+        addColumn(db, COLUMN_KIND, "INTEGER NOT NULL DEFAULT 0")
+        addColumn(db, COLUMN_GROUP_ID, "INTEGER NOT NULL DEFAULT -1")
+    }
+
+    private fun addColumn(db: SQLiteDatabase, column: String, definition: String) {
+        try {
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN $column $definition")
+        } catch (_: Exception) {
+            // The column already exists (fresh install or repeated upgrade).
+        }
+    }
+
     fun readPages(db: SQLiteDatabase, stackId: Int): List<StackPage> {
         val pages = ArrayList<StackPage>()
         try {
             db.query(
                 TABLE,
-                arrayOf(COLUMN_APPWIDGET_ID, COLUMN_PROVIDER, COLUMN_LABEL, COLUMN_STATE),
+                arrayOf(
+                    COLUMN_APPWIDGET_ID, COLUMN_PROVIDER, COLUMN_LABEL, COLUMN_STATE,
+                    COLUMN_KIND, COLUMN_GROUP_ID,
+                ),
                 "$COLUMN_STACK_ID = ?",
                 arrayOf(stackId.toString()),
                 null,
@@ -75,6 +96,8 @@ object WidgetStackDb {
                             provider = cursor.getString(1) ?: "",
                             label = cursor.getString(2) ?: "",
                             state = cursor.getInt(3),
+                            kind = cursor.getInt(4),
+                            groupId = cursor.getInt(5),
                         ),
                     )
                 }
@@ -98,6 +121,8 @@ object WidgetStackDb {
                 values.put(COLUMN_PROVIDER, page.provider)
                 values.put(COLUMN_LABEL, page.label)
                 values.put(COLUMN_STATE, page.state)
+                values.put(COLUMN_KIND, page.kind)
+                values.put(COLUMN_GROUP_ID, page.groupId)
                 db.insert(TABLE, null, values)
             }
             if (!inTransaction) db.setTransactionSuccessful()

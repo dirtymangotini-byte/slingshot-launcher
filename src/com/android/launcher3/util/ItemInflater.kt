@@ -37,6 +37,8 @@ import com.android.launcher3.model.data.LauncherAppWidgetInfo
 import com.android.launcher3.model.data.WorkspaceItemFactory
 import com.android.launcher3.model.data.WidgetStackInfo
 import com.android.launcher3.model.data.WorkspaceItemInfo
+import com.android.launcher3.model.data.IconGroupInfo
+import app.lawnchair.slingshot.home.IconGroupView
 import app.lawnchair.slingshot.stack.WidgetStackView
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherWidgetHolder
@@ -101,6 +103,8 @@ class ItemInflater<T>(
                 return inflateAppWidget(item as LauncherAppWidgetInfo, context.modelWriter)
             Favorites.ITEM_TYPE_WIDGET_STACK ->
                 return WidgetStackView(context, item as WidgetStackInfo, widgetHolder)
+            Favorites.ITEM_TYPE_ICON_GROUP ->
+                return IconGroupView(context, item as IconGroupInfo, (item as IconGroupInfo).id)
             else -> throw RuntimeException("Invalid Item Type")
         }
     }

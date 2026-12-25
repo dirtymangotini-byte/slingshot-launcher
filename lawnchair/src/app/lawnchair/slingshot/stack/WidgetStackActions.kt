@@ -336,6 +336,9 @@ object WidgetStackActions {
             }
         }
         pages.forEach { page ->
+            if (page.isIconGroup && page.groupId > 0) {
+                runCatching { app.lawnchair.slingshot.home.IconGroupDb.deleteGroup(launcher, page.groupId) }
+            }
             if (page.appWidgetId > 0) {
                 runCatching { holder.deleteAppWidgetId(page.appWidgetId) }
             }

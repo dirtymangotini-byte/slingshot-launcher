@@ -46,6 +46,8 @@ import com.android.launcher3.model.data.WidgetStackInfo
 import com.android.launcher3.widget.LauncherWidgetHolder
 import com.android.launcher3.widget.WidgetManagerHelper
 import com.android.launcher3.widget.util.WidgetSizes
+import app.lawnchair.slingshot.home.IconGroupDb
+import app.lawnchair.slingshot.home.IconGroupView
 import kotlin.math.abs
 
 /**
@@ -166,6 +168,19 @@ class WidgetStackView(
     }
 
     private fun createPageView(index: Int, page: StackPage): View {
+        // Slingshot 2.0.7: an icon group page. Taps launch the small icons; the stack keeps
+        // vertical swipes for paging (an icon group never scrolls vertically).
+        if (page.isIconGroup) {
+            return IconGroupView(
+                context,
+                null,
+                page.groupId,
+                editable = false,
+                inStack = true,
+                spanX = stackInfo.spanX.coerceAtLeast(1),
+                spanY = stackInfo.spanY.coerceAtLeast(1),
+            )
+        }
         val component = page.provider.takeIf { it.isNotBlank() }?.let {
             ComponentName.unflattenFromString(it)
         }
@@ -342,7 +357,12 @@ class WidgetStackView(
 
     /** Called when the stack is resized or the device profile changes. */
     fun updateForSize() {
-        pageViews.forEach { updateHostSize(it) }
+        pageViews.forEach { view ->
+            updateHostSize(view)
+            if (view is IconGroupView) {
+                view.updateStackSpans(stackInfo.spanX.coerceAtLeast(1), stackInfo.spanY.coerceAtLeast(1))
+            }
+        }
         requestLayout()
         invalidate()
     }
@@ -393,6 +413,10 @@ class WidgetStackView(
     fun openPage(index: Int) {
         selectPage(index)
         val page = pages.getOrNull(index) ?: return
+        if (page.isIconGroup) {
+            selectPage(index)
+            return
+        }
         val component = page.provider.takeIf { it.isNotBlank() }?.let {
             ComponentName.unflattenFromString(it)
         }
@@ -422,6 +446,10 @@ class WidgetStackView(
 
     fun removePage(index: Int): Boolean {
         if (pages.size <= 1 || index !in pages.indices) return false
+        val removed = pages[index]
+        if (removed.isIconGroup && removed.groupId > 0) {
+            IconGroupDb.deleteGroup(context, removed.groupId)
+        }
         pages = WidgetStackRules.removePage(pages, index).toMutableList()
         stackInfo.pendingPages = pages
         persistPages()
@@ -462,7 +490,7 @@ class WidgetStackView(
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        if (pages.size < 2 || animating) return false
+        if (animating) return false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = ev.x
@@ -480,7 +508,7 @@ class WidgetStackView(
                 val dx = ev.x - downX
                 val dy = ev.y - downY
                 if (abs(dx) > touchSlop || abs(dy) > touchSlop) cancelLongPressTimer()
-                if (ignoreGesture) return false
+                if (pages.size < 2 || ignoreGesture) return false
                 when (WidgetStackRules.decideGesture(dx, dy, touchSlop, startOnVerticalScrollable)) {
                     StackGestureDecision.IGNORE -> {
                         ignoreGesture = true

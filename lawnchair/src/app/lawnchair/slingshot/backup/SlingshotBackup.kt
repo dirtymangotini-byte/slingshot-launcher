@@ -22,6 +22,8 @@ import android.util.Log
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
+import app.lawnchair.slingshot.home.IconGroupBackupExporter
+import app.lawnchair.slingshot.home.IconGroupCodec
 import com.android.launcher3.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
@@ -45,6 +47,7 @@ import kotlinx.serialization.json.longOrNull
  * It is a ZIP file that holds:
  *  - `manifest.json` – format name, format version, app version, build number, time and contents
  *  - `widget_stacks.json` – readable copy of widget stack pages (2.0.6); optional on restore
+ *  - `icon_groups.json` – readable copy of icon groups and their ordered apps (2.0.7); optional
  *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
  *
  * The layout and settings payload reuses Lawnchair's well-tested staged restore, so a restore
@@ -118,6 +121,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(WidgetStackCodec.ENTRY))
                     zip.write(WidgetStackBackup.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(IconGroupCodec.ENTRY))
+                    zip.write(IconGroupBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -141,6 +147,7 @@ object SlingshotBackup {
         try {
             var manifest: Manifest? = null
             var stacksJson: String? = null
+            var groupsJson: String? = null
             context.contentResolver.openInputStream(uri)?.use { input ->
                 ZipInputStream(input.buffered()).use { zip ->
                     var entry = zip.nextEntry
@@ -152,6 +159,9 @@ object SlingshotBackup {
                             }
                             WidgetStackCodec.ENTRY -> {
                                 stacksJson = zip.readBytes().toString(Charsets.UTF_8)
+                            }
+                            IconGroupCodec.ENTRY -> {
+                                groupsJson = zip.readBytes().toString(Charsets.UTF_8)
                             }
                             PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
                         }
@@ -169,6 +179,19 @@ object SlingshotBackup {
                     Log.w(TAG, "Ignoring unreadable widget_stacks.json; restoring launcher.db only")
                 } else {
                     Log.d(TAG, "Backup has ${stacks.size} widget stack(s)")
+                }
+            }
+            // 2.0.7 and newer: validate the readable icon group entry when present. Older
+            // backups without it restore as before.
+            groupsJson?.let { text ->
+                val groups = IconGroupCodec.decode(text)
+                if (groups == null) {
+                    Log.w(TAG, "Ignoring unreadable icon_groups.json; restoring launcher.db only")
+                } else {
+                    val missing = groups.sumOf { group ->
+                        group.apps.count { it.state == app.lawnchair.slingshot.home.IconGroupAppState.MISSING }
+                    }
+                    Log.d(TAG, "Backup has ${groups.size} icon group(s), $missing missing app(s)")
                 }
             }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)

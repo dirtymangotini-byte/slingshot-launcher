@@ -28,14 +28,26 @@ object StackPageState {
     const val NEEDS_BIND = 2
 }
 
+/** Page kinds stored in `widget_stack_pages.kind`. */
+object StackPageKind {
+    const val WIDGET = 0
+
+    /** Slingshot 2.0.7: a home screen icon group shown as a page (apps from `icon_group_apps`). */
+    const val ICON_GROUP = 1
+}
+
 /** One page of a widget stack. */
 data class StackPage(
     val appWidgetId: Int = -1,
     val provider: String = "",
     val label: String = "",
     val state: Int = StackPageState.READY,
+    val kind: Int = StackPageKind.WIDGET,
+    val groupId: Int = -1,
 ) {
     val flatProvider: String get() = provider
+
+    val isIconGroup: Boolean get() = kind == StackPageKind.ICON_GROUP
 }
 
 /** What a page should show right now. */
@@ -102,9 +114,11 @@ object WidgetStackRules {
         return mutable
     }
 
-    /** Re-indexes pages and drops pages with no provider and no label. */
+    /** Re-indexes pages and drops pages with no provider, no label and no icon group. */
     fun normalize(pages: List<StackPage>): List<StackPage> =
-        pages.filter { it.provider.isNotBlank() || it.label.isNotBlank() }
+        pages.filter {
+            it.isIconGroup || it.provider.isNotBlank() || it.label.isNotBlank()
+        }
 
     fun pageStatus(
         page: StackPage,

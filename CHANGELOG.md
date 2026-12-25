@@ -3,6 +3,26 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.7] - 2026-12-25
+
+Slingshot 2.0.7 adds **home screen icon groups**, like Smart Launcher's Icon Groups, and icon groups as pages in a widget stack (Smart Launcher 6.6 build 032). It is ranked item 2 in `docs/LAUNCHER_RESEARCH.md`.
+
+### New
+- **Home screen icon groups**: a group is one home screen item (new favorites itemType `13`) that shows two or more apps as a small grid of icons inside the space of a normal cell. Each small icon launches its app on one tap; there is no folder to open first. A 1x1 group shows a 2x2 grid of four icons. A larger group shows more icons, up to a 3x3 grid of nine. Icons scale to the cell size. Edit mode still treats the group as one item. When there are more apps than slots, the last slot is a small **+N** tile that opens the remaining apps as a folder-like list.
+- **Create**: long press an empty part of the home screen and pick **Icon group** (new item in the home screen menu). The app picker opens in multi-select; pick two or more apps and tap **Create**, and one group is placed in a free spot. Dragging an app icon onto another app icon on the home screen also makes a group of the two, with the same drag-and-drop flow as making a folder. Folders are unchanged: an app dropped on a folder still joins the folder, and a folder dropped on an app still makes a folder as before.
+- **Edit**: long press a group to open its editor. Reorder apps with the up and down arrows, remove an app (removing below two apps turns the remaining app back into a single icon), add more apps, choose the grid size (Auto, 2x2 or 3x3 when the group is at least 2x2 cells), resize the group width and height, and delete the group. **Ungroup** puts each app back on its own free spot on the home screen. Long press an app and pick **Add to group** to add it to a group on the home screen.
+- **Icon groups as widget stack pages**: a widget stack can hold an icon group as a page. The stack editor has **Add icon group**, and the **Widget stack** tab in the widget picker has an **Icon group** button. The stack's swipe paging and touch rules apply: a clear vertical swipe pages the stack and taps launch the small icons. The editor shows the group page like any other page.
+- **Data and restore**: group apps are stored in the new `icon_group_apps` table (groupId, rank, component, label, state) and group rows in `icon_groups`; the grid size preference is stored in `favorites.options`. `widget_stack_pages` gains `kind` and `groupId` so a stack page can be an icon group. Database schema is now 36, with a non-destructive 35 to 36 upgrade; `res/raw/downgrade_schema.json` is now version 36 and drops the icon group tables when downgraded to 35. On restore, an app that is no longer installed stays in the group with its saved name and shows as a **labelled placeholder**; it never crashes. Older backups without icon group data still restore.
+- **Backup**: `.slingshotbackup` carries the icon group rows in `backup.zip` (`launcher.db`), writes a readable `icon_groups.json` entry with group ids, title, grid size and ordered apps, and keeps icon group stack pages in `widget_stacks.json` with their kind and group id. Restore validates both entries when present.
+- **Not in this patch**: the flower, honeycomb and arch container looks of Smart Launcher icon groups; apps and folders as pages (only icon groups are stack pages). Drag and drop inside an icon group is not added; the editor handles order, add and remove.
+
+### Tests
+- New unit tests cover the group model, grid sizes from 1x1 to 3x3, the more tile split, app order, add and remove, ungroup, persistence, backup codec round trip (including older/sparse/malformed files), missing app placeholder on restore, a stack with an icon group page, older stack backups without the new page fields, and the icon group table schema statements.
+- The emulator launch test still runs on API 35 before publishing; it now also checks that the debug launcher database contains the `icon_group_apps` and `icon_groups` tables. Creating a group is not scripted in the launch test.
+
+### Notes
+- No other CODE_REVIEW finding is changed in this patch. Other ranked features are left for later patches.
+
 ## [2.0.6] - 2026-12-25
 
 Slingshot 2.0.6 adds **widget stacks**: one home screen block that holds two or more real app widgets, like Smart Launcher's Widget Stacks. It is ranked item 1 in `docs/LAUNCHER_RESEARCH.md`.

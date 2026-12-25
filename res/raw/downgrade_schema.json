@@ -2,7 +2,12 @@
   // Note: Comments are not supported in JSON schema, but android parser is lenient.
 
   // Maximum DB version supported by this schema
-  "version" : 35,
+  "version" : 36,
+  // Slingshot 2.0.7: icon group tables.
+  "downgrade_to_35" : [
+    "DROP TABLE IF EXISTS icon_group_apps;",
+    "DROP TABLE IF EXISTS icon_groups;"
+  ],
   // Slingshot 2.0.6: widget stacks table.
   "downgrade_to_34" : [
     "DROP TABLE IF EXISTS widget_stack_pages;"

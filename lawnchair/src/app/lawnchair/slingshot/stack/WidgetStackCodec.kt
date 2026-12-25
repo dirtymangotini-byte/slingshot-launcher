@@ -64,6 +64,8 @@ object WidgetStackCodec {
                                                     put("provider", page.provider)
                                                     put("label", page.label)
                                                     put("state", page.state)
+                                                    put("kind", page.kind)
+                                                    put("groupId", page.groupId)
                                                 },
                                             )
                                         }
@@ -95,6 +97,8 @@ object WidgetStackCodec {
                     provider = page["provider"]?.jsonPrimitive?.content ?: "",
                     label = page["label"]?.jsonPrimitive?.content ?: "",
                     state = page["state"]?.jsonPrimitive?.intOrNull ?: StackPageState.READY,
+                    kind = page["kind"]?.jsonPrimitive?.intOrNull ?: StackPageKind.WIDGET,
+                    groupId = page["groupId"]?.jsonPrimitive?.intOrNull ?: -1,
                 )
             } ?: emptyList()
             StackBackup(stackId, currentPage, pages)

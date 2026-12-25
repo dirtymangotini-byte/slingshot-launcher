@@ -72,6 +72,7 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.model.data.WidgetStackInfo;
 import app.lawnchair.slingshot.stack.WidgetStackActions;
+import app.lawnchair.slingshot.home.IconGroupActions;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.PendingAnimation;
@@ -140,6 +141,7 @@ public class WidgetsFullSheet extends BaseWidgetSheet
     private LinearLayout mStackBar;
     private TextView mStackSummary;
     private Button mStackConfirm;
+    private Button mStackIconGroup;
 
     private List<WidgetItem> mRecommendedWidgets = new ArrayList<>();
     private Map<WidgetRecommendationCategory, List<WidgetItem>> mRecommendedWidgetsMap =
@@ -828,7 +830,11 @@ public class WidgetsFullSheet extends BaseWidgetSheet
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         mStackConfirm = new Button(context);
         mStackConfirm.setOnClickListener(v -> confirmStackSelection());
+        mStackIconGroup = new Button(context);
+        mStackIconGroup.setText(R.string.slingshot_icon_group_title);
+        mStackIconGroup.setOnClickListener(v -> pickIconGroupPage());
         mStackBar.addView(mStackSummary);
+        mStackBar.addView(mStackIconGroup);
         mStackBar.addView(mStackConfirm);
         mStackBar.setVisibility(View.GONE);
         mSearchScrollView.addView(mStackBar, titleIndex + 2,
@@ -934,6 +940,18 @@ public class WidgetsFullSheet extends BaseWidgetSheet
             for (int i = 0; i < group.getChildCount(); i++) {
                 resetCellVisuals(group.getChildAt(i));
             }
+        }
+    }
+
+    /** Slingshot 2.0.7: adds an icon group page to the target stack, or starts a new stack. */
+    private void pickIconGroupPage() {
+        WidgetStackInfo target = mStackTarget;
+        Launcher launcher = Launcher.getLauncher(mActivityContext);
+        close(true);
+        if (target == null) {
+            IconGroupActions.INSTANCE.createStackWithGroup(launcher);
+        } else {
+            IconGroupActions.INSTANCE.chooseGroupForStack(launcher, target, null);
         }
     }
 
