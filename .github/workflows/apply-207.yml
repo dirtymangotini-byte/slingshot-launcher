@@ -20,10 +20,10 @@ jobs:
       - name: Download and apply Slingshot 2.0.7 patch
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/patch.gz "https://pomf2.lain.la/f/bam46lwv.gz"
-          echo "78d4d6101150515a66471f5d5c38238e38673cce05a8c312095df8accc50356b  /tmp/patch.gz" | sha256sum -c -
+          curl -fsSL -o /tmp/patch.gz "https://pomf2.lain.la/f/wbydk627.gz"
+          echo "b756a383adaa15e1f2e47b398dd7abf8866f67139aa06d2c20dcda2795ee12d4  /tmp/patch.gz" | sha256sum -c -
           gzip -dc /tmp/patch.gz > /tmp/patch
           git apply --whitespace=nowarn /tmp/patch
-          git rm -q .github/workflows/apply-207.yml
-          git -c user.name="Slingshot Bot" -c user.email="actions@users.noreply.github.com" commit -qam "Slingshot 2.0.7: home screen icon groups and stack pages"
+          git add -A
+          git -c user.name="Slingshot Bot" -c user.email="actions@users.noreply.github.com" commit -qm "Slingshot 2.0.7: home screen icon groups and stack pages"
           git push origin HEAD:slingshot-2.0.7-carrier
