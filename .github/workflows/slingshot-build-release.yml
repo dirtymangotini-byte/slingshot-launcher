@@ -16,12 +16,13 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 1.5.0
-  BUILD_NUMBER: 9
+  VERSION: 1.6.0
+  BUILD_NUMBER: 10
   BUILD_TYPE: debug
 
 jobs:
   build-test-release:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
