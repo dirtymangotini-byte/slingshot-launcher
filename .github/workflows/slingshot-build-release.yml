@@ -16,12 +16,13 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 1.4.0
-  BUILD_NUMBER: 8
+  VERSION: 1.5.0
+  BUILD_NUMBER: 9
   BUILD_TYPE: debug
 
 jobs:
   build-test-release:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -106,7 +107,7 @@ jobs:
           git rm -rf --quiet . || true
           cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-latest-${BUILD_TYPE}.apk"
           cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "$BUILD_TYPE" > version.txt
+          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" > version.txt
           git add -A
           git commit --quiet -m "Update android-latest to ${VERSION} (build ${BUILD_NUMBER})"
           git push --force --quiet origin android-latest

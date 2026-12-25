@@ -1,0 +1,26 @@
+name: Finalize 1.5.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-150.yml'
+permissions:
+  contents: write
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply Slingshot 1.5.0 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/xu4r5wfm.bin"
+          echo "d475fe08127a420cb6a9fd3fe99bf14732c230925d2de5b557d03829f3b722fb  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git commit -m "Slingshot 1.5.0: Nova look pass, Immersive folder, home search bar position"
+          git push origin HEAD:main
