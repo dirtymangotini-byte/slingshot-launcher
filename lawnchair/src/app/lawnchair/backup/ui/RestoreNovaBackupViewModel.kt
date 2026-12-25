@@ -2,7 +2,6 @@ package app.lawnchair.backup.ui
 
 import android.app.Application
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.lawnchair.slingshot.nova.NovaBackupConverter
@@ -27,11 +26,17 @@ internal class RestoreNovaBackupViewModel(
         data class Success(
             val info: NovaBackupInfo,
             val isRestoring: Boolean = false,
+            val log: String = "",
+            val restoreError: String? = null,
         ) : State
 
         data object Loading : State
 
-        data object Error : State
+        /** A backup that could not be read; [log] is shown expanded with the reason. */
+        data class Error(
+            val message: String,
+            val log: String,
+        ) : State
     }
 
     private var initialized = false
@@ -49,12 +54,18 @@ internal class RestoreNovaBackupViewModel(
         converter = NovaBackupConverter(getApplication(), backupUri)
 
         viewModelScope.launch {
-            try {
-                val info = converter.parseInfo()
-                _state.value = State.Success(info)
-            } catch (t: Throwable) {
-                Log.e("RestoreNovaBackupViewModel", "failed to parse Nova backup", t)
-                _state.value = State.Error
+            val result = runCatching { converter.parseInfo() }.getOrElse { t ->
+                NovaBackupConverter.ParseResult(
+                    info = null,
+                    error = "Import failed: ${t.javaClass.simpleName}: ${t.message ?: "no message"}",
+                    log = "",
+                )
+            }
+            val info = result.info
+            _state.value = if (info != null) {
+                State.Success(info = info, log = result.log)
+            } else {
+                State.Error(message = result.error ?: "Import failed", log = result.log)
             }
         }
     }
@@ -64,15 +75,30 @@ internal class RestoreNovaBackupViewModel(
         if (state.isRestoring) return
 
         viewModelScope.launch {
-            _state.value = state.copy(isRestoring = true)
-            try {
-                converter.convertAndRestore(state.info)
+            _state.value = state.copy(isRestoring = true, restoreError = null)
+            val result = runCatching { converter.convertAndRestore(state.info) }.getOrElse { t ->
+                NovaBackupConverter.RestoreResult(
+                    success = false,
+                    error = "Restore failed: ${t.javaClass.simpleName}: ${t.message ?: "no message"}",
+                    log = state.log,
+                )
+            }
+            if (result.success) {
+                _state.value = state.copy(isRestoring = false, log = result.log, restoreError = null)
                 _events.send(Event.RestoreSuccess)
-            } catch (t: Throwable) {
-                Log.e("RestoreNovaBackup", "failed to restore Nova backup", t)
-                _state.value = state.copy(isRestoring = false)
+            } else {
+                _state.value = state.copy(
+                    isRestoring = false,
+                    log = result.log,
+                    restoreError = result.error ?: "Restore failed",
+                )
                 _events.send(Event.RestoreError)
             }
         }
+    }
+
+    override fun onCleared() {
+        if (::converter.isInitialized) converter.cleanup()
+        super.onCleared()
     }
 }

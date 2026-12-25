@@ -3,6 +3,25 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.7.0] - 2026-12-25
+
+Slingshot 1.7.0 fixes Nova import, adds an import log that Mango can copy, save or share, and adds a search box to the Slingshot settings list.
+
+### New
+- **Nova import log**: every import writes a log that shows the file opened (name, size, first bytes), the archive read with each entry name, size and compression, the SQLite version, schema version, every table and column with row counts, each setting key with its raw value marked decoded, unmapped or skipped, and any exception with its message and stack. The log never contains app names, icons, titles or other personal layout content. The app version, launcher database schema version and Android version are at the top.
+- **Log on the import screen**: a "View import log" row on the import screen opens the log. After a failed import or restore the reason and the log show at once. Three buttons: Copy, Save .txt (file picker) and Share (Android share sheet, so the log can be pasted into a chat).
+- **Settings search**: a search box at the top of the Slingshot settings list. Typing filters every setting by title and description across all Slingshot settings screens (Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects, Backup and restore, About and updates). Each result shows the group it belongs to, and a tap opens that setting's screen. An empty query shows the normal single list.
+
+### Fixed
+- **Nova import file reading**: the backup is copied through `ContentResolver.openInputStream` first, with `openFileDescriptor` as a fallback, so a picker that cannot give a readable file descriptor no longer breaks the import. Streams are copied to a local temporary file before ZIP and database reading.
+- **Nova backup layout and entry names**: `nova.xml` is preferred over the consent-only `com.teslacoilsw.launcher_preferences.xml`, in any archive order (Nova 8.9 backups contain both). `launcher.db` and other `.db` / `.xml` entry names are accepted, a raw SQLite database picked directly is accepted, and the `favorites` table is found by its columns if its name differs from `favorites`. Encrypted or unusually compressed entries, an XML file picked instead of the backup, and wrong or unknown files now fail with a clear reason and the log.
+- **Nova import restore safety**: the result of `RestoreDbTask.performRestore` is checked and the restored database is verified before settings are applied. The previous launcher database file and grid settings are saved first and put back on failure, so a failed import leaves the current setup untouched. A failed import or restore shows the reason and the log instead of closing the screen.
+- **Nova setting report**: unknown or unmapped Nova keys are listed in the log with their raw key and value.
+
+### Notes
+- The import log covers what Mango needs to debug a backup that cannot be uploaded: file and archive structure, database schema, setting keys and raw values, counts and exceptions. It does not include the layout content.
+- Settings search reads the same titles, descriptions and screens as the settings list. No new top-level heading was added.
+
 ## [1.6.0] - 2026-12-25
 
 Slingshot 1.6.0 adds two rows at the top of the app drawer: Most used and Predicted.

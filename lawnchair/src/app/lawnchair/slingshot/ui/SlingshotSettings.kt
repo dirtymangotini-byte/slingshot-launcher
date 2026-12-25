@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,8 +128,49 @@ fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
 @Composable
 fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit) {
     val context = LocalContext.current
+    val navController = LocalNavController.current
     val novaImport = restoreNovaBackupOpener()
     val homeEffect = SlingshotEffectPrefs.homeEffect(context)
+    var query by rememberSaveable { mutableStateOf("") }
+
+    // Search box at the top of the list. An empty query shows the normal list below.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 4.dp),
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text(text = stringResource(R.string.slingshot_settings_search_hint)) },
+        )
+    }
+
+    if (query.isNotBlank()) {
+        SlingshotSettingsSearchResults(
+            query = query,
+            onOpen = { destination ->
+                when (destination) {
+                    SettingDestination.HOME_SCREEN -> navController.navigate(HomeScreen)
+                    SettingDestination.APP_DRAWER -> navController.navigate(AppDrawer)
+                    SettingDestination.FOLDERS -> navController.navigate(Folders)
+                    SettingDestination.DOCK -> navController.navigate(Dock)
+                    SettingDestination.ICON_STYLE -> navController.navigate(SlingshotIconStyle)
+                    SettingDestination.GESTURES -> navController.navigate(Gestures)
+                    SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)
+                    SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
+                    SettingDestination.NOVA_IMPORT -> novaImport()
+                    SettingDestination.WHATS_NEW -> navController.navigate(SlingshotWhatsNew)
+                    SettingDestination.UPDATE -> navController.navigate(SlingshotUpdate)
+                    SettingDestination.ABOUT -> navController.navigate(About)
+                }
+            },
+        )
+        return
+    }
 
     PreferenceGroup {
         NavigationActionPreference(
@@ -209,6 +252,51 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             iconResource = R.drawable.ic_about,
             destination = About,
         )
+    }
+}
+
+/** Search results grouped by the settings screen they open. Each result names its group. */
+@Composable
+private fun ColumnScope.SlingshotSettingsSearchResults(
+    query: String,
+    onOpen: (SettingDestination) -> Unit,
+) {
+    val context = LocalContext.current
+    val all = remember {
+        SlingshotSearchRegistry.entries.map { entry ->
+            SearchableSetting(
+                title = context.getString(entry.title),
+                description = entry.description?.let { context.getString(it) } ?: "",
+                group = context.getString(entry.group),
+                destination = entry.destination,
+            )
+        }
+    }
+    val results = remember(query, all) { filterSettings(all, query) }
+    if (results.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.slingshot_settings_search_empty, query.trim()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+    for ((group, items) in results.groupBy { it.group }) {
+        PreferenceGroup(heading = group) {
+            items.forEach { setting ->
+                ClickablePreference(
+                    label = setting.title,
+                    subtitle = setting.description.takeIf { it.isNotBlank() },
+                    onClick = { onOpen(setting.destination) },
+                )
+            }
+        }
     }
 }
 

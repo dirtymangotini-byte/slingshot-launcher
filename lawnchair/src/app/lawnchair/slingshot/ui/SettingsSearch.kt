@@ -1,0 +1,209 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.ui
+
+import androidx.annotation.StringRes
+import com.android.launcher3.R
+
+/** The settings screen a search result opens. */
+enum class SettingDestination {
+    HOME_SCREEN,
+    APP_DRAWER,
+    FOLDERS,
+    DOCK,
+    ICON_STYLE,
+    GESTURES,
+    PAGE_EFFECTS,
+    BACKUP,
+    NOVA_IMPORT,
+    WHATS_NEW,
+    UPDATE,
+    ABOUT,
+}
+
+/** One searchable setting with the text and the screen that are shown for it. */
+data class SearchableSetting(
+    val title: String,
+    val description: String,
+    val group: String,
+    val destination: SettingDestination,
+)
+
+/** A registry row: string resources until it is shown, so it can be translated and tested. */
+data class SearchEntryRes(
+    @StringRes val title: Int,
+    @StringRes val description: Int?,
+    @StringRes val group: Int,
+    val destination: SettingDestination,
+)
+
+/**
+ * Every setting of the Slingshot settings screens. [filterSettings] matches a query against the
+ * title and the description, and each result keeps the group (screen name) it belongs to.
+ */
+object SlingshotSearchRegistry {
+
+    private const val HOME = R.string.slingshot_home_screen
+    private const val DRAWER = R.string.slingshot_app_drawer
+    private const val FOLDERS = R.string.slingshot_folders
+    private const val DOCK = R.string.slingshot_dock
+    private const val ICONS = R.string.slingshot_icon_style
+    private const val GESTURES = R.string.slingshot_gestures
+    private const val EFFECTS = R.string.slingshot_page_effects
+    private const val BACKUP = R.string.slingshot_backup_restore_heading
+    private const val SLINGSHOT = R.string.slingshot_settings_label
+
+    private fun entry(
+        @StringRes title: Int,
+        @StringRes description: Int? = null,
+        @StringRes group: Int,
+        destination: SettingDestination,
+    ) = SearchEntryRes(title, description, group, destination)
+
+    val entries: List<SearchEntryRes> = listOf(
+        // Home screen
+        entry(R.string.slingshot_search_bar_position, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.auto_add_shortcuts_label, R.string.home_screen_locked, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.gesture_double_tap, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.infinite_scrolling_label, R.string.infinite_scrolling_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.pan_to_move_icon_label, R.string.pan_to_move_icon_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.pan_to_move_sensitivity_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.minus_one_enable, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.app_closing_animation, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.wallpaper_scrolling_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.wallpaper_depth_effect_label, R.string.wallpaper_depth_effect_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.show_sys_ui_scrim, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.home_screen_rotation_label, R.string.home_screen_rotation_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.home_screen_grid, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.horizontal_padding_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.vertical_padding_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.home_screen_lock, R.string.home_screen_lock_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.show_status_bar, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.dark_status_bar_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.status_bar_clock_label, R.string.status_bar_clock_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.force_rounded_widgets, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.allow_widget_overlap, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.widget_unlimited_size_label, R.string.widget_unlimited_size_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.force_widget_resize_label, R.string.force_widget_resize_description, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.widget_padding_label, null, HOME, SettingDestination.HOME_SCREEN),
+
+        // App drawer
+        entry(R.string.hidden_apps_label, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.suggestion_pref_screen_title, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_show_most_used, R.string.slingshot_show_most_used_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_most_used_count, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_show_predicted, R.string.slingshot_show_predicted_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_predicted_count, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_usage_location, R.string.slingshot_usage_location_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_reset_usage, R.string.slingshot_reset_usage_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.background_opacity, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.work_profile_tab_container_background_label, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.pref_all_apps_search_bar_background, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.app_drawer_columns, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_drawer_rows, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_drawer_folders_first, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.app_drawer_indent_label, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.top_padding_label, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.pref_all_apps_remember_position_title, R.string.pref_all_apps_remember_position_description, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.pref_all_apps_show_scrollbar_title, null, DRAWER, SettingDestination.APP_DRAWER),
+
+        // Folders
+        entry(R.string.slingshot_folder_style, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.folder_shape_label, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.folder_preview_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.folder_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.max_folder_columns, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.max_folder_rows, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.show_labels, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.label_size, null, FOLDERS, SettingDestination.FOLDERS),
+
+        // Dock
+        entry(R.string.show_hotseat_title, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_background, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.show_labels, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_corner_radius, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_alpha, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_horizontal_inset_left, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_horizontal_inset_right, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_vertical_inset_top, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bg_vertical_inset_bottom, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.dock_icons, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.dock_rows, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.dock_pages, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.hotseat_bottom_space_label, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.page_indicator_height, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.slingshot_page_indicator_style, null, DOCK, SettingDestination.DOCK),
+        entry(R.string.slingshot_dock_side_margins, null, DOCK, SettingDestination.DOCK),
+
+        // Icon style
+        entry(R.string.color_style_label, null, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_icon_theme, R.string.slingshot_icon_theme_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.icon_shape_label, R.string.slingshot_icon_shape_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.themed_icon_title, R.string.slingshot_themed_icons_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_adaptive_icons, R.string.slingshot_adaptive_icons_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_icon_size, null, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_label, null, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_label_size, null, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.twoline_label, null, ICONS, SettingDestination.ICON_STYLE),
+
+        // Gestures and inputs
+        entry(R.string.gesture_double_tap, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_swipe_up, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_swipe_down, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_two_finger_swipe_up, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_two_finger_swipe_down, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_pinch_in, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_pinch_out, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_rotate, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_left_edge_swipe, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_right_edge_swipe, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.side_drawer_label, R.string.side_drawer_settings_description, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_home_tap, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.gesture_back_tap, null, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.sleep_mode_label, null, GESTURES, SettingDestination.GESTURES),
+
+        // Page effects
+        entry(R.string.slingshot_home_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
+        entry(R.string.slingshot_drawer_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
+
+        // Backup and restore
+        entry(R.string.slingshot_backup, R.string.slingshot_backup_desc, BACKUP, SettingDestination.BACKUP),
+        entry(R.string.slingshot_backup_create, R.string.slingshot_backup_create_desc, BACKUP, SettingDestination.BACKUP),
+        entry(R.string.slingshot_backup_restore, R.string.slingshot_backup_restore_desc, BACKUP, SettingDestination.BACKUP),
+        entry(R.string.slingshot_import_nova, R.string.slingshot_import_nova_desc, BACKUP, SettingDestination.NOVA_IMPORT),
+
+        // About and updates
+        entry(R.string.slingshot_whats_new, R.string.slingshot_whats_new_desc, SLINGSHOT, SettingDestination.WHATS_NEW),
+        entry(R.string.slingshot_check_updates, R.string.slingshot_check_updates_desc, SLINGSHOT, SettingDestination.UPDATE),
+        entry(R.string.slingshot_about_entry, R.string.slingshot_about_entry_desc, SLINGSHOT, SettingDestination.ABOUT),
+        entry(R.string.slingshot_about_credit, R.string.slingshot_about_credit_desc, SLINGSHOT, SettingDestination.ABOUT),
+    )
+}
+
+/**
+ * Filters settings by a query. Each word in the query must appear in the title or the
+ * description (case-insensitive). A blank query returns an empty list; the settings screen then
+ * shows its normal list.
+ */
+fun filterSettings(all: List<SearchableSetting>, query: String): List<SearchableSetting> {
+    val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (words.isEmpty()) return emptyList()
+    return all.filter { setting ->
+        val title = setting.title.lowercase()
+        val description = setting.description.lowercase()
+        words.all { word -> word in title || word in description }
+    }
+}

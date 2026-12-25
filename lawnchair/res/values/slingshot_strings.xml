@@ -7,6 +7,23 @@
     <string name="nova_skipped_drawer_group_label">Skipped drawer group items</string>
     <string name="nova_import_mapped_heading">Imports</string>
     <string name="nova_import_not_decoded_heading">Not decoded yet</string>
+    <string name="nova_import_log">View import log</string>
+    <string name="nova_import_log_desc">Backup structure, settings and errors only. No app names, icons or layout content.</string>
+    <string name="nova_import_log_copy">Copy</string>
+    <string name="nova_import_log_save">Save .txt</string>
+    <string name="nova_import_log_share">Share</string>
+    <string name="nova_import_log_share_title">Share import log</string>
+    <string name="nova_import_log_share_subject">Slingshot Nova import log</string>
+    <string name="nova_import_log_share_failed">No app can share the log</string>
+    <string name="nova_import_log_copied">Import log copied</string>
+    <string name="nova_import_log_copy_failed">Could not copy the import log</string>
+    <string name="nova_import_log_saved">Import log saved</string>
+    <string name="nova_import_log_save_failed">Could not save the import log</string>
+    <string name="nova_import_log_file_name">nova-import-log.txt</string>
+    <string name="nova_import_failed">Import failed</string>
+    <string name="nova_import_restore_failed">Restore failed</string>
+    <string name="slingshot_settings_search_hint">Search settings</string>
+    <string name="slingshot_settings_search_empty">No settings match \u201C%1$s\u201D</string>
     <string name="nova_import_mapped_badge">Imported</string>
     <string name="nova_import_not_decoded_badge">Not decoded yet</string>
 

@@ -1,8 +1,14 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.6.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.7.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.7.0
+- **Nova import fixed**: the backup file is copied through `ContentResolver.openInputStream` with an `openFileDescriptor` fallback (streams are copied to a local temp file first). `nova.xml` wins over the consent-only `com.teslacoilsw.launcher_preferences.xml` in any archive order; `launcher.db` and other `.db` / `.xml` entries and a raw SQLite file are accepted; the `favorites` table is found by its columns; an encrypted or unusually compressed entry, an XML file picked instead of the backup, and unknown files fail with a clear reason. `RestoreDbTask.performRestore` is checked and the restored database verified; the previous launcher database and grid settings are saved and put back on failure, so a failed import leaves the setup untouched.
+- **Nova import log**: every import records the file opened (name, size, first bytes), archive entries (names, sizes, compression, encryption flag), SQLite version, schema version, every table and column with row counts, each setting key with raw value marked decoded / unmapped / skipped, and exceptions with message and stack. It never records app names, icons, titles or other personal content. The import screen has a "View import log" row with Copy, Save .txt and Share (Android share sheet); after a failure the reason and log show expanded.
+- **Settings search**: search box at the top of the Slingshot settings list. Filters every Slingshot setting by title and description across all groups, shows each result with its group, and opens that setting's screen on tap. Empty query shows the normal list.
+- **Unit tests**: fake Nova 8 (`backup.db` + `shared_prefs/...xml`) and Nova 9 (`nova.db` + `nova.xml` + consent xml + extras) backups check import, entry choice and log output; settings search filter and registry tests.
 
 ## Added in Slingshot 1.6.0 (beyond Nova's settings)
 - **Most used row** at the top of the app drawer: ranks apps by launcher launch count on this phone, shows the top N (1 to 8, default 5), uses the drawer icons and actions, skips hidden apps, and appears on the main drawer tab only. App drawer settings → Most used and predicted → Show most used apps, Apps in the most used row, Reset usage data.
@@ -68,7 +74,8 @@ See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction m
 - Single Slingshot settings list with Nova's order and wording.
 - Icon style and Page effects screens, Backup screen, What's new screen, Updates screen.
 - Page effects engine (home screen and vertical app drawer).
-- Stronger `.novabackup` import with an honest per-file report of what maps and what does not.
+- Stronger `.novabackup` import with an honest per-file report of what maps and what does not, plus a Copy / Save / Share import log (1.7.0).
+- Settings search across all Slingshot settings screens (1.7.0).
 - Own `.slingshotbackup` format with manifest, layout, settings and optional wallpaper.
 - In-app GitHub Releases updater and in-app What's new screen.
 - Nova-style home, shortcut, drawer and folder menus.

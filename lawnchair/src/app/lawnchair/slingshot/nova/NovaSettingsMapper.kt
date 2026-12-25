@@ -56,6 +56,8 @@ data class NovaSettingsPlan(
     val mapped: List<String>,
     /** Human-readable list of Nova settings that are not decoded yet. */
     val notDecoded: List<String>,
+    /** One entry per key in the backup preferences file, for the import log. */
+    val keyAudit: List<NovaSettingsAudit> = emptyList(),
 ) {
     val hasAnythingToApply: Boolean
         get() = intPrefs.isNotEmpty() || stringPrefs.isNotEmpty() || boolPrefs.isNotEmpty() ||
@@ -63,6 +65,16 @@ data class NovaSettingsPlan(
             dataStoreInts.isNotEmpty() || dataStoreStrings.isNotEmpty() ||
             homeEffect != null || drawerEffect != null
 }
+
+/** Outcome for one raw key of `nova.xml`; written to the import log with its raw value. */
+data class NovaSettingsAudit(
+    val key: String,
+    val type: String,
+    val rawValue: String,
+    /** `decoded`, `unmapped` or `skipped`. */
+    val status: String,
+    val note: String?,
+)
 
 object NovaSettingsMapper {
 
@@ -104,6 +116,20 @@ object NovaSettingsMapper {
         "qsb_style" to "Search bar look (Slingshot has one search bar look)",
         "searchbar_placement" to "Home search bar position (Slingshot has one search bar position)",
         "drawer_transparency" to "App drawer transparency (hidden by Slingshot theme colors)",
+    )
+
+    /** Every key [build] reads from the preferences file. Used for the import log audit. */
+    private val DECODED_KEYS: Set<String> = setOf(
+        "desktop_grid", "desktop_grid_cols", "desktop_grid_rows", "dock_grid_cols", "dock_pages_count",
+        "theme_icon_pack", "wallpaper_scrolling", "night_mode", "screen_orientation",
+        "dock_width_margin", "desktop_scroll_indicator", "drawer_style", "drawer_fastscroll",
+        "desktop_cellspecs", "drawer_cellspecs", "folder_cellspecs", "desktop_width_margin",
+        "drawer_app_grid_cols", "drawer_app_grid_rows", "drawer_grid", "drawer_folders_before_apps",
+        "drawer_background_color", "drawer_searchbar_position", "scroll_effect", "drawer_scroll_effect",
+        "gesture_double_tap", "gesture_swipe_up", "gesture_swipe_up_action", "gesture_swipe_down",
+        "gesture_two_finger_scroll_up", "gesture_two_finger_scroll_down", "home_button_intent",
+        "back_button_intent", "gesture_pinch", "gesture_pinch_out", "folder_window_config",
+        "folder_icon_config",
     )
 
     fun build(prefs: NovaPrefs): NovaSettingsPlan {
@@ -484,6 +510,48 @@ object NovaSettingsMapper {
             notDecoded += "Other Nova settings (${otherKeys.size} keys not decoded)"
         }
 
+        // One audit row per key in the file: decoded, unmapped (with the reason) or skipped.
+        val knownNotDecoded = KNOWN_NOT_DECODED.toMap()
+        val keyAudit = prefs.values.map { (key, pref) ->
+            when {
+                key in DECODED_KEYS -> NovaSettingsAudit(
+                    key = key,
+                    type = pref.type,
+                    rawValue = pref.value,
+                    status = "decoded",
+                    note = null,
+                )
+                key in knownNotDecoded -> NovaSettingsAudit(
+                    key = key,
+                    type = pref.type,
+                    rawValue = pref.value,
+                    status = "unmapped",
+                    note = knownNotDecoded[key],
+                )
+                key in ignoredBookkeeping -> NovaSettingsAudit(
+                    key = key,
+                    type = pref.type,
+                    rawValue = pref.value,
+                    status = "skipped",
+                    note = "Nova bookkeeping",
+                )
+                key in handled -> NovaSettingsAudit(
+                    key = key,
+                    type = pref.type,
+                    rawValue = pref.value,
+                    status = "decoded",
+                    note = null,
+                )
+                else -> NovaSettingsAudit(
+                    key = key,
+                    type = pref.type,
+                    rawValue = pref.value,
+                    status = "unmapped",
+                    note = "unknown Nova setting",
+                )
+            }
+        }
+
         return NovaSettingsPlan(
             intPrefs = ints,
             stringPrefs = strings,
@@ -503,6 +571,7 @@ object NovaSettingsMapper {
             folderBackgroundOpacity = folder?.backgroundOpacity,
             mapped = mapped.distinct(),
             notDecoded = notDecoded.distinct(),
+            keyAudit = keyAudit,
         )
     }
 
