@@ -39,7 +39,7 @@ class UnitConverterTest {
     @Test
     fun massUnits() {
         assertEquals("22.0462 lb", UnitConverter.convert("10 kg to lb"))
-        assertEquals("70.7616 kg", UnitConverter.convert("156 lbs in kg"))
+        assertEquals("70.7604 kg", UnitConverter.convert("156 lbs in kg"))
         assertEquals("1000 g", UnitConverter.convert("1 kg = g"))
         assertEquals("16 oz", UnitConverter.convert("1 lb to oz"))
     }
@@ -47,7 +47,7 @@ class UnitConverterTest {
     @Test
     fun volumeUnits() {
         assertEquals("4.22675 cup", UnitConverter.convert("1 l to cups"))
-        assertEquals("0.5 l", UnitConverter.convert("2 cups to l"))
+        assertEquals("0.473176 l", UnitConverter.convert("2 cups to l"))
         assertEquals("3.78541 l", UnitConverter.convert("1 gal to l"))
     }
 
@@ -66,9 +66,9 @@ class UnitConverterTest {
 
     @Test
     fun dataUnitsBinary() {
-        assertEquals("1024 mb", UnitConverter.convert("1 gb to mb"))
-        assertEquals("2 gb", UnitConverter.convert("2048 mb to gb"))
-        assertEquals("1.5 tb", UnitConverter.convert("1536 gb to tb"))
+        assertEquals("1024 MB", UnitConverter.convert("1 gb to mb"))
+        assertEquals("2 GB", UnitConverter.convert("2048 mb to gb"))
+        assertEquals("1.5 TB", UnitConverter.convert("1536 gb to tb"))
     }
 
     @Test
