@@ -228,4 +228,53 @@
 
     <!-- Gestures -->
     <string name="gesture_handler_open_news">Open news panel</string>
+
+    <!-- App categories, automatic sorting and flower grid -->
+    <string name="slingshot_categories_heading">App categories</string>
+    <string name="slingshot_categories_on">App categories</string>
+    <string name="slingshot_categories_on_desc">Group the app drawer by category. Turn off to use the flat list.</string>
+    <string name="slingshot_grouping">Drawer grouping</string>
+    <string name="slingshot_grouping_flat">Flat list</string>
+    <string name="slingshot_grouping_sections">Sections by category</string>
+    <string name="slingshot_grouping_pages">Category pages</string>
+    <string name="slingshot_grouping_current">Now: %1$s. Tap to change.</string>
+    <string name="slingshot_category_sort">Sort apps</string>
+    <string name="slingshot_category_sort_name">A to Z</string>
+    <string name="slingshot_category_sort_most_used">Most used</string>
+    <string name="slingshot_category_sort_recently_installed">Recently installed</string>
+    <string name="slingshot_category_sort_recently_used">Recently used</string>
+    <string name="slingshot_category_sort_desc">One order for the drawer and inside each category</string>
+    <string name="slingshot_category_sort_sections_desc">One order for the drawer and inside each category</string>
+    <string name="slingshot_edit_categories">Edit categories</string>
+    <string name="slingshot_edit_categories_desc">Change an app category, add your own category and set the order</string>
+    <string name="slingshot_flower_grid">Flower grid</string>
+    <string name="slingshot_flower_grid_desc">Packed flower grid in the app drawer. Fits more icons per row than the normal grid.</string>
+    <string name="slingshot_flower_rows">Flower grid rows</string>
+    <string name="slingshot_category_all">All apps</string>
+    <string name="slingshot_category_communication">Communication</string>
+    <string name="slingshot_category_media">Media</string>
+    <string name="slingshot_category_games">Games</string>
+    <string name="slingshot_category_tools">Tools</string>
+    <string name="slingshot_category_shopping">Shopping</string>
+    <string name="slingshot_category_news">News</string>
+    <string name="slingshot_category_travel">Travel</string>
+    <string name="slingshot_category_health">Health</string>
+    <string name="slingshot_category_finance">Finance</string>
+    <string name="slingshot_category_food">Food</string>
+    <string name="slingshot_category_work">Work</string>
+    <string name="slingshot_category_other">Other</string>
+    <string name="slingshot_categories_desc_text">Each app gets a category from its Android category and a built-in local list. Your choice is kept when an app updates. Nothing leaves the phone.</string>
+    <string name="slingshot_categories_add">Add category</string>
+    <string name="slingshot_categories_add_desc">Make your own category and put apps in it</string>
+    <string name="slingshot_categories_add_hint">Category name</string>
+    <string name="slingshot_categories_add_exists">That name is already used.</string>
+    <string name="slingshot_categories_cancel">Cancel</string>
+    <string name="slingshot_categories_ok">OK</string>
+    <string name="slingshot_categories_apps_heading">Apps</string>
+    <string name="slingshot_categories_app_category">Category: %1$s. Tap to change.</string>
+    <string name="slingshot_categories_pick_title">Category for %1$s</string>
+    <string name="slingshot_categories_auto">Use the suggested category: %1$s</string>
+    <string name="slingshot_categories_move_up">Up</string>
+    <string name="slingshot_categories_move_down">Down</string>
+    <string name="slingshot_categories_remove">Remove</string>
 </resources>

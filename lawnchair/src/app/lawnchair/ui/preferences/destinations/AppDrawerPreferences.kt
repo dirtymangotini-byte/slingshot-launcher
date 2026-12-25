@@ -21,6 +21,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,14 +29,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,6 +56,9 @@ import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.categories.AppCategoryStore
+import app.lawnchair.slingshot.categories.CategorySort
+import app.lawnchair.slingshot.categories.DrawerGrouping
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
@@ -63,6 +73,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Predictions
+import app.lawnchair.ui.preferences.navigation.SlingshotCategories
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.lifecycleState
 import com.android.launcher3.InvariantDeviceProfile
@@ -81,6 +92,12 @@ fun AppDrawerPreferences(
     val context = LocalContext.current
     val resources = context.resources
     val isFoldable = InvariantDeviceProfile.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY
+    var categoriesVersion by remember { mutableIntStateOf(0) }
+    val categoriesEnabled = remember(categoriesVersion) { AppCategoryStore.isEnabled(context) }
+    val grouping = remember(categoriesVersion) { AppCategoryStore.grouping(context) }
+    val sort = remember(categoriesVersion) { AppCategoryStore.sort(context) }
+    var showGrouping by remember { mutableStateOf(false) }
+    var showSort by remember { mutableStateOf(false) }
 
     PreferenceLayout(
         label = stringResource(id = R.string.app_drawer_label),
@@ -92,6 +109,61 @@ fun AppDrawerPreferences(
             DrawerLayoutPreference(drawerListAdapter)
             ExpandAndShrink(visible = drawerListAdapter.state.value) {
                 AppDrawerFolderPreferenceItem()
+            }
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.slingshot_categories_heading)) {
+            SwitchPreference(
+                checked = categoriesEnabled,
+                onCheckedChange = { checked ->
+                    AppCategoryStore.setEnabled(context, checked)
+                    categoriesVersion++
+                },
+                label = stringResource(id = R.string.slingshot_categories_on),
+                description = stringResource(id = R.string.slingshot_categories_on_desc),
+            )
+            ClickablePreference(
+                label = stringResource(id = R.string.slingshot_grouping),
+                subtitle = stringResource(
+                    id = R.string.slingshot_grouping_current,
+                    when (grouping) {
+                        DrawerGrouping.FLAT -> stringResource(id = R.string.slingshot_grouping_flat)
+                        DrawerGrouping.SECTIONS -> stringResource(id = R.string.slingshot_grouping_sections)
+                        DrawerGrouping.PAGES -> stringResource(id = R.string.slingshot_grouping_pages)
+                    },
+                ),
+                onClick = { showGrouping = true },
+            )
+            ClickablePreference(
+                label = stringResource(id = R.string.slingshot_category_sort),
+                subtitle = stringResource(
+                    id = R.string.slingshot_grouping_current,
+                    when (sort) {
+                        CategorySort.NAME -> stringResource(id = R.string.slingshot_category_sort_name)
+                        CategorySort.MOST_USED -> stringResource(id = R.string.slingshot_category_sort_most_used)
+                        CategorySort.RECENTLY_INSTALLED -> stringResource(id = R.string.slingshot_category_sort_recently_installed)
+                        CategorySort.RECENTLY_USED -> stringResource(id = R.string.slingshot_category_sort_recently_used)
+                    },
+                ),
+                onClick = { showSort = true },
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.slingshot_edit_categories),
+                subtitle = stringResource(id = R.string.slingshot_edit_categories_desc),
+                destination = SlingshotCategories,
+            )
+            val flowerAdapter = prefs.flowerGrid.getAdapter()
+            SwitchPreference(
+                adapter = flowerAdapter,
+                label = stringResource(id = R.string.slingshot_flower_grid),
+                description = stringResource(id = R.string.slingshot_flower_grid_desc),
+            )
+            ExpandAndShrink(visible = flowerAdapter.state.value) {
+                SliderPreference(
+                    adapter = prefs.flowerGridRows.getAdapter(),
+                    label = stringResource(id = R.string.slingshot_flower_rows),
+                    valueRange = 3..10,
+                    step = 1,
+                )
             }
         }
         val hiddenApps = prefs2.hiddenApps.getAdapter().state.value
@@ -268,6 +340,83 @@ fun AppDrawerPreferences(
             )
         }
     }
+
+    if (showGrouping) {
+        CategoryRadioDialog(
+            title = stringResource(id = R.string.slingshot_grouping),
+            options = DrawerGrouping.entries.map { it to groupingName(it) },
+            selected = grouping,
+            onPick = {
+                AppCategoryStore.setGrouping(context, it)
+                categoriesVersion++
+                showGrouping = false
+            },
+            onDismiss = { showGrouping = false },
+        )
+    }
+    if (showSort) {
+        CategoryRadioDialog(
+            title = stringResource(id = R.string.slingshot_category_sort),
+            options = CategorySort.entries.map { it to sortName(it) },
+            selected = sort,
+            onPick = {
+                AppCategoryStore.setSort(context, it)
+                categoriesVersion++
+                showSort = false
+            },
+            onDismiss = { showSort = false },
+        )
+    }
+}
+
+@Composable
+private fun groupingName(grouping: DrawerGrouping): String = when (grouping) {
+    DrawerGrouping.FLAT -> stringResource(id = R.string.slingshot_grouping_flat)
+    DrawerGrouping.SECTIONS -> stringResource(id = R.string.slingshot_grouping_sections)
+    DrawerGrouping.PAGES -> stringResource(id = R.string.slingshot_grouping_pages)
+}
+
+@Composable
+private fun sortName(sort: CategorySort): String = when (sort) {
+    CategorySort.NAME -> stringResource(id = R.string.slingshot_category_sort_name)
+    CategorySort.MOST_USED -> stringResource(id = R.string.slingshot_category_sort_most_used)
+    CategorySort.RECENTLY_INSTALLED -> stringResource(id = R.string.slingshot_category_sort_recently_installed)
+    CategorySort.RECENTLY_USED -> stringResource(id = R.string.slingshot_category_sort_recently_used)
+}
+
+@Composable
+private fun <T> CategoryRadioDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onPick: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { (value, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(value) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = value == selected, onClick = null)
+                        Text(text = label, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(id = R.string.slingshot_categories_cancel))
+            }
+        },
+    )
 }
 
 @Composable

@@ -364,8 +364,12 @@ public class DeviceProfile {
 
         preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
         // Slingshot: an app drawer row count maps to the cell height. 5 rows = 100 %.
-        int drawerRows = PreferenceManager.getInstance(context).getDrawerGridRows().get();
-        allAppsCellHeightMultiplier = 5f / Utilities.boundToRange((float) drawerRows, 3f, 8f);
+        // The flower grid has its own row count (3 to 10) so its packed rows fit the screen.
+        boolean flowerGrid = PreferenceManager.getInstance(context).getFlowerGrid().get();
+        int drawerRows = flowerGrid
+                ? PreferenceManager.getInstance(context).getFlowerGridRows().get()
+                : PreferenceManager.getInstance(context).getDrawerGridRows().get();
+        allAppsCellHeightMultiplier = 5f / Utilities.boundToRange((float) drawerRows, 3f, flowerGrid ? 10f : 8f);
         // Lawnchair: clamp the user padding factors to their slider ranges so a restored or
         // manually edited preference can't feed out-of-range values into the layout math.
         workspacePaddingHorizontalFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt

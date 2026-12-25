@@ -125,6 +125,8 @@ class PreferenceManager @Inject constructor(
     val homeSearchBar = StringPref("pref_homeSearchBar", "off")
     val folderWindowStyle = StringPref("pref_folderWindowStyle", "window")
     val drawerGridRows = IntPref("pref_drawerGridRows", 5, reloadGrid)
+    val flowerGrid = BoolPref("pref_flowerGrid", false, reloadGrid)
+    val flowerGridRows = IntPref("pref_flowerGridRows", 6, reloadGrid)
     val drawerFoldersBeforeApps = BoolPref("pref_drawerFoldersBeforeApps", true, reloadGrid)
     val showMostUsedApps = BoolPref("pref_showMostUsedApps", true)
     val showPredictedApps = BoolPref("pref_showPredictedApps", true)

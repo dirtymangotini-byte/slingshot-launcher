@@ -28,6 +28,7 @@ enum class SettingDestination {
     GESTURES,
     PAGE_EFFECTS,
     NEWS,
+    CATEGORIES,
     BACKUP,
     NOVA_IMPORT,
     WHATS_NEW,
@@ -121,6 +122,12 @@ object SlingshotSearchRegistry {
         entry(R.string.top_padding_label, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.pref_all_apps_remember_position_title, R.string.pref_all_apps_remember_position_description, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.pref_all_apps_show_scrollbar_title, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_categories_on, R.string.slingshot_categories_on_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_grouping, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_category_sort, R.string.slingshot_category_sort_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_edit_categories, R.string.slingshot_edit_categories_desc, DRAWER, SettingDestination.CATEGORIES),
+        entry(R.string.slingshot_flower_grid, R.string.slingshot_flower_grid_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_flower_rows, null, DRAWER, SettingDestination.APP_DRAWER),
 
         // Folders
         entry(R.string.slingshot_folder_style, null, FOLDERS, SettingDestination.FOLDERS),

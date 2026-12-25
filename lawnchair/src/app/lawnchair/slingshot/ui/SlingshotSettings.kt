@@ -96,6 +96,7 @@ import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
@@ -163,6 +164,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.GESTURES -> navController.navigate(Gestures)
                     SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)
                     SettingDestination.NEWS -> navController.navigate(SlingshotNewsRoute)
+                    SettingDestination.CATEGORIES -> navController.navigate(SlingshotCategoriesRoute)
                     SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
                     SettingDestination.NOVA_IMPORT -> novaImport()
                     SettingDestination.WHATS_NEW -> navController.navigate(SlingshotWhatsNew)

@@ -1,8 +1,21 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.8.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.9.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.9.0 (Smart Launcher categories, sorting and flower grid)
+- **App categories**: 12 built-in categories plus categories you add; suggestion from the Android category and a built-in package list; a hand choice per app is kept on update; Edit categories (change an app's category, Up/Down order, add and remove).
+- **Drawer grouping**: flat list (default), sections by category, category pages (category bar at the top). Works with search, hidden apps, most used and predicted rows, drawer folders and the drawer row count.
+- **Sorting**: one setting everywhere (A to Z, most used, recently installed, recently used), also for apps inside drawer folders.
+- **Flower grid**: packed honeycomb drawer layout with its own row count (3 to 10).
+- **Settings**: App categories, Drawer grouping, Sort apps, Edit categories, Flower grid and Flower grid rows in App drawer; all in settings search.
+- **Tests**: category suggestion, grouping and the four sort orders.
+
+Stays out (with reason):
+- Home screen Icon Groups (flower / honeycomb / arch containers placed like widgets): needs a widget-like container, a database layout field, drag and drop inside it and an editor. The drawer flower grid covers the packing request.
+- Server-side automatic sorting: Smart Launcher used a server lookup of the app list. Slingshot uses local rules only, so no app list leaves the phone.
+- Dragging an app between categories inside the drawer: replaced by Edit categories (tap an app, pick a category).
 
 ## Done in Slingshot 1.8.0 (from the Smart Launcher and Nova comparison)
 - **News panel** (off by default): Google News RSS UK edition top stories, topics and keyword search; built-in BBC News, The Guardian, Sky News and Reuters feeds; add any RSS or Atom URL; headline, source, time and thumbnail; tap opens the browser; one cache file per feed on the phone; plain reasons with saved headlines on no network, slow feed or broken feed. Open it by swiping the last home page left, swiping in from the left edge (when no other left-edge action is set), or the new "Open news panel" gesture action / shortcut. Settings group: on/off, sources on/off, add a source, refresh interval, clear cache, privacy note.

@@ -3,6 +3,23 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.9.0] - 2026-12-25
+
+Slingshot 1.9.0 adds Smart Launcher style app categories and automatic sorting, and a flower grid for the app drawer. All of it runs on the phone: no account, no server and no app list shared.
+
+### New
+- **App categories**: every app gets one of 12 built-in categories (Communication, Media, Games, Tools, Shopping, News, Travel, Health, Finance, Food, Work, Other) or a category you add. The suggestion uses the Android app category and a built-in list of common packages; a category you pick by hand always wins and is kept when the app updates. Settings: Slingshot settings → App drawer → App categories and Edit categories.
+- **Drawer grouping**: flat list (default, the same as before), sections by category (a header above each category), or category pages (a category bar at the top: All apps plus each category that has apps). Works with search, hidden apps, the most used and predicted rows, drawer folders and the drawer row count.
+- **One sort order everywhere**: A to Z, most used, recently installed, recently used. The setting applies to the flat drawer, inside each category section and on a category page, and to the apps inside drawer folders.
+- **Edit categories**: change any app's category by hand, set the category order with Up and Down, add your own category and remove it. Apps in a removed category go back to the suggested category.
+- **Flower grid**: a packed honeycomb drawer layout next to the normal grid. Even rows hold one more icon than the drawer columns, odd rows shift by half a cell and hold one fewer, and rows overlap slightly. It has its own row count (3 to 10). Settings: App drawer → Flower grid and Flower grid rows.
+- **Settings search**: App categories, Drawer grouping, Sort apps, Edit categories, Flower grid and Flower grid rows are all in settings search.
+- **Docs**: `docs/RIVAL_FEATURES.md` and `docs/NOVA_GAP_LIST.md` cover categories, sorting and the flower grid, with Smart Launcher's own sources.
+
+### Notes
+- All category data is in one private SharedPreferences file on the phone. Nothing is sent to a server.
+- Unit tests added: category suggestions (package list, Android category, package words, Other, hand choice), grouping order, overrides, user categories, removed categories, and the four sort orders with ties.
+
 ## [1.8.0] - 2026-12-25
 
 Slingshot 1.8.0 adds the news panel, the Combo widget stack, and a full comparison with Nova Launcher and Smart Launcher 6.6.

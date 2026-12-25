@@ -2,6 +2,7 @@ package app.lawnchair.allapps
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -12,6 +13,10 @@ import app.lawnchair.preferences.PrefEntry
 import app.lawnchair.preferences.PreferenceChangeListener
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.slingshot.categories.AppCategories
+import app.lawnchair.slingshot.categories.AppCategoryStore
+import app.lawnchair.slingshot.categories.CategorySort
+import app.lawnchair.slingshot.categories.DrawerGrouping
 import app.lawnchair.usage.LocationSignal
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
@@ -40,7 +45,8 @@ class LawnchairAlphabeticalAppsList<T>(
     private val isMainList: Boolean,
 ) : AlphabeticalAppsList<T>(context, appsStore, workProfileManager, privateProfileManager),
     OnIDPChangeListener,
-    DefaultLifecycleObserver
+    DefaultLifecycleObserver,
+    SlingshotAllAppsAdapter.CategoryPager
     where T : Context, T : ActivityContext {
 
     private var hiddenApps: Set<String> = setOf()
@@ -56,6 +62,11 @@ class LawnchairAlphabeticalAppsList<T>(
         prefs.predictedAppCount,
         prefs.usageLocationEnabled,
     )
+
+    private val categoryListener: () -> Unit = { onAppsUpdated() }
+    private var selectedCategoryId: String = AppCategories.ALL
+    private val installTimeCache = HashMap<String, Long>()
+    private val androidCategoryCache = HashMap<String, String?>()
 
     private val viewModel = FolderViewModel(context.applicationContext as Application)
     private val folderList = mutableListOf<FolderEntry>()
@@ -75,6 +86,7 @@ class LawnchairAlphabeticalAppsList<T>(
         if (isMainList) {
             usageStore.addListener(usageListener)
             usagePrefs.forEach { it.addListener(usagePrefsListener) }
+            AppCategoryStore.addListener(categoryListener)
         }
         observeFolders()
     }
@@ -84,7 +96,14 @@ class LawnchairAlphabeticalAppsList<T>(
         if (isMainList) {
             usageStore.removeListener(usageListener)
             usagePrefs.forEach { it.removeListener(usagePrefsListener) }
+            AppCategoryStore.removeListener(categoryListener)
         }
+    }
+
+    override fun selectCategory(categoryId: String) {
+        if (selectedCategoryId == categoryId) return
+        selectedCategoryId = categoryId
+        updateAdapterItems()
     }
 
     private fun observeFolders() {
@@ -106,6 +125,51 @@ class LawnchairAlphabeticalAppsList<T>(
         onAppsUpdated()
     }
 
+    private fun keyOf(app: AppInfo): String = app.toComponentKey().toString()
+
+    private fun androidCategoryOf(app: AppInfo): String? {
+        val pkg = app.targetPackage ?: return null
+        if (androidCategoryCache.containsKey(pkg)) return androidCategoryCache[pkg]
+        // Read the Android app category from the launcher activity's intent filter, for example
+        // android.intent.category.APP_GAMES. Done once per package and kept for this session.
+        val value: String? = runCatching {
+            val intent = Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(pkg)
+            val filter = context.packageManager.queryIntentActivities(intent, 0)
+                .firstOrNull()?.filter
+            filter?.categoriesIterator()?.asSequence()?.firstOrNull { category ->
+                category != Intent.CATEGORY_LAUNCHER && category != Intent.CATEGORY_DEFAULT
+            }
+        }.getOrNull()
+        androidCategoryCache[pkg] = value
+        return value
+    }
+
+    private fun installTimeOf(app: AppInfo): Long {
+        val pkg = app.targetPackage ?: return 0L
+        return installTimeCache.getOrPut(pkg) {
+            runCatching {
+                context.packageManager.getPackageInfo(pkg, 0).firstInstallTime
+            }.getOrDefault(0L)
+        }
+    }
+
+    /** One sort setting for the whole drawer: A to Z, most used, recently installed or used. */
+    private fun sortedApps(apps: List<AppInfo>): List<AppInfo> {
+        val sort = AppCategoryStore.sort(context)
+        if (sort == CategorySort.NAME) return apps
+        return AppCategories.sortApps(
+            apps = apps,
+            sort = sort,
+            keyOf = ::keyOf,
+            labelOf = { it.title?.toString() ?: "" },
+            installTimeOf = ::installTimeOf,
+            usageCounts = usageStore.getCounts(),
+            lastUsed = usageStore.getLastLaunch(),
+        )
+    }
+
     override fun addAppsWithSections(appList: List<AppInfo?>?, startPosition: Int): Int {
         if (appList.isNullOrEmpty()) return startPosition
         val drawerListDefault = prefs.drawerList.get()
@@ -121,9 +185,37 @@ class LawnchairAlphabeticalAppsList<T>(
             position = addUsageRows(appList, position)
         }
 
+        val validApps = appList.mapNotNull { it }
+        val catsEnabled = isMainList && !hasSearchResults() && AppCategoryStore.isEnabled(context)
+        val grouping = if (catsEnabled) AppCategoryStore.grouping(context) else DrawerGrouping.FLAT
+        val orderedApps = sortedApps(validApps)
+
+        if (grouping != DrawerGrouping.FLAT) {
+            val foldersFirst = prefs.drawerFoldersBeforeApps.get()
+            val (pendingFolders, remainingApps) = resolveDrawerFolders(orderedApps)
+            var pos = position
+            if (foldersFirst) {
+                pendingFolders.forEach { (folderInfo, _) ->
+                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
+                    pos++
+                }
+            }
+            pos = if (grouping == DrawerGrouping.SECTIONS) {
+                addCategorySections(remainingApps, pos)
+            } else {
+                addCategoryPages(remainingApps, pos)
+            }
+            if (!foldersFirst) {
+                pendingFolders.forEach { (folderInfo, _) ->
+                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
+                    pos++
+                }
+            }
+            return pos
+        }
+
         if (!drawerListDefault) {
-            val validApps = appList.mapNotNull { it }
-            val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(validApps, context)
+            val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(orderedApps, context)
 
             finalCategorizedApps.forEach { (category, apps) ->
                 if (apps.size == 1) {
@@ -138,45 +230,122 @@ class LawnchairAlphabeticalAppsList<T>(
                 position++
             }
         } else {
-            val pendingFolders = ArrayList<Pair<FolderInfo, List<AppInfo>>>()
-            val folderMembers = ArrayList<AppInfo>()
-            folderList.forEach { folderEntry ->
-                val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
-                    val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
-                    appsStore.getApp(componentKey) as? AppInfo
-                }
-
-                val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
-                if (resolvedApps.size >= minFolderSize) {
-                    val folderInfo = FolderInfo().apply {
-                        id = folderEntry.id
-                        title = folderEntry.title
-                        resolvedApps.forEach { add(it) }
-                    }
-                    pendingFolders += folderInfo to resolvedApps
-                    folderMembers.addAll(resolvedApps)
-                }
-            }
-            val remainingApps = appList.filterNot { app -> folderMembers.contains(app) && prefs.folderApps.get() }
-            val addFolders = {
-                pendingFolders.forEach { (folderInfo, resolvedApps) ->
-                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                    position++
-                    if (prefs.folderApps.get()) {
-                        filteredList.addAll(resolvedApps)
-                    }
-                }
-            }
-            // Slingshot: Drawer folder order setting. Folders before apps is the default.
-            if (prefs.drawerFoldersBeforeApps.get()) {
-                addFolders()
-                position = super.addAppsWithSections(remainingApps, position)
-            } else {
-                position = super.addAppsWithSections(remainingApps, position)
-                addFolders()
-            }
+            position = addDrawerFoldersAndApps(orderedApps, position)
         }
 
+        return position
+    }
+
+    /** Drawer folders resolved to apps in display order and the apps left outside folders. */
+    private fun resolveDrawerFolders(orderedApps: List<AppInfo>): Pair<List<Pair<FolderInfo, List<AppInfo>>>, List<AppInfo>> {
+        val pendingFolders = ArrayList<Pair<FolderInfo, List<AppInfo>>>()
+        val folderMembers = ArrayList<AppInfo>()
+        folderList.forEach { folderEntry ->
+            val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
+                val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
+                appsStore.getApp(componentKey) as? AppInfo
+            }
+
+            val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
+            if (resolvedApps.size >= minFolderSize) {
+                val folderInfo = FolderInfo().apply {
+                    id = folderEntry.id
+                    title = folderEntry.title
+                    resolvedApps.forEach { add(it) }
+                }
+                pendingFolders += folderInfo to resolvedApps
+                folderMembers.addAll(resolvedApps)
+            }
+        }
+        val remainingApps = orderedApps.filterNot { app -> folderMembers.contains(app) && prefs.folderApps.get() }
+        return pendingFolders to remainingApps
+    }
+
+    private fun addDrawerFoldersAndApps(orderedApps: List<AppInfo>, startPosition: Int): Int {
+        val (pendingFolders, remainingApps) = resolveDrawerFolders(orderedApps)
+        // Slingshot: Drawer folder order setting. Folders before apps is the default.
+        var pos = startPosition
+        if (prefs.drawerFoldersBeforeApps.get()) {
+            pendingFolders.forEach { (folderInfo, _) ->
+                mAdapterItems.add(AdapterItem.asFolder(folderInfo))
+                pos++
+            }
+            pos = super.addAppsWithSections(remainingApps, pos)
+        } else {
+            pos = super.addAppsWithSections(remainingApps, pos)
+            pendingFolders.forEach { (folderInfo, _) ->
+                mAdapterItems.add(AdapterItem.asFolder(folderInfo))
+                pos++
+            }
+        }
+        return pos
+    }
+
+    private fun addCategorySections(apps: List<AppInfo>, startPosition: Int): Int {
+        if (apps.isEmpty()) return startPosition
+        var position = startPosition
+        val order = AppCategoryStore.order(context)
+        val labels = AppCategoryStore.labels(context)
+        val sections = AppCategories.groupAppsByCategory(
+            apps = apps,
+            categoryOrder = order,
+            keyOf = ::keyOf,
+            packageOf = { it.targetPackage ?: "" },
+            androidCategoryOf = ::androidCategoryOf,
+            overrides = AppCategoryStore.overrides(context),
+        )
+        sections.forEach { section ->
+            mAdapterItems.add(
+                SlingshotAllAppsAdapter.CategoryHeaderAdapterItem(
+                    categoryId = section.categoryId,
+                    title = labels[section.categoryId] ?: section.categoryId,
+                ),
+            )
+            position++
+            section.apps.forEach { app ->
+                mAdapterItems.add(AdapterItem.asApp(app))
+                position++
+            }
+        }
+        return position
+    }
+
+    private fun addCategoryPages(apps: List<AppInfo>, startPosition: Int): Int {
+        if (apps.isEmpty()) return startPosition
+        var position = startPosition
+        val order = AppCategoryStore.order(context)
+        val labels = AppCategoryStore.labels(context)
+        val overrides = AppCategoryStore.overrides(context)
+        val catOf = HashMap<AppInfo, String>()
+        apps.forEach { app ->
+            val chosen = AppCategories.categoryFor(
+                app.targetPackage ?: "",
+                androidCategoryOf(app),
+                overrides[keyOf(app)],
+            )
+            catOf[app] = if (chosen in order) chosen else AppCategories.OTHER
+        }
+        val entries = ArrayList<Pair<String, String>>()
+        entries.add(AppCategories.ALL to AppCategoryStore.label(context, AppCategories.ALL))
+        order.forEach { id ->
+            if (apps.any { catOf[it] == id }) {
+                entries.add(id to (labels[id] ?: id))
+            }
+        }
+        if (selectedCategoryId != AppCategories.ALL && entries.none { it.first == selectedCategoryId }) {
+            selectedCategoryId = AppCategories.ALL
+        }
+        mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
+        position++
+        val shown = if (selectedCategoryId == AppCategories.ALL) {
+            apps
+        } else {
+            apps.filter { catOf[it] == selectedCategoryId }
+        }
+        shown.forEach { app ->
+            mAdapterItems.add(AdapterItem.asApp(app))
+            position++
+        }
         return position
     }
 

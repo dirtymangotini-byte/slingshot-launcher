@@ -1211,6 +1211,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         for (AdapterHolder holder : mAH) {
             holder.mAdapter.setAppsPerRow(dp.numShownAllAppsColumns);
             holder.mAppsList.setNumAppsPerRowAllApps(dp.numShownAllAppsColumns);
+            // Slingshot: switch between the normal grid and the flower grid when the setting changes.
+            if (holder.mType == AdapterHolder.MAIN
+                    && holder.mAdapter instanceof app.lawnchair.allapps.SlingshotAllAppsAdapter) {
+                RecyclerView.LayoutManager lm = ((app.lawnchair.allapps.SlingshotAllAppsAdapter) holder.mAdapter)
+                        .resolveLayoutManager(dp);
+                if (holder.mRecyclerView != null && holder.mRecyclerView.getLayoutManager() != lm) {
+                    holder.mRecyclerView.setLayoutManager(lm);
+                }
+            }
             if (holder.mRecyclerView != null) {
                 // Remove all views and clear the pool, while keeping the data same. After this
                 // call, all the viewHolders will be recreated.
@@ -1829,7 +1838,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         private final int mType;
         public final BaseAllAppsAdapter<T> mAdapter;
-        final RecyclerView.LayoutManager mLayoutManager;
+        RecyclerView.LayoutManager mLayoutManager;
         final AlphabeticalAppsList<T> mAppsList;
         final Rect mPadding = new Rect();
         AllAppsRecyclerView mRecyclerView;
@@ -1840,7 +1849,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             mAppsList = appsList;
             mAdapter = createAdapter(mAppsList);
             mAppsList.setAdapter(mAdapter);
-            mLayoutManager = mAdapter.getLayoutManager();
+            // Slingshot: the main drawer uses the flower grid layout when it is on.
+            if (type == AdapterHolder.MAIN
+                    && mAdapter instanceof app.lawnchair.allapps.SlingshotAllAppsAdapter) {
+                mLayoutManager = ((app.lawnchair.allapps.SlingshotAllAppsAdapter) mAdapter)
+                        .resolveLayoutManager(mActivityContext.getDeviceProfile());
+            } else {
+                mLayoutManager = mAdapter.getLayoutManager();
+            }
         }
 
         void setup(@NonNull View rv, @Nullable Predicate<ItemInfo> matcher) {
