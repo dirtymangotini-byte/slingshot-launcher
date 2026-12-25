@@ -111,11 +111,16 @@ sleep 4
 check_process_alive "after HOME"
 
 echo "== 2b. Check the widget stack table exists in the launcher database"
-if adb shell run-as "$PKG" grep -q widget_stack_pages databases/launcher.db 2>/dev/null; then
-    pass "launcher.db has the widget_stack_pages table"
+# The launcher database can be in WAL mode, so the new table may be only in launcher.db-wal
+# while the process is alive. Read the main file and the WAL file, and check on the host.
+STACK_DB_DUMP="$(mktemp)"
+if adb exec-out "run-as $PKG sh -c 'cat databases/launcher*.db databases/launcher*.db-wal 2>/dev/null'" > "$STACK_DB_DUMP" 2>/dev/null && grep -aq widget_stack_pages "$STACK_DB_DUMP"; then
+    pass "launcher database has the widget_stack_pages table"
 else
-    fail "launcher.db does not have the widget_stack_pages table"
+    fail "launcher database does not have the widget_stack_pages table"
+    adb shell run-as "$PKG" ls -la databases 2>&1 || true
 fi
+rm -f "$STACK_DB_DUMP"
 
 echo "== 3. Open the app drawer with the launcher's ALL_APPS intent"
 adb shell am start -W -a android.intent.action.ALL_APPS -n "$COMPONENT" | tail -n 5
