@@ -183,6 +183,10 @@ public class Hotseat extends FrameLayout implements Insettable {
         }
 
         addView(mQsb);
+        // Slingshot: the home search bar position decides if the dock search bar is shown.
+        if (!"bottom".equals(PreferenceManager.getInstance(context).getHomeSearchBar().get())) {
+            mQsb.setVisibility(GONE);
+        }
 
         // Create an initial page so alpha/translation channels have a target during construction.
         mPagedView.resetPages(false, null, mActivity.getDeviceProfile());
@@ -449,7 +453,9 @@ public class Hotseat extends FrameLayout implements Insettable {
                 lp.width = grid.hotseatBarSizePx + insets.right;
             }
         } else {
-            mQsb.setVisibility(View.VISIBLE);
+            mQsb.setVisibility("bottom".equals(
+                    PreferenceManager.getInstance(getContext()).getHomeSearchBar().get())
+                    ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = grid.hotseatBarSizePx;

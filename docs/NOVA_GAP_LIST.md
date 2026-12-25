@@ -1,8 +1,13 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.4.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.5.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.5.0
+- **Immersive folder skin**: Folders settings → Folder style, Window or Immersive. Immersive opens the folder full screen (available width and height), makes the background opaque with square corners, hides the folder name, and keeps the folder open/close clip animation from the icon to the full screen. Nova `folder_window_config` style IMMERSIVE maps to it and WINDOW maps to Window.
+- **Home search bar position**: Home screen settings → Home search bar, Off, Top or Above the dock. Off is the default. Top shows the workspace search bar and hides the dock search bar. Above the dock shows the dock search bar and hides the workspace search bar. Off hides both and does not place a search-bar-only top row. The bar style stays in the dock search bar settings.
+- **Look pass**: navy splash with the Slingshot icon; folder opacity default 67%; dock bottom factor 0.8; drawer fast scrollbar off by default; popup rows 52 dp to 48 dp; settings headings, row text and insets tightened. See docs/NOVA_FEEL.md.
 
 ## Done in Slingshot 1.4.0
 - **Per-folder colour**: each folder has its own background colour. The folder database has a new `folderColor` column and schema version 33 has a working migration. The colour applies to the folder icon (from the folder colour setting when it is 0) and to the opened folder. The folder Edit sheet has a "Folder colour" row with Default and six colours. Nova `folder_colors` and `folder_sort` keys are imported when present.
@@ -69,8 +74,7 @@ See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction m
 - **Kill-app on back / edge gesture** (Nova, Smart Launcher): Android 17 does not let a launcher kill another app's process through a back gesture. A launcher can only force-stop itself or open system app info.
 - **Restoring a backup picked from Samsung My Files**: the file picker must expose the file as a readable stream. If My Files does not, copy the file to Downloads or use the system Files picker. This is a file provider limit, not a limit in Slingshot.
 
-## Still open in 1.4.0 (not blocked by Android)
-- **Immersive folder skin**: not built. The Immersive token, grid, colour and opacity import into the folder style data, and folders can now take a colour, but the opened folder still uses the window-style folder look. A full-screen Immersive folder needs a new folder renderer and a matching open and close animation. It is not built in 1.4.0.
-- **Home search bar style and position** (`desktop_searchbar_style`, `qsb_style`, `searchbar_placement`): not built. Slingshot has one home search bar look and one position from the base. A style choice and a top or bottom position need new search bar views and a new workspace layout. They stay in the Nova "not decoded" report.
+## Still open in 1.5.0 (not blocked by Android)
+- **Search bar style keys** (`desktop_searchbar_style`, `qsb_style`, `searchbar_placement`): the position is now a Slingshot setting; the Nova style keys are not decoded into it. The bar look comes from the dock search bar settings.
 - **Landscape lock** (`screen_orientation = LANDSCAPE`): not built. Auto rotation and portrait only are mapped; locking to landscape is not offered and is reported as not applied.
 - **Drawer transparency** (`drawer_transparency`): stays unlisted. The Nova value format is not verified from the existing fixtures or public docs, so Slingshot does not guess it. The app drawer background colour is imported; the opacity is not.

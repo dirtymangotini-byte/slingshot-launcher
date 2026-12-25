@@ -26,6 +26,8 @@ import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
@@ -52,6 +54,14 @@ fun FolderPreferences(
             ?.label?.invoke()
             ?: stringResource(id = R.string.custom)
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
+            ListPreference(
+                adapter = prefs.folderWindowStyle.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("window") { stringResource(id = R.string.slingshot_folder_style_window) },
+                    ListPreferenceEntry("immersive") { stringResource(id = R.string.slingshot_folder_style_immersive) },
+                ),
+                label = stringResource(id = R.string.slingshot_folder_style),
+            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
                 destination = GeneralIconShape(ShapeRoute.FOLDER_SHAPE),

@@ -140,6 +140,7 @@ import java.util.stream.Stream;
 
 import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
 import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
 import app.lawnchair.theme.drawable.DrawableTokens;
@@ -339,9 +340,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         final int paddingLeftRight = dp.folderContentPaddingLeftRight;
 
         mBackground = DrawableTokens.RoundRectFolder.resolve(getContext());
-        mBackground.setColor(LawnchairUtilsKt.resolveFolderBackgroundColor(getContext()));
-        var alpha = LawnchairUtilsKt.getFolderBackgroundAlpha(getContext());
-        mBackground.setAlpha(alpha);
+        applyFolderBackground(0);
 
         mContent = findViewById(R.id.folder_content);
         mContent.setPadding(paddingLeftRight, dp.folderContentPaddingTop, paddingLeftRight, 0);
@@ -351,6 +350,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mFooter = findViewById(R.id.folder_footer);
         mFooterHeight = dp.folderFooterHeightPx;
         mFolderName = findViewById(R.id.folder_name);
+        if (isImmersive()) {
+            mFolderName.setVisibility(GONE);
+        }
         if (Flags.enableLauncherVisualRefresh()) {
             mFolderName.setTypeface(Typeface.create("google-sans-flex", Typeface.NORMAL));
         }
@@ -685,10 +687,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
-        if (mBackground != null) {
-            mBackground.setColor(info.folderColor != 0
-                    ? info.folderColor
-                    : LawnchairUtilsKt.resolveFolderBackgroundColor(getContext()));
+        applyFolderBackground(info.folderColor);
+        if (mFolderName != null && isImmersive()) {
+            mFolderName.setVisibility(GONE);
         }
         mFromTitle = info.title;
         mFromLabelState = info.getFromLabelState();
@@ -1445,15 +1446,42 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return Math.max(height, MIN_CONTENT_DIMEN);
     }
 
+    /** Slingshot: "Immersive" opens the folder full screen with no card and no folder name. */
+    private boolean isImmersive() {
+        return "immersive".equals(
+                PreferenceManager.getInstance(getContext()).getFolderWindowStyle().get());
+    }
+
+    private void applyFolderBackground(int folderColor) {
+        if (mBackground == null) return;
+        int color = folderColor != 0
+                ? folderColor
+                : LawnchairUtilsKt.resolveFolderBackgroundColor(getContext());
+        mBackground.setColor(color);
+        if (isImmersive()) {
+            mBackground.setAlpha(255);
+            mBackground.setCornerRadius(0f);
+        } else {
+            mBackground.setAlpha(LawnchairUtilsKt.getFolderBackgroundAlpha(getContext()));
+        }
+    }
+
     @VisibleForTesting
     int getMaxContentAreaHeight() {
         DeviceProfile grid = mActivityContext.getDeviceProfile();
+        if (isImmersive()) {
+            return grid.getDeviceProperties().getAvailableHeightPx() - getFooterHeight();
+        }
         return grid.getDeviceProperties().getAvailableHeightPx() - grid.getTotalWorkspacePadding().y
                 - getFooterHeight();
     }
 
     @VisibleForTesting
     int getContentAreaWidth() {
+        if (isImmersive()) {
+            DeviceProfile grid = mActivityContext.getDeviceProfile();
+            return Math.max(grid.getDeviceProperties().getAvailableWidthPx(), MIN_CONTENT_DIMEN);
+        }
         return Math.max(mContent.getDesiredWidth(), MIN_CONTENT_DIMEN);
     }
 

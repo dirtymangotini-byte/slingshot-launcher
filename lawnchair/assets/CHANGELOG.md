@@ -3,6 +3,27 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.5.0] - 2026-12-25
+
+Slingshot 1.5.0 is a look-and-behaviour pass toward Nova, and it builds the last two open Nova look items.
+
+### New
+- **Immersive folder** (full screen): Folders settings → Folder style, Window or Immersive. Immersive opens the folder full screen with no rounded card and no folder name. The open and close animation still starts from the folder icon and reveals to the full screen. Nova `folder_window_config` style IMMERSIVE now sets it on import.
+- **Home search bar position**: Home screen settings → Home search bar, Off, Top or Above the dock. Off is the new default, like Nova. Off removes the top search bar row and frees the first row for icons. The search bar style still comes from the dock search bar settings.
+- **Splash screen**: deep navy Slingshot background with the Slingshot icon.
+
+### Changed
+- **Folder look**: default folder background opacity goes from 100% to 67%, close to Nova's Window folder (about 33% transparent).
+- **Dock spacing**: default dock bottom space goes from 1.0 to 0.8, so the dock sits closer to the bottom edge.
+- **App drawer**: fast scrollbar is off by default, like Nova. It can still be turned on in App drawer settings.
+- **Long-press menu**: option rows and shortcut header go from 52 dp to 48 dp for tighter rows.
+- **Settings list**: section headings from 48 dp to 36 dp, heading and description inset from 32 dp to 20 dp, group inset from 16 dp to 12 dp, row title from titleMedium to bodyLarge and description from bodyMedium to bodySmall. Same single list, same groups.
+- **Nova feel notes**: new docs/NOVA_FEEL.md compares Nova 8/9 with Slingshot.
+
+### Not built in this version
+- Landscape lock, and drawer transparency (the Nova value format is still not verified from a backup sample).
+- The Android-blocked items stay blocked: widget state, status bar hiding, kill-app on back, My Files picker.
+
 ## [1.4.0] - 2026-12-25
 
 Slingshot 1.4.0 builds most of the open gap list: per-folder colour, folder sorting, a rotate gesture, and more layout settings.

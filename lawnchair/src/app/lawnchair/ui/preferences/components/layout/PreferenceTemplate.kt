@@ -102,7 +102,7 @@ fun PreferenceTemplate(
 @Composable
 fun ProvideTitleTextStyle(content: @Composable () -> Unit) {
     CompositionLocalProvider(
-        LocalTextStyle provides MaterialTheme.typography.titleMedium,
+        LocalTextStyle provides MaterialTheme.typography.bodyLarge,
         content = content,
     )
 }
@@ -110,7 +110,7 @@ fun ProvideTitleTextStyle(content: @Composable () -> Unit) {
 @Composable
 fun ProvideDescriptionTextStyle(content: @Composable () -> Unit) {
     CompositionLocalProvider(
-        LocalTextStyle provides MaterialTheme.typography.bodyMedium,
+        LocalTextStyle provides MaterialTheme.typography.bodySmall,
         content = content,
     )
 }

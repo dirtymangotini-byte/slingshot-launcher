@@ -44,6 +44,7 @@ import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
@@ -93,6 +94,15 @@ fun HomeScreenPreferences(
         }
 
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
+            ListPreference(
+                adapter = prefs.homeSearchBar.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("off") { stringResource(id = R.string.slingshot_search_bar_off) },
+                    ListPreferenceEntry("top") { stringResource(id = R.string.slingshot_search_bar_top) },
+                    ListPreferenceEntry("bottom") { stringResource(id = R.string.slingshot_search_bar_bottom) },
+                ),
+                label = stringResource(id = R.string.slingshot_search_bar_position),
+            )
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
             val isDeckLayoutAdapter = prefs2.deckLayout.getAdapter()
             ExpandAndShrink(visible = !isDeckLayoutAdapter.state.value) {

@@ -122,6 +122,8 @@ class PreferenceManager @Inject constructor(
     val dockPages = IntPref("pref_dockPages", 1, reloadGrid)
     val dockSideMargin = IntPref("pref_dockSideMargin", 0, reloadGrid)
     val pageIndicatorStyle = StringPref("pref_pageIndicatorStyle", "dots")
+    val homeSearchBar = StringPref("pref_homeSearchBar", "off")
+    val folderWindowStyle = StringPref("pref_folderWindowStyle", "window")
     val drawerGridRows = IntPref("pref_drawerGridRows", 5, reloadGrid)
     val drawerFoldersBeforeApps = BoolPref("pref_drawerFoldersBeforeApps", true, reloadGrid)
     val workspaceColumns = IntPref("pref_workspaceColumns", calculatedGridSpec.workspaceColumns)

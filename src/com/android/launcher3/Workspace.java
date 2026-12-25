@@ -151,6 +151,7 @@ import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import app.lawnchair.LawnchairAppKt;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.smartspace.SmartspaceAppWidgetProvider;
 import app.lawnchair.smartspace.model.LawnchairSmartspace;
 import app.lawnchair.smartspace.model.SmartspaceMode;
@@ -693,6 +694,23 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             // width first page pinned item.
             mFirstPagePinnedItem = LayoutInflater.from(getContext())
                     .inflate(smartspaceMode.getLayoutResourceId(), firstPage, false);
+        }
+
+        // Slingshot: home search bar position. Top shows the workspace search bar; bottom shows
+        // the dock search bar; off hides both. A search-bar-only layout is not placed when the
+        // top bar is off, so the first row keeps its space for icons.
+        if (!"top".equals(PreferenceManager.getInstance(getContext()).getHomeSearchBar().get())) {
+            View qsb = mFirstPagePinnedItem.findViewById(R.id.search_container_workspace);
+            if (qsb == null && mFirstPagePinnedItem.getId() == R.id.search_container_workspace) {
+                qsb = mFirstPagePinnedItem;
+            }
+            if (qsb == mFirstPagePinnedItem) {
+                mFirstPagePinnedItem = null;
+                return;
+            }
+            if (qsb != null) {
+                qsb.setVisibility(View.GONE);
+            }
         }
 
         int cellHSpan = mLauncher.getDeviceProfile().inv.numColumns;

@@ -130,6 +130,7 @@ class NovaImportTest {
 
         // Folder style is decoded from folder_window_config and folder_icon_config.
         assertEquals("WINDOW", plan.folderStyle)
+        assertEquals("window", plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_FOLDER_WINDOW_STYLE])
         assertEquals(3, plan.folderRows)
         assertEquals(4, plan.folderCols)
         assertEquals(-1, plan.folderBackgroundColor)

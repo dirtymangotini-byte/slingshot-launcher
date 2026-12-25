@@ -52,7 +52,7 @@ fun PreferenceGroup(
 
         Column(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 12.dp)
                 .clip(MaterialTheme.shapes.large),
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
         ) {
@@ -71,8 +71,8 @@ fun PreferenceGroupHeading(
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = modifier
-                .height(48.dp)
-                .padding(horizontal = 32.dp)
+                .height(36.dp)
+                .padding(horizontal = 20.dp)
                 .fillMaxWidth(),
         ) {
             Text(
@@ -99,7 +99,7 @@ fun PreferenceGroupDescription(
             modifier = modifier,
             visible = showDescription,
         ) {
-            Row(modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 16.dp)) {
+            Row(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,

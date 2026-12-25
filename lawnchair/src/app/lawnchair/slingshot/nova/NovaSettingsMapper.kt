@@ -93,6 +93,7 @@ object NovaSettingsMapper {
     const val KEY_PAGE_INDICATOR_STYLE = "pref_pageIndicatorStyle"
     const val KEY_DRAWER_GRID_ROWS = "pref_drawerGridRows"
     const val KEY_DRAWER_FOLDERS_BEFORE_APPS = "pref_drawerFoldersBeforeApps"
+    const val KEY_FOLDER_WINDOW_STYLE = "pref_folderWindowStyle"
 
     /**
      * Keys this mapper knows about and deliberately leaves alone, each with the reason.
@@ -387,6 +388,8 @@ object NovaSettingsMapper {
         val folderIcon = parseFolderIconConfig(prefs.string("folder_icon_config"))
         if (folder != null) {
             folder.style?.let { style ->
+                strings += KEY_FOLDER_WINDOW_STYLE to
+                    if (style.equals("IMMERSIVE", ignoreCase = true)) "immersive" else "window"
                 val label = style.lowercase().replaceFirstChar { it.uppercase() }
                 val parts = ArrayList<String>()
                 folder.rows?.let { parts += "$it rows" }

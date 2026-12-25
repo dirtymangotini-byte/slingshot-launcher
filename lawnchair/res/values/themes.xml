@@ -5,6 +5,9 @@
         <!-- Let the activity handle icon colors -->
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">false</item>
+        <!-- Slingshot splash: brand background with the Slingshot app icon. -->
+        <item name="android:windowSplashScreenBackground" tools:ignore="NewApi">@color/slingshot_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:ignore="NewApi">@mipmap/ic_launcher_home</item>
     </style>
 
     <style name="Base.Theme.Lawnchair" parent="Base.Theme.MaterialThemeBuilder">
