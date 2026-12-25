@@ -75,6 +75,21 @@ public class ItemLongClickListener {
         }
         if (!(v.getTag() instanceof ItemInfo)) return false;
 
+        if (v instanceof app.lawnchair.slingshot.stack.WidgetStackView) {
+            launcher.setWaitingForResult(null);
+            return app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
+                    .onStackLongClick(v, launcher);
+        }
+
+        // Slingshot: a single widget offers "Add to stack" when a stack is on the home screen.
+        if (v instanceof LauncherAppWidgetHostView && launcher.isInState(NORMAL)
+                && app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE.hasStacks(launcher)) {
+            launcher.setWaitingForResult(null);
+            app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
+                    .showWidgetLongPressMenu(v, launcher, (ItemInfo) v.getTag());
+            return true;
+        }
+
         launcher.setWaitingForResult(null);
         beginDrag(v, launcher, (ItemInfo) v.getTag(), new DragOptions());
         return true;

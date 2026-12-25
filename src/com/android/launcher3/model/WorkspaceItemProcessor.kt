@@ -46,6 +46,7 @@ import com.android.launcher3.model.data.IconRequestInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.ItemInfoWithIcon
 import com.android.launcher3.model.data.LauncherAppWidgetInfo
+import com.android.launcher3.model.data.WidgetStackInfo
 import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.pm.PackageInstallInfo
 import com.android.launcher3.pm.UserCache
@@ -119,6 +120,7 @@ class WorkspaceItemProcessor(
                 Favorites.ITEM_TYPE_APP_PAIR -> processFolderOrAppPair()
                 Favorites.ITEM_TYPE_APPWIDGET,
                 Favorites.ITEM_TYPE_CUSTOM_APPWIDGET -> processWidget()
+                Favorites.ITEM_TYPE_WIDGET_STACK -> processWidgetStack()
             }
         } catch (e: Exception) {
             Log.e(TAG, "Desktop items loading interrupted", e)
@@ -673,6 +675,25 @@ class WorkspaceItemProcessor(
             }
         }
         c.checkAndAddItem(appWidgetInfo, loadedItems, memoryLogger)
+    }
+
+    /** Loads a widget stack item. Its pages are read from widget_stack_pages by the stack view. */
+    private fun processWidgetStack() {
+        val info = WidgetStackInfo()
+        c.applyCommonProperties(info)
+        info.spanX = c.spanX.coerceAtLeast(1)
+        info.spanY = c.spanY.coerceAtLeast(1)
+        info.options = c.options
+        info.rank = c.rank
+        if (!c.isOnWorkspaceOrHotseat) {
+            c.markDeleted(
+                "processWidgetStack: invalid container=${c.container}, id=${c.id}",
+                RestoreError.INVALID_WIDGET_CONTAINER,
+            )
+            return
+        }
+        c.markRestored()
+        c.checkAndAddItem(info, loadedItems, memoryLogger)
     }
 
     /**

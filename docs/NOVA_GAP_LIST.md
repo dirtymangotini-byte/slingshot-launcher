@@ -1,9 +1,12 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.1)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.6)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
 See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers, with a source link for every claim and the ranked build list.
+
+## Done in Slingshot 2.0.6 (widget stacks)
+- **Widget stacks** (ranked item 1 in [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md)): one home screen block with two or more real app widgets as pages. Pick two or more widgets from the **Widget stack** tab in the widget picker; swipe up or down to change pages (dots, short settle animation, optional haptic tick in Home screen settings). Long press a stack to reorder, remove, open/set up, add a widget, resize and delete pages; long press a single widget for **Add to stack** when a stack exists. Touch rule: horizontal gestures and gestures that start on vertically scrollable widget children go to the widget; clear vertical swipes elsewhere page the stack. Data: favorites itemType 12, `widget_stack_pages` table, schema 35 with a non-destructive 34 → 35 upgrade, downgrade schema 35, restore re-binds pages or shows a labelled placeholder for a missing provider, and `.slingshotbackup` includes the stacks in `launcher.db` plus a readable `widget_stacks.json`. Apps and folders as stack pages (Smart Launcher icon groups) are not in 2.0.6.
 
 ## Done in Slingshot 2.0.1 (patch after 2.0.0)
 - **Drag an app to a category page tab or section header** (ranked item 1): in Sections by category or Category pages drawer mode, long-press a category header or tab to turn on drag mode. Long-press an app and drag it onto a tab or header. On drop the app gets the same per-app category override that Edit categories writes (`CategoryDrop` + `AppCategoryStore.setOverride`), so it survives an app update and the drawer refreshes. Edit categories keeps working. Long-press a header or tab again to leave drag mode.

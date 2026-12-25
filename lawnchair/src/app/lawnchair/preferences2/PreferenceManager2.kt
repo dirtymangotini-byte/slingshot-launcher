@@ -468,6 +468,11 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = context.resources.getBoolean(R.bool.config_default_app_drawer_haptic_feedback),
     )
 
+    val widgetStackHaptics = preference(
+        key = booleanPreferencesKey(name = "widget_stack_haptics"),
+        defaultValue = true,
+    )
+
     val hiddenAppsInSearch = preference(
         key = stringPreferencesKey(name = "hidden_apps_in_search"),
         defaultValue = HiddenAppsInSearch.NEVER,

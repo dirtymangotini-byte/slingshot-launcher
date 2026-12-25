@@ -106,6 +106,7 @@ object SlingshotSearchRegistry {
         entry(R.string.widget_unlimited_size_label, R.string.widget_unlimited_size_description, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.force_widget_resize_label, R.string.force_widget_resize_description, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.widget_padding_label, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_stack_haptics, R.string.slingshot_stack_haptics_desc, HOME, SettingDestination.HOME_SCREEN),
 
         // App drawer
         entry(R.string.hidden_apps_label, null, DRAWER, SettingDestination.APP_DRAWER),

@@ -836,6 +836,13 @@ public class Launcher extends StatefulActivity<LauncherState>
             return;
         }
 
+        // Slingshot: return from a stack page's configuration activity.
+        if (requestCode == app.lawnchair.slingshot.stack.WidgetStackActions.REQUEST_CONFIGURE) {
+            app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
+                    .onPageConfigured(this, resultCode);
+            return;
+        }
+
         // Reset the startActivity waiting flag
         final PendingRequestArgs requestArgs = mPendingRequestArgs;
         setWaitingForResult(null);
@@ -2083,6 +2090,12 @@ public class Launcher extends StatefulActivity<LauncherState>
             mWorkspace.removeWorkspaceItem(v);
             if (deleteFromDb) {
                 getModelWriter().deleteWidgetInfo(widgetInfo, getAppWidgetHolder(), reason);
+            }
+        } else if (itemInfo instanceof com.android.launcher3.model.data.WidgetStackInfo stackInfo) {
+            mWorkspace.removeWorkspaceItem(v);
+            if (deleteFromDb) {
+                app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
+                        .deleteStack(this, stackInfo, getAppWidgetHolder(), reason);
             }
         } else {
             return false;

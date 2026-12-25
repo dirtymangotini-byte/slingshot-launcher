@@ -157,6 +157,11 @@ public abstract class BaseWidgetSheet extends AbstractSlideInView<BaseActivity>
             return;
         }
 
+        // Slingshot: widget stack multi-select handles clicks before the add button.
+        if (onWidgetCellClick(wc)) {
+            return;
+        }
+
         scrollToWidgetCell(wc);
 
         if (mWidgetCellWithAddButton != null) {
@@ -188,6 +193,14 @@ public abstract class BaseWidgetSheet extends AbstractSlideInView<BaseActivity>
         } else {
             mLastSelectedWidgetItem = null;
         }
+    }
+
+    /**
+     * Slingshot: hook for the widget picker to handle a cell click itself (multi-select for
+     * widget stacks). Returns true when the click was handled.
+     */
+    protected boolean onWidgetCellClick(WidgetCell wc) {
+        return false;
     }
 
     @Override

@@ -42,6 +42,9 @@ import com.android.launcher3.model.BgDataModel.Callbacks;
 import com.android.launcher3.model.data.CollectionInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+import com.android.launcher3.model.data.WidgetStackInfo;
+import app.lawnchair.slingshot.stack.StackPage;
+import app.lawnchair.slingshot.stack.WidgetStackDb;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.provider.LauncherDbUtils.SQLiteTransaction;
 import com.android.launcher3.util.ContentWriter;
@@ -395,6 +398,34 @@ public class ModelWriter {
                     checkItemInfoLocked(item.id, item, stackTrace);
                 }
                 mBgDataModel.addItems(mContext, items, mOwner);
+                verifier.verifyModel();
+            }
+        }).executeOnModelThread();
+    }
+
+    /**
+     * Adds a widget stack and its pages to the database. Pages are written in the same model
+     * task as the stack row so the stack never appears without its pages.
+     */
+    public void addStackToDatabase(WidgetStackInfo stack, List<StackPage> pages,
+            int container, int screenId, int cellX, int cellY) {
+        updateItemInfoProps(stack, container, screenId, cellX, cellY);
+        stack.pendingPages = pages;
+        stack.id = mModel.getModelDbController().generateNewItemId();
+        notifyOtherCallbacks(c -> c.bindItemsAdded(Collections.singletonList(stack)));
+
+        ModelVerifier verifier = new ModelVerifier();
+        final StackTraceElement[] stackTrace = new Throwable().getStackTrace();
+        newModelTask(() -> {
+            final ContentWriter writer = new ContentWriter(mContext);
+            stack.onAddToDatabase(writer);
+            writer.put(Favorites._ID, stack.id);
+            mModel.getModelDbController().insert(writer.getValues(mContext));
+            WidgetStackDb.INSTANCE.writePages(mModel.getModelDbController().getDb(),
+                    stack.id, pages);
+            synchronized (mBgDataModel) {
+                checkItemInfoLocked(stack.id, stack, stackTrace);
+                mBgDataModel.addItems(mContext, Collections.singletonList(stack), mOwner);
                 verifier.verifyModel();
             }
         }).executeOnModelThread();

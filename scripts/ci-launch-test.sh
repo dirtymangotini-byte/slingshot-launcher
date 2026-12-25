@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.5: launch test for the Android emulator in CI.
+# Slingshot 2.0.6: launch test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -7,7 +7,7 @@ set -u
 
 PKG="com.mangotini.slingshot.debug"
 COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.5-debug.apk}"
+APK="${1:-out/slingshot-2.0.6-debug.apk}"
 FAIL=0
 
 fail() {
@@ -109,6 +109,13 @@ echo "== 2. Send HOME and check the launcher stays alive"
 adb shell input keyevent KEYCODE_HOME
 sleep 4
 check_process_alive "after HOME"
+
+echo "== 2b. Check the widget stack table exists in the launcher database"
+if adb shell run-as "$PKG" grep -q widget_stack_pages databases/launcher.db 2>/dev/null; then
+    pass "launcher.db has the widget_stack_pages table"
+else
+    fail "launcher.db does not have the widget_stack_pages table"
+fi
 
 echo "== 3. Open the app drawer with the launcher's ALL_APPS intent"
 adb shell am start -W -a android.intent.action.ALL_APPS -n "$COMPONENT" | tail -n 5

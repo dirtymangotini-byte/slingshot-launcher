@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.5, versionCode 19, Android 17 (SDK 37).
+Version 2.0.6, versionCode 20, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.5](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.5),
-  file `slingshot-2.0.5-debug.apk`
+- **This version:** [v2.0.6](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.6),
+  file `slingshot-2.0.6-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -56,6 +56,18 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.
+- **Widget stacks** (new in 2.0.6): one home screen block that holds two or more app widgets.
+  In the widget picker, choose the **Widget stack** tab, pick two or more widgets and tap
+  **Create stack**. Swipe up or down on the stack to change widgets; dots at the bottom show the
+  page, and the page change ticks when **Slingshot settings → Home screen → Widget stack haptics**
+  is on. Touch rule: a horizontal gesture always goes to the widget, a gesture that starts on a
+  vertically scrollable widget goes to the widget, and a clear vertical swipe anywhere else pages
+  the stack. Long press a stack to open its editor (reorder, remove, tap a page to open or set it
+  up, add a widget, resize width and height, delete). Long press a single widget to get **Add to
+  stack** when a stack is on the home screen. Stack layout, page order, widget ids and per-page
+  state are stored in `favorites` + `widget_stack_pages` (schema 35) and included in
+  `.slingshotbackup`; a page whose widget provider is missing becomes a labelled placeholder
+  while the rest of the stack stays. Apps and folders as stack pages are not in 2.0.6.
 - **Page effects** (Slingshot settings → Page effects): home screen transition effect (Simple,
   Zoom, Stack, Cube, Card stack) and vertical app drawer scroll effect (Simple, Zoom, Cube,
   Card stack, Stack).

@@ -502,12 +502,28 @@ Rival holders are noted so no item is counted twice. Slingshot state is from the
 fix, the CI emulator launch test and the app/code reviews (2.0.4). See
 [CHANGELOG](../CHANGELOG.md).
 
+### What 2.0.6 built (ranked item 1)
+
+- **Widget stacks that hold other apps' widgets** (done in 2.0.6): one home screen block with two
+  or more real app widgets as pages, picked from the new **Widget stack** tab in the widget
+  picker, swiped up or down with wrap-around, dots, a settle animation and an optional haptic
+  tick. Long press opens an editor (reorder, remove, open/set up, add a widget, resize, delete);
+  long press a single widget gives **Add to stack** when a stack exists. Stored in favorites
+  (`itemType = 12`, current page in `options`) and the `widget_stack_pages` table (schema 35,
+  downgrade schema 35), restored with re-bind or a labelled placeholder for a missing provider,
+  and included in `.slingshotbackup` (`launcher.db` and `widget_stacks.json`). Touch rule:
+  horizontal gestures and gestures that start on vertically scrollable widgets stay with the
+  widget; clear vertical swipes elsewhere page the stack.
+- **Not built in 2.0.6:** apps and folders as stack pages (ranked item 2, Smart Launcher icon
+  groups and build 032 icon groups in stacks). Widget stacks hold app widgets only. Ranked item 2
+  stays open for a later patch.
+
 ### Ranked next work (new items, biggest switching pain first; revised 2026-12-25)
 
 Only items not already in Slingshot appear here. Each item names the rival that has it; Slingshot
 status is from the 2.0.4 tree and [README](../README.md), read on 2026-12-25.
 
-1. **Widget stacks that hold other apps' widgets.** Rivals: Smart Launcher 6.6 ("Widget stacks
+1. **Widget stacks that hold other apps' widgets (DONE in Slingshot 2.0.6; kept for history).** Rivals: Smart Launcher 6.6 ("Widget stacks
    let you place multiple widgets in the same space and scroll between them"; build 031 adds
    dragging widgets in and out: [changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
    [Telegram build 031](https://t.me/smartlauncher/346)), Action Launcher ("Widget Stacks:
@@ -518,7 +534,7 @@ status is from the 2.0.4 tree and [README](../README.md), read on 2026-12-25.
    widget stack (section 2.1). Slingshot: the Combo stack holds only its own six cards. Plan: a
    host `AppWidgetHostView` pager with its own widget ids in the database and a drag target.
    Large; affects widget restore and backup.
-2. **Home-screen icon groups, and Widget Stacks that can hold them.** Rival: Smart Launcher
+2. **Home-screen icon groups, and Widget Stacks that can hold them (still open; 2.0.6 built widget stacks only, without apps or folders as pages).** Rival: Smart Launcher
    Icon Groups, and build 032 adds "Widget Stacks can hold icon groups" with drag in or
    long-press → Add icon ([Telegram build 032](https://t.me/smartlauncher/348)). Slingshot has
    no home-screen icon group (flower/honeycomb/arch containers). Plan: a widget-like host view

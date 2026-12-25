@@ -448,6 +448,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                             (LauncherAppWidgetInfo) view.getTag();
                     WidgetSizes.updateWidgetSizeRanges((LauncherAppWidgetHostView) view,
                             mLauncher, launcherAppWidgetInfo.spanX, launcherAppWidgetInfo.spanY);
+                } else if (view instanceof app.lawnchair.slingshot.stack.WidgetStackView) {
+                    // Slingshot: every page of a widget stack follows the stack's spans.
+                    ((app.lawnchair.slingshot.stack.WidgetStackView) view).updateForSize();
                 }
             }
         }

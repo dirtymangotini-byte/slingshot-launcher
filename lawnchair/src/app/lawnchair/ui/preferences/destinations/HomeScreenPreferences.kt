@@ -315,6 +315,11 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.force_widget_resize_label),
                 description = stringResource(id = R.string.force_widget_resize_description),
             )
+            SwitchPreference(
+                adapter = prefs2.widgetStackHaptics.getAdapter(),
+                label = stringResource(id = R.string.slingshot_stack_haptics),
+                description = stringResource(id = R.string.slingshot_stack_haptics_desc),
+            )
             SliderPreference(
                 label = stringResource(id = R.string.widget_padding_label),
                 adapter = prefs2.widgetPaddingFactor.getAdapter(),
