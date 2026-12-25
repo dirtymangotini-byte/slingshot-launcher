@@ -59,6 +59,11 @@
     <string name="slingshot_import_nova_desc">Read a .novabackup file and show what imports</string>
     <string name="slingshot_about_entry">About</string>
     <string name="slingshot_about_entry_desc">Version, what\'s new, updates and licence</string>
+    <string name="slingshot_about_credit">Based on Lawnchair</string>
+    <string name="slingshot_about_credit_desc">Lawnchair Launcher, Apache License 2.0. Tap to open the Lawnchair project.</string>
+    <string name="slingshot_debug_build_note">Debug build. This may contain bugs and unfinished features.</string>
+    <string name="slingshot_theme_group">Theme</string>
+    <string name="slingshot_at_a_glance">At a Glance</string>
 
     <string name="slingshot_icon_theme">Icon theme</string>
     <string name="slingshot_icon_theme_desc">Apply an icon pack to the home screen, dock and drawer</string>
