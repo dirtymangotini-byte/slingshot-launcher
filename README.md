@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 1.7.0, versionCode 11, Android 17 (SDK 37).
+Version 1.8.0, versionCode 12, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v1.7.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.7.0),
-  file `slingshot-1.7.0-debug.apk`
+- **This version:** [v1.8.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.8.0),
+  file `slingshot-1.8.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -23,6 +23,14 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Home screen and app drawer** with grids, dock pages, icon packs, icon shapes, themed icons,
   widget overlap and resize, hidden apps, drawer folders, search bar providers, gestures and
   notification dots. Most of this comes from Lawnchair.
+- **News panel** (Slingshot settings → News panel, off by default): Google News RSS UK
+  edition top stories, topics and keyword search, built-in BBC News, The Guardian, Sky News
+  and Reuters feeds, and any RSS or Atom URL. Open it by swiping the last home page left,
+  swiping in from the left edge, or the "Open news panel" gesture or shortcut. One cache file
+  per feed on the phone; saved headlines and a plain reason when the network or feed fails.
+- **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
+  news headline, next calendar event, battery and now playing. Tap, swipe or use the small
+  arrows to flip; setup picks the cards and the size; several can be added.
 - **Page effects** (Slingshot settings → Page effects): home screen transition effect (Simple,
   Zoom, Stack, Cube, Card stack) and vertical app drawer scroll effect (Simple, Zoom, Cube,
   Card stack, Stack).

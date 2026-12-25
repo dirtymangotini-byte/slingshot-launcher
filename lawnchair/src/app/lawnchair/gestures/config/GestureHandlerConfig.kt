@@ -16,6 +16,7 @@ import app.lawnchair.gestures.handlers.OpenAppSearchGestureHandler
 import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.gestures.handlers.OpenAssistantHandler
 import app.lawnchair.gestures.handlers.OpenFeedGestureHandler
+import app.lawnchair.gestures.handlers.OpenNewsGestureHandler
 import app.lawnchair.gestures.handlers.OpenNotificationsHandler
 import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
 import app.lawnchair.gestures.handlers.OpenSearchGestureHandler
@@ -169,6 +170,14 @@ sealed class GestureHandlerConfig {
     // Not externally invokable: it sends a request to the feed app, which only the user's own
     // gestures should do.
     data object OpenFeed : Simple(R.string.gesture_handler_open_feed, ::OpenFeedGestureHandler)
+
+    @Serializable
+    @SerialName("openNewsPanel")
+    data object OpenNewsPanel :
+        Simple(R.string.gesture_handler_open_news, ::OpenNewsGestureHandler) {
+        override val iconRes = R.drawable.ic_new_releases
+        override fun isExternallyInvokable() = true
+    }
 
     @Serializable
     @SerialName("openApp")

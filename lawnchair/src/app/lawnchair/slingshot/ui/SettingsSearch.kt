@@ -27,6 +27,7 @@ enum class SettingDestination {
     ICON_STYLE,
     GESTURES,
     PAGE_EFFECTS,
+    NEWS,
     BACKUP,
     NOVA_IMPORT,
     WHATS_NEW,
@@ -63,6 +64,7 @@ object SlingshotSearchRegistry {
     private const val ICONS = R.string.slingshot_icon_style
     private const val GESTURES = R.string.slingshot_gestures
     private const val EFFECTS = R.string.slingshot_page_effects
+    private const val NEWS = R.string.slingshot_news
     private const val BACKUP = R.string.slingshot_backup_restore_heading
     private const val SLINGSHOT = R.string.slingshot_settings_label
 
@@ -178,6 +180,14 @@ object SlingshotSearchRegistry {
         // Page effects
         entry(R.string.slingshot_home_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
         entry(R.string.slingshot_drawer_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
+
+        // News panel
+        entry(R.string.slingshot_news_show, R.string.slingshot_news_show_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_sources, R.string.slingshot_news_sources_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_add_source, R.string.slingshot_news_add_source_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_refresh_interval, R.string.slingshot_news_refresh_interval_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_clear_cache, null, NEWS, SettingDestination.NEWS),
+        entry(R.string.gesture_handler_open_news, null, GESTURES, SettingDestination.GESTURES),
 
         // Backup and restore
         entry(R.string.slingshot_backup, R.string.slingshot_backup_desc, BACKUP, SettingDestination.BACKUP),

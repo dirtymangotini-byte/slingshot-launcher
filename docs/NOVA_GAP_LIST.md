@@ -1,8 +1,24 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.7.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.8.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.8.0 (from the Smart Launcher and Nova comparison)
+- **News panel** (off by default): Google News RSS UK edition top stories, topics and keyword search; built-in BBC News, The Guardian, Sky News and Reuters feeds; add any RSS or Atom URL; headline, source, time and thumbnail; tap opens the browser; one cache file per feed on the phone; plain reasons with saved headlines on no network, slow feed or broken feed. Open it by swiping the last home page left, swiping in from the left edge (when no other left-edge action is set), or the new "Open news panel" gesture action / shortcut. Settings group: on/off, sources on/off, add a source, refresh interval, clear cache, privacy note.
+- **Combo widget**: one resizable widget in the normal widget picker that stacks clock, local weather (Open-Meteo, last known coarse location), news headline, next calendar event, battery and now playing. Tap, swipe or the small arrows flip the cards; setup screen for the cards and size (Small 2×2, Medium 4×2, Large 4×3); several widgets can be added. Calendar permission is asked only when the calendar card is picked; notification access is only offered for the now playing card.
+- **Comparison**: `docs/RIVAL_FEATURES.md` is now a table with feature, Nova 8/9, Smart Launcher 6.6, Slingshot 1.8.0, decision and reason, with sources from the Smart Launcher site, changelog and Google Play notes.
+- **Unit tests**: feed parsing (RSS and Atom samples, broken and empty feeds, HTML and entities, dates), cache round trip, staleness and fetch-failure fallback, combo stack order, wrap and fallbacks.
+
+## Stays out in 1.8.0 (with reasons)
+- **App categories and automatic sorting** (Smart Launcher): needs a new drawer section model (category table, rules, section UI) beside the base tabs and folders. Slingshot keeps the drawer, Nova drawer tabs import and folders.
+- **Flower grid / icon groups** (Smart Launcher): needs a new container view, drag-and-drop inside it, a database field and an editor. Folders, dock and pages already cover grouping.
+- **Blur of hidden apps and home screen blur themes** (Smart Launcher Pro, Liquid Glass): needs a separate app-rendering path; Smart Launcher puts blur behind Pro. Slingshot keeps its own background colour and opacity options.
+- **Dragging other apps' widgets into the combo stack** (Smart Launcher Widget Stack): the combo widget is a Slingshot widget with its own six cards; an open widget container needs a new host view, drag model and database field.
+- **Smart Search extra answers** (unit conversion, shipment tracking, custom search providers): online answers or Smart Launcher Pro features. Slingshot keeps apps, contacts and web providers.
+- **Gestures inside other apps** ("gesture anywhere"): would need an always-on accessibility service. Home screen gestures, drawer pinch and edge swipes are covered; only the optional sleep action uses accessibility, as a helper the user picks.
+- **AI themes, AI widgets and Nova Agents** (Nova 9): online AI service and account.
+- **Nova Prime / Smart Launcher Pro tiers and KWGT import**: Slingshot has no paid tier; KWGT is a separate app.
 
 ## Done in Slingshot 1.7.0
 - **Nova import fixed**: the backup file is copied through `ContentResolver.openInputStream` with an `openFileDescriptor` fallback (streams are copied to a local temp file first). `nova.xml` wins over the consent-only `com.teslacoilsw.launcher_preferences.xml` in any archive order; `launcher.db` and other `.db` / `.xml` entries and a raw SQLite file are accepted; the `favorites` table is found by its columns; an encrypted or unusually compressed entry, an XML file picked instead of the backup, and unknown files fail with a clear reason. `RestoreDbTask.performRestore` is checked and the restored database verified; the previous launcher database and grid settings are saved and put back on failure, so a failed import leaves the setup untouched.

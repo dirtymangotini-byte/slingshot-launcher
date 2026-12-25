@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example News</title>
+  <link rel="alternate" href="https://example.org/news" />
+  <updated>2026-12-25T09:00:00Z</updated>
+  <entry>
+    <title>Local library opens on Christmas Day</title>
+    <link rel="alternate" href="https://example.org/news/library" />
+    <link rel="enclosure" type="image/png" href="https://example.org/img/library.png" />
+    <id>urn:uuid:library</id>
+    <published>2026-12-25T07:45:00Z</published>
+    <updated>2026-12-25T08:00:00Z</updated>
+    <summary>Doors open at 10:00 &amp;amp; entry is free.</summary>
+  </entry>
+  <entry>
+    <title>Weather warning for the south</title>
+    <link rel="alternate" href="https://example.org/news/weather" />
+    <id>urn:uuid:weather</id>
+    <published>2026-12-24T22:15:00+00:00</published>
+    <summary>A yellow warning runs until midnight.</summary>
+    <source><title>Met Office</title></source>
+  </entry>
+</feed>

@@ -139,7 +139,14 @@ class EdgeSwipeTouchController(
 
     private fun trigger(edge: Edge) {
         MSDLPlayerWrapper.INSTANCE.get(launcher).playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR)
-        val action = if (edge == Edge.LEFT) leftAction else rightAction
+        var action = if (edge == Edge.LEFT) leftAction else rightAction
+        // Left-edge swipe is a second way into the news panel when it is on and no other
+        // left-edge action was chosen.
+        if (edge == Edge.LEFT && action is GestureHandlerConfig.NoOp &&
+            app.lawnchair.slingshot.news.NewsStore.isEnabled(launcher)
+        ) {
+            action = GestureHandlerConfig.OpenNewsPanel
+        }
         if (action is GestureHandlerConfig.OpenSideDrawer) {
             // Slide in from the edge the swipe started at.
             SideDrawer.show(launcher, fromLeft = edge == Edge.LEFT)

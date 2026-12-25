@@ -97,6 +97,7 @@ import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
+import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
 import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
 import app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew
@@ -161,6 +162,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.ICON_STYLE -> navController.navigate(SlingshotIconStyle)
                     SettingDestination.GESTURES -> navController.navigate(Gestures)
                     SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)
+                    SettingDestination.NEWS -> navController.navigate(SlingshotNewsRoute)
                     SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
                     SettingDestination.NOVA_IMPORT -> novaImport()
                     SettingDestination.WHATS_NEW -> navController.navigate(SlingshotWhatsNew)
@@ -217,6 +219,12 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             ),
             iconResource = R.drawable.ic_view_carousel,
             destination = SlingshotPageEffects,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_news),
+            subtitle = stringResource(R.string.slingshot_news_desc),
+            iconResource = R.drawable.ic_new_releases,
+            destination = SlingshotNewsRoute,
         )
     }
     PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {

@@ -20,6 +20,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Slingshot: calendar card of the combo widget, asked only when that card is added. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Slingshot: optional coarse location for the predicted app row (learned places, on phone only). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -205,6 +207,44 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
+
+        <activity
+            android:name="app.lawnchair.slingshot.news.SlingshotNewsActivity"
+            android:exported="false"
+            android:label="@string/slingshot_news_title"
+            android:theme="@style/Theme.Lawnchair" />
+
+        <activity
+            android:name="app.lawnchair.slingshot.combo.ComboWidgetConfigureActivity"
+            android:exported="true"
+            android:label="@string/slingshot_combo_widget_label"
+            android:theme="@style/Theme.Lawnchair">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="app.lawnchair.slingshot.combo.SlingshotComboWidgetProvider"
+            android:exported="false"
+            android:label="@string/slingshot_combo_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slingshot_combo_widget_info" />
+        </receiver>
+
+        <service
+            android:name="app.lawnchair.slingshot.combo.SlingshotMediaListenerService"
+            android:exported="true"
+            android:label="@string/slingshot_combo_widget_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"

@@ -1,0 +1,378 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.news
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.text.format.DateUtils
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.android.launcher3.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.delay
+
+/**
+ * The news panel: chips for Google News top stories, topics and sources, a keyword search,
+ * and a list of headlines with source, time and thumbnail. A fetch only runs while this panel
+ * is on screen (and on its refresh interval while it is open). Saved headlines show with a
+ * plain reason when the network or the feed fails.
+ */
+@Composable
+fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val sources = remember { NewsStore.enabledSources(context) }
+    var selected by remember { mutableStateOf<NewsSource?>(null) }
+    var searchSource by remember { mutableStateOf<NewsSource?>(null) }
+    var query by remember { mutableStateOf("") }
+    var feed by remember { mutableStateOf<CachedFeed?>(null) }
+    var error by remember { mutableStateOf<FeedError?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var reloadToken by remember { mutableIntStateOf(0) }
+    var forceNext by remember { mutableStateOf(false) }
+
+    val active: NewsSource? = searchSource ?: selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
+
+    LaunchedEffect(active?.id, reloadToken) {
+        val source = active ?: return@LaunchedEffect
+        val force = forceNext
+        forceNext = false
+        val interval = NewsStore.refreshMinutes(context)
+        var first = true
+        while (true) {
+            if (first) {
+                feed = NewsStore.cached(context, source.id)
+                error = null
+                loading = feed == null
+            }
+            val result = NewsStore.fetch(context, source, force = force && first)
+            feed = result.feed
+            error = result.error
+            loading = false
+            first = false
+            delay(interval * 60_000L)
+        }
+    }
+
+    fun runSearch() {
+        val clean = query.trim()
+        if (clean.isEmpty()) return
+        searchSource = NewsSources.searchSource(clean)
+        selected = null
+        forceNext = false
+    }
+
+    Surface(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.slingshot_news_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = {
+                    forceNext = true
+                    reloadToken++
+                }) {
+                    Text(stringResource(R.string.slingshot_news_refresh))
+                }
+                TextButton(onClick = onClose) {
+                    Text(stringResource(R.string.slingshot_news_close))
+                }
+            }
+            Text(
+                text = stringResource(R.string.slingshot_news_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.slingshot_news_search_hint)) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { runSearch() }),
+                )
+                TextButton(onClick = { runSearch() }) {
+                    Text(stringResource(R.string.slingshot_news_search))
+                }
+            }
+
+            if (sources.isNotEmpty() || searchSource != null) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(sources, key = { it.id }) { source ->
+                        val isSelected = searchSource == null && active?.id == source.id
+                        SourceChip(
+                            label = source.name,
+                            selected = isSelected,
+                            onClick = {
+                                searchSource = null
+                                selected = source
+                                forceNext = false
+                            },
+                        )
+                    }
+                    searchSource?.let { source ->
+                        item(key = "search") {
+                            SourceChip(
+                                label = source.name,
+                                selected = true,
+                                onClick = {},
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+
+            val currentError = error
+            if (currentError != null) {
+                ErrorBanner(error = currentError, feed = feed, onRetry = {
+                    forceNext = true
+                    reloadToken++
+                })
+            }
+
+            val items = feed?.items.orEmpty()
+            when {
+                active == null && searchSource == null -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(stringResource(R.string.slingshot_news_no_source))
+                    }
+                }
+                loading && items.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator()
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(R.string.slingshot_news_loading))
+                        }
+                    }
+                }
+                items.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (currentError == null) {
+                            Text(stringResource(R.string.slingshot_news_empty))
+                        }
+                    }
+                }
+                else -> {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        items(items, key = { it.link + it.title }) { item ->
+                            NewsRow(item = item, onClick = { openInBrowser(context, item.link) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val bg = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val fg = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Text(text = label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ErrorBanner(error: FeedError, feed: CachedFeed?, onRetry: () -> Unit) {
+    val hasSaved = feed != null && feed.items.isNotEmpty()
+    val reason = when (error) {
+        FeedError.NO_NETWORK -> stringResource(R.string.slingshot_news_err_no_network)
+        FeedError.SLOW -> stringResource(R.string.slingshot_news_err_slow)
+        FeedError.BROKEN_FEED -> stringResource(R.string.slingshot_news_err_broken)
+        FeedError.UNKNOWN -> stringResource(R.string.slingshot_news_err_unknown)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = if (hasSaved) {
+                reason + " " + stringResource(
+                    R.string.slingshot_news_showing_saved,
+                    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(feed.fetchedAt)),
+                )
+            } else {
+                reason
+            },
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onRetry) {
+            Text(stringResource(R.string.slingshot_news_try_again))
+        }
+    }
+}
+
+@Composable
+private fun NewsRow(item: NewsItem, onClick: () -> Unit) {
+    val now = remember { System.currentTimeMillis() }
+    val timeText = remember(item.publishedAt) {
+        if (item.publishedAt > 0L) {
+            DateUtils.getRelativeTimeSpanString(item.publishedAt, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        } else {
+            ""
+        }
+    }
+    val meta = listOf(item.source, timeText).filter { it.isNotBlank() }.joinToString(" · ")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        if (!item.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+            )
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (meta.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = meta,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+private fun openInBrowser(context: Context, link: String) {
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.slingshot_news_open_browser_failed), Toast.LENGTH_SHORT).show()
+    }
+}

@@ -1,0 +1,275 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.ui
+
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.lawnchair.slingshot.news.NewsCache
+import app.lawnchair.slingshot.news.NewsSources
+import app.lawnchair.slingshot.news.NewsStore
+import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import com.android.launcher3.R
+import java.util.Locale
+
+/**
+ * One settings screen for the news panel: on/off, sources on/off, add a source by URL, refresh
+ * interval, clear cache, and a plain privacy note.
+ */
+@Composable
+fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var version by remember { mutableIntStateOf(0) }
+    val enabled = remember(version) { NewsStore.isEnabled(context) }
+    val sources = remember(version) { NewsStore.allSources(context) }
+    val enabledIds = remember(version) {
+        NewsStore.allSources(context).filter { NewsStore.isSourceEnabled(context, it.id) }.map { it.id }.toSet()
+    }
+    val refreshMinutes = remember(version) { NewsStore.refreshMinutes(context) }
+    val cacheInfo = remember(version) { NewsStore.cacheSummary(context) }
+
+    var showAdd by remember { mutableStateOf(false) }
+    var pickRefresh by remember { mutableStateOf(false) }
+
+    PreferenceLayout(
+        label = stringResource(R.string.slingshot_news),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        PreferenceGroup {
+            SwitchPreference(
+                checked = enabled,
+                onCheckedChange = { checked ->
+                    NewsStore.setEnabled(context, checked)
+                    version++
+                },
+                label = stringResource(R.string.slingshot_news_show),
+                description = stringResource(R.string.slingshot_news_show_desc),
+            )
+        }
+
+        PreferenceGroup(
+            heading = stringResource(R.string.slingshot_news_sources),
+            description = stringResource(R.string.slingshot_news_sources_desc),
+        ) {
+            sources.forEach { source ->
+                if (source.userAdded) {
+                    ClickablePreference(
+                        label = source.name,
+                        subtitle = source.url + " · " + stringResource(R.string.slingshot_news_remove),
+                        onClick = {
+                            NewsStore.removeUserSource(context, source.id)
+                            version++
+                        },
+                    )
+                } else {
+                    SwitchPreference(
+                        checked = source.id in enabledIds,
+                        onCheckedChange = { checked ->
+                            NewsStore.setSourceEnabled(context, source.id, checked)
+                            version++
+                        },
+                        label = source.name,
+                    )
+                }
+            }
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_add_source),
+                subtitle = stringResource(R.string.slingshot_news_add_source_desc),
+                onClick = { showAdd = true },
+            )
+        }
+
+        PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_refresh_interval),
+                subtitle = stringResource(R.string.slingshot_news_refresh_interval_value, refreshMinutes) +
+                    " · " + stringResource(R.string.slingshot_news_refresh_interval_desc),
+                onClick = { pickRefresh = true },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_clear_cache),
+                subtitle = stringResource(
+                    R.string.slingshot_news_clear_cache_desc,
+                    cacheInfo.first,
+                    formatBytes(cacheInfo.second),
+                ),
+                onClick = {
+                    NewsStore.clearCache(context)
+                    version++
+                    Toast.makeText(context, context.getString(R.string.slingshot_news_cache_cleared), Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+
+        PreferenceGroup(heading = stringResource(R.string.slingshot_news_privacy_title)) {
+            Text(
+                text = stringResource(R.string.slingshot_news_privacy_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+    }
+
+    if (showAdd) {
+        AddSourceDialog(
+            onAdd = { name, url ->
+                if (NewsSources.validateUrl(url) == null) {
+                    AddResult.INVALID
+                } else {
+                    val added = NewsStore.addUserSource(context, name, url)
+                    if (added == null) {
+                        AddResult.EXISTS
+                    } else {
+                        version++
+                        showAdd = false
+                        AddResult.OK
+                    }
+                }
+            },
+            onDismiss = { showAdd = false },
+        )
+    }
+
+    if (pickRefresh) {
+        AlertDialog(
+            onDismissRequest = { pickRefresh = false },
+            title = { Text(stringResource(R.string.slingshot_news_refresh_interval)) },
+            text = {
+                Column {
+                    NewsCache.REFRESH_CHOICES.forEach { minutes ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    NewsStore.setRefreshMinutes(context, minutes)
+                                    version++
+                                    pickRefresh = false
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = minutes == refreshMinutes, onClick = null)
+                            Text(
+                                text = stringResource(R.string.slingshot_news_refresh_interval_value, minutes),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { pickRefresh = false }) {
+                    Text(stringResource(R.string.slingshot_news_cancel))
+                }
+            },
+        )
+    }
+}
+
+private enum class AddResult { OK, INVALID, EXISTS }
+
+@Composable
+private fun AddSourceDialog(
+    onAdd: (String, String) -> AddResult,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val invalidText = stringResource(R.string.slingshot_news_add_invalid)
+    val existsText = stringResource(R.string.slingshot_news_add_exists)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.slingshot_news_add_source)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.slingshot_news_add_name)) },
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.slingshot_news_add_url)) },
+                )
+                error?.let { text ->
+                    Text(
+                        text = text,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                error = when (onAdd(name, url)) {
+                    AddResult.OK -> null
+                    AddResult.INVALID -> invalidText
+                    AddResult.EXISTS -> existsText
+                }
+            }) {
+                Text(stringResource(R.string.slingshot_news_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.slingshot_news_cancel))
+            }
+        },
+    )
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024L -> String.format(Locale.getDefault(), "%.1f MB", bytes / (1024.0 * 1024.0))
+    bytes >= 1024L -> String.format(Locale.getDefault(), "%.0f KB", bytes / 1024.0)
+    else -> "$bytes B"
+}

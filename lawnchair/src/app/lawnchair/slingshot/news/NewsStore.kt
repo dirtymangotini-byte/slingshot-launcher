@@ -1,0 +1,244 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.news
+
+import android.content.Context
+import android.content.SharedPreferences
+import java.io.File
+import java.io.IOException
+import java.net.ConnectException
+import java.net.HttpURLConnection
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.URL
+import java.net.UnknownHostException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Settings and cache for the news panel. Everything stays on the phone:
+ * settings in one SharedPreferences file, one small cache file per source in filesDir.
+ * Nothing runs in the background: a fetch only starts while the panel is open, or when the
+ * user taps refresh.
+ */
+object NewsStore {
+
+    const val PREFS_NAME = "slingshot_news"
+    const val KEY_ENABLED = "news_enabled"
+    const val KEY_REFRESH_MINUTES = "news_refresh_minutes"
+    const val KEY_DISABLED_SOURCES = "news_disabled_sources"
+    const val KEY_USER_SOURCES = "news_user_sources"
+    const val KEY_LAST_HEADLINE = "news_last_headline"
+    const val KEY_LAST_HEADLINE_SOURCE = "news_last_headline_source"
+
+    private const val CONNECT_TIMEOUT_MS = 7_000
+    private const val READ_TIMEOUT_MS = 9_000
+    private const val USER_AGENT = "Slingshot/1.8 (Android; news panel)"
+
+    data class NewsFetch(
+        val feed: CachedFeed,
+        val error: FeedError?,
+        val fromCache: Boolean,
+        val items: List<NewsItem> = feed.items,
+    )
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private fun cacheDir(context: Context): File =
+        File(context.applicationContext.filesDir, "news_cache").apply { mkdirs() }
+
+    fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
+
+    fun setEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    fun refreshMinutes(context: Context): Int {
+        val value = prefs(context).getInt(KEY_REFRESH_MINUTES, NewsCache.DEFAULT_REFRESH_MINUTES)
+        return if (value in NewsCache.REFRESH_CHOICES) value else NewsCache.DEFAULT_REFRESH_MINUTES
+    }
+
+    fun setRefreshMinutes(context: Context, minutes: Int) {
+        if (minutes !in NewsCache.REFRESH_CHOICES) return
+        prefs(context).edit().putInt(KEY_REFRESH_MINUTES, minutes).apply()
+    }
+
+    fun allSources(context: Context): List<NewsSource> =
+        NewsSources.allSources(NewsSources.parseUserSources(prefs(context).getString(KEY_USER_SOURCES, "") ?: ""))
+
+    fun userSources(context: Context): List<NewsSource> =
+        NewsSources.parseUserSources(prefs(context).getString(KEY_USER_SOURCES, "") ?: "")
+
+    fun isSourceEnabled(context: Context, id: String): Boolean {
+        val disabled = prefs(context).getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()
+        return id !in disabled
+    }
+
+    fun setSourceEnabled(context: Context, id: String, enabled: Boolean) {
+        val disabled = (prefs(context).getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()).toMutableSet()
+        if (enabled) disabled.remove(id) else disabled.add(id)
+        prefs(context).edit().putStringSet(KEY_DISABLED_SOURCES, disabled).apply()
+    }
+
+    /**
+     * Adds a user source. Returns the new source, or null when the URL is not http/https or is
+     * already in the list (built-in or user).
+     */
+    fun addUserSource(context: Context, name: String, rawUrl: String): NewsSource? {
+        val url = NewsSources.validateUrl(rawUrl) ?: return null
+        val existingUrls = allSources(context).map { it.url.trim().lowercase() }.toSet()
+        if (url.lowercase() in existingUrls) return null
+        val source = NewsSource(
+            id = NewsSources.userSourceId(url),
+            name = name.trim().ifBlank { NewsSources.nameForUrl(url) },
+            url = url,
+            userAdded = true,
+        )
+        val current = userSources(context) + source
+        prefs(context).edit().putString(KEY_USER_SOURCES, NewsSources.encodeUserSources(current)).apply()
+        return source
+    }
+
+    fun removeUserSource(context: Context, id: String) {
+        val remaining = userSources(context).filterNot { it.id == id }
+        prefs(context).edit()
+            .putString(KEY_USER_SOURCES, NewsSources.encodeUserSources(remaining))
+            .apply()
+        setSourceEnabled(context, id, true)
+        deleteCache(context, id)
+    }
+
+    /** Source shown when the panel opens: top stories, or the first source that is on. */
+    fun defaultSource(context: Context): NewsSource {
+        val sources = enabledSources(context)
+        return sources.firstOrNull { it.id == NewsSources.topStories.id }
+            ?: sources.firstOrNull()
+            ?: NewsSources.topStories
+    }
+
+    fun enabledSources(context: Context): List<NewsSource> =
+        allSources(context).filter { isSourceEnabled(context, it.id) }
+
+    fun lastHeadline(context: Context): Pair<String, String>? {
+        val p = prefs(context)
+        val title = p.getString(KEY_LAST_HEADLINE, null) ?: return null
+        if (title.isBlank()) return null
+        return title to (p.getString(KEY_LAST_HEADLINE_SOURCE, "") ?: "")
+    }
+
+    private fun cacheFile(context: Context, sourceId: String): File =
+        File(cacheDir(context), NewsCache.cacheKey(sourceId) + ".json")
+
+    fun cached(context: Context, sourceId: String): CachedFeed? {
+        val file = cacheFile(context, sourceId)
+        if (!file.exists()) return null
+        return try {
+            NewsCache.decode(file.readText())
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun save(context: Context, feed: CachedFeed) {
+        try {
+            cacheFile(context, feed.sourceId).writeText(NewsCache.encode(feed))
+        } catch (_: Exception) {
+        }
+        if (feed.sourceId == NewsSources.topStories.id) {
+            val first = feed.items.firstOrNull()
+            if (first != null) {
+                prefs(context).edit()
+                    .putString(KEY_LAST_HEADLINE, first.title)
+                    .putString(KEY_LAST_HEADLINE_SOURCE, first.source)
+                    .apply()
+                app.lawnchair.slingshot.combo.SlingshotComboWidgetProvider.notifyWidgets(context)
+            }
+        }
+    }
+
+    /** Number of sources that have a saved copy, and the total cache size in bytes. */
+    fun cacheSummary(context: Context): Pair<Int, Long> {
+        val files = cacheDir(context).listFiles() ?: return 0 to 0L
+        val data = files.filter { it.isFile && it.name.endsWith(".json") }
+        return data.size to data.sumOf { it.length() }
+    }
+
+    fun clearCache(context: Context) {
+        val dir = cacheDir(context)
+        dir.listFiles()?.forEach { runCatching { it.delete() } }
+        prefs(context).edit().remove(KEY_LAST_HEADLINE).remove(KEY_LAST_HEADLINE_SOURCE).apply()
+        app.lawnchair.slingshot.combo.SlingshotComboWidgetProvider.notifyWidgets(context)
+    }
+
+    private fun deleteCache(context: Context, sourceId: String) {
+        runCatching { cacheFile(context, sourceId).delete() }
+    }
+
+    /**
+     * Gets a feed for the panel. Returns the saved copy when it is still fresh or when the
+     * fetch fails (with a plain reason in [NewsFetch.error]). Never throws.
+     */
+    suspend fun fetch(
+        context: Context,
+        source: NewsSource,
+        force: Boolean = false,
+    ): NewsFetch = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val cached = cached(context, source.id)
+        if (!force && cached != null && !NewsCache.isStale(cached.fetchedAt, now, refreshMinutes(context))) {
+            return@withContext NewsFetch(feed = cached, error = null, fromCache = true)
+        }
+        try {
+            val xml = httpGet(source.url)
+            val items = FeedParser.parse(xml, fallbackSource = source.name)
+            val feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items)
+            save(context, feed)
+            NewsFetch(feed = feed, error = null, fromCache = false)
+        } catch (e: Exception) {
+            val reason = when (e) {
+                is SocketTimeoutException -> FeedError.SLOW
+                is BrokenFeedException -> FeedError.BROKEN_FEED
+                is UnknownHostException, is ConnectException, is NoRouteToHostException -> FeedError.NO_NETWORK
+                is IOException -> FeedError.NO_NETWORK
+                else -> FeedError.UNKNOWN
+            }
+            fallback(cached, reason, source)
+        }
+    }
+
+    private fun fallback(cached: CachedFeed?, error: FeedError, source: NewsSource): NewsFetch {
+        val feed = NewsCache.fallbackFeed(cached, source.id)
+        return NewsFetch(feed = feed, error = error, fromCache = cached != null)
+    }
+
+    private fun httpGet(url: String): String {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
+        }
+        try {
+            conn.connect()
+            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+}

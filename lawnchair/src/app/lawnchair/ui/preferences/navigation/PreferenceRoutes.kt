@@ -115,6 +115,9 @@ data object SlingshotIconStyle : PreferenceRoute
 data object SlingshotPageEffects : PreferenceRoute
 
 @Serializable
+data object SlingshotNews : PreferenceRoute
+
+@Serializable
 data object SlingshotBackup : PreferenceRoute
 
 @Serializable

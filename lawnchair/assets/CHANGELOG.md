@@ -3,6 +3,22 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.8.0] - 2026-12-25
+
+Slingshot 1.8.0 adds the news panel, the Combo widget stack, and a full comparison with Nova Launcher and Smart Launcher 6.6.
+
+### New
+- **News panel (off by default)**: a page to the right of the home screen. Swipe the last home page left to open it, swipe in from the left screen edge as a second way in, or set the new "Open news panel" action on a gesture (or make it a shortcut icon from Gestures and inputs). It shows Google News RSS, UK edition (`hl=en-GB&gl=GB&ceid=GB:en`), for top stories, eight topics (World, UK, Business, Technology, Entertainment, Sport, Science, Health) and a keyword search. A short built-in list adds BBC News, The Guardian, Sky News and Reuters (via Google News), and any RSS or Atom feed can be added by URL. Each row shows the headline, its source and time, and a thumbnail when the feed has one; a tap opens the item in the browser.
+- **News cache and offline handling**: headlines are saved in one small file per feed in the app's own files folder. Fetches run only while the panel is open (at the chosen interval: 5, 15, 30 or 60 minutes) or when Refresh is tapped. A missing network, a slow feed or a broken feed never crashes: the panel shows the last saved headlines with the time they were saved and a plain reason, plus Try again. The panel says that only the feed request leaves the phone.
+- **News settings in one group** (Slingshot settings → News panel): show the news panel on or off, each source on or off, add a source by URL (name optional), refresh interval, clear cache with the saved feed count and size, and a privacy note. Settings search covers the new rows.
+- **Combo widget (Smart Widget style stack)**: one resizable widget in the normal widget picker that stacks six cards in one home screen slot: clock (time and date), local weather (Open-Meteo free forecast from the last known coarse location, no account), news headline (the newest saved top story), next calendar event (next 7 days), battery level with charging state, and now playing (title and artist from media notifications). Flip by tapping the card, swiping it left or right, or with the small arrows; it wraps around the cards that are on. Several combo widgets can be added, each with its own cards and shown card.
+- **Combo widget setup**: the add screen picks the cards in the stack and the card size (Small 2×2, Medium 4×2, Large 4×3). Calendar permission (`READ_CALENDAR`) is asked only when the calendar card is picked; notification access is only offered when the now playing card is picked; weather asks for location only through the launcher's existing location option and shows a hint when it is off. The widget refreshes on its 30-minute update period and redraws when new news or music arrives.
+- **Comparison and gap list**: `docs/RIVAL_FEATURES.md` is now a full table (feature, Nova 8/9, Smart Launcher 6.6, Slingshot 1.8.0, decision, reason) for app categories and auto sorting, flower grid, adaptive and icon pack support, search, weather clock, notification badges, gesture anywhere, hide and blur apps, feed panel, widget stacks, quick lock, backup and restore, and more, with sources. `docs/NOVA_GAP_LIST.md` has the 1.8.0 section and what stays out with reasons.
+
+### Notes
+- The news panel is off until it is turned on in Slingshot settings → News panel. No account, no analytics, no tracking. Feed addresses and settings stay on the phone.
+- Unit tests added: feed parsing from saved RSS (Google News UK style) and Atom samples, broken and empty feeds, HTML cleanup and entities, date formats; cache round trip, staleness, and the fallback that keeps saved headlines when a fetch fails; combo stack order, next/prev wrap, single-card and empty-card fallbacks, keys and sizes.
+
 ## [1.7.0] - 2026-12-25
 
 Slingshot 1.7.0 fixes Nova import, adds an import log that Mango can copy, save or share, and adds a search box to the Slingshot settings list.

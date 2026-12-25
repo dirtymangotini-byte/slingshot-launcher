@@ -33,6 +33,7 @@ sealed class GestureHandlerOption(
     data object OpenAssistant : Simple(GestureHandlerConfig.OpenAssistant)
     data object OpenSideDrawer : Simple(GestureHandlerConfig.OpenSideDrawer)
     data object OpenFeed : Simple(GestureHandlerConfig.OpenFeed)
+    data object OpenNewsPanel : Simple(GestureHandlerConfig.OpenNewsPanel)
 
     data object OpenApp : GestureHandlerOption(
         R.string.gesture_handler_open_app_option,

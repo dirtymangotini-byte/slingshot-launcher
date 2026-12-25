@@ -1,97 +1,94 @@
-# Rival features: Lawnchair 16, Smart Launcher 6.6 and Nova Launcher 9 (2026-12-25, Slingshot 1.3.0)
+# How Slingshot compares with Nova Launcher and Smart Launcher
 
-Slingshot is based on Lawnchair 16.0.0-beta1.0 (Apache License 2.0). This page lists what the latest builds of Lawnchair 16, Smart Launcher 6.6 and Nova Launcher 9 add, what each feature does, and what Slingshot does about it in 1.3.0.
+Updated 2026-12-25 for **Slingshot 1.8.0**.
 
-Sources are release notes, changelogs and public docs only. No feature is listed as built unless it is in the Slingshot source.
+This file compares the features Mango asked about, side by side, and says what Slingshot does
+about each one. The rule for every row: free, local, no account, no analytics, no tracking.
+Anything that stays out is listed with its reason here and in
+[NOVA_GAP_LIST.md](NOVA_GAP_LIST.md).
 
-Status values:
-- **Has it now** - built in Slingshot 1.3.0.
-- **Already in base** - comes from Lawnchair 16-beta and works in Slingshot without new code.
-- **Not built** - fits a free, local, no-account launcher, but is not in 1.3.0.
-- **Skipped** - does not fit Slingshot's rules (needs a cloud account, a paid tier, ads or telemetry) or needs root or an online service.
+## Sources (checked December 2026)
 
-| Feature | Who has it | What it does | Slingshot 1.3.0 |
-|---|---|---|---|
-| Home screen transition effects | Nova (Simple, Zoom, Stack, Cube, Card stack and more) | Pages scale, lift or turn while you swipe | **Has it now.** Simple, Zoom, Stack, Cube, Card stack. Slingshot Page effects picker, and imported from Nova `scroll_effect` |
-| Vertical app drawer scroll effects | Nova (Simple, Zoom, Cube, Card stack, Stack) | Drawer rows scale, fade, lift or turn while you scroll | **Has it now.** Simple, Zoom, Cube, Card stack, Stack. Slingshot setting, and imported from Nova `drawer_scroll_effect` |
-| Hidden apps from a Nova backup | Nova | Apps hidden from the drawer | **Has it now.** Nova `appgroups` rows with `groupId = -1` are imported into Slingshot hidden apps |
-| Drawer tabs and custom categories | Nova, Smart Launcher 6 (6 default categories, custom categories need Pro) | Tabs and folders in the app drawer | **Already in base + import.** Slingshot imports Nova drawer tabs and folders as drawer folders. Auto-sorting into categories is **not built** |
-| Icon size, label size, margins, drawer grid, drawer colour, search bar on/off | Nova, Smart Launcher 6 | Layout sizing and drawer look | **Has it now (import).** Imported from Nova `desktop_cellspecs`, `drawer_cellspecs`, `folder_cellspecs`, `desktop_width_margin`, `drawer_grid`, `drawer_background_color`, `drawer_searchbar_position`; the settings exist in Lawnchair screens |
-| Cover-mode folders with per-direction swipe gestures | Lawnchair 16 Beta 1 (PR #7696), Smart Launcher 6 (swipe up on folder), Nova | Closed folder shows its cover; swipe on it runs a gesture | **Already in base.** Lawnchair `FolderCoverMode` with swipe up |
-| App suggestions at the top of the drawer without root | Lawnchair 16 Beta 1, Nova | Shows suggested apps at the top of the drawer | **Already in base.** `show_suggested_apps_at_drawer_top` |
-| Material 3 Expressive look, Google Sans Flex, adaptive tablet and foldable layouts | Lawnchair 16 Beta 1 | New Android 16/17 look and layouts that adapt to screen size | **Already in base** |
-| Background blur | Lawnchair 16 Beta 1 | Blur behind some launcher surfaces | **Already in base** |
-| 20+ icon shapes, separate folder icon shape, themed icon controls apart from icon packs | Lawnchair 16 Beta 1 | Icon and folder shape choice | **Already in base.** Icon shape, folder shape and themed icons screens |
-| "Use icon pack for all apps" via Android 13 `iconback`/`iconmask`/`iconupon` | Lawnchair 16 Beta 1 (PR #7697) | Lets an icon pack draw icons for apps it has no icon for | **Has it now.** Took PR #7697 into Slingshot (Apache 2.0). Toggle: Icon style → Adaptive icon settings |
-| Edge swipe gestures and a side drawer | Lawnchair 16 Beta 1 (PR #7698) | Swipe in from the screen edge to open a drawer or run a gesture | **Has it now.** Took PR #7698 into Slingshot (Apache 2.0). Gestures and inputs → Swipe in from left/right edge, Side drawer |
-| Multi-row and extra-column dock with pages | Smart Launcher 6.6, Lawnchair 16 Beta 1 | A larger dock with pages and extra rows | **Already in base.** Dock → Dock rows sets 1 or 2 rows, Dock → Dock pages adds pages. Widgets inside the dock are **not built** |
-| Pinch and rotate two-finger gestures | Smart Launcher 6.6, Nova 9, Nova older | Pinch in or out to run an action (for example open the drawer) | **Has it now for pinch.** Pinch in and pinch out on the home screen run chosen actions (pinch in: page overview by default); pinch in/out in the drawer changes the grid columns. Imported from Nova `gesture_pinch` / `gesture_pinch_out`. Two-finger rotate is **not built** |
-| Edge swipe gestures to open any app or action | Nova 9.0.9, Lawnchair 16 Beta 1 | Swipe in from the left or right screen edge to jump to an app or action | **Has it now.** Gestures and inputs → Swipe in from left/right edge (Lawnchair 16 PR #7698) |
-| AI themes, AI widgets and Nova Agents | Nova 9 | Type a prompt and an online AI builds a theme, widgets or a folder layout | **Skipped.** Needs an online AI service and an account; breaks the local-only, no-account rule |
-| Search finds shortcuts inside apps | Nova 9.0.8 | App search also returns deep shortcuts (for example a contact) | **Not built.** Slingshot search covers apps, contacts and web providers from the base; deep shortcuts in search are not added |
-| Import Nova folders as cover-mode folders | Lawnchair 16 (PR #7783, on 16-dev) | A toggle on the Nova restore screen that opens imported folders in cover mode | **Not built.** Nova folder data and style import, but each folder's cover mode is still set by hand in the folder Edit sheet |
-| Custom default home page and infinite scroll | Smart Launcher 6.6 | Choose the page Home returns to; infinite home pages | **Already in base.** Long-press a page to set it as the default page, Infinite scroll on the home screen, and the "Always use default home page" option under experimental features. Landscape and foldable layouts also come from the base |
-| Liquid Glass / blur themes | Smart Launcher 6.6 | Glass-like themes for widgets and panels | **Not built.** Needs a new theme renderer; the base keeps its Material 3 Expressive look and background blur |
-| Widget stacks and the two-tab widget picker | Smart Launcher 6.6 | Stack several widgets in one cell and flip through them | **Not built.** Needs a new widget container, drag model and database field; the base widget picker is kept |
-| Per-folder background drawn by the icon pack | Smart Launcher 6.6 | The icon pack draws the folder background | **Not built.** The folder background colour and opacity come from Slingshot settings |
-| Per-folder custom colour | Smart Launcher 6.6 (build 011) | Each folder can have its own colour | **Not built.** Slingshot has one folder colour setting; a colour per folder needs a new folder field and edit control |
-| Custom default home page, unified pages, landscape layouts | Smart Launcher 6.6 | Pick the page that Home returns to; tablet and landscape layouts | **Not built.** Slingshot opens on its main page and keeps the Lawnchair grid options |
-| Search with unit conversion, shipment tracking and custom providers | Smart Launcher 6.6 | Extra answers in the search bar | **Skipped.** Shipment tracking and web answers need an online service. Lawnchair search bar providers stay |
-| Weather and clock widgets, Your Feed (RSS) | Smart Launcher 6.6 | Built-in widgets and a news feed | **Skipped.** The feed needs an online service; the Android clock and widget picker cover widgets |
-| KWGT backup import | Smart Launcher 6.6 (paid tier) | Restores KWGT widget setups | **Skipped.** Paid tier, and KWGT is a separate app |
-| Auto-sorting apps into Smart categories | Smart Launcher 6.6 (custom categories need Pro) | Puts new apps into categories by type | **Not built.** Nova drawer tabs can be imported; local auto-sorting is not in 1.2.0 |
-| Nova Now feed and Cards (Media, Weather, Calendar, Shortcut) | Nova Launcher 8.1 | A swipe-right feed with cards | **Skipped.** Needs an online feed and account services; breaks the local-only rule |
-| Smart Folders that Nova fills itself | Nova Launcher 8.1 | Folders such as Games or Social that Nova fills by app type | **Skipped on import; not built.** Nova's own smart folders (`drawer_groups.flags` bit 128) are skipped so they are not copied. Home screen smart folders and their layout still import |
-| Search history for web search suggestions | Nova Launcher 8.1 | Keeps past searches to suggest web results | **Skipped.** Tied to web search suggestions; Slingshot keeps no search history and no analytics |
-| Nova Prime subscription and lifetime tier | Nova Launcher 8.1 | Unlocks extra features for paying users | **Skipped.** Slingshot has no paid tier |
-| Ads, analytics and telemetry in Nova 8.1 | Nova Launcher 8.1 | Ads and usage data in the launcher | **Skipped.** Against Slingshot rules: no ads, no analytics, no account |
-| Gemini / Assistant | Nova Launcher 8.1 | Voice assistant on a gesture | **Already in base.** Assistant gesture and QSB |
-| QuickSwitch recents integration | Lawnchair 16 Beta 1 | Uses the launcher's recents on other launchers | **Skipped.** Needs root on Android 17 |
-| Discover feed | Lawnchair 16 Beta 1 | Swipe-right news feed | **Skipped.** Online feed; listed as broken in the beta |
+- **Smart Launcher 6.6** (current release): Smart Launcher site and blog
+  (https://www.smartlauncher.net/), changelog 6.6 and 6.6 build 011
+  (https://docs.smartlauncher.net/products/faq/changelog/6.6), release notes on Google Play
+  (https://play.google.com/store/apps/details?id=ginlemon.flowerfree). Smart Widgets arrived in
+  6.1, the Widget Stack in 6.2, gestures on every home screen in 6.5 build 009, the RSS reader
+  "Your Feed" in 6.5, and a new widget picker with Smart and Apps tabs in 6.6.
+- **Nova Launcher 8/9**: Nova site (https://novalauncher.com/), Nova 8.1 and Nova 9.0.x release
+  notes (https://novalauncher.com/beta and store mirrors), and Nova's "Nova is here to stay" note.
+- **Slingshot**: this repository at 1.8.0 (Lawnchair 16.0.0-beta1.0 base).
 
-## What 1.1.0 took from this review
+## Comparison table
 
-1. Nova's home page transitions and app drawer scroll effects, built as Slingshot's own effect engine (the largest visible gap for a Nova switcher).
-2. Nova hidden apps, icon and label sizes, side margins, drawer grid, drawer background and drawer search bar toggles from the backup.
-3. Nova action tokens for screen off, global search and assistant.
+| Feature | Nova 8/9 | Smart Launcher 6.6 | Slingshot 1.8.0 | Decision | Reason |
+|---|---|---|---|---|---|
+| App categories and automatic sorting | Drawer tabs and folders, set by hand. No automatic category sorting | Smart categories: Start screen sections by app type. Automatic sorting is an option; custom sorting needs Pro; sharing the app list is opt-in | Not built. Slingshot keeps the drawer, Nova drawer tabs import and folders | **Stays out for 1.8.0** | Needs a new drawer section model (category table, rules, section UI) beside the existing tabs and folders. It is a large change of its own and Smart Launcher's categories are tied to its start screen. Listed in the gap list |
+| Flower grid (icon groups) | No. Folders only | "Icon Groups" from Smart Launcher 6: flower, honeycomb and arch layouts that hold apps | Not built. Home grid comes from the base (4 to 7 columns) | **Stays out** | Needs a new container view, drag-and-drop inside it, a layout field in the database and an editor. Folders, dock and pages already cover grouping. Listed in the gap list |
+| Adaptive icons and icon packs | Yes. Icon packs and adaptive icon shaping (some options in Prime) | Yes. Icon packs and adaptive shapes (more shapes in Pro); Icon Pack Studio | **Yes.** Icon packs, adaptive shapes, themed icons, "use icon pack for all apps" (taken from Lawnchair PR #7697 in 1.2.0) | **Equal** | Already in the base plus the 1.2.0 addition |
+| Search across apps and the web | Yes. Apps, contacts, web search providers | Smart Search: apps, contacts, web, calculations, units, shipment tracking and search shortcuts; custom providers need Pro | **Yes for apps, contacts and web providers.** Web answers, unit conversion and shipment tracking are not built | **Equal on the core; extra answers stay out** | Apps, contacts and web providers come from the base. Shipment tracking and "instant answers" need an online service; custom providers are a Pro feature in Smart Launcher. Listed in the gap list |
+| Weather clock | No built-in weather clock; uses widgets | Smart Widgets since 6.1: clock, clock with weather, weather, music, calendar, battery and more, drawn by the launcher | **Yes, as cards of the Combo widget (new in 1.8.0).** Clock card (time and date) and local weather card (Open-Meteo, last known coarse location, no account) | **Built** | Fits free, local, no account. Weather uses a public forecast feed, not an account service |
+| Notification badges | Yes. Notification dots with badge styles (some in Prime) | Badges on app icons; some badge settings need Pro | **Yes.** Notification dots from the base, with count, colour and contrast options in Slingshot settings | **Equal** | Already in the base and extended in Slingshot settings |
+| Gesture anywhere | Home screen gestures (double tap, swipe up/down, pinch and more, set by the user) | Gestures on every home screen since 6.5 build 009; two-finger gestures need Pro | **Partly.** Home screen gestures: double tap, swipe, pinch in/out, two-finger rotate, left/right edge swipe and new "Open news panel". Drawer pinch changes grid columns. Gestures do not run inside other apps | **Equal on the home screen; stays out elsewhere** | Slingshot follows Nova's home-screen model. Gestures inside other apps would need an always-on accessibility service; only the optional sleep action uses one. Two-finger gestures are free in Slingshot |
+| Hide and blur apps | Hide apps with PIN or fingerprint; no blur of hidden apps | Hide apps free (PIN or fingerprint); blur of the home screen needs Pro | **Hide apps: yes** (base). **Blur: no** | **Hide: equal. Blur stays out** | Hiding is local and free in the base. App blur needs a separate rendering path for app icons and screens; Smart Launcher puts it behind Pro. Listed in the gap list |
+| Feed panel | Nova Now feed with cards (online service) | "Your Feed": RSS reader since 6.5, on by default, swipe from the home screen, page position configurable, add any RSS site | **Yes, new in 1.8.0.** Off by default. Google News RSS UK edition (top stories, topics, keyword search), built-in feeds (BBC, Guardian, Sky, Reuters via Google News) and any RSS or Atom URL. Opens as a page to the right of the home screen: swipe the last page left, swipe in from the left edge, or use the "Open news panel" gesture or shortcut. One small cache file per feed on the phone. No network, slow feed and broken feed show the saved headlines and a plain reason | **Built** | It is a public feed request with no key and no account. Fetches only run while the panel is open or on its interval. The UI says that nothing leaves the phone except the feed request |
+| Widget stacks | No | Widget Stack since 6.2: one resizable container holds several widgets and scrolls between them; drop a widget on the stack to add it; popup widgets need Pro | **Yes, new in 1.8.0.** "Combo widget" in the normal widget picker: one resizable card holds clock, weather, news headline, next calendar event, battery and now playing. Tap or swipe the card, or use the small arrows, to flip. The setup screen picks the cards and the size (Small 2×2, Medium 4×2, Large 4×3). Several stacks can be added | **Built** | Built inside Slingshot, so no extra app is needed. Calendar permission is asked only when the calendar card is picked; notification access is only offered for the now playing card. Dragging other apps' widgets into the stack stays out (listed in the gap list) |
+| Quick lock | Double tap to sleep (screen off) | "Smart Display Off" through accessibility, Pro only | **Yes, free.** Sleep gesture action (double tap or another gesture) turns the screen off through an accessibility helper or device admin | **Built, and free** | Slingshot has no paid tier; the sleep action is already in the base |
+| Backup and restore | Local backup file | Local backup file; Nova backup import added in 6.6 | **Yes.** Slingshot's own `.slingshotbackup` file (layout, settings, optional wallpaper), restore, and Nova backup import with an import log (1.7.0) | **Equal** | Local file only; no cloud |
+| Multi-row dock with pages | Yes | Yes | **Yes** (base): dock rows 1 or 2, dock pages | **Equal** | Already in the base |
+| App drawer side drawer and edge swipes | Edge swipes (Nova 9) | Not a separate feature | **Yes** (1.2.0): left/right edge swipe action, side drawer | **Equal** | Taken from Lawnchair PR #7698 in 1.2.0 |
+| AI themes and AI widgets | Nova 9 "Nova Agents" and AI themes/widgets | No | Not built | **Stays out** | Needs an online AI service and an account; breaks the rules |
+| Liquid Glass and blur themes | No | Yes (6.6) | Not built | **Stays out** | Needs a new theme renderer; the base keeps the Material 3 Expressive look |
+| Nova Prime and Smart Launcher Pro tiers | Nova Prime subscription | Pro tier for several features | No paid tier | **Stays out** | Slingshot is free with no paid tier |
+| Ads, analytics and tracking | Nova 8.1 had ads and usage data; Nova Prime removes some | Smart Launcher has a Pro tier and store services | None | **Equal to the rules** | Against Slingshot rules: no ads, no analytics, no account |
+| KWGT backup import | No | Smart Launcher Pro | Not built | **Stays out** | Paid tier and a separate app |
 
-The next features from this table that fit the rules are "use icon pack for all apps" (Lawnchair PR #7697) and edge swipe gestures (Lawnchair PR #7698). They are not in 1.2.0.
+## What 1.8.0 built from this review
 
-## What 1.2.0 took from this review
+1. **News panel** (Smart Launcher's Your Feed, Nova Now feed): off by default, Google News RSS UK
+   edition for top stories, topics and keyword search, built-in BBC / Guardian / Sky / Reuters
+   feeds, add any RSS or Atom URL, headline list with source, time and thumbnail, tap opens the
+   browser, one on-phone cache per feed, plain reasons when the network or feed fails. Settings
+   in one group: on/off, sources on/off, add a source by URL, refresh interval, clear cache, and
+   a privacy note.
+2. **Combo widget** (Smart Launcher's Smart Widgets and Widget Stack): one home screen card that
+   stacks clock, local weather, news headline, next calendar event, battery and now playing.
+   Flip by tap, swipe or the small arrows. Setup screen for the cards and the card size; several
+   stacks can be added; it sits in the normal widget picker. Calendar permission is asked only
+   when the calendar card is picked.
+3. **Comparison and gap list**: this table and the 1.8.0 section of
+   [NOVA_GAP_LIST.md](NOVA_GAP_LIST.md), with the remaining items and reasons.
 
-1. "Use icon pack for all apps" from Lawnchair 16 PR #7697, with a toggle on the new Icon style → Adaptive icon settings screen.
-2. Edge swipe gestures and the Side drawer from Lawnchair 16 PR #7698, in Gestures and inputs.
-3. Pinch on the home screen to show the page overview, and pinch in the app drawer to change the grid columns.
+## What stays out and why
 
-The next features from this table that fit the rules were a multi-row dock and per-folder colour (both Smart Launcher 6.6). Multi-row dock turned out to be already in the base; per-folder colour is still open.
+- **App categories and automatic sorting**: needs a new drawer section model; not part of this
+  release.
+- **Flower grid (icon groups)**: new container, drag-and-drop, database field and editor.
+- **Blur of hidden apps and home screen blur themes**: separate rendering path; Smart Launcher
+  puts blur behind Pro.
+- **Dragging other apps' widgets into the combo stack**: the combo widget is a Slingshot widget
+  with its own six cards; an open widget container would need a new host view and drag model.
+- **Smart Search extra answers** (unit conversion, shipment tracking, custom providers):
+  online answers or Pro features.
+- **Gestures inside other apps**: would need an always-on accessibility service.
+- **AI themes, AI widgets, Nova Agents**: online AI service and account.
+- **Liquid Glass themes**: new theme renderer.
+- **Paid tiers and KWGT import**: Slingshot has no paid tier; KWGT is a separate app.
 
-## What 1.3.0 took from this review
+## Earlier rounds (what 1.1.0 to 1.7.0 took from this review)
 
-1. Assignable pinch in and pinch out actions on the home screen (Smart Launcher 6.6, Nova `gesture_pinch` / `gesture_pinch_out`), plus a new "Show page overview" action so Nova "Show previews" opens the page overview.
-2. Nova 9's latest edge swipe gesture was already covered by the edge swipe gestures taken in 1.2.0.
-3. Multi-row dock (Smart Launcher 6.6) was confirmed as already in the base: Dock → Dock rows sets 1 or 2 rows, next to dock pages.
-4. Night mode and screen orientation from Nova backups are now mapped; landscape lock stays open.
-
-Rejected in 1.3.0:
-- **Nova 9 AI themes, AI widgets and Nova Agents**: an online AI service that builds themes and layouts. Against the rules (no account, no online service); not built.
-- **Nova Now feed, Cards, Smart Launcher Your Feed and online search answers**: online feeds and services; not built.
-- **Nova Prime / Smart Launcher Pro and Smart Launcher KWGT import**: paid tiers; not built.
-- **Lawnchair QuickSwitch recents and Discover feed**: need root or an online feed; not built.
-- **Nova analytics and ads**: against the rules.
-
-The features that fit the rules and stay open after 1.3.0 are per-folder colour, folder sorting, two-finger rotate, Widget stacks, the Immersive folder skin, page indicator styles, home search bar style and position, and drawer transparency. They are listed with reasons in docs/NOVA_GAP_LIST.md.
-
-## Sources
-- Lawnchair 16.0.0-beta1.0 release notes: https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0
-- Lawnchair pull requests #7696 (cover-mode folder gestures), #7697 (use icon pack for all apps), #7698 (edge swipe), all Dec 2026
-- Lawnchair docs: https://docs.lawnchair.app
-- Smart Launcher 6.6 changelog: https://docs.smartlauncher.net/faq/changelog/6.6 and the Smart Launcher blog for 6.6 build 011
-- Nova Launcher beta changelog: https://novalauncher.com/beta and Nova 8.1.3 release coverage (Droid-Life, Oct 2025); Nova "Nova is here to stay" note: https://novalauncher.com/nova-is-here-to-stay
-- Lawnchair 16 Report: https://9to5google.com/2026/12/23/lawnchair-16-launcher-update
-- Lawnchair pull request #7783 (import Nova folders as covers, 16-dev): https://github.com/LawnchairLauncher/lawnchair/pull/7783
-- Smart Launcher 6.6 changelog: https://docs.smartlauncher.net/products/faq/changelog/6.6
-- Smart Launcher on Google Play (current release notes, Dec 2026): https://play.google.com/store/apps/details?id=ginlemon.flowerfree
-- Smart Launcher 6.6 build 011 blog: https://www.smartlauncher.net/blog/smart-launcher-6-6-build-011-clearer-weather-more-personal-folders
-- Nova Launcher 9.0.9 and 9.0.8 notes (mirrors of the Play Store "What's new"): https://apkpure.com/nova-launcher-home-screen/com.teslacoilsw.launcher/download/90900%20(9.0.9) and https://www.apkmirror.com/apk/instabridge-sweden-ab/nova-launcher/nova-launcher-home-screen-90800-9-0-8-release
-- Nova Launcher home page and Nova Agents: https://novalauncher.com/
-- Nova backup format details from public docs of the Vulcan launcher importer (facts only; no code copied) and from the Slingshot test fixture `sample.novabackup` (`night_mode` = `ALWAYS`, `screen_orientation` = `PORTRAIT` in that file; token lists accepted by Slingshot are broader and documented in `NovaSettingsMapper`)
+- **1.1.0**: home and drawer scroll effects engine; Nova hidden apps, icon and label sizes,
+  margins, drawer grid, drawer background and search bar toggles from the backup; Nova action
+  tokens.
+- **1.2.0**: "use icon pack for all apps" (Lawnchair PR #7697), edge swipe gestures and side
+  drawer (PR #7698), pinch on the home screen for the page overview, pinch in the drawer for
+  grid columns, multi-row dock with pages.
+- **1.3.0**: assignable pinch in/out actions and "Show page overview" for Nova "Show previews";
+  lip rework.
+- **1.4.0**: per-folder colour (new folder column and schema migration 33), folder sorting.
+- **1.5.0**: Immersive folder skin, home search bar position, page indicator styles, two-finger
+  rotate gesture.
+- **1.6.0**: most used and predicted rows at the top of the app drawer, local-only usage counts
+  and optional learned places.
+- **1.7.0**: Nova import fixes (stream reading, entry choice, SQLite checks, rollback) and the
+  import log with copy, save and share; settings search across Slingshot settings.

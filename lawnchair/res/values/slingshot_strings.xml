@@ -156,4 +156,76 @@
     <string name="slingshot_update_failed">Could not check for updates. Check the internet connection.</string>
     <string name="slingshot_update_install_permission">Allow this app to install updates, then try again.</string>
     <string name="slingshot_update_not_available">No release found yet.</string>
+
+    <!-- News panel -->
+    <string name="slingshot_news">News panel</string>
+    <string name="slingshot_news_desc">Top stories, topics, search and your own RSS or Atom feeds</string>
+    <string name="slingshot_news_title">News</string>
+    <string name="slingshot_news_privacy">Only the feed addresses leave your phone. No account, no ads, no tracking.</string>
+    <string name="slingshot_news_search_hint">Search news</string>
+    <string name="slingshot_news_search">Search</string>
+    <string name="slingshot_news_refresh">Refresh</string>
+    <string name="slingshot_news_close">Close</string>
+    <string name="slingshot_news_loading">Loading headlines…</string>
+    <string name="slingshot_news_empty">No headlines in this feed.</string>
+    <string name="slingshot_news_no_source">No sources are on. Turn one on in Slingshot settings → News panel.</string>
+    <string name="slingshot_news_err_no_network">No internet connection.</string>
+    <string name="slingshot_news_err_slow">The feed took too long to answer.</string>
+    <string name="slingshot_news_err_broken">This feed could not be read.</string>
+    <string name="slingshot_news_err_unknown">Could not load the feed.</string>
+    <string name="slingshot_news_showing_saved">Showing saved headlines from %1$s.</string>
+    <string name="slingshot_news_try_again">Try again</string>
+    <string name="slingshot_news_off">The news panel is off. Turn it on in Slingshot settings → News panel.</string>
+    <string name="slingshot_news_open_browser_failed">No browser app found.</string>
+
+    <!-- News settings -->
+    <string name="slingshot_news_show">Show the news panel</string>
+    <string name="slingshot_news_show_desc">Swipe the last home page left, swipe in from the left edge, or use the Open news panel gesture</string>
+    <string name="slingshot_news_sources">Sources</string>
+    <string name="slingshot_news_sources_desc">Turn feeds on or off. Google News uses the UK edition.</string>
+    <string name="slingshot_news_add_source">Add a source by URL</string>
+    <string name="slingshot_news_add_source_desc">Any RSS or Atom feed address</string>
+    <string name="slingshot_news_add_name">Name (optional)</string>
+    <string name="slingshot_news_add_url">Feed URL (https://…)</string>
+    <string name="slingshot_news_add">Add</string>
+    <string name="slingshot_news_cancel">Cancel</string>
+    <string name="slingshot_news_add_invalid">Enter a valid http or https feed address.</string>
+    <string name="slingshot_news_add_exists">That feed is already in the list.</string>
+    <string name="slingshot_news_remove">Remove</string>
+    <string name="slingshot_news_refresh_interval">Refresh interval</string>
+    <string name="slingshot_news_refresh_interval_value">Every %1$d minutes</string>
+    <string name="slingshot_news_refresh_interval_desc">Only while the panel is open</string>
+    <string name="slingshot_news_clear_cache">Clear cache</string>
+    <string name="slingshot_news_clear_cache_desc">Saved headlines on this phone: %1$d feeds, %2$s</string>
+    <string name="slingshot_news_cache_cleared">News cache cleared</string>
+    <string name="slingshot_news_privacy_title">Privacy</string>
+    <string name="slingshot_news_privacy_desc">Headlines and settings stay on this phone. The only thing sent out is the feed request itself, to the address of the feed you open.</string>
+
+    <!-- Combo widget -->
+    <string name="slingshot_combo_widget_label">Combo widget</string>
+    <string name="slingshot_combo_widget_desc">Clock, weather, news, calendar, battery and music in one stack. Tap or swipe to flip.</string>
+    <string name="slingshot_combo_title">Combo widget</string>
+    <string name="slingshot_combo_intro">One card on the home screen holds several widgets. Tap or swipe the card, or use the small arrows, to flip between them.</string>
+    <string name="slingshot_combo_cards_heading">Cards in the stack</string>
+    <string name="slingshot_combo_size_heading">Card size</string>
+    <string name="slingshot_combo_size_small">Small (2 × 2)</string>
+    <string name="slingshot_combo_size_medium">Medium (4 × 2)</string>
+    <string name="slingshot_combo_size_large">Large (4 × 3)</string>
+    <string name="slingshot_combo_save">Add widget</string>
+    <string name="slingshot_combo_cancel">Cancel</string>
+    <string name="slingshot_combo_card_clock">Clock</string>
+    <string name="slingshot_combo_card_weather">Weather</string>
+    <string name="slingshot_combo_card_news">News headline</string>
+    <string name="slingshot_combo_card_calendar">Next calendar event</string>
+    <string name="slingshot_combo_card_battery">Battery</string>
+    <string name="slingshot_combo_card_music">Now playing</string>
+    <string name="slingshot_combo_calendar_note">Calendar needs calendar permission. It is asked only when this card is on.</string>
+    <string name="slingshot_combo_calendar_denied">Calendar permission was not granted. The calendar card shows a hint instead.</string>
+    <string name="slingshot_combo_music_note">Now playing reads media notifications. Allow notification access only if you want this card.</string>
+    <string name="slingshot_combo_music_button">Allow notification access</string>
+    <string name="slingshot_combo_no_cards">Pick at least one card. Clock is shown when none is picked.</string>
+    <string name="slingshot_combo_weather_note">Weather uses the last known coarse location on the phone and the free Open-Meteo forecast. Allow location in the launcher for local weather.</string>
+
+    <!-- Gestures -->
+    <string name="gesture_handler_open_news">Open news panel</string>
 </resources>

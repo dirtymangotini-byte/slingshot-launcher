@@ -1,0 +1,289 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.news
+
+import java.io.StringReader
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.util.Locale
+import java.util.TimeZone
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import org.xml.sax.InputSource
+
+/** Thrown when a feed body is not valid XML or is not RSS or Atom. */
+class BrokenFeedException(message: String) : Exception(message)
+
+/**
+ * Reads RSS 2.0 and Atom feeds into [NewsItem]s. This is pure Java/Kotlin so the same code runs
+ * on the phone and in the unit tests.
+ */
+object FeedParser {
+
+    private const val MAX_SUMMARY = 280
+
+    fun parse(xml: String, fallbackSource: String = ""): List<NewsItem> {
+        if (xml.isBlank()) throw BrokenFeedException("Empty feed")
+        val document = try {
+            val factory = DocumentBuilderFactory.newInstance().apply {
+                isNamespaceAware = true
+                isExpandEntityReferences = false
+                try {
+                    setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                } catch (_: Exception) {
+                }
+                try {
+                    setFeature("http://xml.org/sax/features/external-general-entities", false)
+                    setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+                } catch (_: Exception) {
+                }
+            }
+            factory.newDocumentBuilder().parse(InputSource(StringReader(xml)))
+        } catch (e: Exception) {
+            throw BrokenFeedException(e.message ?: "Invalid XML")
+        }
+
+        val root = document.documentElement ?: throw BrokenFeedException("Missing root")
+        val rootName = localName(root)
+        val feedTitle = clean(child(root, "title")?.textContent ?: "")
+        val entries: List<Element> = when (rootName) {
+            // RSS 2.0 puts <item> under <channel>; RSS 1.0 (rdf) puts them under the root.
+            "rss" -> child(root, "channel")?.let { channel ->
+                childElements(channel).filter { localName(it) == "item" }
+            } ?: emptyList()
+            "rdf" -> childElements(root).filter { localName(it) == "item" }
+            "feed" -> childElements(root).filter { localName(it) == "entry" }
+            "channel" -> childElements(root).filter { localName(it) == "item" }
+            else -> {
+                // Some feeds put <channel> under <rss>: handled above. Anything else is broken.
+                val allItems = root.getElementsByTagName("item")
+                if (allItems.length > 0 && rootName != "html") {
+                    (0 until allItems.length).map { allItems.item(it) as Element }
+                } else {
+                    throw BrokenFeedException("Not an RSS or Atom feed")
+                }
+            }
+        }
+
+        val items = entries.mapNotNull { parseEntry(it, fallbackSource.ifBlank { feedTitle }) }
+        if (entries.isEmpty()) throw BrokenFeedException("Feed has no items")
+        return items
+    }
+
+    private fun parseEntry(entry: Element, fallbackSource: String): NewsItem? {
+        val isAtom = localName(entry) == "entry"
+        val title = clean(child(entry, "title")?.textContent ?: "")
+        if (title.isBlank()) return null
+
+        val link = if (isAtom) atomLink(entry) else rssLink(entry)
+        if (link.isBlank() || !isHttpUrl(link)) return null
+
+        val source = clean(
+            child(entry, "source")?.let { src ->
+                if (isAtom || child(src, "title") != null) {
+                    child(src, "title")?.textContent ?: src.textContent
+                } else {
+                    src.textContent
+                }
+            } ?: "",
+        ).ifBlank { fallbackSource }
+
+        val dateText = (child(entry, "pubDate") ?: child(entry, "published") ?: child(entry, "updated") ?: child(entry, "date"))
+            ?.textContent?.trim().orEmpty()
+        val publishedAt = parseDate(dateText)
+
+        val descriptionRaw = (child(entry, "description") ?: child(entry, "summary") ?: child(entry, "encoded") ?: child(entry, "content"))
+            ?.textContent.orEmpty()
+        val contentRaw = child(entry, "encoded")?.textContent ?: child(entry, "content")?.textContent ?: descriptionRaw
+        val summary = clean(descriptionRaw).let { text ->
+            if (text.length > MAX_SUMMARY) text.take(MAX_SUMMARY).trimEnd() + "…" else text
+        }
+
+        val imageUrl = imageFromMedia(entry)
+            ?: imageFromEnclosure(entry, isAtom)
+            ?: imageFromHtml(contentRaw)
+            ?: imageFromHtml(descriptionRaw)
+
+        return NewsItem(
+            title = title,
+            link = link.trim(),
+            source = source,
+            publishedAt = publishedAt,
+            imageUrl = imageUrl,
+            summary = summary,
+        )
+    }
+
+    private fun rssLink(entry: Element): String {
+        val link = child(entry, "link")?.textContent?.trim().orEmpty()
+        if (link.isNotBlank()) return link
+        val guid = child(entry, "guid")
+        if (guid != null && guid.getAttribute("isPermaLink") != "false") {
+            return guid.textContent?.trim().orEmpty()
+        }
+        return ""
+    }
+
+    private fun atomLink(entry: Element): String {
+        var alternate = ""
+        for (el in childElements(entry)) {
+            if (localName(el) != "link") continue
+            val href = el.getAttribute("href").trim()
+            if (href.isBlank()) continue
+            val rel = el.getAttribute("rel").trim().lowercase(Locale.US)
+            if (rel == "alternate" || rel.isBlank()) return href
+            if (alternate.isBlank()) alternate = href
+        }
+        return alternate
+    }
+
+    private fun imageFromMedia(entry: Element): String? {
+        for (el in childElements(entry)) {
+            val name = localName(el)
+            if (name == "thumbnail") {
+                val url = el.getAttribute("url").trim()
+                if (url.isNotBlank() && isHttpUrl(url)) return url
+            } else if (name == "content") {
+                val url = el.getAttribute("url").trim()
+                if (url.isBlank() || !isHttpUrl(url)) continue
+                val medium = el.getAttribute("medium").trim().lowercase(Locale.US)
+                val type = el.getAttribute("type").trim().lowercase(Locale.US)
+                val imageType = medium == "image" || type.startsWith("image/")
+                // media:content often has just a url; Atom <content> is text, not a picture.
+                val mediaWithoutKind = el.prefix == "media" && medium.isBlank() && type.isBlank()
+                if (imageType || mediaWithoutKind) return url
+            }
+        }
+        return null
+    }
+
+    private fun imageFromEnclosure(entry: Element, isAtom: Boolean): String? {
+        for (el in childElements(entry)) {
+            val name = localName(el)
+            val url: String
+            val type: String
+            if (name == "enclosure") {
+                url = el.getAttribute("url").trim()
+                type = el.getAttribute("type").trim().lowercase(Locale.US)
+            } else if (name == "link" && isAtom && el.getAttribute("rel").trim().lowercase(Locale.US) == "enclosure") {
+                url = el.getAttribute("href").trim()
+                type = el.getAttribute("type").trim().lowercase(Locale.US)
+            } else {
+                continue
+            }
+            if (url.isNotBlank() && isHttpUrl(url) && type.startsWith("image/")) return url
+        }
+        return null
+    }
+
+    private val imgSrc = Regex("""<img[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+
+    private fun imageFromHtml(html: String): String? {
+        val match = imgSrc.find(html) ?: return null
+        val url = match.groupValues[1].trim()
+        return if (isHttpUrl(url)) url else null
+    }
+
+    private fun parseDate(raw: String): Long {
+        if (raw.isBlank()) return 0L
+        // ISO 8601 (Atom): 2026-12-25T10:15:30Z or with an offset.
+        try {
+            return OffsetDateTime.parse(raw).toInstant().toEpochMilli()
+        } catch (_: Exception) {
+        }
+        try {
+            return Instant.parse(raw).toEpochMilli()
+        } catch (_: Exception) {
+        }
+        // RFC 822 / RFC 1123 (RSS): Fri, 25 Dec 2026 10:15:30 GMT
+        val patterns = arrayOf(
+            "EEE, dd MMM yyyy HH:mm:ss zzz",
+            "EEE, dd MMM yyyy HH:mm:ss Z",
+            "EEE, dd MMM yyyy HH:mm zzz",
+            "dd MMM yyyy HH:mm:ss zzz",
+            "EEE, d MMM yyyy HH:mm:ss zzz",
+        )
+        val normalized = raw.replace(Regex("\\s+"), " ").trim()
+        for (pattern in patterns) {
+            try {
+                val format = SimpleDateFormat(pattern, Locale.US).apply {
+                    timeZone = TimeZone.getTimeZone("GMT")
+                    isLenient = true
+                }
+                val date = format.parse(normalized)
+                if (date != null) return date.time
+            } catch (_: Exception) {
+            }
+        }
+        return 0L
+    }
+
+    private fun clean(text: String): String {
+        var out = text
+            .replace(Regex("(?s)<script[^>]*>.*?</script>", RegexOption.IGNORE_CASE), " ")
+            .replace(Regex("(?s)<style[^>]*>.*?</style>", RegexOption.IGNORE_CASE), " ")
+            .replace(Regex("<[^>]+>"), " ")
+        out = unescape(out)
+        return out.replace(Regex("\\s+"), " ").trim()
+    }
+
+    private val entity = Regex("&(#x?[0-9a-fA-F]+|[a-zA-Z]+);")
+
+    private fun unescape(text: String): String = entity.replace(text) { match ->
+        val token = match.groupValues[1]
+        when {
+            token.equals("amp", true) -> "&"
+            token.equals("lt", true) -> "<"
+            token.equals("gt", true) -> ">"
+            token.equals("quot", true) -> "\""
+            token.equals("apos", true) -> "'"
+            token.equals("nbsp", true) -> " "
+            token.startsWith("#x", true) -> {
+                token.drop(2).toIntOrNull(16)?.let { codePoint(it) } ?: match.value
+            }
+            token.startsWith("#") -> {
+                token.drop(1).toIntOrNull()?.let { codePoint(it) } ?: match.value
+            }
+            else -> match.value
+        }
+    }
+
+    private fun codePoint(value: Int): String =
+        if (value > 0 && value <= Character.MAX_CODE_POINT) String(Character.toChars(value)) else ""
+
+    private fun isHttpUrl(url: String): Boolean {
+        val lower = url.trim().lowercase(Locale.US)
+        return lower.startsWith("http://") || lower.startsWith("https://")
+    }
+
+    private fun localName(element: Element): String =
+        element.localName ?: element.nodeName.substringAfter(':')
+
+    private fun childElements(parent: Element): List<Element> {
+        val out = ArrayList<Element>()
+        val nodes = parent.childNodes
+        for (i in 0 until nodes.length) {
+            val node = nodes.item(i)
+            if (node.nodeType == Node.ELEMENT_NODE) out.add(node as Element)
+        }
+        return out
+    }
+
+    private fun child(parent: Element, name: String): Element? =
+        childElements(parent).firstOrNull { localName(it) == name }
+}

@@ -1,0 +1,55 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.news
+
+import kotlinx.serialization.Serializable
+
+/** One headline from an RSS or Atom feed. All fields stay on the phone. */
+@Serializable
+data class NewsItem(
+    val title: String,
+    val link: String,
+    val source: String = "",
+    val publishedAt: Long = 0L,
+    val imageUrl: String? = null,
+    val summary: String = "",
+)
+
+/** A saved copy of one feed, kept in the app's files folder. */
+@Serializable
+data class CachedFeed(
+    val sourceId: String,
+    val fetchedAt: Long,
+    val items: List<NewsItem> = emptyList(),
+)
+
+/** A feed the news panel can show: a Google News page, a built-in news site or a user URL. */
+@Serializable
+data class NewsSource(
+    val id: String,
+    val name: String,
+    val url: String,
+    val builtIn: Boolean = false,
+    val userAdded: Boolean = false,
+)
+
+/** Why a feed fetch failed. The panel shows a plain reason and the saved headlines. */
+enum class FeedError {
+    NO_NETWORK,
+    SLOW,
+    BROKEN_FEED,
+    UNKNOWN,
+}
