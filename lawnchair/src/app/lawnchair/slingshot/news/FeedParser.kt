@@ -80,9 +80,19 @@ object FeedParser {
             }
         }
 
-        val items = entries.mapNotNull { parseEntry(it, fallbackSource.ifBlank { feedTitle }) }
         if (entries.isEmpty()) throw BrokenFeedException("Feed has no items")
-        return items
+        // One bad item must not lose the others. Duplicate links are dropped because the panel
+        // uses the link as the list key; a duplicate key would crash the list.
+        val items = entries.mapNotNull { entry ->
+            try {
+                parseEntry(entry, fallbackSource.ifBlank { feedTitle })
+            } catch (_: Exception) {
+                null
+            }
+        }
+        val unique = uniqueStories(items)
+        if (unique.isEmpty()) throw BrokenFeedException("Feed has no usable items")
+        return unique
     }
 
     private fun parseEntry(entry: Element, fallbackSource: String): NewsItem? {

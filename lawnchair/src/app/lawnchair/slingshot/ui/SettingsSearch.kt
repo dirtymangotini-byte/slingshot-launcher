@@ -59,16 +59,18 @@ data class SearchEntryRes(
  */
 object SlingshotSearchRegistry {
 
-    private const val HOME = R.string.slingshot_home_screen
-    private const val DRAWER = R.string.slingshot_app_drawer
-    private const val FOLDERS = R.string.slingshot_folders
-    private const val DOCK = R.string.slingshot_dock
-    private const val ICONS = R.string.slingshot_icon_style
-    private const val GESTURES = R.string.slingshot_gestures
-    private const val EFFECTS = R.string.slingshot_page_effects
-    private const val NEWS = R.string.slingshot_news
-    private const val BACKUP = R.string.slingshot_backup_restore_heading
-    private const val SLINGSHOT = R.string.slingshot_settings_label
+    // Not const: AGP's compile-time R class has value 0, and a const val would inline that 0.
+    // Plain values load the real resource id from the runtime R class.
+    private val HOME = R.string.slingshot_home_screen
+    private val DRAWER = R.string.slingshot_app_drawer
+    private val FOLDERS = R.string.slingshot_folders
+    private val DOCK = R.string.slingshot_dock
+    private val ICONS = R.string.slingshot_icon_style
+    private val GESTURES = R.string.slingshot_gestures
+    private val EFFECTS = R.string.slingshot_page_effects
+    private val NEWS = R.string.slingshot_news
+    private val BACKUP = R.string.slingshot_backup_restore_heading
+    private val SLINGSHOT = R.string.slingshot_settings_label
 
     private fun entry(
         @StringRes title: Int,
@@ -216,6 +218,32 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_about_entry, R.string.slingshot_about_entry_desc, SLINGSHOT, SettingDestination.ABOUT),
         entry(R.string.slingshot_about_credit, R.string.slingshot_about_credit_desc, SLINGSHOT, SettingDestination.ABOUT),
     )
+}
+
+/**
+ * Turns registry rows into strings for the search results. A row whose title or group resource is
+ * 0 or cannot be resolved is skipped, and a bad description becomes empty. [resolve] is never
+ * called with resource id 0, so one bad entry cannot crash the settings screen.
+ */
+fun buildSearchableSettings(
+    entries: List<SearchEntryRes>,
+    resolve: (Int) -> String?,
+): List<SearchableSetting> {
+    fun resolveId(id: Int): String? {
+        if (id == 0) return null
+        return runCatching { resolve(id) }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+    return entries.mapNotNull { entry ->
+        val title = resolveId(entry.title) ?: return@mapNotNull null
+        val group = resolveId(entry.group) ?: return@mapNotNull null
+        val description = entry.description?.let { resolveId(it) }.orEmpty()
+        SearchableSetting(
+            title = title,
+            description = description,
+            group = group,
+            destination = entry.destination,
+        )
+    }
 }
 
 /**

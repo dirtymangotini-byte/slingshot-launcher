@@ -15,7 +15,10 @@
  */
 package app.lawnchair.slingshot.ui
 
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -108,8 +111,89 @@ class SettingsSearchTest {
             assertNotNull(entry.group)
         }
         assertTrue(entries.count { it.description != null } >= 20)
-        // Resource ids are 0 under plain JVM unit tests, so check one known slingshot row by name.
+        // Runtime R ids are real in unit tests, so check one known slingshot row by id.
         assertTrue(entries.any { it.title == com.android.launcher3.R.string.slingshot_show_most_used })
         assertTrue(entries.any { it.destination == SettingDestination.NOVA_IMPORT })
+    }
+
+    private val stringFields: Map<String, Int> by lazy {
+        val clazz = Class.forName("com.android.launcher3.R\$string")
+        clazz.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == Int::class.javaPrimitiveType }
+            .associate { field ->
+                field.isAccessible = true
+                field.name to field.getInt(null)
+            }
+    }
+
+    private fun assertValidString(id: Int, part: String, destination: SettingDestination, validIds: Set<Int>) {
+        assertNotEquals("$part resource is zero for $destination", 0, id)
+        assertTrue("$part resource $id is not a string resource for $destination", id in validIds)
+    }
+
+    @Test
+    fun `every search index string resource is non-zero and resolvable`() {
+        assertTrue("R.string has no fields", stringFields.isNotEmpty())
+        assertTrue("R.string contains zero ids", stringFields.values.none { it == 0 })
+        val validIds = stringFields.values.toSet()
+        val entries = SlingshotSearchRegistry.entries
+        assertTrue(entries.size > 40)
+        entries.forEach { entry ->
+            assertValidString(entry.title, "title", entry.destination, validIds)
+            entry.description?.let { assertValidString(it, "description", entry.destination, validIds) }
+            assertValidString(entry.group, "group", entry.destination, validIds)
+        }
+    }
+
+    @Test
+    fun `settings screens use only non-zero and resolvable string resources`() {
+        val validIds = stringFields.values.toSet()
+        val files = listOf(
+            "lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettings.kt",
+            "lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt",
+        )
+        var checked = 0
+        for (path in files) {
+            val file = File(path)
+            assertTrue("Missing ${file.path}", file.isFile)
+            for (match in Regex("R\\.string\\.([A-Za-z0-9_]+)").findAll(file.readText())) {
+                checked++
+                val name = match.groupValues[1]
+                val id = stringFields[name]
+                assertNotNull("Unknown string resource $name in ${file.name}", id)
+                assertNotEquals("Zero string resource $name in ${file.name}", 0, id)
+                assertTrue("Unresolvable string resource $name in ${file.name}", id in validIds)
+            }
+        }
+        assertTrue("Expected many string resources in settings", checked > 100)
+    }
+
+    @Test
+    fun `bad entries and zero ids are skipped without calling getString`() {
+        val validTitle = stringFields.getValue("slingshot_dock")
+        val validGroup = stringFields.getValue("slingshot_home_screen")
+        val good = SearchEntryRes(validTitle, null, validGroup, SettingDestination.DOCK)
+        val badTitle = SearchEntryRes(0, null, validGroup, SettingDestination.DOCK)
+        val badGroup = SearchEntryRes(validTitle, null, 0, SettingDestination.DOCK)
+        val badDescription = SearchEntryRes(validTitle, 0, validGroup, SettingDestination.DOCK)
+        val unresolvedTitle = SearchEntryRes(Int.MAX_VALUE, null, validGroup, SettingDestination.DOCK)
+        val resolved = ArrayList<Int>()
+        val settings = buildSearchableSettings(
+            listOf(badTitle, badGroup, badDescription, unresolvedTitle, good),
+        ) { id ->
+            resolved += id
+            if (id == 0) throw AssertionError("resolve called with resource id 0")
+            if (id == Int.MAX_VALUE) throw IllegalArgumentException("unknown resource id")
+            "text-$id"
+        }
+        assertFalse("resolve was called with resource id 0", resolved.contains(0))
+        // The bad description row stays with an empty description; the good row stays too.
+        assertEquals(2, settings.size)
+        for (setting in settings) {
+            assertEquals("text-$validTitle", setting.title)
+            assertEquals("", setting.description)
+            assertEquals("text-$validGroup", setting.group)
+            assertEquals(SettingDestination.DOCK, setting.destination)
+        }
     }
 }

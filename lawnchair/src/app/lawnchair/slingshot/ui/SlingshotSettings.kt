@@ -275,13 +275,8 @@ private fun ColumnScope.SlingshotSettingsSearchResults(
 ) {
     val context = LocalContext.current
     val all = remember {
-        SlingshotSearchRegistry.entries.map { entry ->
-            SearchableSetting(
-                title = context.getString(entry.title),
-                description = entry.description?.let { context.getString(it) } ?: "",
-                group = context.getString(entry.group),
-                destination = entry.destination,
-            )
+        buildSearchableSettings(SlingshotSearchRegistry.entries) { id ->
+            context.getString(id)
         }
     }
     val results = remember(query, all) { filterSettings(all, query) }

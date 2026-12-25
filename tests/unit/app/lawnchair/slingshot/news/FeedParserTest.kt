@@ -159,6 +159,37 @@ class FeedParserTest {
     }
 
     @Test
+    fun duplicateLinksKeepOnlyTheFirstStory() {
+        val xml = """
+            <rss version="2.0"><channel><title>Test</title>
+              <item><title>First copy</title><link>https://example.org/same</link></item>
+              <item><title>Second copy</title><link>https://example.org/same</link></item>
+              <item><title>Other</title><link>https://example.org/other</link></item>
+            </channel></rss>
+        """.trimIndent()
+        val items = FeedParser.parse(xml)
+        assertEquals(listOf("https://example.org/same", "https://example.org/other"), items.map { it.link })
+        assertEquals("First copy", items[0].title)
+        assertEquals(items.size, items.map { it.link }.toSet().size)
+    }
+
+    @Test
+    fun feedWithOnlyBadItemsThrowsBrokenFeed() {
+        val xml = """
+            <rss version="2.0"><channel><title>Test</title>
+              <item><title></title><link>https://example.org/a</link></item>
+              <item><title>No link</title></item>
+            </channel></rss>
+        """.trimIndent()
+        try {
+            FeedParser.parse(xml)
+            fail("Expected BrokenFeedException")
+        } catch (_: BrokenFeedException) {
+            // expected
+        }
+    }
+
+    @Test
     fun rfcDateFormatMatchesSimpleDateFormat() {
         val expected = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("GMT")

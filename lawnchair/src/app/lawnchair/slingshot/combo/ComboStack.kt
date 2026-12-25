@@ -84,4 +84,16 @@ object ComboStack {
         if (cards.isEmpty()) return null
         return cards[normalizeIndex(index, cards.size)]
     }
+
+    /** The fixed child number of a card in the widget layouts (children follow the enum order). */
+    fun flipperChildIndex(card: ComboCard): Int = ComboCard.entries.indexOf(card)
+
+    /**
+     * The child number the widget's ViewFlipper must show for enabled-card position [index].
+     * Disabled cards stay in the layout, so enabled index 0 can map to child 1 or higher.
+     */
+    fun displayedChildIndex(selected: Set<ComboCard>, index: Int): Int {
+        val cards = enabledCards(selected)
+        return flipperChildIndex(cards[normalizeIndex(index, cards.size)])
+    }
 }

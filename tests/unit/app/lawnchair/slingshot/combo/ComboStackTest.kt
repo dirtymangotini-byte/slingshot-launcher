@@ -105,6 +105,22 @@ class ComboStackTest {
     }
 
     @Test
+    fun displayedChildMapsEnabledCardToItsFixedLayoutChild() {
+        val selected = setOf(ComboCard.WEATHER, ComboCard.NEWS)
+        assertEquals(ComboCard.WEATHER.ordinal, ComboStack.displayedChildIndex(selected, 0))
+        assertEquals(ComboCard.NEWS.ordinal, ComboStack.displayedChildIndex(selected, 1))
+        // Wrap from the last enabled card back to the first.
+        assertEquals(ComboCard.WEATHER.ordinal, ComboStack.displayedChildIndex(selected, 2))
+        // With every card on, the child number equals the enabled-card position.
+        for (i in ComboCard.entries.indices) {
+            assertEquals(i, ComboStack.displayedChildIndex(ComboStack.DEFAULT_CARDS, i))
+        }
+        // An empty selection falls back to clock, child 0.
+        assertEquals(0, ComboStack.displayedChildIndex(emptySet(), 0))
+        assertEquals(ComboCard.MUSIC.ordinal, ComboStack.flipperChildIndex(ComboCard.MUSIC))
+    }
+
+    @Test
     fun sizeDefaultsToMedium() {
         assertEquals(ComboSize.MEDIUM, ComboSize.fromKey(null))
         assertEquals(ComboSize.MEDIUM, ComboSize.fromKey("huge"))

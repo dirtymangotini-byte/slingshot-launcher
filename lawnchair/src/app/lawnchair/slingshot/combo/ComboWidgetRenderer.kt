@@ -45,11 +45,15 @@ object ComboWidgetRenderer {
 
     fun build(context: Context, widgetId: Int): RemoteViews {
         val app = context.applicationContext
-        val cards = ComboStack.enabledCards(ComboWidgetStore.cards(app, widgetId))
+        val selected = ComboWidgetStore.cards(app, widgetId)
         val size = ComboWidgetStore.size(app, widgetId)
-        val index = ComboStack.normalizeIndex(ComboWidgetStore.index(app, widgetId), cards.size)
         val views = RemoteViews(app.packageName, layoutFor(size))
-        views.setInt(R.id.combo_flipper, "setDisplayedChild", index)
+        // The flipper always holds all six cards, so map the enabled-card position to its child.
+        views.setInt(
+            R.id.combo_flipper,
+            "setDisplayedChild",
+            ComboStack.displayedChildIndex(selected, ComboWidgetStore.index(app, widgetId)),
+        )
 
         fillClock(views)
         fillWeather(app, views)

@@ -1,6 +1,6 @@
-# CI launch test (2.0.4)
+# CI launch test (2.0.5)
 
-Slingshot 2.0.4 adds a launch test that runs on an Android emulator in GitHub Actions **before**
+Slingshot 2.0.4 added a launch test that runs on an Android emulator in GitHub Actions **before**
 the GitHub release and the `android-latest` branch are updated. If the app crashes on launch, the
 release does not publish. This catches startup crashes like the 2.0.3 `flowerManager` crash in CI.
 
@@ -20,7 +20,7 @@ The workflow `.github/workflows/slingshot-build-release.yml` has these steps in 
    - `profile: pixel_6`
    - `ramsize: 2048M`, 2 cores
    - `-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot`
-   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.4-debug.apk`
+   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.5-debug.apk`
 4. Publish GitHub release and update `android-latest`. These steps have the default
    `if: success()`, so they only run when the emulator test step passes.
 
@@ -66,7 +66,7 @@ With an Android emulator running and `adb` on PATH:
 
 ```bash
 ./gradlew assembleLawnWithQuickstepGithubDebug
-bash scripts/ci-launch-test.sh build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.2.0.4.github.debug.apk
+bash scripts/ci-launch-test.sh build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.2.0.5.github.debug.apk
 ```
 
 The APK is `com.mangotini.slingshot.debug`. The script uses that package name.
