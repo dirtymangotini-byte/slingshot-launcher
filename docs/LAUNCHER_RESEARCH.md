@@ -6,8 +6,9 @@ mention in the sources read) or **Not verified** (a source hints at it, but no p
 confirmed it). Nothing on this page comes from memory.
 
 Launchers covered: Nova Launcher, Smart Launcher, Lawnchair 16, Pixel Launcher, Niagara Launcher,
-Action Launcher, and the open source launchers worth knowing: Kvaesitso, Olauncher, Trebuchet
-(LineageOS), Fugueti, Neo-Launcher and LaunchTime.
+Action Launcher, Octopi, Microsoft Launcher, Total Launcher, and the open source launchers worth
+knowing: Kvaesitso, Olauncher, KISS Launcher, Trebuchet (LineageOS), Fugueti, Neo-Launcher and
+LaunchTime.
 
 ## 1. Current versions on 2026-12-25
 
@@ -25,6 +26,177 @@ Action Launcher, and the open source launchers worth knowing: Kvaesitso, Olaunch
 | Fugueti (Lawnchair 16 fork) | Release tag and licence **not verified** | — | GitHub | [Repo](https://github.com/fugueti/launcher), [XDA thread](https://xdaforums.com/t/app-android-16-fugueti-lawnchair-based-launcher.4809803) | 2026-12-25 |
 | Neo-Launcher | **0.9.3**, last release Dec 18, 2023 (dormant) | — | GitHub | [Releases](https://github.com/NeoApplications/Neo-Launcher/releases), [Repo](https://github.com/NeoApplications/Neo-Launcher) | 2026-12-25 |
 | LaunchTime | No current release found; repo created 2017. Current activity **not verified** | — | GitHub | [Repo](https://github.com/quaap/LaunchTime) | 2026-12-25 |
+
+## Rivals as of 2026-12-25
+
+This section holds the rival check made on 2026-12-25 that drives the revised ranked list in
+section 4. The feature tables in section 2 keep the earlier read from the same day. Where a
+date or number differs from the brief or from section 1, the difference is marked. No claim is
+added without a source link beside it.
+
+### Nova Launcher (com.teslacoilsw.launcher)
+
+- **Owner:** Instabridge Sweden AB. Nova's post "Nova is here to stay" is dated 2026-01-20 and
+  says Instabridge has acquired Nova Launcher; Prime stays ad-free and existing Prime purchases
+  are honoured ([post](https://novalauncher.com/nova-is-here-to-stay)). Third-party coverage
+  dates the ads to January 2026
+  ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)).
+- **Version and rating:** AppDashboard, checked 2026-12-25, records Google Play at **9.0.8**
+  (90800) updated **Dec 18, 2026**, after **9.0.7** on **Dec 11, 2026**
+  ([AppDashboard](https://appdashboard.app/app/com.teslacoilsw.launcher)); APKMirror uploads
+  9.0.8 on Dec 19 and 9.0.7 on Dec 11
+  ([APKMirror](https://www.apkmirror.com/apk/instabridge-sweden-ab/nova-launcher/)). A
+  "9.0.7 on 17 Dec" date was **not confirmed**: the sources read put 9.0.7 on Dec 11 and 9.0.8
+  on Dec 17-19. AppDashboard gives **3.32** from 1.4M ratings; the Play search card showed
+  **3.7** with 1.39M reviews. "About 3.4" is a third-party range, not one Play figure.
+- **Price:** The free version includes ads; Prime is a yearly subscription or a lifetime
+  purchase and is ad-free; existing Prime licences stay ad-free
+  ([FAQ](https://novalauncher.com/faq/), [post](https://novalauncher.com/nova-is-here-to-stay)).
+  The **$4.99/year US** figure comes from secondary sources, not Nova's own pages read: Axo
+  reports it as the February 2026 US price and puts Lifetime Prime at $29.99
+  ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)); SoftForja also reports
+  $4.99/year ([SoftForja](https://www.softforja.com/blog/best-launcher-apps-for-android)).
+  Exact current Play prices were **not verified** on Nova's own pages in this pass.
+- **New this month:** AppDashboard's 9.0.8 Play notes say "New, rolling out gradually: Themes,
+  AI widgets and Nova Agents"
+  ([AppDashboard](https://appdashboard.app/app/com.teslacoilsw.launcher)). **Nova AI Themes:**
+  the Play event says a prompt makes a theme with matching wallpaper, colours and icons
+  ([Play event](https://play.google.com/store/apps/eventdetails/4829340180510284160)).
+  **Nova Agents:** Nova's site says it is an AI assistant that builds themes, folder groups and
+  gestures, usable on the web, in Nova Desktop and in the app
+  ([novalauncher.com](https://novalauncher.com/)). Details on novaagents.com, price and limits
+  were **not verified** in this pass.
+- **Core strengths unchanged:** subgrid icon and widget placement, icon reshaping, search with
+  quick answers (sums, unit conversions, package tracking), drawer groups and gestures
+  ([Play](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher),
+  [site](https://novalauncher.com/)); 9.0.8 also says "Search finds shortcuts inside your apps"
+  ([AppDashboard](https://appdashboard.app/app/com.teslacoilsw.launcher)). **Scheduled light
+  and dark theme:** Nova's Night Mode offers light, dark and automatic, with Follow System,
+  Auto, Custom schedule and Always
+  ([AndroidAyuda guide](https://en.androidayuda.com/applications/Tutorials/download-nova-launcher-7-android),
+  [PCMobiTech](https://www.pcmobitech.com/enable-disable-use-nova-launcher-night-mode)).
+  Nova's current FAQ does not mention the schedule, and 9.0.8 was not tested in this pass.
+
+### Smart Launcher 6.6
+
+- **Builds:** build **031** on Google Play Dec 19, 2026
+  ([AppDashboard](https://appdashboard.app/app/ginlemon.flowerfree)); Aptoide lists build 031
+  on Dec 15 ([Aptoide](https://smart-launcher.en.aptoide.com/app)). Build **032** on Google
+  Play Dec 16; build **033** on Aptoide Dec 22
+  ([Aptoide](https://smart-launcher.en.aptoide.com/app)) and in the official Telegram channel
+  ([Telegram](https://t.me/s/smartlauncher)). Build **034** is in beta: the official
+  r/smartlauncher post is titled "[BETA] Smart Launcher 6.6 build 034"
+  ([Reddit](https://www.reddit.com/r/smartlauncher/comments/1ys1vwu/beta_smart_launcher_66_build_034_direct_link_and/))
+  and Telegram says "recommend this one to the brave"
+  ([Telegram](https://t.me/s/smartlauncher/352)); AppDashboard's Play history also records 6.6
+  build 034 on Dec 22, so a stable Play rollout is **unconfirmed**.
+- **Recent additions:**
+  - Liquid Glass theme and separate foldable and landscape layouts
+    ([changelog 6.6](https://docs.smartlauncher.net/products/faq/changelog/6.6)).
+  - New wallpaper-coloured edge light for Liquid Glass, an alphabetical index on the App page
+    scroll bar when sorted by name, dragging widgets in and out of Widget Stacks, redesigned
+    Share your home screen, and a live preview of category transitions
+    ([Telegram build 031](https://t.me/s/smartlauncher/346),
+    [AppDashboard notes](https://appdashboard.app/app/ginlemon.flowerfree)).
+  - Widget Stacks can hold icon groups; the widget picker has two tabs, Smart and Apps
+    ([Telegram build 032](https://t.me/smartlauncher/348)).
+  - Live preview of home animations, and shortcuts plus small widgets (weather, date, battery,
+    notification count) in Smart Search
+    ([Telegram build 027](https://t.me/smartlauncher/333)).
+  - Build 033 is a stability release before the holidays
+    ([Telegram](https://t.me/smartlauncher/350)); build 034 adds file search for documents,
+    archives and other files
+    ([Reddit](https://www.reddit.com/r/smartlauncher/comments/1ys1vwu/beta_smart_launcher_66_build_034_direct_link_and/)).
+- **Core unchanged:** automatic app categories, adaptive icons (5 free / 30 with Pro), Smart
+  Search, Nova backup import, and Pro limits
+  ([changelog 6.6](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+  [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
+  section 2.2 has the full table.
+
+### Lawnchair 16 Beta 1 (v16.0.0-beta1.0, Dec 23, 2026)
+
+- **Release:** GitHub tag `v16.0.0-beta1.0` published Dec 23, 2026, based on Android 16
+  Launcher3 ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)).
+- **In the release:** Material 3 Expressive, Google Sans Flex as the default font, adaptive
+  layouts for phone, tablet and foldable, background blur (Android 12+), a dock with grid and
+  colour options, multiple dock pages and an extra dock row, settings previews, experimental
+  QuickSwitch on Android 15-16, folder cover mode and per-icon swipe gestures in four
+  directions ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0),
+  [blog](https://lawnchair.app/blog/lawnchair-16)).
+- **Icon shapes:** the release notes say "10+ icon shapes"; the Lawnchair blog says "20+ icon
+  shapes" ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0),
+  [blog](https://lawnchair.app/blog/lawnchair-16)).
+- **Nova backup import:** Lawnchair's docs say a `.novabackup` import works on Lawnchair 15
+  Beta 3 and later and restores the home grid, icon positions, widget placement, folders and
+  icon pack; it does not restore subgrid positions, app drawer layout/settings or Nova
+  gestures ([docs](https://docs.lawnchair.app/core-features/backup-restore-and-reset)). The 16
+  Beta 1 release notes do not mention it.
+- **Google Discover:** broken in third-party launchers by recent Google app changes; the
+  release names downgrading the Google app as the only known workaround
+  ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)).
+
+### Other rivals checked on 2026-12-25
+
+| Launcher | Findings | Source |
+|---|---|---|
+| Octopi | Free with a one-time Pro option and no ads; individual icon resize, free icon placement, auto-scrolling widget stacks, and a separate layout per screen/orientation for foldables; no Nova backup import found; its Play listing declares no data collected or shared | [Axo comparison, Oct 29, 2026](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair), [Play](https://play.google.com/store/apps/details?id=com.otp.octopilauncher) |
+| Niagara | One-hand list and wave alphabet; Integrated Notifications; Notification Summary chooses which apps wait for a batch (filtering); ad-free free version; Pro by subscription or lifetime (prices in section 2.5) | [Play](https://play.google.com/store/apps/details?id=bitpit.launcher), [Notification Summary](https://help.niagaralauncher.app/article/122-notification-summary), [site](https://niagaralauncher.com/), [Pro price help](https://help.niagaralauncher.app/article/104-price-of-niagara-pro) |
+| Action Launcher | Still updated; Play has 53.0 updated Oct 11, 2026; recent releases are compatibility and maintenance builds and the site's release notes stop at 52.0; has Widget Stacks, Covers/Shutters, Quickdrawer and Action Search | [Play](https://play.google.com/store/apps/details?id=com.actionlauncher.playstore), [release notes](https://actionlauncher.com/release-notes) |
+| Microsoft Launcher | Microsoft Corporation; free, no ads; AppDashboard checked Dec 22, 2026: version 6.261102.0.1181450, updated Dec 22, 4.69 from 1.7M ratings, 70.6M+ downloads; rebuilt codebase; dark theme, personalized feed, icon packs, adaptive icons, Bing wallpaper; can import the current home layout during setup. Play declares 9 collected data types, none shared (AppDashboard). Not open source | [Play](https://play.google.com/store/apps/details?id=com.microsoft.launcher), [support](https://support.microsoft.com/en-us/office/using-microsoft-launcher-on-android), [AppDashboard](https://appdashboard.app/app/com.microsoft.launcher) |
+| KISS Launcher | Open source (GPLv3+), about 250 KB, "never connects to the Internet", updated Nov 30, 2026; search-first home screen: type letters for apps, contacts and settings, and frequently used results rise. Free with no ads | [Play](https://play.google.com/store/apps/details?id=fr.neamar.kiss), [GitHub](https://github.com/Neamar/KISS), [Axo review](https://www.axolauncher.com/blog/kiss-launcher) |
+| Kvaesitso | Active; v1.42.2 on GitHub Dec 20, 2026 (F-Droid 1.42.1); search-first with tags instead of folders; GPL-3.0; section 2.7 has the feature table | [Release](https://github.com/MM2-0/Kvaesitso/releases/tag/v1.42.2), [F-Droid](https://f-droid.org/packages/de.mm20.launcher2.release) |
+| Total Launcher | Active; Play updated Dec 16, 2026; developer history v4.2.6 (Dec 14, 2026); v4.2.0 added a "Wallpaper effect" shape fill with blur, glass thickness and liquid glass, App group pager and Contacts pager widgets, and a Smart suggestions tag. Paid key/prices **not verified** in this pass | [Play](https://play.google.com/store/apps/details?id=com.ss.launcher2), [update history](https://total-launcher.blogspot.com/p/update-history.html) |
+
+### Where Slingshot can win
+
+- **Open source, free, no ads.** Slingshot is Apache 2.0, free, with no ads, no paid tier and
+  no account ([README](../README.md), [LICENSE](../LICENSE.txt)). Nova's free version has ads
+  and Prime is a yearly or lifetime purchase ([Nova FAQ](https://novalauncher.com/faq/));
+  Smart Launcher has Pro limits and subscription/lifetime Pro
+  ([Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
+  Octopi, Niagara and Total Launcher have paid Pro options. KISS, Lawnchair and Kvaesitso are
+  also free and open source, so this is not unique; Slingshot's edge is combining it with
+  Nova-style depth and Nova backup import.
+- **Backup import from Nova and Smart Launcher.** Slingshot already imports Nova `.novabackup`
+  with a per-file report, including gestures, subgrid, drawer tabs/folders, night mode and
+  category overrides ([README](../README.md)). Lawnchair's Nova import is narrower: no subgrid,
+  drawer layout or Nova gestures
+  ([Lawnchair docs](https://docs.lawnchair.app/core-features/backup-restore-and-reset)). Smart
+  Launcher also imports Nova backups
+  ([changelog 6.6](https://docs.smartlauncher.net/products/faq/changelog/6.6)), so Nova import
+  alone is no longer a differentiator. No Smart Launcher backup import exists in Slingshot: a
+  search for `smartlauncher`, `.slbackup` and `ginlemon` found no importer. Smart Launcher's own
+  backup file format is **not documented** in the sources read, so feasibility is
+  **unconfirmed**. Adding it would be a clear win.
+- **On-device prediction.** The shared Lawnchair base has local app prediction
+  (`LawnchairAppPredictor.kt`, `LawnchairPredictionEngine.kt`, `UsageStatsRanker.kt`) that
+  learns from launch events on the phone; the default prediction mode is `lawnchair`
+  (`config.xml`). The optional system mode needs Usage Access through ADB
+  (`PredictionMode.kt`). No server is used in these files. This was read in code, **not tested
+  on a device**, and README does not call it out. It is a trust advantage over Nova's online
+  AI Themes/Agents and Smart Launcher's optional server-side category sorting (only package
+  names, with consent: [Smart Launcher privacy](https://www.smartlauncher.net/privacy)).
+- **No data collection.** README: "No account. No cloud. No analytics. All data stays on the
+  phone, with export." ([README](../README.md)). No analytics or ads SDK was found in the
+  Gradle files checked; the news panel is off by default, web/Play suggestions only get typed
+  words, and the updater reads GitHub ([README](../README.md)). This is not unique (KISS,
+  Lawnchair and Octopi also declare no data collection), but it is rare among launchers that
+  try to match Nova's depth. Nova collects crash reports and analytics
+  ([Nova FAQ](https://novalauncher.com/faq/)); Smart Launcher collects its own usage analytics
+  ([privacy](https://www.smartlauncher.net/privacy)); Microsoft Launcher collects 9 data types
+  per Play's declaration ([AppDashboard](https://appdashboard.app/app/com.microsoft.launcher)).
+- **Where Slingshot is behind.** Real widget stacks that hold app widgets, Widget Stacks that
+  hold icon groups, and home-screen icon groups; an alphabetical index on the drawer scroll bar
+  (AOSP letter-list code exists but `letter_fast_scroller` is off:
+  `FeatureFlagsImpl.letterFastScroller()` returns `false`, with no override found); scheduled
+  light/dark theme (`ThemePreference.kt` has only Light, Dark and System); tablet/foldable
+  layouts are in the shared base (`DockPreferences.kt` folded/unfolded dock icon counts,
+  `LawnchairWindowManagerProxy.kt` foldable display handling) but README does not claim them
+  and they were not tested; gestures inside other apps, reading mode, Smart Search shortcuts
+  and Share home screen are missing. Nova still has deeper search (shortcuts inside apps,
+  package tracking) plus AI themes/widgets/Agents, which Slingshot leaves out on purpose.
+  Smart Launcher is ahead on widget stacks, icon groups and Liquid Glass (Liquid Glass is left
+  out on purpose too).
 
 ## 2. Feature tables
 
@@ -273,16 +445,36 @@ Source for ownership: [Nova is here to stay](https://novalauncher.com/nova-is-he
 ## 4. Ranked build list for Slingshot
 
 Ranked by what a person switching from Nova or Smart Launcher would miss first, after
-Slingshot 1.9.0. Every item here fits free, local, no account unless it is marked "stay out".
+Slingshot 2.0.4 (revised 2026-12-25). Every item here fits free, local, no account unless it is
+marked "stay out". Items already in Slingshot from 1.9.0 to 2.0.4 are collected once above the
+ranked list and are not repeated as new work.
 
-### Already match (after 1.9.0, plus the two small 2.0.0 items)
-- App categories, automatic local sorting, sort orders, sections/pages/flat drawer, flower grid.
-- Icon packs, adaptive icons, icon shapes, themed icons, icon size.
-- Folders with colour, sorting, cover mode, immersive folder skin.
+### Already in Slingshot (1.9.0 to 2.0.4; do not list again)
+
+Rival holders are noted so no item is counted twice. Slingshot state is from the 2.0.4 tree and
+[README](../README.md), read on 2026-12-25.
+
+- App categories, automatic local sorting, sort orders, sections/pages/flat drawer, flower grid
+  (Smart Launcher App page categories; added in Slingshot 1.9.0).
+- Icon packs, adaptive icons, **icon shapes**, themed icons, icon size. Slingshot has the System
+  shape, **27 built-in presets** and a custom app/folder shape editor (`IconShape.kt`,
+  `IconShapePreference.kt`), present in the 2.0.4 tree. Rivals: Lawnchair 16 Beta 1 (release
+  says "10+ icon shapes", blog says "20+"), Smart Launcher 6.6 (30 icon shapes with Pro), Nova
+  (reshape all icons). Already in Slingshot; not ranked.
+- Folders with colour, sorting, **cover mode**, immersive folder skin. Cover mode is in the
+  base (`FolderCoverMode.kt`; folder long-press → Edit, [CHANGELOG](../CHANGELOG.md)), the same
+  idea as Lawnchair 16's cover mode. Rival: Lawnchair 16 Beta 1. Already in Slingshot; not
+  ranked.
 - Home-screen gestures, two-finger pinch and rotate, per-icon swipe gestures, edge swipes.
-- Multi-row and multi-page dock, page indicator style, dock margins.
-- Widgets, Combo widget stack (clock, weather, headline, calendar, battery, now playing),
-  news panel (RSS topics, sources, search), notification dots and counts.
+- **Dock rows 1-2 and dock pages 1-5**, plus dock icons 3-10 and separate folded/unfolded dock
+  icon counts on foldables (`DockPreferences.kt`), page indicator style and dock margins.
+  Rivals: Lawnchair 16 Beta 1 (extra dock row, multiple dock pages) and Smart Launcher 6.6
+  (multiple rows, columns, widgets, pages). The extra dock row and multiple dock pages are
+  already in Slingshot; only a third dock row is new (low priority, item 10).
+- Widgets (including widgets in the dock), Combo widget stack (clock, weather, headline,
+  calendar, battery, now playing), news panel (RSS topics, sources, search), notification dots
+  and counts. The Combo stack holds only Slingshot's own cards; real widget stacks are ranked
+  below.
 - Hide apps, sleep gesture, backup/restore, Nova backup import with a log, settings search,
   weather clock card, search across apps/contacts/files/web/settings/calculator.
 - **New in 2.0.0:** offline unit conversion in search (Nova Micro Results, Smart Search),
@@ -292,52 +484,111 @@ Slingshot 1.9.0. Every item here fits free, local, no account unless it is marke
 
 ### What 2.0.1 built (small patch after 2.0.0)
 
-- **Drag an app to a category page tab or section header** (ranked item 1): drag mode on a
-  long-press of a category header or tab, drop writes the Edit categories override.
-- **Subgrid placement on the home screen** (ranked item 2): Home screen -> Widgets -> Subgrid
-  placement, half-cell offsets stored in favorites (`subgridX`, `subgridY`, schema 34).
-  Nova's exact snap rule is not published; Slingshot snaps in the second half of the cell,
-  keeps whole-cell overlap checks and sets no offset at the grid edge.
+- **Drag an app to a category page tab or section header** (Smart Launcher also drags apps
+  to a category; old ranked item 1; done in 2.0.1): drag mode on a long-press of a category
+  header or tab, drop writes the Edit categories override.
+- **Subgrid placement on the home screen** (Nova also has subgrid; old ranked item 2; done in
+  2.0.1): Home screen -> Widgets -> Subgrid placement, half-cell offsets stored in favorites
+  (`subgridX`, `subgridY`, schema 34). Nova's exact snap rule is not published; Slingshot snaps
+  in the second half of the cell, keeps whole-cell overlap checks and sets no offset at the
+  grid edge.
 - **Universal dock search bar**: the dock search bar opens Slingshot search with apps, contacts,
   files, Android settings shortcuts, calculator and units, Play Store suggestions and web
   suggestions; Dock search bar settings adds the source switches, Google/DuckDuckGo/Bing choice
   and the old direct-Google toggle. Only typed words go to the web or Play Store suggestion
   service; contacts and file permissions are asked only when the source is turned on.
 
-### Ranked next (biggest switching pain first; items 1 and 2 are now done in 2.0.1)
-1. **Drag an app to a category page or header** (done in 2.0.1) (Smart Launcher does this in its App page).
-   Today Slingshot moves apps through Edit categories only. Plan: on a long-press drag in page
-   or section mode, show the category targets from `AppCategoryStore`; on drop write an
-   override and refresh the drawer. Needs a drag listener on the category page pager and
-   section headers. Medium size, no new data.
-2. **Subgrid placement on the home screen** (Nova: "snap icons and widgets in between grid
-   cells") (done in 2.0.1: half-cell X/Y columns, schema 34, second-half snap rule). Plan: add half-cell offsets to the item database (two new columns, schema bump
-   with migration) and allow them in `CellLayout` drop targets and resize handles. Large,
-   touches the launcher database.
-3. **Home screen icon groups (flower/honeycomb/arch containers)** (Smart Launcher Icon
-   Groups). Plan: a new widget-like host view backed by an AppWidget entry that draws apps
-   from a list; add or remove apps from the Edit sheet. Large, new container and editor.
-4. **Widget stacks that hold other apps' widgets** (Smart Launcher, Action, Niagara).
-   Slingshot's Combo stack only holds its own six cards. Plan: a host `AppWidgetHostView`
-   pager with its own widget ids in the database and a drag target. Large, risk to widget
-   restore and backup.
-5. **Gestures inside other apps ("gesture anywhere")** (Smart Launcher, Nova edge swipes on
-   home). Plan: an optional accessibility service that only listens for edge swipes and
-   double taps on the edge, off by default, no data collected. Medium, privacy-sensitive;
-   keep off by default and explain it.
-6. **Reading mode and in-panel article view for the news panel** (Smart Launcher Your Feed).
-   Plan: open the story link in an in-app WebView with a reader mode that strips scripts and
-   keeps text and images; no extra service. Medium.
-7. **Search shortcuts beside the search bar** (Smart Launcher 6.6: weather, date, battery,
-   notification count). Plan: small Compose chips from local data sources next to the search
-   field. Small to medium.
-8. **Nova Now-like local card page** (Nova Now uses an online service). Plan: only a local
-   page with shortcuts, saved stories and combo cards; no online feed. Medium.
-9. **Subgrid-style free placement / more dock rows and columns** (Smart Launcher dock: rows,
-   columns, widgets, pages). Plan: allow 3 dock rows and columns count; widgets in dock already
-   exist in the base. Small to medium.
-10. **Per-app lock with PIN** (Smart Launcher). Lawnchair rejected a launcher lock because it
-    is not a security boundary. Keep out, and say why.
+**2.0.2 to 2.0.4 added no launcher features:** crash capture (2.0.2), the 2.0.3 startup crash
+fix, the CI emulator launch test and the app/code reviews (2.0.4). See
+[CHANGELOG](../CHANGELOG.md).
+
+### Ranked next work (new items, biggest switching pain first; revised 2026-12-25)
+
+Only items not already in Slingshot appear here. Each item names the rival that has it; Slingshot
+status is from the 2.0.4 tree and [README](../README.md), read on 2026-12-25.
+
+1. **Widget stacks that hold other apps' widgets.** Rivals: Smart Launcher 6.6 ("Widget stacks
+   let you place multiple widgets in the same space and scroll between them"; build 031 adds
+   dragging widgets in and out: [changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+   [Telegram build 031](https://t.me/smartlauncher/346)), Action Launcher ("Widget Stacks:
+   Swipe through multiple widgets": [Play](https://play.google.com/store/apps/details?id=com.actionlauncher.playstore)),
+   Niagara (Widget Stack of up to four widgets, Pro: section 2.5 and
+   [site](https://niagaralauncher.com/)), Octopi (auto-scrolling widget stacks:
+   [Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Nova has Cards, not a
+   widget stack (section 2.1). Slingshot: the Combo stack holds only its own six cards. Plan: a
+   host `AppWidgetHostView` pager with its own widget ids in the database and a drag target.
+   Large; affects widget restore and backup.
+2. **Home-screen icon groups, and Widget Stacks that can hold them.** Rival: Smart Launcher
+   Icon Groups, and build 032 adds "Widget Stacks can hold icon groups" with drag in or
+   long-press → Add icon ([Telegram build 032](https://t.me/smartlauncher/348)). Slingshot has
+   no home-screen icon group (flower/honeycomb/arch containers). Plan: a widget-like host view
+   backed by an AppWidget entry that draws apps from a list, with its own editor; a stack can
+   then hold one. Large. (Existing ranked item 3, merged with the new stack case.)
+3. **Tablet and foldable layouts (verify and finish).** Rivals: Lawnchair 16 Beta 1 "adapts its
+   layout to your device... tablet, a foldable"
+   ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)),
+   Smart Launcher 6.6 "Foldable and landscape layouts"
+   ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)), Octopi separate
+   layouts per screen and orientation
+   ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot: the shared
+   base has foldable display handling and separate folded/unfolded dock icon counts
+   (`LawnchairWindowManagerProxy.kt`, `DockPreferences.kt`), but README does not claim tablet
+   or foldable layouts and no device test was done in this pass. **Status on real hardware is
+   unconfirmed.** Start with a device/emulator test, then fill gaps. Medium.
+4. **Alphabetical index on the app list scroll bar.** Rival: Smart Launcher 6.6 build 031 adds
+   an alphabetical index when the App page is sorted by name
+   ([Telegram build 031](https://t.me/smartlauncher/346),
+   [AppDashboard notes](https://appdashboard.app/app/ginlemon.flowerfree)). Slingshot: the AOSP
+   letter-list code is present (`AllAppsRecyclerView`, `RecyclerViewFastScroller`) but gated by
+   `Flags.letterFastScroller()`; `FeatureFlagsImpl.letterFastScroller()` returns `false` and no
+   override was found, so users do not see it today. Small: enable and test it with the
+   alphabet fast scroll setting, or add a Slingshot letter strip for the drawer when sorted by
+   name. (Do not change in this docs-only pass.)
+5. **Scheduled light and dark theme.** Rival: Nova Night Mode, with Follow System, Auto, Custom
+   schedule and Always
+   ([AndroidAyuda guide](https://en.androidayuda.com/applications/Tutorials/download-nova-launcher-7-android),
+   [PCMobiTech](https://www.pcmobitech.com/enable-disable-use-nova-launcher-night-mode); Nova's
+   current FAQ does not mention the schedule). Slingshot: `ThemePreference.kt` offers only
+   Light, Dark and System; there is no time schedule. Small to medium: add a local schedule
+   with start and end times, default off.
+6. **Gestures inside other apps ("gesture anywhere").** Existing item. Rivals: no rival was
+   confirmed to have gestures inside other apps; Nova's edge swipes and Smart Launcher's
+   two-finger/full-screen gestures run on the home screen (sections 2.1, 2.2). Plan: an
+   optional accessibility service that only listens for edge swipes and edge double taps, off
+   by default, no data collected. Medium; privacy-sensitive.
+7. **Reading mode and in-panel article view for the news panel.** Rival: Smart Launcher 6.6
+   "reading mode" in Your Feed
+   ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Plan: open the
+   story link in an in-app WebView with a reader mode that strips scripts and keeps text and
+   images; no extra service. Medium.
+8. **Search shortcuts beside the search bar.** Rival: Smart Launcher 6.6 build 027 adds app
+   shortcuts and small widgets (weather, date, battery, notification count) beside the search
+   text ([Telegram build 027](https://t.me/smartlauncher/333)). Slingshot has the universal
+   dock search bar since 2.0.1 ([README](../README.md)) but no local shortcut chips. Plan:
+   small Compose chips from local data sources next to the search field. Small to medium.
+9. **Local card page like Nova Now.** Rival: Nova Now
+   ([Nova 8.1](https://novalauncher.com/nova-8-1)). Slingshot's news panel is off by default.
+   Plan: only a local page with shortcuts, saved stories and Combo cards; no online feed.
+   Medium.
+10. **A third dock row.** Rivals: Smart Launcher 6.6 dock with multiple rows, columns,
+    widgets and pages ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)),
+    Lawnchair 16 Beta 1 extra dock row
+    ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)).
+    Slingshot already has Dock rows 1-2, Dock pages 1-5, dock icons 3-10 and folded/unfolded
+    dock icon counts (`DockPreferences.kt`); only more than 2 rows remains. Merge of the old
+    "more dock rows and columns" item (the column part is already done). Small to medium.
+11. **Free icon placement and per-icon resize.** Rival: Octopi resizes individual icons and
+    places them freely; Nova has subgrid
+    ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot has
+    half-cell subgrid since 2.0.1 ([README](../README.md)) but not arbitrary placement or a
+    per-icon size. Merge of the old "subgrid-style free placement" part of item 9; low
+    priority, touches the database.
+12. **Stay out: per-app lock with PIN.** Rival: Smart Launcher hides private apps and protects
+    them with a PIN
+    ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)). Lawnchair
+    rejected a launcher lock because it is not a security boundary
+    ([rejected features](https://docs.lawnchair.app/community/about/rejected-features)). Keep
+    out, and say why. (Existing item 10.)
 
 ### Do not build, and why
 - **AI themes, AI widgets, Nova Agents** (Nova 9): need an online AI service and account.
