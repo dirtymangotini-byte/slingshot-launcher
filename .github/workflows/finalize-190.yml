@@ -1,0 +1,26 @@
+name: Finalize 1.9.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-190.yml'
+permissions:
+  contents: write
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply Slingshot 1.9.0 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/niansp8y.patch"
+          echo "28861ddd4d2fb700f8bb21d2ae827e3ad766c3b2710c97314da0c90b88c79d22  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git commit -m "Slingshot 1.9.0: app categories, automatic sorting, flower grid and drawer settings"
+          git push origin HEAD:main
