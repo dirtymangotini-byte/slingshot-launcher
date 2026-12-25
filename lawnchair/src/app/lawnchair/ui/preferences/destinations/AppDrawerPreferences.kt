@@ -16,6 +16,10 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,11 +34,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -43,6 +53,7 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreferenceWithPreview
@@ -52,6 +63,8 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Predictions
+import app.lawnchair.usage.UsageStore
+import app.lawnchair.util.lifecycleState
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
 
@@ -94,6 +107,79 @@ fun AppDrawerPreferences(
                 destination = Predictions,
             )
             AppDrawerHapticFeedbackPreference()
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.slingshot_drawer_usage_group)) {
+            val showMostUsedAdapter = prefs.showMostUsedApps.getAdapter()
+            val showPredictedAdapter = prefs.showPredictedApps.getAdapter()
+            val locationAdapter = prefs.usageLocationEnabled.getAdapter()
+            var hasLocationPermission by remember {
+                mutableStateOf(
+                    context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                        PackageManager.PERMISSION_GRANTED,
+                )
+            }
+            val resumed = lifecycleState().isAtLeast(Lifecycle.State.RESUMED)
+            if (resumed) {
+                DisposableEffect(context) {
+                    hasLocationPermission = context.checkSelfPermission(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    onDispose {}
+                }
+            }
+            val permissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                hasLocationPermission = granted
+                locationAdapter.onChange(granted)
+                if (!granted) {
+                    UsageStore.getInstance(context).stripLocations()
+                }
+            }
+            SwitchPreference(
+                adapter = showMostUsedAdapter,
+                label = stringResource(id = R.string.slingshot_show_most_used),
+                description = stringResource(id = R.string.slingshot_show_most_used_desc),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.slingshot_most_used_count),
+                adapter = prefs.mostUsedAppCount.getAdapter(),
+                valueRange = 1..8,
+                step = 1,
+                enabled = showMostUsedAdapter.state.value,
+            )
+            SwitchPreference(
+                adapter = showPredictedAdapter,
+                label = stringResource(id = R.string.slingshot_show_predicted),
+                description = stringResource(id = R.string.slingshot_show_predicted_desc),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.slingshot_predicted_count),
+                adapter = prefs.predictedAppCount.getAdapter(),
+                valueRange = 1..8,
+                step = 1,
+                enabled = showPredictedAdapter.state.value,
+            )
+            SwitchPreference(
+                checked = locationAdapter.state.value && hasLocationPermission,
+                onCheckedChange = { checked ->
+                    if (!checked) {
+                        locationAdapter.onChange(false)
+                        UsageStore.getInstance(context).stripLocations()
+                    } else if (hasLocationPermission) {
+                        locationAdapter.onChange(true)
+                    } else {
+                        permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                },
+                label = stringResource(id = R.string.slingshot_usage_location),
+                description = stringResource(id = R.string.slingshot_usage_location_desc),
+            )
+            ClickablePreference(
+                label = stringResource(id = R.string.slingshot_reset_usage),
+                subtitle = stringResource(id = R.string.slingshot_reset_usage_desc),
+                onClick = { UsageStore.getInstance(context).reset() },
+            )
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {
             ColorPreference(preference = prefs2.appDrawerBackgroundColor)

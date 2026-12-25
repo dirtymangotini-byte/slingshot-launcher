@@ -8,11 +8,16 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.data.folder.FolderEntry
 import app.lawnchair.data.folder.model.FolderViewModel
+import app.lawnchair.preferences.PrefEntry
+import app.lawnchair.preferences.PreferenceChangeListener
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.usage.LocationSignal
+import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
 import app.lawnchair.util.observeOnce
 import com.android.launcher3.InvariantDeviceProfile.OnIDPChangeListener
+import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsStore
 import com.android.launcher3.allapps.AlphabeticalAppsList
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem
@@ -32,6 +37,7 @@ class LawnchairAlphabeticalAppsList<T>(
     private val appsStore: AllAppsStore<T>,
     workProfileManager: WorkProfileManager?,
     privateProfileManager: PrivateProfileManager?,
+    private val isMainList: Boolean,
 ) : AlphabeticalAppsList<T>(context, appsStore, workProfileManager, privateProfileManager),
     OnIDPChangeListener,
     DefaultLifecycleObserver
@@ -40,6 +46,16 @@ class LawnchairAlphabeticalAppsList<T>(
     private var hiddenApps: Set<String> = setOf()
     private val prefs2 = PreferenceManager2.getInstance(context)
     private val prefs = PreferenceManager.getInstance(context)
+    private val usageStore = UsageStore.getInstance(context)
+    private val usageListener: () -> Unit = { updateAdapterItems() }
+    private val usagePrefsListener = PreferenceChangeListener { updateAdapterItems() }
+    private val usagePrefs: List<PrefEntry<*>> = listOf(
+        prefs.showMostUsedApps,
+        prefs.showPredictedApps,
+        prefs.mostUsedAppCount,
+        prefs.predictedAppCount,
+        prefs.usageLocationEnabled,
+    )
 
     private val viewModel = FolderViewModel(context.applicationContext as Application)
     private val folderList = mutableListOf<FolderEntry>()
@@ -56,11 +72,19 @@ class LawnchairAlphabeticalAppsList<T>(
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to initialize hidden apps", t)
         }
+        if (isMainList) {
+            usageStore.addListener(usageListener)
+            usagePrefs.forEach { it.addListener(usagePrefsListener) }
+        }
         observeFolders()
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         context.deviceProfile.inv.removeOnChangeListener(this)
+        if (isMainList) {
+            usageStore.removeListener(usageListener)
+            usagePrefs.forEach { it.removeListener(usagePrefsListener) }
+        }
     }
 
     private fun observeFolders() {
@@ -90,6 +114,12 @@ class LawnchairAlphabeticalAppsList<T>(
 
         // Show app drawer folders only on main profile, to prevent state complexity
         if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
+
+        // Slingshot: most used and predicted rows at the top of the main drawer list.
+        // appList is already filtered for hidden apps and this is the main drawer tab only.
+        if (isMainList && position == 0 && !hasSearchResults()) {
+            position = addUsageRows(appList, position)
+        }
 
         if (!drawerListDefault) {
             val validApps = appList.mapNotNull { it }
@@ -150,7 +180,60 @@ class LawnchairAlphabeticalAppsList<T>(
         return position
     }
 
+    private fun addUsageRows(appList: List<AppInfo?>, startPosition: Int): Int {
+        var position = startPosition
+        val visibleApps = appList.filterNotNull()
+        if (visibleApps.isEmpty()) return position
+        val keyToApp = visibleApps.associateBy { it.toComponentKey().toString() }
+        val visibleKeys = keyToApp.keys
+
+        if (prefs.showMostUsedApps.get()) {
+            val limit = prefs.mostUsedAppCount.get().coerceIn(1, MAX_ROW_APPS)
+            val keys = usageStore.getMostUsed(visibleKeys, limit)
+            val apps = keys.mapNotNull { keyToApp[it] }
+            if (apps.isNotEmpty()) {
+                mAdapterItems.add(
+                    SlingshotAllAppsAdapter.SlingshotRowAdapterItem(
+                        context.getString(R.string.slingshot_drawer_most_used),
+                        apps,
+                    ),
+                )
+                position++
+            }
+        }
+
+        if (prefs.showPredictedApps.get()) {
+            val limit = prefs.predictedAppCount.get().coerceIn(1, MAX_ROW_APPS)
+            val location = if (prefs.usageLocationEnabled.get()) {
+                LocationSignal.currentLocation(context)
+            } else {
+                null
+            }
+            val keys = usageStore.getPredicted(
+                visibleKeys = visibleKeys,
+                limit = limit,
+                nowMillis = System.currentTimeMillis(),
+                location = location,
+            )
+            val apps = keys.mapNotNull { keyToApp[it] }
+            if (apps.isNotEmpty()) {
+                mAdapterItems.add(
+                    SlingshotAllAppsAdapter.SlingshotRowAdapterItem(
+                        context.getString(R.string.slingshot_drawer_predicted),
+                        apps,
+                    ),
+                )
+                position++
+            }
+        }
+        return position
+    }
+
     override fun onIdpChanged(modelPropertiesChanged: Boolean) {
         onAppsUpdated()
+    }
+
+    companion object {
+        private const val MAX_ROW_APPS = 8
     }
 }

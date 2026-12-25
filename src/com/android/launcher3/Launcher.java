@@ -2165,6 +2165,13 @@ public class Launcher extends StatefulActivity<LauncherState>
         }
 
         RunnableList result = super.startActivitySafely(v, intent, item);
+        // Slingshot: count app launches on the phone for the most used and predicted rows.
+        if (item != null && intent != null && Intent.ACTION_MAIN.equals(intent.getAction())) {
+            android.content.ComponentName target = item.getTargetComponent();
+            if (target != null && item.user != null) {
+                app.lawnchair.usage.UsageRecorder.INSTANCE.record(this, target, item.user);
+            }
+        }
         if (result != null && v instanceof BubbleTextView) {
             // This is set to the view that launched the activity that navigated the user away
             // from launcher. Since there is no callback for when the activity has finished

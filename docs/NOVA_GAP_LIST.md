@@ -1,8 +1,14 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.5.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.6.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Added in Slingshot 1.6.0 (beyond Nova's settings)
+- **Most used row** at the top of the app drawer: ranks apps by launcher launch count on this phone, shows the top N (1 to 8, default 5), uses the drawer icons and actions, skips hidden apps, and appears on the main drawer tab only. App drawer settings → Most used and predicted → Show most used apps, Apps in the most used row, Reset usage data.
+- **Predicted row** at the top of the app drawer: local-only ranking from recent launches with a 72 hour half-life decay, time of day, day of week, and the current learned place. App drawer settings → Most used and predicted → Show predicted apps, Apps in the predicted row.
+- **Optional location**: "Use location for predictions" is off by default, asks for the location permission itself, learns places on the phone (Home = most late night launches, Work = other place with most weekday work-hour launches), and uses the current place as a ranking signal. Turning it off removes saved coordinates. No network, no account.
+- **Limits**: launch counts cover apps opened through the launcher (home, dock, folders, drawer), not apps opened from Recents. Both rows are hidden while search results show and do not appear on the work tab.
 
 ## Done in Slingshot 1.5.0
 - **Immersive folder skin**: Folders settings → Folder style, Window or Immersive. Immersive opens the folder full screen (available width and height), makes the background opaque with square corners, hides the folder name, and keeps the folder open/close clip animation from the icon to the full screen. Nova `folder_window_config` style IMMERSIVE maps to it and WINDOW maps to Window.

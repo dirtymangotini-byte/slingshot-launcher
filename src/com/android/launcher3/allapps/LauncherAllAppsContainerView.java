@@ -42,6 +42,13 @@ public class LauncherAllAppsContainerView extends ActivityAllAppsContainerView<L
     }
 
     @Override
+    protected BaseAllAppsAdapter<Launcher> createAdapter(AlphabeticalAppsList<Launcher> appsList) {
+        // Slingshot: app drawer adapter with the most used and predicted rows at the top.
+        return new app.lawnchair.allapps.SlingshotAllAppsAdapter<>(
+                mActivityContext, getLayoutInflater(), appsList, mMainAdapterProvider);
+    }
+
+    @Override
     protected int computeNavBarScrimHeight(WindowInsets insets) {
         return Utilities.ATLEAST_Q ? insets.getTappableElementInsets().bottom : insets.getStableInsetBottom();
     }

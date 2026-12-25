@@ -3,6 +3,22 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.6.0] - 2026-12-25
+
+Slingshot 1.6.0 adds two rows at the top of the app drawer: Most used and Predicted.
+
+### New
+- **Most used row**: sits at the top of the app drawer above the apps. It ranks apps by how often they are opened from the launcher on this phone, shows the top N apps in order, and uses the same icons and tap/long-press actions as the drawer. Hidden apps never appear.
+- **Predicted row**: a separate row that puts the app you are most likely to want next first. It uses only local signals: recent launches with a time decay (score halves every 72 hours), the time of day, the day of the week, and the current learned place when location is on.
+- **Learned places and optional location**: with location on, Slingshot groups app launches into places on the phone (for example home and work) and uses the current place as a signal. Location is off by default. The setting asks for the location permission itself. Turning location off removes saved coordinates. Nothing leaves the phone.
+- **App drawer settings**: in the App drawer screen there is now a "Most used and predicted" group with one row per setting: Show most used apps, Apps in the most used row (1 to 8), Show predicted apps, Apps in the predicted row (1 to 8), Use location for predictions, and Reset usage data.
+- **App drawer rules**: both rows sit above the apps, scroll with the drawer grid, are hidden while search results are shown, use the main drawer tab only, and skip hidden apps.
+- **Unit tests**: ranking, count ties, the row limit, the time decay, time of day, day of week, learned Home and Work places, the current place signal, and hidden apps.
+
+### Notes
+- Launch counts come from apps opened through the launcher (home screen, dock, folders, app drawer). Apps opened from other places, such as Recents, are not counted.
+- Usage data is stored in one private file on the phone: counts, recent launches (up to 400) and, only when location is on, where the launch happened.
+
 ## [1.5.0] - 2026-12-25
 
 Slingshot 1.5.0 is a look-and-behaviour pass toward Nova, and it builds the last two open Nova look items.
