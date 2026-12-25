@@ -1,0 +1,31 @@
+name: Apply docs 2.0.6 patch
+
+on:
+  push:
+    branches:
+      - docs-206-research
+    paths:
+      - '.github/workflows/apply-docs-206.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs-206-research
+          fetch-depth: 0
+      - name: Apply docs patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -m 120 -o /tmp/docs.patch.gz "https://pomf2.lain.la/f/n0bgfh7p.gz"
+          echo "47e3b069ca4fd14ff983002ee3b9f3cb3bfcf81ab8a3f7e8457728df3b470683  /tmp/docs.patch.gz" | sha256sum -c -
+          gunzip -c /tmp/docs.patch.gz > /tmp/docs.patch
+          git apply --index /tmp/docs.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update launcher research with more Smart Launcher gaps"
+          git push origin HEAD:docs-206-research
