@@ -34,7 +34,7 @@ object SavedStories {
     fun decode(raw: String?): List<NewsItem> {
         if (raw.isNullOrBlank()) return emptyList()
         return try {
-            json.decodeFromString<List<NewsItem>>(raw)
+            uniqueStories(json.decodeFromString<List<NewsItem>>(raw))
         } catch (_: Exception) {
             emptyList()
         }

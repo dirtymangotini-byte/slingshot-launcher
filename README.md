@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.4, versionCode 18, Android 17 (SDK 37).
+Version 2.0.5, versionCode 19, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.4](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.4),
-  file `slingshot-2.0.4-debug.apk`
+- **This version:** [v2.0.5](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.5),
+  file `slingshot-2.0.5-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -43,6 +43,11 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   manager for its columns before it existed, which crashed the launcher on start from 1.9.0 on.
   The adapter now waits for the layout manager and still passes the drawer column count to the
   flower grid. The normal grid is unchanged.
+- **Settings search crash** (fixed in 2.0.5): the search group names were inlined as 0 by the
+  compile-time R class, so any settings search crashed. They now load the real ids at runtime,
+  and a bad row is skipped. **News panel** (fixed in 2.0.5): duplicate stories no longer crash
+  the list, a failed or empty feed shows a reason and Try again, and the Combo widget shows the
+  selected enabled card when some cards are off.
 - **Crash text** (fixed in 2.0.2): on a crash Slingshot writes `slingshot-crash.txt` to the
   public Downloads folder and to the app's own files, and posts the notification "Slingshot
   crashed, tap to view the error" that opens the text with a Copy button. The handler starts in

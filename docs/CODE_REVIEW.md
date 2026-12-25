@@ -4,7 +4,7 @@ This review covers the Kotlin and Java that Slingshot added or changed against u
 plus the backup, import, update, crash and test code on main after 2.0.3. It was done by reading
 the source only. Nothing was run on a device or emulator. Line numbers are for the 2.0.3 tree.
 
-Findings are ranked by severity. None are fixed in this turn; they can go in as the next patches.
+Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.5; the other findings are still open.
 
 ## High
 
@@ -69,6 +69,8 @@ Findings are ranked by severity. None are fixed in this turn; they can go in as 
   itemInfo.subgridY;` there, and check the shortcut result path too.
 
 ### M4. Duplicate LazyColumn keys can crash the news list
+**Fixed in 2.0.5:** feed items and saved stories keep one story per link, and the list key is the
+link (see `CHANGELOG.md`).
 - **Where:** `slingshot/news/NewsPanel.kt:273` with `slingshot/news/FeedParser.kt:83`
 - **Why it is wrong:** `key = { it.link + it.title }` and the parser does not de-duplicate items.
   Feeds can repeat the same item, which makes Compose throw `IllegalArgumentException: Key ...
@@ -106,6 +108,8 @@ Findings are ranked by severity. None are fixed in this turn; they can go in as 
   action did.
 
 ### M8. Combo widget maps enabled-card index onto fixed children
+**Fixed in 2.0.5 (card mapping):** the enabled-card position now maps to the fixed child of the
+selected card. The resize-options part below is still open.
 - **Where:** `slingshot/combo/ComboWidgetRenderer.kt:48-52`,
   `res/layout/slingshot_combo_widget_small.xml:12-23` (same for medium/large)
 - **Why it is wrong:** the index is computed over the list of enabled cards, but the
@@ -242,9 +246,11 @@ Findings are ranked by severity. None are fixed in this turn; they can go in as 
 
 ## Suggested next patches
 
-1. **2.0.5 (security and data integrity):** H1 XXE hardening, H2 update verification, M1 main-thread
+1. **Done in 2.0.5:** settings search crash (`const val` R ids), M4 duplicate news keys, M8
+   card mapping. The M8 resize-options part is still open.
+2. **Next (security and data integrity):** H1 XXE hardening, H2 update verification, M1 main-thread
    progress, M2 bounded copies, M5 effects in backup, M6 downgrade schema.
-2. **2.0.6 (visible behavior):** M3 widget subgrid offset, M4 duplicate news keys, M7 legacy Google
-   search, M8 Combo widget card mapping, L7 What's new numbered lists.
-3. **2.0.7 (cleanup and tests):** M9 import rollback, L1-L6, L8-L12, plus real tests for the
+3. **Next (visible behavior):** M3 widget subgrid offset, M7 legacy Google search, L7 What's new
+   numbered lists.
+4. **Next (cleanup and tests):** M9 import rollback, L1-L6, L8-L12, plus real tests for the
    construction-order and downgrade paths.

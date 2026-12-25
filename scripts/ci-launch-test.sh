@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.4: launch test for the Android emulator in CI.
+# Slingshot 2.0.5: launch test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -7,7 +7,7 @@ set -u
 
 PKG="com.mangotini.slingshot.debug"
 COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.4-debug.apk}"
+APK="${1:-out/slingshot-2.0.5-debug.apk}"
 FAIL=0
 
 fail() {

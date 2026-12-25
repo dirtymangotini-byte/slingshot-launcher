@@ -211,15 +211,40 @@ object NewsStore {
     ): NewsFetch = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val cached = cached(context, source.id)
-        if (!force && cached != null && !NewsCache.isStale(cached.fetchedAt, now, refreshMinutes(context))) {
-            return@withContext NewsFetch(feed = cached, error = null, fromCache = true)
+        val result = fetchOutcome(
+            source = source,
+            cached = cached,
+            force = force,
+            now = now,
+            intervalMinutes = refreshMinutes(context),
+        ) { httpGet(source.url) }
+        if (result.error == null && !result.fromCache) save(context, result.feed)
+        result
+    }
+
+    /**
+     * Works out what the panel shows for one source without touching Android storage or the
+     * network. [load] returns the raw feed body. A fresh cache is used as is; a failed load
+     * returns the saved copy (or an empty feed) with the reason, and never throws.
+     */
+    internal fun fetchOutcome(
+        source: NewsSource,
+        cached: CachedFeed?,
+        force: Boolean,
+        now: Long,
+        intervalMinutes: Int,
+        load: () -> String,
+    ): NewsFetch {
+        if (!force && cached != null && !NewsCache.isStale(cached.fetchedAt, now, intervalMinutes)) {
+            return NewsFetch(feed = cached, error = null, fromCache = true)
         }
-        try {
-            val xml = httpGet(source.url)
-            val items = FeedParser.parse(xml, fallbackSource = source.name)
-            val feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items)
-            save(context, feed)
-            NewsFetch(feed = feed, error = null, fromCache = false)
+        return try {
+            val items = FeedParser.parse(load(), fallbackSource = source.name)
+            NewsFetch(
+                feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items),
+                error = null,
+                fromCache = false,
+            )
         } catch (e: Exception) {
             val reason = when (e) {
                 is SocketTimeoutException -> FeedError.SLOW
@@ -247,7 +272,7 @@ object NewsStore {
         }
         try {
             conn.connect()
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode !in 200..299) throw BrokenFeedException("HTTP ${conn.responseCode}")
             return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             conn.disconnect()

@@ -3,6 +3,24 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.5] - 2026-12-25
+
+Slingshot 2.0.5 fixes two crashes from the Galaxy S23 Ultra (Android 17) report on 2.0.3: the settings search crash and the news panel crash on duplicate stories. It also adds clear news empty and error states with a retry, and fixes the Combo widget showing the wrong card when some cards are off.
+
+### Fixed
+- **Settings search crash (`Resources$NotFoundException: String resource ID #0x0`)**: the search registry kept its 10 group names in `const val` fields. The Android Gradle Plugin 9 compile-time R class has value 0, so the compiler inlined 0 for every group name. Every search result asked for string resource 0 and the first one crashed. The group names are now plain values that load the real R id at runtime. Search results also skip a row whose title or group id is 0 or cannot be resolved, and a bad description becomes empty. The crash hit every search query, not one row: the first row (`slingshot_search_bar_position`) was the first to call `getString(0)`. All other `getString` calls added since 1.9.0 were checked; none has a 0 or an unchecked dynamic id.
+- **News panel crash on duplicate stories**: a feed can repeat a story (the built-in BBC feed did on 2026-12-25). The panel used `link + title` as the list key, so Compose crashed with a duplicate-key error. Feed items and saved stories now keep one story per link, and the list key is the unique link. One bad item is skipped without losing the others. A feed with no usable items reports a broken feed instead of an empty panel.
+- **News error and empty states**: when a source fails and there is no saved copy, the panel now shows the reason and a Try again button. An empty feed also shows a message and Try again. Saved headlines stay on screen when a later refresh fails. A non-2xx feed response is reported as a feed that could not be read, not as no internet.
+- **Combo widget shows the wrong card when a card is off**: the card position was applied to a ViewFlipper that always holds all six cards, so after a card was turned off every flip showed the wrong child. The position is now mapped to the fixed child of the selected enabled card. This fixes the card-mapping part of M8 in `docs/CODE_REVIEW.md`; the resize-options part is still open.
+
+### Tests
+- Settings search tests reflect over the runtime `R.string` ids and check every registry title, description and group, plus every `R.string` reference in the settings screens, is non-zero and resolvable. A row with id 0 or an unknown id is skipped without calling `getString` with 0.
+- News tests cover duplicate links and keys, one bad item among good items, a feed with no usable items, a successful fetch, a fresh cache, a forced fetch, a failed feed response with and without saved headlines, a timeout and a broken body.
+- Combo stack tests cover the child mapping when cards are off.
+
+### Notes
+- No other CODE_REVIEW finding is fixed in this patch. H1, H2, M1, M2, M5, M6, M7, M9 and the rest are for later patches.
+
 ## [2.0.4] - 2026-12-25
 
 Slingshot 2.0.4 adds a launch test on a real Android emulator before each release. A build that crashes on start no longer publishes. It also adds the app review and code review reports. No app feature changed.

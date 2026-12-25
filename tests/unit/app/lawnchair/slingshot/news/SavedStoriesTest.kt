@@ -82,6 +82,17 @@ class SavedStoriesTest {
     }
 
     @Test
+    fun decodeRemovesDuplicateLinks() {
+        val a = story("https://example.com/a", "A")
+        val b = story("https://example.com/b", "B")
+        val raw = SavedStories.encode(listOf(a, a.copy(title = "A again"), b))
+        val decoded = SavedStories.decode(raw)
+        assertEquals(2, decoded.size)
+        assertEquals(decoded.size, decoded.map { it.link }.toSet().size)
+        assertEquals("A", decoded[0].title)
+    }
+
+    @Test
     fun keepsAtMostMaxSaved() {
         var saved = emptyList<NewsItem>()
         for (i in 0 until SavedStories.MAX_SAVED + 5) {

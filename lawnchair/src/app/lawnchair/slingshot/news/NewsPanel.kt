@@ -91,7 +91,7 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
     var error by remember { mutableStateOf<FeedError?>(null) }
-    var loading by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
     var reloadToken by remember { mutableIntStateOf(0) }
     var forceNext by remember { mutableStateOf(false) }
     var savedMode by remember { mutableStateOf(false) }
@@ -226,14 +226,19 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(4.dp))
 
             val currentError = error
-            if (currentError != null && !savedMode) {
-                ErrorBanner(error = currentError, feed = feed, onRetry = {
-                    forceNext = true
-                    reloadToken++
-                })
+            val items = if (savedMode) {
+                uniqueStories(savedStories)
+            } else {
+                uniqueStories(feed?.items.orEmpty())
+            }
+            val retry: () -> Unit = {
+                forceNext = true
+                reloadToken++
+            }
+            if (currentError != null && !savedMode && items.isNotEmpty()) {
+                ErrorBanner(error = currentError, feed = feed, onRetry = retry)
             }
 
-            val items = if (savedMode) savedStories else feed?.items.orEmpty()
             when {
                 active == null && searchSource == null && !savedMode -> {
                     Box(
@@ -261,16 +266,31 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                             .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (savedMode) {
-                            Text(stringResource(R.string.slingshot_news_saved_empty))
-                        } else if (currentError == null) {
-                            Text(stringResource(R.string.slingshot_news_empty))
+                        when {
+                            savedMode -> Text(stringResource(R.string.slingshot_news_saved_empty))
+                            currentError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = feedErrorMessage(currentError),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                TextButton(onClick = retry) {
+                                    Text(stringResource(R.string.slingshot_news_try_again))
+                                }
+                            }
+                            else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(R.string.slingshot_news_empty))
+                                Spacer(Modifier.height(8.dp))
+                                TextButton(onClick = retry) {
+                                    Text(stringResource(R.string.slingshot_news_try_again))
+                                }
+                            }
                         }
                     }
                 }
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(items, key = { it.link + it.title }) { item ->
+                        items(items, key = { it.link }) { item ->
                             NewsRow(
                                 item = item,
                                 saved = SavedStories.isSaved(savedStories, item.link),
@@ -309,14 +329,17 @@ private fun SourceChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
+private fun feedErrorMessage(error: FeedError): String = when (error) {
+    FeedError.NO_NETWORK -> stringResource(R.string.slingshot_news_err_no_network)
+    FeedError.SLOW -> stringResource(R.string.slingshot_news_err_slow)
+    FeedError.BROKEN_FEED -> stringResource(R.string.slingshot_news_err_broken)
+    FeedError.UNKNOWN -> stringResource(R.string.slingshot_news_err_unknown)
+}
+
+@Composable
 private fun ErrorBanner(error: FeedError, feed: CachedFeed?, onRetry: () -> Unit) {
     val hasSaved = feed != null && feed.items.isNotEmpty()
-    val reason = when (error) {
-        FeedError.NO_NETWORK -> stringResource(R.string.slingshot_news_err_no_network)
-        FeedError.SLOW -> stringResource(R.string.slingshot_news_err_slow)
-        FeedError.BROKEN_FEED -> stringResource(R.string.slingshot_news_err_broken)
-        FeedError.UNKNOWN -> stringResource(R.string.slingshot_news_err_unknown)
-    }
+    val reason = feedErrorMessage(error)
     Column(
         modifier = Modifier
             .fillMaxWidth()

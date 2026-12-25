@@ -46,6 +46,12 @@ data class NewsSource(
     val userAdded: Boolean = false,
 )
 
+/**
+ * One story per link, in the same order. The news list uses the link as its item key, so the same
+ * story must never appear twice.
+ */
+fun uniqueStories(items: List<NewsItem>): List<NewsItem> = items.distinctBy { it.link }
+
 /** Why a feed fetch failed. The panel shows a plain reason and the saved headlines. */
 enum class FeedError {
     NO_NETWORK,
