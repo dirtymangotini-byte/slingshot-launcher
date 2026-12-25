@@ -40,6 +40,8 @@ boots reliably on the runner.
 
 1. Prints emulator Android version, SDK, model and CPU ABI.
 2. Installs the debug APK (`com.mangotini.slingshot.debug`).
+   It pre-grants `POST_NOTIFICATIONS` with `pm grant` so the Android 13+ notification permission
+   dialog does not cover the launcher during the cold start check.
 3. Adds Slingshot as a HOME role holder when the shell allows it, wakes the emulator and dismisses
    the keyguard.
 4. Clears logcat.
@@ -54,7 +56,7 @@ boots reliably on the runner.
    intent (the launcher handles it in `Launcher.java`, showing the app drawer on the main tab).
    This is not a new test hook; it uses the launcher's normal intent action. It waits 8 seconds,
    repeats the process, foreground and crash checks, and requires a `StateManager` log line
-   `toState: ALL_APPS`.
+   `toState: AllApps`.
 8. Prints `LAUNCH TEST RESULT: PASSED` or exits 1 with the crash logs. Any failure fails the job
    and stops the publish steps.
 

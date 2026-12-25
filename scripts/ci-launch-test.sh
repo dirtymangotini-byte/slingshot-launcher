@@ -86,6 +86,10 @@ if ! adb install -r -t "$APK"; then
 fi
 echo "Installed $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m 1 versionName | tr -d '\r')"
 
+# Slingshot asks for POST_NOTIFICATIONS on first start. Grant it before the launch so the
+# Android permission dialog does not cover the launcher during the cold start check.
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+
 # Let HOME go to Slingshot on the emulator. Not required for the test, but then HOME is tested too.
 adb shell cmd role add-role-holder android.app.role.HOME "$PKG" >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
@@ -113,11 +117,11 @@ check_process_alive "app drawer"
 check_launcher_foreground "app drawer"
 check_no_fatal "app drawer"
 
-DRAWER_LOG="$(adb logcat -d -s StateManager:D 2>/dev/null | grep 'toState: ALL_APPS' | tail -n 1 || true)"
+DRAWER_LOG="$(adb logcat -d -s StateManager:D 2>/dev/null | grep -E 'toState: (AllApps|ALL_APPS)' | tail -n 1 || true)"
 if [ -n "$DRAWER_LOG" ]; then
     pass "app drawer state entered: $DRAWER_LOG"
 else
-    fail "app drawer state ALL_APPS was not logged by StateManager"
+    fail "app drawer state AllApps was not logged by StateManager"
     adb logcat -d -s StateManager:D 2>/dev/null | tail -n 20 || true
 fi
 
