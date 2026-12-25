@@ -1,0 +1,33 @@
+name: Slingshot 2.0.9 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.9
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.event.head_commit.message == 'Slingshot 2.0.9: trigger carrier'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.9
+          fetch-depth: 0
+
+      - name: Download, verify and apply the Slingshot 2.0.9 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_2_0_9.patch.gz "https://pomf2.lain.la/f/mw8pa6u8.gz"
+          gzip -dc /tmp/slingshot_2_0_9.patch.gz > /tmp/slingshot_2_0_9.patch
+          echo "e70e4bc2ce69e7073f9aaf1b9549604d23215d3ba7c46263566268aec564ae5d  /tmp/slingshot_2_0_9.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_2_0_9.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.9: icon dialog, news panel, reset layout, settings shortcut"
+          git push origin HEAD:slingshot-2.0.9
