@@ -43,6 +43,7 @@ object NewsStore {
     const val KEY_USER_SOURCES = "news_user_sources"
     const val KEY_LAST_HEADLINE = "news_last_headline"
     const val KEY_LAST_HEADLINE_SOURCE = "news_last_headline_source"
+    const val KEY_SAVED = "news_saved_stories"
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
@@ -60,6 +61,17 @@ object NewsStore {
 
     private fun cacheDir(context: Context): File =
         File(context.applicationContext.filesDir, "news_cache").apply { mkdirs() }
+
+    /** Saved stories (bookmarks), newest first. Kept when the cache is cleared. */
+    fun savedStories(context: Context): List<NewsItem> =
+        SavedStories.decode(prefs(context).getString(KEY_SAVED, "") ?: "")
+
+    /** Saves or unsaves one story and returns the new saved list. */
+    fun toggleSaved(context: Context, item: NewsItem): List<NewsItem> {
+        val (updated, _) = SavedStories.toggle(savedStories(context), item)
+        prefs(context).edit().putString(KEY_SAVED, SavedStories.encode(updated)).apply()
+        return updated
+    }
 
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
 

@@ -177,6 +177,10 @@
     <string name="slingshot_news_try_again">Try again</string>
     <string name="slingshot_news_off">The news panel is off. Turn it on in Slingshot settings → News panel.</string>
     <string name="slingshot_news_open_browser_failed">No browser app found.</string>
+    <string name="slingshot_news_saved">Saved</string>
+    <string name="slingshot_news_saved_empty">No saved stories yet. Tap the bookmark beside a story to keep it here.</string>
+    <string name="slingshot_news_save">Save story</string>
+    <string name="slingshot_news_unsave">Remove saved story</string>
 
     <!-- News settings -->
     <string name="slingshot_news_show">Show the news panel</string>

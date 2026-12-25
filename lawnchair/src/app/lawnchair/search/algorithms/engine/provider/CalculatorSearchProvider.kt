@@ -4,6 +4,7 @@ import android.content.Context
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.search.algorithms.data.Calculation
 import app.lawnchair.search.algorithms.data.calculator.Expressions
+import app.lawnchair.search.algorithms.data.calculator.UnitConverter
 import app.lawnchair.search.algorithms.engine.SearchProvider
 import app.lawnchair.search.algorithms.engine.SearchResult
 import java.math.BigDecimal
@@ -31,6 +32,14 @@ object CalculatorSearchProvider : SearchProvider {
         if (calculation.isValid) {
             val searchResult = SearchResult.Calculation(data = calculation)
             emit(listOf(searchResult))
+            return@flow
+        }
+
+        // Offline unit conversion, like Nova's Micro Results and Smart Search's unit answers.
+        val converted = UnitConverter.convert(query)
+        if (converted != null) {
+            val conversion = Calculation(equation = query.trim(), result = converted, isValid = true)
+            emit(listOf(SearchResult.Calculation(data = conversion)))
         } else {
             emit(emptyList())
         }

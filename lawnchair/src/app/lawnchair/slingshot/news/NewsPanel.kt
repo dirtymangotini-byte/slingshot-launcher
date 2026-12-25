@@ -41,7 +41,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -89,10 +94,13 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var reloadToken by remember { mutableIntStateOf(0) }
     var forceNext by remember { mutableStateOf(false) }
+    var savedMode by remember { mutableStateOf(false) }
+    var savedStories by remember { mutableStateOf(NewsStore.savedStories(context)) }
 
     val active: NewsSource? = searchSource ?: selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
 
-    LaunchedEffect(active?.id, reloadToken) {
+    LaunchedEffect(active?.id, reloadToken, savedMode) {
+        if (savedMode) return@LaunchedEffect
         val source = active ?: return@LaunchedEffect
         val force = forceNext
         forceNext = false
@@ -117,6 +125,7 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
         val clean = query.trim()
         if (clean.isEmpty()) return
         searchSource = NewsSources.searchSource(clean)
+        savedMode = false
         selected = null
         forceNext = false
     }
@@ -175,17 +184,28 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 }
             }
 
-            if (sources.isNotEmpty() || searchSource != null) {
+            if (sources.isNotEmpty() || searchSource != null || savedMode) {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    item(key = "saved") {
+                        SourceChip(
+                            label = stringResource(R.string.slingshot_news_saved),
+                            selected = savedMode,
+                            onClick = {
+                                savedMode = true
+                                searchSource = null
+                            },
+                        )
+                    }
                     items(sources, key = { it.id }) { source ->
-                        val isSelected = searchSource == null && active?.id == source.id
+                        val isSelected = !savedMode && searchSource == null && active?.id == source.id
                         SourceChip(
                             label = source.name,
                             selected = isSelected,
                             onClick = {
+                                savedMode = false
                                 searchSource = null
                                 selected = source
                                 forceNext = false
@@ -196,8 +216,8 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                         item(key = "search") {
                             SourceChip(
                                 label = source.name,
-                                selected = true,
-                                onClick = {},
+                                selected = !savedMode,
+                                onClick = { savedMode = false },
                             )
                         }
                     }
@@ -206,16 +226,16 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(4.dp))
 
             val currentError = error
-            if (currentError != null) {
+            if (currentError != null && !savedMode) {
                 ErrorBanner(error = currentError, feed = feed, onRetry = {
                     forceNext = true
                     reloadToken++
                 })
             }
 
-            val items = feed?.items.orEmpty()
+            val items = if (savedMode) savedStories else feed?.items.orEmpty()
             when {
-                active == null && searchSource == null -> {
+                active == null && searchSource == null && !savedMode -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -241,7 +261,9 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                             .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (currentError == null) {
+                        if (savedMode) {
+                            Text(stringResource(R.string.slingshot_news_saved_empty))
+                        } else if (currentError == null) {
                             Text(stringResource(R.string.slingshot_news_empty))
                         }
                     }
@@ -249,7 +271,12 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(items, key = { it.link + it.title }) { item ->
-                            NewsRow(item = item, onClick = { openInBrowser(context, item.link) })
+                            NewsRow(
+                                item = item,
+                                saved = SavedStories.isSaved(savedStories, item.link),
+                                onClick = { openInBrowser(context, item.link) },
+                                onToggleSaved = { savedStories = NewsStore.toggleSaved(context, item) },
+                            )
                         }
                     }
                 }
@@ -317,7 +344,7 @@ private fun ErrorBanner(error: FeedError, feed: CachedFeed?, onRetry: () -> Unit
 }
 
 @Composable
-private fun NewsRow(item: NewsItem, onClick: () -> Unit) {
+private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
     val now = remember { System.currentTimeMillis() }
     val timeText = remember(item.publishedAt) {
         if (item.publishedAt > 0L) {
@@ -362,6 +389,15 @@ private fun NewsRow(item: NewsItem, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        IconButton(onClick = onToggleSaved) {
+            Icon(
+                imageVector = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
+                contentDescription = stringResource(
+                    if (saved) R.string.slingshot_news_unsave else R.string.slingshot_news_save,
+                ),
+                tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

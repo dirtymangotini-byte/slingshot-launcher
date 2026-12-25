@@ -3,6 +3,29 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.0] - 2026-12-25
+
+Slingshot 2.0.0 comes from the December 2026 launcher research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers. It adds offline unit answers in search, saved stories in the news panel, and a backup that also holds Slingshot's own settings. All of it stays on the phone: no account, no server, no analytics.
+
+### New
+- **Unit conversion in search**: type a conversion in the app search bar and the answer appears in the calculator row, like "5 km to miles", "10 kg in lb", "100 f to c" or "1 gb = mb". It covers length, mass, volume, time, speed, data (binary multiples: 1 KB = 1024 B) and temperature. It runs fully offline and uses the same calculator setting; if the calculator answer is off, conversions are off too.
+- **Saved stories in the news panel**: every story has a bookmark button. A new Saved chip at the start of the chip row shows your saved stories, newest first, up to 300. Saved stories stay in the news settings file on the phone, are not opened online, and Clear cache does not remove them.
+- **Backup and restore now includes Slingshot's own settings**: app categories and the sort choice, news panel settings (sources and saved stories) and Combo widget stacks are added to the backup files and restored with the layout. Older backups without these files leave the current files in place.
+- **Research docs**: new `docs/LAUNCHER_RESEARCH.md` with a source link for every claim, the date each source was read and a ranked build list; updated `docs/RIVAL_FEATURES.md` and `docs/NOVA_GAP_LIST.md`.
+
+### Ranked next (not in 2.0.0, plans in `docs/NOVA_GAP_LIST.md`)
+1. Drag an app to a category page or header.
+2. Subgrid placement on the home screen (Nova style half-cell positions).
+3. Home screen Icon Groups (flower / honeycomb containers).
+4. Widget stacks that hold other apps' widgets.
+5. Gestures inside other apps (optional accessibility service, off by default).
+6. Reading mode in the news panel.
+7. Search shortcuts beside the search bar.
+
+### Notes
+- Nothing new leaves the phone. A conversion and saved stories need no network. A backup file holds only the data named above.
+- Unit tests added: 11 for unit conversion and 7 for saved stories.
+
 ## [1.9.0] - 2026-12-25
 
 Slingshot 1.9.0 adds Smart Launcher style app categories and automatic sorting, and a flower grid for the app drawer. All of it runs on the phone: no account, no server and no app list shared.

@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 1.9.0, versionCode 13, Android 17 (SDK 37).
+Version 2.0.0, versionCode 14, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v1.9.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.9.0),
-  file `slingshot-1.9.0-debug.apk`
+- **This version:** [v2.0.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.0),
+  file `slingshot-2.0.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -28,6 +28,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   and Reuters feeds, and any RSS or Atom URL. Open it by swiping the last home page left,
   swiping in from the left edge, or the "Open news panel" gesture or shortcut. One cache file
   per feed on the phone; saved headlines and a plain reason when the network or feed fails.
+  Every story has a bookmark button and a Saved chip shows your saved stories (new in 2.0.0).
+- **Search answers** (new in 2.0.0): apps, contacts, files, web providers, calculator, launcher
+  settings, and offline unit conversion ("5 km to miles", "10 kg in lb", "100 f to c", "1 gb = mb").
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.
@@ -83,7 +86,12 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
     drawer transparency. See the gap list below.
 - **Own backup format (`.slingshotbackup`)**: a ZIP with `manifest.json` plus layout, settings and
   optional wallpaper. Create and restore from Slingshot settings → Backup and import. Restore is
-  staged and all or nothing.
+  staged and all or nothing. Since 2.0.0 it also holds the app categories and sort, the news
+  panel sources and saved stories, and the Combo widget stacks.
+- **Launcher research** (December 2026): [docs/LAUNCHER_RESEARCH.md](docs/LAUNCHER_RESEARCH.md)
+  compares 12 launchers with a source link for every claim, and gives the ranked build list.
+  [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md) and
+  [docs/NOVA_GAP_LIST.md](docs/NOVA_GAP_LIST.md) are kept in step with it.
 - **In-app What's new screen**, offline, read from [CHANGELOG.md](CHANGELOG.md).
 - **In-app GitHub Releases updater** that compares the build number (`versionCode`).
 - **App icon**: an amber star with an orbit line on a dark blue background. Adaptive icon with a

@@ -1,8 +1,34 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 1.9.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.0)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers, with a source link for every claim and the ranked build list.
+
+## Done in Slingshot 2.0.0 (from the December 2026 launcher research)
+- **Offline unit conversion in search**: length, mass, volume, time, speed, data (binary multiples) and temperature, in queries like "5 km to miles", "10 kg in lb", "100 f to c" or "1 gb = mb". It uses the existing search answer row and the calculator setting; no network.
+- **Saved stories in the news panel**: a bookmark button on each story and a Saved chip at the start of the chip row. Saved stories stay on the phone, newest first, up to 300, and Clear cache does not remove them.
+- **Backup and restore includes Slingshot's own settings**: app categories and sort choice, news panel settings (sources and saved stories) and Combo widget stacks (`slingshot_app_categories.xml`, `slingshot_news.xml`, `slingshot_combo.xml`). Older backups without these files leave the current files in place.
+- **Research docs**: `docs/LAUNCHER_RESEARCH.md` (new), updated `docs/RIVAL_FEATURES.md`, this list, CHANGELOG and README.
+- **Tests**: 11 unit conversion tests and 7 saved stories tests.
+
+## Ranked next (from the December 2026 research, biggest switching pain first)
+Each item is too big for this turn. Plans, in rank order:
+1. **Drag an app to a category page or header** (Smart Launcher App page does this). Plan: in page and section mode, add a long-press drag listener on the drawer; show category targets from `AppCategoryStore`; on drop write an override and refresh the drawer. Today Edit categories covers the same task in three taps.
+2. **Subgrid placement on the home screen** (Nova "snap icons and widgets in between grid cells"). Plan: add half-cell X/Y offsets to the item database with a schema migration, and allow them in `CellLayout` drop targets and resize handles. Large; touches the launcher database.
+3. **Home screen Icon Groups (flower / honeycomb / arch containers)** (Smart Launcher Icon Groups). Plan: a widget-like host view that draws apps from a list and opens its own editor; add or remove apps from the Edit sheet. Large; new container.
+4. **Widget stacks that hold other apps' widgets** (Smart Launcher, Action Launcher, Niagara). Plan: a host `AppWidgetHostView` pager with its own widget ids in the database and a drag target. Large; affects widget restore and backup. Slingshot's Combo widget holds its own six cards.
+5. **Gestures inside other apps ("gesture anywhere")** (Smart Launcher full-screen gestures). Plan: an optional accessibility service that only listens for edge swipes and edge double taps, off by default, collects no data, with a plain explanation before it is enabled. Medium; privacy-sensitive.
+6. **Reading mode in the news panel** (Smart Launcher Your Feed). Plan: open a story in an in-app reader that keeps text and images and drops scripts, with an "open in browser" button. Medium; no extra service.
+7. **Search shortcuts beside the search bar** (Smart Launcher 6.6: weather, date, battery, notification count). Plan: small local chips from on-phone data next to the search field. Small to medium.
+8. **More dock rows and columns** (Smart Launcher 6.6 dock; widget stacks and dock widgets already in the base). Plan: allow 3 dock rows and a dock column count in Dock settings. Small to medium.
+9. **Local card page like Nova Now** (Nova Now is an online service). Plan: a local page with shortcuts, saved stories and Combo cards only; no online feed. Medium.
+
+Stays out (with reason):
+- **App lock with a PIN**: Lawnchair rejects a launcher lock because it is not a security boundary; Android Private Space is the right tool.
+- **Google Discover integration**: broken in third-party launchers as of December 2026 (Lawnchair 16 notes); the news panel covers the need.
+- **AI themes, AI widgets, Nova Agents, online smart category sorting, paid tiers, KWGT import, shipment tracking**: online services, accounts, paid tiers or a separate app.
+- **Liquid Glass theme, blur of hidden apps**: separate renderer; Smart Launcher puts them behind Pro.
 
 ## Done in Slingshot 1.9.0 (Smart Launcher categories, sorting and flower grid)
 - **App categories**: 12 built-in categories plus categories you add; suggestion from the Android category and a built-in package list; a hand choice per app is kept on update; Edit categories (change an app's category, Up/Down order, add and remove).

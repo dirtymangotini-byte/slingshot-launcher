@@ -180,13 +180,23 @@ class LawnchairBackup(
             return "$fileName.lawnchairbackup"
         }
 
+        // Slingshot's own settings files: app categories and sort, news panel (sources, saved
+        // stories) and Combo widget stacks. Backed up when they exist and replaced on restore;
+        // an older backup without them leaves the current files alone.
+        private val SLINGSHOT_PREFS_FILES = listOf(
+            "slingshot_app_categories.xml",
+            "slingshot_news.xml",
+            "slingshot_combo.xml",
+        )
+
         fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {
-            return mapOf(
-                LAUNCHER_DB_FILE_NAME to launcherDbFile(context, forRestore),
-                PREFS_FILE_NAME to prefsFile(context),
-                PREFS_DB_FILE_NAME to prefsDbFile(context),
-                PREFS_DATASTORE_FILE_NAME to prefsDataStoreFile(context),
-            )
+            return buildMap {
+                put(LAUNCHER_DB_FILE_NAME, launcherDbFile(context, forRestore))
+                put(PREFS_FILE_NAME, prefsFile(context))
+                put(PREFS_DB_FILE_NAME, prefsDbFile(context))
+                put(PREFS_DATASTORE_FILE_NAME, prefsDataStoreFile(context))
+                SLINGSHOT_PREFS_FILES.forEach { put(it, sharedPrefsFile(context, it)) }
+            }
         }
 
         /**
@@ -661,8 +671,12 @@ class LawnchairBackup(
         }
 
         private fun prefsFile(context: Context): File {
+            return sharedPrefsFile(context, PREFS_FILE_NAME)
+        }
+
+        private fun sharedPrefsFile(context: Context, name: String): File {
             val dir = context.cacheDir.parent
-            return File(dir, "shared_prefs/$PREFS_FILE_NAME")
+            return File(dir, "shared_prefs/$name")
         }
 
         private fun prefsDbFile(context: Context): File {
