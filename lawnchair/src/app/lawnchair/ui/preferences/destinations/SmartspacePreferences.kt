@@ -66,12 +66,7 @@ fun SmartspacePreferences(
     fromWidget: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val preferenceManager2 = preferenceManager2()
     val smartspaceProvider = SmartspaceProvider.INSTANCE.get(LocalContext.current)
-    val smartspaceAdapter = preferenceManager2.enableSmartspace.getAdapter()
-    val smartspaceModeAdapter = preferenceManager2.smartspaceMode.getAdapter()
-    val selectedMode = smartspaceModeAdapter.state.value
-    val modeIsLawnchair = selectedMode == LawnchairSmartspace
 
     PreferenceLayout(
         label = stringResource(id = R.string.smartspace_widget),
@@ -82,35 +77,50 @@ fun SmartspacePreferences(
             SmartspacePreview()
             LawnchairSmartspaceSettings(smartspaceProvider)
         } else {
-            MainSwitchPreference(
-                adapter = smartspaceAdapter,
-                label = stringResource(R.string.smartspace_widget_toggle_label),
-                description = stringResource(id = R.string.smartspace_widget_toggle_description).takeIf { modeIsLawnchair },
-            ) {
-                if (modeIsLawnchair) {
-                    SmartspacePreview()
-                }
-                PreferenceGroup {
-                    SmartspaceProviderPreference(
-                        adapter = smartspaceModeAdapter,
-                    )
-                }
+            SmartspaceSettingsContent()
+        }
+    }
+}
 
-                Crossfade(
-                    targetState = selectedMode,
-                    label = "Smartspace setting transition",
-                ) { targetState ->
-                    when (targetState) {
-                        LawnchairSmartspace -> {
-                            LawnchairSmartspaceSettings(smartspaceProvider)
-                        }
+/** At a Glance settings. Folded into the Home screen screen. */
+@Composable
+fun SmartspaceSettingsContent(modifier: Modifier = Modifier) {
+    val preferenceManager2 = preferenceManager2()
+    val smartspaceProvider = SmartspaceProvider.INSTANCE.get(LocalContext.current)
+    val smartspaceAdapter = preferenceManager2.enableSmartspace.getAdapter()
+    val smartspaceModeAdapter = preferenceManager2.smartspaceMode.getAdapter()
+    val selectedMode = smartspaceModeAdapter.state.value
+    val modeIsLawnchair = selectedMode == LawnchairSmartspace
 
-                        Smartspacer -> {
-                            SmartspacerSettings()
-                        }
+    androidx.compose.foundation.layout.Column(modifier = modifier) {
+        MainSwitchPreference(
+            adapter = smartspaceAdapter,
+            label = stringResource(R.string.smartspace_widget_toggle_label),
+            description = stringResource(id = R.string.smartspace_widget_toggle_description).takeIf { modeIsLawnchair },
+        ) {
+            if (modeIsLawnchair) {
+                SmartspacePreview()
+            }
+            PreferenceGroup {
+                SmartspaceProviderPreference(
+                    adapter = smartspaceModeAdapter,
+                )
+            }
 
-                        else -> {}
+            Crossfade(
+                targetState = selectedMode,
+                label = "Smartspace setting transition",
+            ) { targetState ->
+                when (targetState) {
+                    LawnchairSmartspace -> {
+                        LawnchairSmartspaceSettings(smartspaceProvider)
                     }
+
+                    Smartspacer -> {
+                        SmartspacerSettings()
+                    }
+
+                    else -> {}
                 }
             }
         }

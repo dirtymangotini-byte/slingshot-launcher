@@ -3,6 +3,21 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.2.1] - 2026-12-24
+
+Slingshot 1.2.1 cleans up the settings screen. Settings now opens straight into the one Slingshot settings list.
+
+### Changed
+- **One Slingshot settings list**: the settings screen opens on the Slingshot list (Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects, Backup and restore, What's new, Check for updates, About). The separate "Slingshot settings" row and the old Lawnchair categories (General, Home screen, At a Glance, Dock, App drawer, Search bar) are gone.
+- **Old settings folded in**: Home screen now holds At a Glance, screen rotation and fonts. Icon style holds Theme (theme, accent colour, colour style), Notification badges and the two-line drawer labels. Dock and App drawer hold their own search bar settings. App drawer keeps hidden apps, suggestions, background, grid and advanced settings. Each setting appears once.
+- **Removed from settings**: the Lawnchair announcements and the red development-build banner. A debug build now shows one small plain line in About only.
+- **Slingshot name everywhere**: the "set Lawnchair as your default launcher" hint and other visible "Lawnchair" text now say Slingshot. The About screen is Slingshot's own (version, build, What's new, Check for updates, licence) with a "Based on Lawnchair, Apache License 2.0" credit.
+- **Removed leftovers**: the hidden "Live information" switch, the old Lawnchair About links, team and nightly update section.
+- Old Lawnchair settings screens that are still linked from elsewhere in the app now open the matching Slingshot screen: General opens the Slingshot settings list, At a Glance opens Home screen, and the search settings open from Dock or App drawer.
+
+### Still open
+- Same items as 1.2.0: see docs/NOVA_GAP_LIST.md.
+
 ## [1.2.0] - 2026-12-24
 
 Slingshot 1.2.0 makes the app feel like Nova Launcher to use. The settings list follows Nova's order and wording, the home screen and app menus follow Nova's layout, and the biggest open rival features are added.

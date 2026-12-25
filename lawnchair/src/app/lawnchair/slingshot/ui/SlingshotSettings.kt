@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
+import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
@@ -58,14 +60,27 @@ import app.lawnchair.slingshot.effects.SlingshotEffects
 import app.lawnchair.slingshot.update.SlingshotUpdater
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
+import app.lawnchair.theme.color.ColorOption
+import app.lawnchair.theme.color.ColorStyle
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.LocalPreferenceInteractor
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
+import app.lawnchair.ui.preferences.components.NotificationDotsPreference
+import app.lawnchair.ui.preferences.components.ThemePreference
+import app.lawnchair.ui.preferences.components.colorpreference.ColorContrastWarning
+import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.controls.WarningPreference
+import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.notificationDotsEnabled
+import app.lawnchair.ui.preferences.components.notificationServiceEnabled
 import app.lawnchair.ui.preferences.destinations.iconShapeEntries
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
@@ -77,11 +92,15 @@ import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
 import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.HomeScreen
+import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
+import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
+import app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
+import com.android.launcher3.Utilities
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,84 +112,103 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val novaImport = restoreNovaBackupOpener()
-    val homeEffect = SlingshotEffectPrefs.homeEffect(context)
-
+    val navController = LocalNavController.current
     PreferenceLayout(
         label = stringResource(R.string.slingshot_settings_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_home_screen),
-                subtitle = stringResource(R.string.slingshot_home_screen_desc),
-                destination = HomeScreen,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_app_drawer),
-                subtitle = stringResource(R.string.slingshot_app_drawer_desc),
-                destination = AppDrawer,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_folders),
-                subtitle = stringResource(R.string.slingshot_folders_desc),
-                destination = Folders,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_dock),
-                subtitle = stringResource(R.string.slingshot_dock_desc),
-                destination = Dock,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_icon_style),
-                subtitle = stringResource(R.string.slingshot_icon_style_desc),
-                destination = SlingshotIconStyle,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_gestures),
-                subtitle = stringResource(R.string.slingshot_gestures_desc),
-                destination = Gestures,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_page_effects),
-                subtitle = stringResource(
-                    R.string.slingshot_effect_current_short,
-                    SlingshotEffects.homeEffectName(homeEffect),
-                ),
-                destination = SlingshotPageEffects,
-            )
-        }
-        PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_backup),
-                subtitle = stringResource(R.string.slingshot_backup_desc),
-                destination = SlingshotBackupRoute,
-            )
-            ClickablePreference(
-                label = stringResource(R.string.slingshot_import_nova),
-                subtitle = stringResource(R.string.slingshot_import_nova_desc),
-                onClick = novaImport,
-            )
-        }
-        PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_whats_new),
-                subtitle = stringResource(R.string.slingshot_whats_new_desc),
-                destination = app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_check_updates),
-                subtitle = stringResource(R.string.slingshot_check_updates_desc),
-                destination = app.lawnchair.ui.preferences.navigation.SlingshotUpdate,
-            )
-            NavigationActionPreference(
-                label = stringResource(R.string.slingshot_about_entry),
-                subtitle = stringResource(R.string.slingshot_about_desc),
-                destination = About,
-            )
-        }
+        SlingshotSettingsList(onNavigate = { navController.navigate(it) })
+    }
+}
+
+/** The one Slingshot settings list. Used by the settings root screen and the Slingshot deep link. */
+@Composable
+fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit) {
+    val context = LocalContext.current
+    val novaImport = restoreNovaBackupOpener()
+    val homeEffect = SlingshotEffectPrefs.homeEffect(context)
+
+    PreferenceGroup {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_home_screen),
+            subtitle = stringResource(R.string.slingshot_home_screen_desc),
+            iconResource = R.drawable.ic_home_screen,
+            destination = HomeScreen,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_app_drawer),
+            subtitle = stringResource(R.string.slingshot_app_drawer_desc),
+            iconResource = R.drawable.ic_apps,
+            destination = AppDrawer,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_folders),
+            subtitle = stringResource(R.string.slingshot_folders_desc),
+            iconResource = R.drawable.ic_folder,
+            destination = Folders,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_dock),
+            subtitle = stringResource(R.string.slingshot_dock_desc),
+            iconResource = R.drawable.ic_dock,
+            destination = Dock,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_icon_style),
+            subtitle = stringResource(R.string.slingshot_icon_style_desc),
+            iconResource = R.drawable.ic_palette,
+            destination = SlingshotIconStyle,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_gestures),
+            subtitle = stringResource(R.string.slingshot_gestures_desc),
+            iconResource = R.drawable.ic_gestures,
+            destination = Gestures,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_page_effects),
+            subtitle = stringResource(
+                R.string.slingshot_effect_current_short,
+                SlingshotEffects.homeEffectName(homeEffect),
+            ),
+            iconResource = R.drawable.ic_view_carousel,
+            destination = SlingshotPageEffects,
+        )
+    }
+    PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_backup),
+            subtitle = stringResource(R.string.slingshot_backup_desc),
+            iconResource = R.drawable.backup_restore,
+            destination = SlingshotBackupRoute,
+        )
+        ClickablePreference(
+            label = stringResource(R.string.slingshot_import_nova),
+            subtitle = stringResource(R.string.slingshot_import_nova_desc),
+            iconResource = R.drawable.ic_upload,
+            onClick = novaImport,
+        )
+    }
+    PreferenceGroup {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_whats_new),
+            subtitle = stringResource(R.string.slingshot_whats_new_desc),
+            iconResource = R.drawable.ic_new_releases,
+            destination = SlingshotWhatsNew,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_check_updates),
+            subtitle = stringResource(R.string.slingshot_check_updates_desc),
+            iconResource = R.drawable.ic_download,
+            destination = SlingshotUpdate,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_about_entry),
+            subtitle = stringResource(R.string.slingshot_about_desc),
+            iconResource = R.drawable.ic_about,
+            destination = About,
+        )
     }
 }
 
@@ -191,31 +229,50 @@ fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
         ?: stringResource(id = R.string.custom)
     val homeLabels = prefs2.showIconLabelsOnHomeScreen.getAdapter()
     val drawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
+    val accentColorAdapter = prefs2.accentColor.getAdapter()
+    val showColorStyle = !(Utilities.ATLEAST_S && accentColorAdapter.state.value == ColorOption.SystemAccent) || !Utilities.ATLEAST_S
+    val notificationEnabled by remember { notificationDotsEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)
+    val serviceEnabled = notificationServiceEnabled()
+    val showNotificationCountAdapter = prefs2.showNotificationCount.getAdapter()
+    val showNotificationCount = showNotificationCountAdapter.state.value
+    val dotColor = prefs2.notificationDotColor.getAdapter().state.value
+    val dotTextColor = prefs2.notificationDotTextColor.getAdapter().state.value
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_icon_style),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup(heading = stringResource(R.string.slingshot_theme_group)) {
+            ThemePreference()
+            ColorPreference(preference = prefs2.accentColor)
+            ExpandAndShrink(visible = showColorStyle) {
+                ColorStylePreference(accentColorAdapter = prefs2.colorStyle.getAdapter())
+            }
+        }
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_icon_theme),
                 subtitle = currentIconPackName ?: stringResource(R.string.slingshot_icon_theme_desc),
+                iconResource = R.drawable.ic_palette,
                 destination = GeneralIconPack,
             )
             NavigationActionPreference(
                 label = stringResource(R.string.icon_shape_label),
                 subtitle = iconShapeSubtitle,
+                iconResource = R.drawable.ic_launcher_home_monochrome,
                 destination = GeneralIconShape(),
             )
             NavigationActionPreference(
                 label = stringResource(R.string.themed_icon_title),
                 subtitle = stringResource(R.string.slingshot_themed_icons_desc),
+                iconResource = R.drawable.themed_icon_static_clock,
                 destination = GeneralThemedIcons,
             )
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_adaptive_icons),
                 subtitle = stringResource(R.string.slingshot_adaptive_icons_desc),
+                iconResource = R.drawable.ic_settings_background,
                 destination = GeneralAdvancedIcons,
             )
         }
@@ -260,7 +317,87 @@ fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
                 showAsPercentage = true,
                 enabled = drawerLabels.state.value,
             )
+            ExpandAndShrink(visible = drawerLabels.state.value) {
+                SwitchPreference(
+                    adapter = prefs2.twoLineAllApps.getAdapter(),
+                    label = stringResource(R.string.twoline_label),
+                )
+            }
         }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_notification_badges)) {
+            NotificationDotsPreference(enabled = notificationEnabled, serviceEnabled = serviceEnabled)
+            val canDisplayNotificationDot = notificationEnabled && serviceEnabled
+            ExpandAndShrink(visible = canDisplayNotificationDot) {
+                ColorPreference(preference = prefs2.notificationDotColor)
+            }
+            ExpandAndShrink(visible = canDisplayNotificationDot) {
+                SwitchPreference(
+                    adapter = showNotificationCountAdapter,
+                    label = stringResource(id = R.string.show_notification_count),
+                )
+            }
+            ExpandAndShrink(visible = canDisplayNotificationDot && showNotificationCount) {
+                ColorPreference(preference = prefs2.notificationDotTextColor)
+            }
+            ExpandAndShrink(visible = canDisplayNotificationDot && showNotificationCount) {
+                NotificationDotColorContrastWarnings(
+                    dotColor = dotColor,
+                    dotTextColor = dotTextColor,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorStylePreference(
+    accentColorAdapter: PreferenceAdapter<ColorStyle>,
+    modifier: Modifier = Modifier,
+) {
+    val entries = remember {
+        ColorStyle.values().map { mode ->
+            ListPreferenceEntry(
+                value = mode,
+                label = { stringResource(id = mode.nameResourceId) },
+            )
+        }
+    }
+
+    ListPreference(
+        adapter = accentColorAdapter,
+        entries = entries,
+        label = stringResource(id = R.string.color_style_label),
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun NotificationDotColorContrastWarnings(
+    dotColor: ColorOption,
+    dotTextColor: ColorOption,
+    modifier: Modifier = Modifier,
+) {
+    val dotColorIsDynamic = when (dotColor) {
+        is ColorOption.SystemAccent,
+        is ColorOption.WallpaperPrimary,
+        is ColorOption.Default,
+        -> true
+
+        else -> false
+    }
+
+    if (dotColorIsDynamic && dotTextColor !is ColorOption.Default) {
+        WarningPreference(
+            text = stringResource(id = R.string.notification_dots_color_contrast_warning_sometimes),
+            modifier = modifier,
+        )
+    } else {
+        ColorContrastWarning(
+            foregroundColor = dotTextColor,
+            backgroundColor = dotColor,
+            text = stringResource(id = R.string.notification_dots_color_contrast_warning_always),
+            modifier = modifier,
+        )
     }
 }
 

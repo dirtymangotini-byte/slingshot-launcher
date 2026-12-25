@@ -19,6 +19,7 @@ import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.about.About
 import app.lawnchair.ui.preferences.about.acknowledgements.Acknowledgements
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreferenceModelList
@@ -99,7 +100,6 @@ fun PreferenceNavigation(
             val isExpandedScreen = LocalIsExpandedScreen.current
 
             PreferencesDashboard(
-                currentRoute = Root,
                 onNavigate = {
                     navController.navigate(it)
                 },
@@ -107,7 +107,7 @@ fun PreferenceNavigation(
 
             LaunchedEffect(isExpandedScreen) {
                 if (isExpandedScreen) {
-                    navController.navigate(General) {
+                    navController.navigate(HomeScreen) {
                         launchSingleTop = true
                         popUpTo(navController.graph.id)
                     }
@@ -120,7 +120,7 @@ fun PreferenceNavigation(
 
         composable<General>(
             deepLinks = getDeepLink(General),
-        ) { GeneralPreferences() }
+        ) { RedirectTo(SlingshotSettings) }
         composable<GeneralFontSelection> { backStackEntry ->
             val route: GeneralFontSelection = backStackEntry.toRoute()
             val pref = preferenceManager().prefsMap[route.prefKey]
@@ -166,7 +166,7 @@ fun PreferenceNavigation(
 
         composable<Smartspace>(
             deepLinks = getDeepLink(Smartspace),
-        ) { SmartspacePreferences(fromWidget = false) }
+        ) { RedirectTo(HomeScreen) }
         composable<SmartspaceWidget> { SmartspacePreferences(fromWidget = true) }
 
         composable<AppDrawer>(
@@ -268,5 +268,17 @@ fun PreferenceNavigation(
 
         restoreBackupGraph()
         restoreNovaBackupGraph()
+    }
+}
+
+/** Old Lawnchair setting screens now open their Slingshot screen. */
+@Composable
+private fun RedirectTo(destination: PreferenceRootRoute) {
+    val navController = LocalNavController.current
+    LaunchedEffect(destination) {
+        navController.navigate(destination) {
+            popUpTo(navController.graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
     }
 }

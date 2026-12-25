@@ -16,10 +16,17 @@
 
 package app.lawnchair.ui.preferences.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.navigation.PreferenceRoute
@@ -35,6 +42,7 @@ fun NavigationActionPreference(
     modifier: Modifier = Modifier,
     destination: PreferenceRoute? = null,
     subtitle: String? = null,
+    iconResource: Int? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val navController = if (destination != null) LocalNavController.current else null
@@ -44,6 +52,11 @@ fun NavigationActionPreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = subtitle?.let { { Text(text = it) } },
+        startWidget = iconResource?.let { iconRes ->
+            {
+                PreferenceIcon(iconRes)
+            }
+        },
         endWidget = endWidget,
         onClick = if (destination != null) {
             {
@@ -56,6 +69,21 @@ fun NavigationActionPreference(
             null
         },
     )
+}
+
+@Composable
+internal fun PreferenceIcon(iconRes: Int) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(32.dp),
+    ) {
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @PreviewLawnchair

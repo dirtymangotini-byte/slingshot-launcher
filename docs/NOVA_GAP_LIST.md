@@ -1,8 +1,15 @@
-# Nova Launcher feature gap list (updated 2026-12-24, Slingshot 1.2.0)
+# Nova Launcher feature gap list (updated 2026-12-24, Slingshot 1.2.1)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
-This list says what Lawnchair already does, what Slingshot adds, what is done in 1.2.0, what is still open, and what is not possible on Android.
+This list says what Lawnchair already does, what Slingshot adds, what is done in 1.2.1 and 1.2.0, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
+
+## Done in Slingshot 1.2.1
+- **One Slingshot settings list**: the settings screen opens straight into the Slingshot list. The separate "Slingshot settings" row, the two announcements, the red debug-build banner, the default-launcher hint and the old Lawnchair category rows are removed from the settings screen.
+- **Old categories folded in**: General, Home screen, At a Glance, Dock, App drawer and Search bar settings now live inside the matching Slingshot screens, each setting once. Home screen holds General's screen rotation and fonts plus At a Glance; Icon style holds General's Theme (theme, accent colour, colour style), Notification badges and the two-line drawer labels; Dock and App drawer each hold their own search bar screen; App drawer keeps the rest of its settings. The search bar, drawer grid, hidden apps, suggestions, background and advanced rows are unchanged.
+- **Leftovers removed**: the hidden "Live information" switch and the Lawnchair About screen content (team, link hub, nightly updater). About is now Slingshot's own screen with a Lawnchair Apache 2.0 credit.
+- **Slingshot name**: visible "Lawnchair" text in settings and hints now says Slingshot (default launcher hint, restart launcher, At a Glance mode name, accessibility prompts, on boarding, hotseat mode, Recents warning, bug report title). The sponsorship line in search provider settings no longer mentions Lawnchair.
+- **Old screens redirect**: General opens the Slingshot settings list; At a Glance links open Home screen; notification-dot setup links open Icon style.
 
 ## Done in Slingshot 1.2.0
 - **Nova-style settings list**: Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects, About, and a Backup and restore group with Backup and Import from Nova. Each row opens the matching Slingshot or Lawnchair screen.
@@ -17,7 +24,7 @@ See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction m
 - **Folder long-press menu**: Edit (rename and cover mode) and a new Folder style row that opens the Folders settings.
 - **Use icon pack for all apps**: from Lawnchair PR #7697 (Apache 2.0). Apps an icon pack does not cover use the pack icon for another activity of the same app, or the pack's `iconback`, `iconmask` and `iconupon` fallback. Toggle: Icon style → Adaptive icon settings.
 - **Edge swipe gestures and Side drawer**: from Lawnchair PR #7698 (Apache 2.0). Gestures and inputs → Swipe in from left edge and Swipe in from right edge, each with a chosen action; a Side drawer action; Side drawer width and letter strip settings.
-- **Leftover Settings rows**: Notification badges and Search are still reachable from the Lawnchair dashboard (General tab), not repeated inside Slingshot settings.
+- **Leftover Settings rows** (fixed in 1.2.1): Notification badges and Search were reachable from the Lawnchair dashboard, not repeated inside Slingshot settings.
 
 ## Done in Slingshot 1.1.0
 - **Vertical app drawer scroll effects**: Simple, Zoom, Cube, Card stack and Stack. Imported from Nova `drawer_scroll_effect` (SIMPLE, ZOOM, CUBE, CARDSTACK, STACK).
@@ -41,7 +48,7 @@ See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction m
 - **Backup**: own `.lawnchairbackup` format with staged, all-or-nothing restore.
 
 ## Added by Slingshot
-- Slingshot settings screen with Nova's list order and wording.
+- Slingshot settings screen with Nova's list order and wording (single list since 1.2.1).
 - Icon style and Page effects screens, Backup screen, What's new screen, Updates screen.
 - Page effects engine (home screen and vertical app drawer).
 - Stronger `.novabackup` import with an honest per-file report of what maps and what does not.
@@ -55,7 +62,7 @@ See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction m
 - **Nova widget state**: Android ties widget ids and bound widget state to the host launcher. No launcher can move bound widget state from Nova. Slingshot restores widgets at the right place and size, unbound; open each widget once to bind it.
 - **Hiding the status bar on Android 17**: Android does not let an ordinary launcher hide the system status bar on phones. Lawnchair has a status bar preference for what the OS allows. The OS limit is not faked.
 
-## Still open in 1.2.0 (not blocked by Android)
+## Still open in 1.2.1 (not blocked by Android)
 Each of these is reported by the import report when the key is in the backup, or is a known missing setting.
 - **Multi-row dock** (Smart Launcher 6.6): not built. The dock is still one AOSP row with optional pages; a multi-row dock needs a new hotseat layout and drag target model.
 - **Per-folder colour** (Smart Launcher 6.6): not built. Slingshot has one folder background colour and opacity for all folders, plus the folder shape; a colour per folder needs a new field on folder items and a new folder edit control.

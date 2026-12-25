@@ -1,6 +1,6 @@
-# Nova menu and interaction map (Slingshot 1.2.0)
+# Nova menu and interaction map (Slingshot 1.2.1)
 
-What Nova Launcher does, what Slingshot 1.2.0 does, and where it is. Facts about Nova come from
+What Nova Launcher does, what Slingshot 1.2.1 does, and where it is. Facts about Nova come from
 public Nova help pages, the Nova FAQ, Nova 8.x/9.x changelog notes and release coverage (links at
 the end). Where Nova's own order could not be checked in a primary source, that is marked
 "inferred".
@@ -14,21 +14,26 @@ copied. Slingshot uses this order for its own list:
 
 | # | Slingshot settings row | Nova wording / section | Screen |
 |---|---|---|---|
-| 1 | Home screen | Home screen | Lawnchair Home screen screen (grid, margins, icons, icons on home screen) |
-| 2 | App drawer | App drawer | Lawnchair App drawer screen (list/grid, tabs, hidden apps, search bar) |
-| 3 | Folders | Folders | Lawnchair Folders screen (shape, grid, colour, opacity, cover mode) |
-| 4 | Dock | Dock (Home screen → Dock in Nova) | Lawnchair Dock screen (pages, background, search) |
-| 5 | Icon style | Look & feel → Icon style | New Slingshot Icon style screen |
-| 6 | Gestures and inputs | Gestures & inputs | Lawnchair Gestures screen (incl. edge swipes, side drawer, double tap sleep) |
-| 7 | Page effects | Nova page transition and drawer scroll effect | New Slingshot Page effects screen with list pickers |
+| 1 | Home screen | Home screen | Home screen screen (old Home screen settings + At a Glance, screen rotation, fonts) |
+| 2 | App drawer | App drawer | App drawer screen (old App drawer settings + drawer search bar, hidden apps, suggestions, background, grid, advanced) |
+| 3 | Folders | Folders | Folders screen (shape, grid, colour, opacity, cover mode) |
+| 4 | Dock | Dock (Home screen → Dock in Nova) | Dock screen (pages, background, dock search bar, grid, icons) |
+| 5 | Icon style | Look & feel → Icon style | Icon style screen (Theme, Icon theme, Icon shape, Themed icons, Adaptive icons, home/drawer sizes, Notification badges, two-line drawer labels) |
+| 6 | Gestures and inputs | Gestures & inputs | Gestures screen (incl. edge swipes, side drawer, double tap sleep) |
+| 7 | Page effects | Nova page transition and drawer scroll effect | Page effects screen with list pickers |
 | 8 | Backup and restore (group heading) | Backup & restore | Group |
-| 8a | Backup | Backup | New Slingshot Backup screen (.slingshotbackup create/restore) |
-| 8b | Import from Nova | Import | Existing Nova `.novabackup` import flow |
-| 9 | What's new / Check for updates / About | About | Existing Slingshot screens; About is Lawnchair's About and licence (Apache 2.0) |
+| 8a | Backup | Backup | Backup screen (.slingshotbackup create/restore) |
+| 8b | Import from Nova | Import | Nova `.novabackup` import flow |
+| 9 | What's new / Check for updates / About | About | Slingshot screens; About is Slingshot's About with a Lawnchair Apache 2.0 credit |
 
-Nova rows that map to a Slingshot screen but are not repeated in the list:
-Search (Lawnchair dashboard → Search), Notification badges (Android/Lawnchair), General (theme and
-system settings, Lawnchair dashboard → General).
+Since 1.2.1 the settings screen opens straight into this one list. The separate "Slingshot settings"
+row, the announcements, the debug-build banner and the old Lawnchair category rows are removed.
+The old rows are folded in as listed above, so each setting appears once:
+General → Icon style (Theme, Notification badges) and Home screen (screen rotation, fonts);
+Home screen → Home screen; At a Glance → Home screen; Dock → Dock; App drawer → App drawer;
+Search bar → Dock (dock tab) and App drawer (drawer tab). The hidden "Live information" switch is
+removed (Lawnchair remote announcements, no working local setting). Old links to General open the
+Slingshot list; old links to At a Glance open Home screen.
 
 ### Icon style screen
 
@@ -56,9 +61,9 @@ and App drawer scroll effect (Simple, Zoom, Cube, Card stack, Stack). Stored in
 
 ## 2. Interactions
 
-| Nova interaction | Nova behaviour | Slingshot 1.2.0 | Where |
+| Nova interaction | Nova behaviour | Slingshot 1.2.1 | Where |
 |---|---|---|---|
-| Long-press empty desktop | Wallpaper, Widgets, Settings; page editor for pages | Menu: Wallpaper, Widgets, Slingshot settings, Add page, Edit pages | `LauncherOptionsPopup` + `OptionsPopupView` |
+| Long-press empty desktop | Wallpaper, Widgets, Settings; page editor for pages | Menu: Wallpaper, Widgets, Slingshot settings (opens the list), Add page, Edit pages | `LauncherOptionsPopup` + `OptionsPopupView` |
 | Add page | Adds a page to the desktop | Adds one empty page at the end and shows it | `LauncherOptionsPopup.addPage` |
 | Edit pages | Page overview / edit mode | Enters Lawnchair edit mode | `OptionsPopupView.enterHomeGardening` |
 | Long-press app icon | Shortcuts, App info, Edit, Uninstall, Remove, Widgets | Deep shortcuts row, then App info, Edit, Uninstall, Remove; Widgets in its own row below | `LawnchairLauncher.getSupportedShortcuts` + `PopupContainerWithArrow` |

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.ModalBottomSheetContent
+import app.lawnchair.ui.preferences.components.PreferenceIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.bottomSheetHandler
@@ -50,6 +51,7 @@ fun ClickablePreference(
         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     ),
     hapticToken: MSDLToken? = MSDLToken.TAP_LOW_EMPHASIS,
+    iconResource: Int? = null,
     onClick: () -> Unit,
 ) {
     val bottomSheetHandler = bottomSheetHandler
@@ -58,6 +60,11 @@ fun ClickablePreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = subtitle?.let { { Text(text = it) } },
+        startWidget = iconResource?.let { iconRes ->
+            {
+                PreferenceIcon(iconRes)
+            }
+        },
         onClick = {
             if (confirmationText != null) {
                 mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)

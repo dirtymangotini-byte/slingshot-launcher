@@ -21,7 +21,7 @@ fun GesturePreferences(
 ) {
     val prefs = preferenceManager2()
     PreferenceLayout(
-        label = stringResource(id = R.string.gestures_label),
+        label = stringResource(id = R.string.slingshot_gestures),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {

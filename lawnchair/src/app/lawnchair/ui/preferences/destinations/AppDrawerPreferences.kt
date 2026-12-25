@@ -167,39 +167,6 @@ fun AppDrawerPreferences(
                 showAsPercentage = true,
             )
         }
-        val showDrawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
-            SliderPreference(
-                label = stringResource(id = R.string.icon_sizes),
-                adapter = prefs2.drawerIconSizeFactor.getAdapter(),
-                step = 0.1f,
-                valueRange = 0.5F..1.5F,
-                showAsPercentage = true,
-            )
-            SwitchPreference(
-                adapter = showDrawerLabels,
-                label = stringResource(id = R.string.show_labels),
-            )
-            ExpandAndShrink(
-                visible = showDrawerLabels.state.value,
-            ) {
-                SliderPreference(
-                    label = stringResource(id = R.string.label_size),
-                    adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
-                    step = 0.1F,
-                    valueRange = 0.5F..1.5F,
-                    showAsPercentage = true,
-                )
-            }
-            ExpandAndShrink(
-                visible = showDrawerLabels.state.value,
-            ) {
-                SwitchPreference(
-                    adapter = prefs2.twoLineAllApps.getAdapter(),
-                    label = stringResource(R.string.twoline_label),
-                )
-            }
-        }
         PreferenceGroup(heading = stringResource(id = R.string.advanced)) {
             SwitchPreference(
                 label = stringResource(id = R.string.pref_all_apps_remember_position_title),
