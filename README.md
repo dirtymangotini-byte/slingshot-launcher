@@ -113,8 +113,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Reviews (new in 2.0.4)**: [docs/APP_REVIEW.md](docs/APP_REVIEW.md) walks every screen and flow;
   [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) ranks code defects by severity with the smallest fix.
   Both are code inspection only, with no device run.
-- **Launcher research** (December 2026): [docs/LAUNCHER_RESEARCH.md](docs/LAUNCHER_RESEARCH.md)
-  compares 12 launchers with a source link for every claim, and gives the ranked build list.
+- **Launcher research** (updated 2026-12-25): [docs/LAUNCHER_RESEARCH.md](docs/LAUNCHER_RESEARCH.md)
+  compares 16 launchers with a source link for every claim, includes the dated section
+  "Rivals as of 2026-12-25" and where Slingshot can win, and gives the revised ranked build list.
   [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md) and
   [docs/NOVA_GAP_LIST.md](docs/NOVA_GAP_LIST.md) are kept in step with it.
 - **In-app What's new screen**, offline, read from [CHANGELOG.md](CHANGELOG.md).
