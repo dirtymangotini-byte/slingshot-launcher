@@ -190,6 +190,75 @@ object DuckDuckGoWebSearchProvider : WebSearchProvider {
 }
 
 /**
+ * Provides web search suggestions from Bing (OpenSearch JSON).
+ */
+object BingWebSearchProvider : WebSearchProvider {
+    override val label = R.string.search_provider_bing
+
+    override val iconRes = R.drawable.ic_bing
+
+    override val id: String = "bing"
+
+    private val retrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://api.bing.com/")
+            .addConverterFactory(StringConverterFactory.create())
+            .build()
+    }
+
+    private val service: BingService by lazy {
+        retrofit.create(BingService::class.java)
+    }
+
+    private interface BingService {
+        @GET("osjson.aspx")
+        suspend fun getSuggestions(
+            @Query("query") query: String,
+        ): Response<String>
+    }
+
+    override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        if (query.isBlank()) {
+            emit(emptyList())
+            return@flow
+        }
+        try {
+            val response = service.getSuggestions(query = query)
+            if (response.isSuccessful) {
+                emit(parseBingResponse(response.body() ?: ""))
+            } else {
+                Log.w(TAG, "Failed to retrieve suggestions: ${response.code()}")
+                emit(emptyList())
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error during suggestion retrieval", e)
+            emit(emptyList())
+        }
+    }.flowOn(Dispatchers.IO)
+
+    override fun getSearchUrl(query: String): String {
+        val encodedQuery = Uri.encode(query)
+        return "https://www.bing.com/search?q=$encodedQuery"
+    }
+
+    /** Parses the OpenSearch JSON: `["query", ["suggestion1", "suggestion2"]]`. */
+    internal fun parseBingResponse(responseBody: String): List<String> {
+        return try {
+            val jsonArray = JSONArray(responseBody)
+            val suggestionsArray = jsonArray.getJSONArray(1)
+            (0 until suggestionsArray.length()).map { suggestionsArray.getString(it) }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse Bing response", e)
+            emptyList()
+        }
+    }
+
+    private const val TAG = "BingWebSearchProvider"
+
+    override fun toString(): String = id
+}
+
+/**
  * Provides web search suggestions from StartPage.
  */
 object StartPageWebSearchProvider : WebSearchProvider {

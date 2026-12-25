@@ -27,6 +27,7 @@ import app.lawnchair.qsb.providers.AppSearch
 import app.lawnchair.qsb.providers.Google
 import app.lawnchair.qsb.providers.PixelSearch
 import app.lawnchair.qsb.providers.QsbSearchProvider
+import app.lawnchair.slingshot.search.SlingshotSearchSettings
 import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.theme.LawnchairTheme
@@ -105,7 +106,13 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
                             onQsbClick = {
                                 val launcher = context.launcher
                                 launcher.lifecycleScope.launch {
-                                    if (prefs2.matchHotseatQsbStyle.firstCached()) {
+                                    // Slingshot: the dock search bar opens Slingshot's own search
+                                    // (apps, contacts, files, settings, calculator and units,
+                                    // Play Store and web). The old direct-to-Google action stays
+                                    // as an option in Dock search bar settings.
+                                    val openSlingshotSearch =
+                                        !SlingshotSearchSettings.legacyGoogle(context)
+                                    if (prefs2.matchHotseatQsbStyle.firstCached() || openSlingshotSearch) {
                                         val searchUiManager = launcher.appsView.searchUiManager
                                         searchUiManager.setDirectFocus(true)
                                         searchUiManager.editText?.showKeyboard()

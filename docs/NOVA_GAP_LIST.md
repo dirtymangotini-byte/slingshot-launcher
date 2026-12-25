@@ -1,9 +1,19 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.0)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.1)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
 See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers, with a source link for every claim and the ranked build list.
+
+## Done in Slingshot 2.0.1 (patch after 2.0.0)
+- **Drag an app to a category page tab or section header** (ranked item 1): in Sections by category or Category pages drawer mode, long-press a category header or tab to turn on drag mode. Long-press an app and drag it onto a tab or header. On drop the app gets the same per-app category override that Edit categories writes (`CategoryDrop` + `AppCategoryStore.setOverride`), so it survives an app update and the drawer refreshes. Edit categories keeps working. Long-press a header or tab again to leave drag mode.
+- **Subgrid placement on the home screen** (ranked item 2): Home screen -> Widgets -> Subgrid placement (off by default). Half-cell X and Y offsets are stored on each item (`favorites.subgridX`, `favorites.subgridY`; database schema 34 with a migration) and laid out in `ShortcutAndWidgetContainer`. A drop in the second half of a cell sets the half-cell offset. Nova's exact snap rule is not published; the chosen rule keeps whole-cell overlap checks and sets no offset at the right or bottom grid edge. The setting file `slingshot_subgrid.xml` is in backups.
+- **Universal dock search bar**: the dock search bar opens Slingshot's own search (mobile search row in the drawer with direct focus) instead of launching the Google app. Sources: installed apps, contacts, files on the device (photos, videos, audio), Android settings shortcuts, calculator and unit answers, Play Store suggestions (new `PlayStoreSearchProvider`, `PlaySuggestions`), web suggestions via the chosen provider. Each result opens the right place: browser search, Play Store search page, the file or the app.
+- **Dock search bar settings** (Slingshot settings -> Dock -> Search bar settings -> Dock search bar, also in settings search): Apps, Contacts, Files, Settings shortcuts, Play Store suggestions, Web suggestions and Calculator and unit answers on or off; web provider Google, DuckDuckGo or Bing (new `BingWebSearchProvider`); "Keep the old direct Google search" toggle. Contacts and file permissions are asked only when their source is turned on. The row says that nothing leaves the phone except the typed words sent to the web or Play Store suggestion service.
+- **Defaults**: calculator and unit answers, settings shortcuts and Play Store suggestions are on by default; contacts and files stay off until turned on with permission.
+- **Backup**: also includes `slingshot_subgrid.xml` and `slingshot_dock_search.xml`.
+- **Versioning**: from 2.0.1, small improvements ship as patch versions in 0.0.1 steps (2.0.1, 2.0.2, ...), not major version bumps.
+- **Tests**: category drop targets, subgrid snapping, web provider choice and Play Store suggestion parsing.
 
 ## Done in Slingshot 2.0.0 (from the December 2026 launcher research)
 - **Offline unit conversion in search**: length, mass, volume, time, speed, data (binary multiples) and temperature, in queries like "5 km to miles", "10 kg in lb", "100 f to c" or "1 gb = mb". It uses the existing search answer row and the calculator setting; no network.
@@ -12,17 +22,15 @@ See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research 
 - **Research docs**: `docs/LAUNCHER_RESEARCH.md` (new), updated `docs/RIVAL_FEATURES.md`, this list, CHANGELOG and README.
 - **Tests**: 11 unit conversion tests and 7 saved stories tests.
 
-## Ranked next (from the December 2026 research, biggest switching pain first)
-Each item is too big for this turn. Plans, in rank order:
-1. **Drag an app to a category page or header** (Smart Launcher App page does this). Plan: in page and section mode, add a long-press drag listener on the drawer; show category targets from `AppCategoryStore`; on drop write an override and refresh the drawer. Today Edit categories covers the same task in three taps.
-2. **Subgrid placement on the home screen** (Nova "snap icons and widgets in between grid cells"). Plan: add half-cell X/Y offsets to the item database with a schema migration, and allow them in `CellLayout` drop targets and resize handles. Large; touches the launcher database.
-3. **Home screen Icon Groups (flower / honeycomb / arch containers)** (Smart Launcher Icon Groups). Plan: a widget-like host view that draws apps from a list and opens its own editor; add or remove apps from the Edit sheet. Large; new container.
-4. **Widget stacks that hold other apps' widgets** (Smart Launcher, Action Launcher, Niagara). Plan: a host `AppWidgetHostView` pager with its own widget ids in the database and a drag target. Large; affects widget restore and backup. Slingshot's Combo widget holds its own six cards.
-5. **Gestures inside other apps ("gesture anywhere")** (Smart Launcher full-screen gestures). Plan: an optional accessibility service that only listens for edge swipes and edge double taps, off by default, collects no data, with a plain explanation before it is enabled. Medium; privacy-sensitive.
-6. **Reading mode in the news panel** (Smart Launcher Your Feed). Plan: open a story in an in-app reader that keeps text and images and drops scripts, with an "open in browser" button. Medium; no extra service.
-7. **Search shortcuts beside the search bar** (Smart Launcher 6.6: weather, date, battery, notification count). Plan: small local chips from on-phone data next to the search field. Small to medium.
-8. **More dock rows and columns** (Smart Launcher 6.6 dock; widget stacks and dock widgets already in the base). Plan: allow 3 dock rows and a dock column count in Dock settings. Small to medium.
-9. **Local card page like Nova Now** (Nova Now is an online service). Plan: a local page with shortcuts, saved stories and Combo cards only; no online feed. Medium.
+## Ranked next (from the December 2026 research, biggest switching pain first; updated for 2.0.1)
+Items 1 and 2 (drag to category, subgrid placement) are done in 2.0.1. The rest, in rank order:
+1. **Home screen Icon Groups (flower / honeycomb / arch containers)** (Smart Launcher Icon Groups). Plan: a widget-like host view that draws apps from a list and opens its own editor; add or remove apps from the Edit sheet. Large; new container.
+2. **Widget stacks that hold other apps' widgets** (Smart Launcher, Action Launcher, Niagara). Plan: a host `AppWidgetHostView` pager with its own widget ids in the database and a drag target. Large; affects widget restore and backup. Slingshot's Combo widget holds its own six cards.
+3. **Gestures inside other apps ("gesture anywhere")** (Smart Launcher full-screen gestures). Plan: an optional accessibility service that only listens for edge swipes and edge double taps, off by default, collects no data, with a plain explanation before it is enabled. Medium; privacy-sensitive.
+4. **Reading mode in the news panel** (Smart Launcher Your Feed). Plan: open a story in an in-app reader that keeps text and images and drops scripts, with an "open in browser" button. Medium; no extra service.
+5. **Search shortcuts beside the search bar** (Smart Launcher 6.6: weather, date, battery, notification count). Plan: small local chips from on-phone data next to the search field. Small to medium.
+6. **Local card page like Nova Now** (Nova Now is an online service). Plan: a local page with shortcuts, saved stories and Combo cards only; no online feed. Medium.
+7. **More dock rows and columns** (Smart Launcher 6.6 dock; widget stacks and dock widgets already in the base). Plan: allow 3 dock rows and a dock column count in Dock settings. Small to medium.
 
 Stays out (with reason):
 - **App lock with a PIN**: Lawnchair rejects a launcher lock because it is not a security boundary; Android Private Space is the right tool.

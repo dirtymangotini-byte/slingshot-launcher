@@ -20,6 +20,7 @@ sealed interface SearchResult {
     data class Setting(val data: SettingInfo) : SearchResult
     data class Shortcut(val data: ShortcutInfo) : SearchResult
     data class WebSuggestion(val suggestion: String, val provider: String) : SearchResult
+    data class PlaySuggestion(val suggestion: String) : SearchResult
     data class History(val data: RecentKeyword) : SearchResult
     data class Calculation(val data: app.lawnchair.search.algorithms.data.Calculation) : SearchResult
     sealed interface Action : SearchResult {

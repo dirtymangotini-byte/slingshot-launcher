@@ -290,14 +290,28 @@ Slingshot 1.9.0. Every item here fits free, local, no account unless it is marke
   backup/restore now includes Slingshot's own settings (categories, news sources and saved
   stories, Combo widget stacks).
 
-### Ranked next (biggest switching pain first)
-1. **Drag an app to a category page or header** (Smart Launcher does this in its App page).
+### What 2.0.1 built (small patch after 2.0.0)
+
+- **Drag an app to a category page tab or section header** (ranked item 1): drag mode on a
+  long-press of a category header or tab, drop writes the Edit categories override.
+- **Subgrid placement on the home screen** (ranked item 2): Home screen -> Widgets -> Subgrid
+  placement, half-cell offsets stored in favorites (`subgridX`, `subgridY`, schema 34).
+  Nova's exact snap rule is not published; Slingshot snaps in the second half of the cell,
+  keeps whole-cell overlap checks and sets no offset at the grid edge.
+- **Universal dock search bar**: the dock search bar opens Slingshot search with apps, contacts,
+  files, Android settings shortcuts, calculator and units, Play Store suggestions and web
+  suggestions; Dock search bar settings adds the source switches, Google/DuckDuckGo/Bing choice
+  and the old direct-Google toggle. Only typed words go to the web or Play Store suggestion
+  service; contacts and file permissions are asked only when the source is turned on.
+
+### Ranked next (biggest switching pain first; items 1 and 2 are now done in 2.0.1)
+1. **Drag an app to a category page or header** (done in 2.0.1) (Smart Launcher does this in its App page).
    Today Slingshot moves apps through Edit categories only. Plan: on a long-press drag in page
    or section mode, show the category targets from `AppCategoryStore`; on drop write an
    override and refresh the drawer. Needs a drag listener on the category page pager and
    section headers. Medium size, no new data.
 2. **Subgrid placement on the home screen** (Nova: "snap icons and widgets in between grid
-   cells"). Plan: add half-cell offsets to the item database (two new columns, schema bump
+   cells") (done in 2.0.1: half-cell X/Y columns, schema 34, second-half snap rule). Plan: add half-cell offsets to the item database (two new columns, schema bump
    with migration) and allow them in `CellLayout` drop targets and resize handles. Large,
    touches the launcher database.
 3. **Home screen icon groups (flower/honeycomb/arch containers)** (Smart Launcher Icon

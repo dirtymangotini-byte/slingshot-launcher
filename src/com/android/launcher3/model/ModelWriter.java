@@ -337,6 +337,8 @@ public class ModelWriter {
                 .put(Favorites.RANK, item.rank)
                 .put(Favorites.SPANX, item.spanX)
                 .put(Favorites.SPANY, item.spanY)
+                .put(Favorites.SUBGRID_X, item.subgridX)
+                .put(Favorites.SUBGRID_Y, item.subgridY)
                 .put(Favorites.SCREEN, item.screenId))
                 .executeOnModelThread();
     }

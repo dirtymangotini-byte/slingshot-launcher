@@ -51,6 +51,7 @@ interface WebSearchProvider {
         fun values(): List<WebSearchProvider> = listOf(
             GoogleWebSearchProvider,
             DuckDuckGoWebSearchProvider,
+            BingWebSearchProvider,
             StartPageWebSearchProvider,
             StartPageEUWebSearchProvider,
             KagiWebSearchProvider,
@@ -60,6 +61,7 @@ interface WebSearchProvider {
         fun fromString(value: String): WebSearchProvider = when (value) {
             "google" -> GoogleWebSearchProvider
             "duckduckgo" -> DuckDuckGoWebSearchProvider
+            "bing" -> BingWebSearchProvider
             "startpage" -> StartPageWebSearchProvider
             "startpage-eu" -> StartPageEUWebSearchProvider
             "kagi" -> KagiWebSearchProvider

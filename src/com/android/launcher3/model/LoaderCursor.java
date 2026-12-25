@@ -131,6 +131,8 @@ public class LoaderCursor extends CursorWrapper {
     private final int mFolderColorIndex;
     private final int mFolderSortIndex;
     private final int mAppWidgetSourceIndex;
+    private final int mSubgridXIndex;
+    private final int mSubgridYIndex;
 
     private final PackageManager mPM;
 
@@ -192,6 +194,8 @@ public class LoaderCursor extends CursorWrapper {
         mFolderColorIndex = getColumnIndexOrThrow(Favorites.FOLDER_COLOR);
         mFolderSortIndex = getColumnIndexOrThrow(Favorites.FOLDER_SORT);
         mAppWidgetSourceIndex = getColumnIndexOrThrow(Favorites.APPWIDGET_SOURCE);
+        mSubgridXIndex = getColumnIndexOrThrow(Favorites.SUBGRID_X);
+        mSubgridYIndex = getColumnIndexOrThrow(Favorites.SUBGRID_Y);
     }
 
     @Override
@@ -551,6 +555,8 @@ public class LoaderCursor extends CursorWrapper {
         info.screenId = getInt(mScreenIndex);
         info.cellX = getInt(mCellXIndex);
         info.cellY = getInt(mCellYIndex);
+        info.subgridX = getInt(mSubgridXIndex);
+        info.subgridY = getInt(mSubgridYIndex);
     }
 
     /**

@@ -121,6 +121,9 @@ data object SlingshotNews : PreferenceRoute
 data object SlingshotCategories : PreferenceRoute
 
 @Serializable
+data object SlingshotDockSearch : PreferenceRoute
+
+@Serializable
 data object SlingshotBackup : PreferenceRoute
 
 @Serializable

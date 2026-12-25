@@ -251,6 +251,20 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
 
         int childLeft = lp.x;
         int childTop = lp.y;
+        // Slingshot: subgrid placement. A home screen item with a half-cell offset sits one
+        // half-cell right or down from its cell. The offset is off unless the setting is on.
+        if (mContainerType == CellLayout.WORKSPACE && child.getTag() instanceof ItemInfo) {
+            ItemInfo sgInfo = (ItemInfo) child.getTag();
+            if (sgInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                    && app.lawnchair.slingshot.home.SubgridPrefs.isEnabled((Context) mActivity)) {
+                if (sgInfo.subgridX != 0) {
+                    childLeft += Math.round((mCellWidth + mBorderSpace.x) / 2f);
+                }
+                if (sgInfo.subgridY != 0) {
+                    childTop += Math.round((mCellHeight + mBorderSpace.y) / 2f);
+                }
+            }
+        }
 
         // We want to get the layout position of the widget, but layout() is a final
         // function in

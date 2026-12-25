@@ -22,8 +22,10 @@ import android.hardware.SensorManager
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -34,6 +36,7 @@ import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.home.SubgridPrefs
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.FeedPreference
@@ -81,6 +84,7 @@ fun HomeScreenPreferences(
             } == true
     }
     val panToMoveEnabledAdapter = prefs.panToMoveEnabled.getAdapter()
+    var subgridVersion by remember { mutableIntStateOf(0) }
     PreferenceLayout(
         label = stringResource(id = R.string.home_screen_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
@@ -282,6 +286,17 @@ fun HomeScreenPreferences(
             }
         }
         PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
+            // Slingshot: half-cell placement for home screen icons and widgets.
+            val subgridEnabled = remember(subgridVersion) { SubgridPrefs.isEnabled(context) }
+            SwitchPreference(
+                checked = subgridEnabled,
+                onCheckedChange = { checked ->
+                    SubgridPrefs.setEnabled(context, checked)
+                    subgridVersion++
+                },
+                label = stringResource(id = R.string.slingshot_subgrid),
+                description = stringResource(id = R.string.slingshot_subgrid_desc),
+            )
             SwitchPreference(
                 adapter = prefs2.roundedWidgets.getAdapter(),
                 label = stringResource(id = R.string.force_rounded_widgets),

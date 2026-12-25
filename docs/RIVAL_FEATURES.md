@@ -1,6 +1,6 @@
 # How Slingshot compares with Nova Launcher, Smart Launcher and other launchers
 
-Updated 2026-12-25 for **Slingshot 2.0.0**.
+Updated 2026-12-25 for **Slingshot 2.0.1** (patch after 2.0.0).
 
 This file compares the features Mango asked about, side by side, and says what Slingshot does
 about each one. The full research with a source link for every claim, the date each source was
@@ -39,7 +39,7 @@ stays out is listed with its reason here and in [NOVA_GAP_LIST.md](NOVA_GAP_LIST
 | App categories and automatic sorting | Smart Folders from 8.1 ("Nova can automatically organize your apps into Smart Folders"); no automatic category list in the 9.0.x notes read. FAQ says drawer items sort alphabetically, no manual sort | Automatic category sorting; user categories; "Custom app sorting" needs Pro; category bar in the App page; alphabetical index on the App page (build 031) | **Yes (1.9.0).** 12 built-in categories plus your own; suggestion from the Android category and a built-in package list; hand choice wins and stays on update; grouping: flat (default), sections, category pages; one sort order everywhere (A to Z, most used, recently installed, recently used) | **Built, local and free** | Smart Launcher's app list leaves the phone only with explicit consent for server sorting. Slingshot uses local rules, so no list is shared and no Pro tier is needed |
 | Flower grid (icon groups) | No. Folders and Cards | App page grouped by categories; "Icon Groups" named in the docs. Explicit "flower grid" drawer style name: not verified in the pages read | **Partly (1.9.0): flower grid in the app drawer.** Packed honeycomb layout with its own row count (3 to 10). Home screen Icon Groups stay out | **Built for the drawer** | Home Icon Groups need a widget-like container, a database field and an editor; listed high in the ranked build list |
 | Adaptive icons and icon packs | Thousands of icon themes; themed icon pack on Play. "Adaptive icons" as a named feature: not found | Icon packs, adaptive icons; 5 shapes free, 30 with Pro; 6.6 better icon pack colour support | **Yes.** Icon packs, adaptive shapes, themed icons, "use icon pack for all apps" | **Equal** | Already in the base plus the 1.2.0 addition |
-| Search across apps and the web | Apps, contacts, services, "Micro Results" (calculations, unit conversions, package tracking), shortcuts inside apps (9.0.8), Google web suggestions | Apps, contacts, web, calculations, unit conversions, shipment tracking, search shortcuts (weather, date, battery, notification count), file search (build 034); custom providers need Pro | **Yes.** Apps, contacts, files, web providers, calculator, launcher settings search, and **offline unit conversion (new in 2.0.0)**: length, mass, volume, time, speed, data, temperature | **Equal on core and units; shipment tracking stays out** | Shipment tracking needs an online carrier service. Slingshot answers the offline parts locally |
+| Search across apps and the web | Apps, contacts, services, "Micro Results" (calculations, unit conversions, package tracking), shortcuts inside apps (9.0.8), Google web suggestions | Apps, contacts, web, calculations, unit conversions, shipment tracking, search shortcuts (weather, date, battery, notification count), file search (build 034); custom providers need Pro | **Yes.** Apps, contacts, files, web providers, calculator, launcher settings search, offline unit conversion (2.0.0) and **Play Store suggestions plus a universal dock search bar (new in 2.0.1)**: the dock bar opens Slingshot search with sources for apps, contacts, files, Android settings shortcuts, Play Store and web; web provider choice Google, DuckDuckGo or Bing; old direct-to-Google action kept as a toggle | **Equal on core and units; shipment tracking stays out** | Shipment tracking needs an online carrier service. Slingshot answers the offline parts locally and sends only the typed words to the web or Play Store suggestion service |
 | Weather clock | A Weather card (moved to Nova Now in 8.1). "Weather clock" as a feature: not found | Built-in weather widget; AccuWeather provider since build 010; Smart Widgets include clock, clock with weather and weather | **Yes, as cards of the Combo widget (1.8.0).** Clock card and local weather card (Open-Meteo, last known coarse location, no account) | **Built** | Fits free, local, no account |
 | Notification badges | Prime only: Dynamic Badges, Notification Dots or Numeric Dots; cannot mix two types | Badges in the app page need Pro; notification count option | **Yes.** Notification dots from the base, with count, colour and contrast options in Slingshot settings | **Equal, and free** | Badges are not behind a paid tier in Slingshot |
 | Gesture anywhere | Prime: pinch, swipe, two-finger swipe, double tap; 9.0.9 edge swipe to any app or action (Prime). Gestures inside other apps: not found | Gestures and hotkeys; 6.6 two-finger pinch and rotate with "consistency across all home pages"; four full screen gestures; per-icon swipe actions; two-finger gestures need Pro | **Partly.** Home screen gestures (double tap, swipe, pinch in/out, two-finger rotate, left/right edge swipe, news panel), per-icon swipe gestures, drawer pinch. Gestures inside other apps: not built | **Equal on the home screen; stays out elsewhere** | Gestures inside other apps need an always-on accessibility service; only the optional sleep action uses accessibility |
@@ -50,8 +50,8 @@ stays out is listed with its reason here and in [NOVA_GAP_LIST.md](NOVA_GAP_LIST
 | Multi-row dock with pages | Customizable dock; dock placement improvements (8.0.18) | New in 6.6: multiple rows and columns, widgets and multiple dock pages | **Yes (base):** dock rows 1 or 2, dock columns, dock pages. More dock rows and columns ranked next | **Mostly equal** | Base dock covers rows, columns and pages; more rows is a small follow-up |
 | Backup and restore plus Nova import | Local or cloud backup; 9.0.8 keeps widgets when restoring on the same phone | Local backup; **Nova backup import (6.6)**; missing items keep their place; newer-version backups refused | **Yes.** `.slingshotbackup` file, restore, Nova backup import with a log (1.7.0). **New in 2.0.0: the backup also holds Slingshot's own data** (app categories and sort, news sources and saved stories, Combo widget stacks) | **Equal, with local extras** | Lawnchair's backup covered the layout and Lawnchair settings only; 2.0.0 adds the Slingshot files. Older backups without them leave current files alone |
 | App drawer side drawer and edge swipes | Edge swipe to app or action (9.0.9, Prime) | Not a separate feature | **Yes (1.2.0):** left/right edge swipe action, side drawer | **Equal** | Taken from Lawnchair PR #7698 |
-| Subgrid placement | Yes: "snap icons and widgets in between grid cells" | Fluid Grid System with precise placement; foldable and landscape layouts (6.6) | Not built | **Ranked next** | Needs half-cell offsets in the item database and drop targets; large change |
-| Drag an app between categories | Not applicable (no automatic categories) | Yes in the App page | Not built; Edit categories replaces it | **Ranked next** | Needs a drag listener over category pages and headers; medium size |
+| Subgrid placement | Yes: "snap icons and widgets in between grid cells" | Fluid Grid System with precise placement; foldable and landscape layouts (6.6) | **Yes (2.0.1).** Home screen -> Widgets -> Subgrid placement: a drop in the second half of a cell sets a half-cell X/Y offset for icons and widgets, stored in the item database (schema 34) | **Built** | Nova's exact snap rule is not published. Chosen rule: second-half snap, whole-cell overlap checks, no offset at the grid edge |
+| Drag an app between categories | Not applicable (no automatic categories) | Yes in the App page | **Yes (2.0.1).** In sections or category pages mode, long-press a category header or tab to turn on drag mode, then drag an app onto a tab or header. Edit categories keeps working | **Built** | The drop writes the same per-app override as Edit categories, so it survives an app update |
 | Home screen Icon Groups | No | Yes (flower / honeycomb / arch groups as widgets) | Not built | **Ranked next** | New container, database field and editor |
 | Widgets and widgets in dock | Widgets, subgrid, fit improvements (9.0.8) | Smart widgets, widget picker with Smart and Apps tabs | **Yes.** Widget picker, resize, widgets in the dock (from Lawnchair 16 base) | **Equal** | Base features |
 | Google Discover feed | Nova Now plus optional Google feed | News page uses its own RSS reader | Not built; the news panel covers it | **Stays out** | Discover has been broken in third-party launchers since late 2026 (Lawnchair 16 notes) and needs the Google app |
@@ -59,6 +59,19 @@ stays out is listed with its reason here and in [NOVA_GAP_LIST.md](NOVA_GAP_LIST
 | Liquid Glass and hidden-app blur | Blur officially not supported (FAQ) | Liquid Glass theme (6.6); blur, AMOLED, immersive mode need Pro | Not built | **Stays out** | Needs a new theme renderer; the base keeps blur and the Material 3 Expressive look |
 | Paid tiers | Free with ads; Prime yearly or lifetime ($29.99 lifetime on Play); Nova Plus layer named in notes, price not verified | Pro via subscription or lifetime; exact price not verified | No paid tier | **Stays out** | Slingshot is free with no ads and no paid tier |
 | KWGT backup import | No | Smart Launcher Pro | Not built | **Stays out** | Paid tier and a separate app |
+
+## What 2.0.1 built (patch after 2.0.0)
+
+1. **Drag an app to a category page tab or section header** (Smart Launcher App page):
+   long-press a header or tab in the drawer to enter drag mode, drag an app onto a category,
+   the same override store as Edit categories is written.
+2. **Subgrid placement on the home screen** (Nova "snap icons and widgets in between grid
+   cells"): Home screen -> Widgets -> Subgrid placement, half-cell X/Y offsets in favorites
+   (schema 34 and migration), applied on drop and at layout.
+3. **Universal dock search bar** (Mango's request, Nova search style): the dock bar opens
+   Slingshot search with apps, contacts, files, Android settings shortcuts, calculator and
+   units, Play Store suggestions and web suggestions; new Dock search bar settings screen with
+   source switches, web provider (Google, DuckDuckGo, Bing) and the old direct-Google toggle.
 
 ## What 2.0.0 built from the research
 
@@ -96,10 +109,10 @@ stays out is listed with its reason here and in [NOVA_GAP_LIST.md](NOVA_GAP_LIST
 
 - **AI themes, AI widgets, Nova Agents** (Nova 9): online AI service and account.
 - **Server-side automatic sorting** (Smart Launcher): would send the app list to a server.
-- **Reading mode inside the news panel**: ranked next, not in 2.0.0.
-- **Drag an app to a category header, subgrid placement, home Icon Groups, other apps' widgets
-  in a stack, gestures inside other apps**: too big for this turn; each has a short plan at the
-  top of [NOVA_GAP_LIST.md](NOVA_GAP_LIST.md).
+- **Reading mode inside the news panel**: ranked next, not in 2.0.1.
+- **Home Icon Groups, other apps' widgets in a widget stack, gestures inside other apps**:
+  too big for this patch; each has a short plan at the top of
+  [NOVA_GAP_LIST.md](NOVA_GAP_LIST.md).
 - **Blur of hidden apps and Liquid Glass themes**: separate rendering path; Smart Launcher puts
   them behind Pro.
 - **App lock with PIN**: Lawnchair rejects it as a false sense of security; Android Private

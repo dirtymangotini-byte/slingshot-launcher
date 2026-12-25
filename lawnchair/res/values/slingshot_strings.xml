@@ -281,4 +281,36 @@
     <string name="slingshot_categories_move_up">Up</string>
     <string name="slingshot_categories_move_down">Down</string>
     <string name="slingshot_categories_remove">Remove</string>
+
+    <!-- Drag an app to a category page tab or section header -->
+    <string name="slingshot_category_drag_hint">Drag apps onto a category to move them. Long-press a category header or tab again to stop.</string>
+    <string name="slingshot_category_drag_off">Drag mode off</string>
+    <string name="slingshot_category_drag_moved">Moved %1$s to %2$s</string>
+
+    <!-- Subgrid placement on the home screen -->
+    <string name="slingshot_subgrid">Subgrid placement</string>
+    <string name="slingshot_subgrid_desc">Snap icons and widgets to half-cell positions on the home screen. A drop in the second half of a cell moves the item one half-cell right or down. Whole cells still count for overlap.</string>
+
+    <!-- Dock search bar -->
+    <string name="slingshot_dock_search_title">Dock search bar</string>
+    <string name="slingshot_dock_search_row_desc">Sources, web provider and direct Google</string>
+    <string name="slingshot_dock_search_sources">Search sources</string>
+    <string name="slingshot_dock_search_privacy">Nothing leaves the phone except the typed words sent to the web or Play Store suggestion service.</string>
+    <string name="slingshot_dock_search_apps">Apps</string>
+    <string name="slingshot_dock_search_contacts">Contacts</string>
+    <string name="slingshot_dock_search_contacts_desc">Contacts permission is asked only when you turn this on.</string>
+    <string name="slingshot_dock_search_files">Files</string>
+    <string name="slingshot_dock_search_files_desc">File permission is asked only when you turn this on. Photos, videos and audio are found on the device.</string>
+    <string name="slingshot_dock_search_settings">Settings shortcuts</string>
+    <string name="slingshot_dock_search_play">Play Store suggestions</string>
+    <string name="slingshot_dock_search_play_desc">The typed words go to the Play Store suggestion service. Tap a suggestion to open the Play Store page.</string>
+    <string name="slingshot_dock_search_web">Web suggestions</string>
+    <string name="slingshot_dock_search_web_desc">The typed words go to the chosen web search provider.</string>
+    <string name="slingshot_dock_search_calculator">Calculator and unit answers</string>
+    <string name="slingshot_dock_search_web_group">Web search</string>
+    <string name="slingshot_dock_search_provider">Web search provider</string>
+    <string name="slingshot_dock_search_legacy">Keep the old direct Google search</string>
+    <string name="slingshot_dock_search_legacy_desc">Off: the dock search bar opens Slingshot search. On: it opens the search app directly as before.</string>
+    <string name="slingshot_dock_search_permission_denied">Permission not granted. The source stays off.</string>
+    <string name="all_apps_search_result_play_store">Play Store</string>
 </resources>

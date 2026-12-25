@@ -15,17 +15,23 @@
  */
 package app.lawnchair.allapps
 
+import android.content.ClipData
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
+import android.view.DragEvent
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.slingshot.categories.AppCategoryStore
+import app.lawnchair.slingshot.categories.CategoryDrop
 import app.lawnchair.slingshot.categories.SlingshotFlowerLayoutManager
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.DeviceProfile
@@ -55,6 +61,64 @@ class SlingshotAllAppsAdapter<T>(
     private val prefs = PreferenceManager.getInstance(activityContext)
     private val flowerManager = SlingshotFlowerLayoutManager(activityContext)
     private val categoryPager = apps as? CategoryPager
+
+    /** Slingshot: drag apps onto a category header or tab to move them (2.0.1). */
+    private var categoryMoveMode = false
+
+    private fun toggleCategoryMoveMode() {
+        categoryMoveMode = !categoryMoveMode
+        val message = if (categoryMoveMode) {
+            R.string.slingshot_category_drag_hint
+        } else {
+            R.string.slingshot_category_drag_off
+        }
+        Toast.makeText(mActivityContext, message, Toast.LENGTH_SHORT).show()
+        @Suppress("NotifyDataSetChanged")
+        notifyDataSetChanged()
+    }
+
+    private fun startCategoryDrag(view: View, componentKey: String, title: String) {
+        val clip = ClipData.newPlainText(CATEGORY_DRAG_LABEL, componentKey)
+        view.startDragAndDrop(clip, View.DragShadowBuilder(view), title, 0)
+    }
+
+    private fun attachCategoryDropListener(view: View, categoryId: String, title: String) {
+        view.setOnDragListener { _, event ->
+            when (event.action) {
+                DragEvent.ACTION_DRAG_STARTED -> true
+                DragEvent.ACTION_DRAG_ENTERED -> {
+                    view.alpha = 0.6f
+                    true
+                }
+                DragEvent.ACTION_DRAG_EXITED -> {
+                    view.alpha = 1f
+                    true
+                }
+                DragEvent.ACTION_DROP -> {
+                    view.alpha = 1f
+                    val key = event.clipData?.getItemAt(0)?.text?.toString()
+                    if (CategoryDrop.applyDrop(mActivityContext, key, categoryId)) {
+                        val appTitle = (event.localState as? String)?.takeIf { it.isNotBlank() } ?: key.orEmpty()
+                        val label = AppCategoryStore.label(mActivityContext, categoryId)
+                        Toast.makeText(
+                            mActivityContext,
+                            mActivityContext.getString(R.string.slingshot_category_drag_moved, appTitle, label),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        categoryMoveMode = false
+                        @Suppress("NotifyDataSetChanged")
+                        notifyDataSetChanged()
+                    }
+                    true
+                }
+                DragEvent.ACTION_DRAG_ENDED -> {
+                    view.alpha = 1f
+                    true
+                }
+                else -> false
+            }
+        }
+    }
 
     /** A list that can change the category shown on a category page. */
     interface CategoryPager {
@@ -99,7 +163,26 @@ class SlingshotAllAppsAdapter<T>(
             VIEW_TYPE_SLINGSHOT_ROW -> bindUsageRow(holder, position)
             VIEW_TYPE_CATEGORY_HEADER -> bindCategoryHeader(holder, position)
             VIEW_TYPE_CATEGORY_BAR -> bindCategoryBar(holder, position)
-            else -> super.onBindViewHolder(holder, position)
+            else -> {
+                super.onBindViewHolder(holder, position)
+                // In drag mode, a long press on an app starts a category drag instead of the
+                // normal popup menu. Outside drag mode the normal long-press menu stays.
+                if (holder.itemViewType == BaseAllAppsAdapter.VIEW_TYPE_ICON) {
+                    if (categoryMoveMode) {
+                        val app = mApps.adapterItems.getOrNull(position)?.itemInfo as? AppInfo
+                        if (app != null) {
+                            val key = app.toComponentKey().toString()
+                            val title = app.title?.toString().orEmpty()
+                            holder.itemView.setOnLongClickListener { view ->
+                                startCategoryDrag(view, key, title)
+                                true
+                            }
+                        }
+                    } else {
+                        holder.itemView.setOnLongClickListener(mOnIconLongClickListener)
+                    }
+                }
+            }
         }
     }
 
@@ -134,6 +217,11 @@ class SlingshotAllAppsAdapter<T>(
         val item = mApps.adapterItems.getOrNull(position) as? CategoryHeaderAdapterItem ?: return
         val title = holder.itemView.findViewById<TextView>(R.id.slingshot_category_title)
         title.text = item.title
+        holder.itemView.setOnLongClickListener {
+            toggleCategoryMoveMode()
+            true
+        }
+        attachCategoryDropListener(holder.itemView, item.categoryId, item.title)
     }
 
     private fun bindCategoryBar(holder: BaseAllAppsAdapter.ViewHolder, position: Int) {
@@ -164,6 +252,13 @@ class SlingshotAllAppsAdapter<T>(
             chip.isClickable = true
             chip.setOnClickListener {
                 if (!selected) categoryPager?.selectCategory(id)
+            }
+            if (id != app.lawnchair.slingshot.categories.AppCategories.ALL) {
+                chip.setOnLongClickListener {
+                    toggleCategoryMoveMode()
+                    true
+                }
+                attachCategoryDropListener(chip, id, label)
             }
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -233,5 +328,7 @@ class SlingshotAllAppsAdapter<T>(
 
         /** Full-width category tab bar. */
         const val VIEW_TYPE_CATEGORY_BAR = 1 shl 15
+
+        private const val CATEGORY_DRAG_LABEL = "slingshot_category"
     }
 }

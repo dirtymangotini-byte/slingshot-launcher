@@ -125,6 +125,24 @@ data object WebSuggestionsSectionBuilder : SectionBuilder {
     }
 }
 
+data object PlaySuggestionsSectionBuilder : SectionBuilder {
+    override fun build(
+        context: Context,
+        factory: SearchTargetFactory,
+        results: List<SearchResult>,
+    ): List<SearchTargetCompat> {
+        val suggestions = results.filterIsInstance<SearchResult.PlaySuggestion>()
+        if (suggestions.isEmpty()) {
+            return emptyList()
+        }
+        val targets = mutableListOf<SearchTargetCompat>()
+        targets.add(factory.createHeaderTarget(context.getString(R.string.all_apps_search_result_play_store)))
+        targets.addAll(suggestions.mapNotNull { factory.createPlaySuggestionTarget(it.suggestion) })
+        targets.add(factory.createHeaderTarget(SPACE))
+        return targets
+    }
+}
+
 data object HistorySectionBuilder : SectionBuilder {
     override fun build(
         context: Context,

@@ -97,6 +97,7 @@ import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
@@ -160,6 +161,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.APP_DRAWER -> navController.navigate(AppDrawer)
                     SettingDestination.FOLDERS -> navController.navigate(Folders)
                     SettingDestination.DOCK -> navController.navigate(Dock)
+                    SettingDestination.DOCK_SEARCH -> navController.navigate(SlingshotDockSearchRoute)
                     SettingDestination.ICON_STYLE -> navController.navigate(SlingshotIconStyle)
                     SettingDestination.GESTURES -> navController.navigate(Gestures)
                     SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)

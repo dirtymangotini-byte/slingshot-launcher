@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.0, versionCode 14, Android 17 (SDK 37).
+Version 2.0.1, versionCode 15, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.0),
-  file `slingshot-2.0.0-debug.apk`
+- **This version:** [v2.0.1](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.1),
+  file `slingshot-2.0.1-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -31,6 +31,14 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   Every story has a bookmark button and a Saved chip shows your saved stories (new in 2.0.0).
 - **Search answers** (new in 2.0.0): apps, contacts, files, web providers, calculator, launcher
   settings, and offline unit conversion ("5 km to miles", "10 kg in lb", "100 f to c", "1 gb = mb").
+- **Universal dock search bar** (new in 2.0.1): the dock search bar opens Slingshot search with
+  apps, contacts, files, Android settings shortcuts, calculator and unit answers, Play Store
+  suggestions and web suggestions. Dock search bar settings pick the sources, the web provider
+  (Google, DuckDuckGo, Bing) and the old direct-Google action (Slingshot settings → Dock →
+  Search bar settings → Dock search bar).
+- **Drag to a category** (new in 2.0.1): long-press a category header or tab in the drawer to
+  turn on drag mode, then drag an app onto a category. **Subgrid placement** (new in 2.0.1):
+  Home screen → Widgets → Subgrid placement puts icons and widgets at half-cell positions.
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.

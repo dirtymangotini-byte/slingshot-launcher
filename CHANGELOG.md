@@ -3,6 +3,29 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.1] - 2026-12-25
+
+Slingshot 2.0.1 is the first small patch after 2.0.0. Small improvements ship as patch versions in 0.0.1 steps from here on. It adds drag-to-category in the drawer, subgrid placement on the home screen and a universal dock search bar. Free, local, no account.
+
+### New
+- **Drag an app onto a category page tab or section header**: with App drawer -> Drawer grouping set to Sections by category or Category pages, long-press a category header or tab to turn on drag mode. Then long-press an app and drag it onto a tab or header. On drop the app moves to that category and the drawer refreshes. The choice is stored the same way as Edit categories, so it survives an app update. Long-press a header or tab again to leave drag mode. Edit categories keeps working as before.
+- **Subgrid placement on the home screen**: Home screen -> Widgets -> Subgrid placement (off by default). When on, an icon or widget dropped in the second half of a cell sits one half-cell right or down. Nova's exact snap rule is not published, so Slingshot uses this rule: snap in the second half of the cell; the launcher still reserves the whole cell for overlap checks; at the right or bottom edge of the grid there is no room, so the offset stays 0. The offset is stored with the item (new favorites columns subgridX and subgridY, database schema 34 with a migration) and is kept in backups.
+- **Universal dock search bar**: the dock search bar now opens Slingshot's own search instead of jumping to the Google app. Results: installed apps, contacts, files on the device (photos, videos and audio), Android settings shortcuts (Wi-Fi, Bluetooth, display and so on), calculator and unit answers, Play Store suggestions and web suggestions. A web suggestion opens the browser with the chosen provider, a Play Store suggestion opens the Play Store search page, a file opens the file and an app opens the app.
+- **Dock search bar settings**: Slingshot settings -> Dock -> Search bar settings -> Dock search bar, and in settings search. Sources on or off: Apps, Contacts, Files, Settings shortcuts, Play Store suggestions, Web suggestions, Calculator and unit answers. Web search provider: Google, DuckDuckGo or Bing. A toggle keeps the old direct Google search.
+- **Permissions**: Contacts and file permissions are asked only when you turn that source on. Nothing leaves the phone except the typed words sent to the web or Play Store suggestion service.
+- **Defaults**: calculator and unit answers, settings shortcuts and Play Store suggestions are on by default. Contacts and files stay off until you turn them on and grant the permission.
+- **Backup**: Slingshot backups also hold slingshot_subgrid.xml and slingshot_dock_search.xml.
+- **Tests**: new tests for the category drop targets, subgrid snapping, the web provider choice and the Play Store suggestion parser.
+
+### Ranked next (not in 2.0.1, plans in `docs/NOVA_GAP_LIST.md`)
+1. Home screen Icon Groups (flower / honeycomb / arch containers).
+2. Widget stacks that hold other apps' widgets.
+3. Gestures inside other apps (optional accessibility service, off by default).
+4. Reading mode in the news panel.
+5. Search shortcuts beside the search bar.
+6. Local card page like Nova Now.
+7. More dock rows and columns.
+
 ## [2.0.0] - 2026-12-25
 
 Slingshot 2.0.0 comes from the December 2026 launcher research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers. It adds offline unit answers in search, saved stories in the news panel, and a backup that also holds Slingshot's own settings. All of it stays on the phone: no account, no server, no analytics.

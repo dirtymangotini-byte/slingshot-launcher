@@ -51,6 +51,7 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.navigation.DockSearchProvider
+import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch
 import app.lawnchair.ui.theme.isSelectedThemeDark
 import app.lawnchair.ui.theme.preferenceGroupColor
 import com.android.launcher3.R
@@ -97,6 +98,11 @@ fun DockSearchPreference(
                         PreferenceGroup(
                             heading = stringResource(R.string.search_bar_settings),
                         ) {
+                            NavigationActionPreference(
+                                label = stringResource(R.string.slingshot_dock_search_title),
+                                destination = SlingshotDockSearch,
+                                subtitle = stringResource(R.string.slingshot_dock_search_row_desc),
+                            )
                             NavigationActionPreference(
                                 label = stringResource(R.string.search_provider),
                                 destination = DockSearchProvider,

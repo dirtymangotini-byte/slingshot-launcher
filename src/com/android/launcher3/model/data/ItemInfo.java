@@ -162,6 +162,12 @@ public class ItemInfo {
      */
     public int rank = 0;
 
+    /** Slingshot: home screen half-cell offset (0 or 1) on the X axis. */
+    public int subgridX = 0;
+
+    /** Slingshot: home screen half-cell offset (0 or 1) on the Y axis. */
+    public int subgridY = 0;
+
     /**
      * Title of the item
      */
@@ -210,6 +216,8 @@ public class ItemInfo {
         title = info.title;
         cellX = info.cellX;
         cellY = info.cellY;
+        subgridX = info.subgridX;
+        subgridY = info.subgridY;
         spanX = info.spanX;
         spanY = info.spanY;
         minSpanX = info.minSpanX;
@@ -266,6 +274,8 @@ public class ItemInfo {
                 .put(LauncherSettings.Favorites.CELLY, cellY)
                 .put(LauncherSettings.Favorites.SPANX, spanX)
                 .put(LauncherSettings.Favorites.SPANY, spanY)
+                .put(LauncherSettings.Favorites.SUBGRID_X, subgridX)
+                .put(LauncherSettings.Favorites.SUBGRID_Y, subgridY)
                 .put(LauncherSettings.Favorites.RANK, rank);
     }
 
@@ -277,6 +287,10 @@ public class ItemInfo {
         cellY = values.getAsInteger(LauncherSettings.Favorites.CELLY);
         spanX = values.getAsInteger(LauncherSettings.Favorites.SPANX);
         spanY = values.getAsInteger(LauncherSettings.Favorites.SPANY);
+        Integer subX = values.getAsInteger(LauncherSettings.Favorites.SUBGRID_X);
+        Integer subY = values.getAsInteger(LauncherSettings.Favorites.SUBGRID_Y);
+        subgridX = subX == null ? 0 : subX;
+        subgridY = subY == null ? 0 : subY;
         rank = values.getAsInteger(LauncherSettings.Favorites.RANK);
     }
 

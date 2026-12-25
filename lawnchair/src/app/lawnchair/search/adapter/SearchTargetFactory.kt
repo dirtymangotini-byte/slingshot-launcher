@@ -234,6 +234,21 @@ class SearchTargetFactory(
         )
     }
 
+    /** One Play Store suggestion for the typed words. Opens the Play Store search page. */
+    internal fun createPlaySuggestionTarget(suggestion: String): SearchTargetCompat? {
+        val marketSearchComponent = SearchLinksTarget.resolveMarketSearchActivity(context) ?: return null
+        val id = "playSuggestion:$suggestion"
+        val action = SearchActionCompat.Builder(id, suggestion)
+            .setIcon(Icon.createWithResource(context, R.drawable.ic_launcher_home))
+            .setIntent(PackageManagerHelper.getMarketSearchIntent(context, suggestion))
+            .build()
+        val extras = bundleOf(
+            SearchResultView.EXTRA_ICON_COMPONENT_KEY to marketSearchComponent.toString(),
+            SearchResultView.EXTRA_HIDE_SUBTITLE to false,
+        )
+        return createSearchLinksTarget(id, action, MARKET_STORE, extras)
+    }
+
     fun createWebSearchActionTarget(
         query: String,
         providerName: String,

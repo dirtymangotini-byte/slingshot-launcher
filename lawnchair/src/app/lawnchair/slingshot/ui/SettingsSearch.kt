@@ -24,6 +24,7 @@ enum class SettingDestination {
     APP_DRAWER,
     FOLDERS,
     DOCK,
+    DOCK_SEARCH,
     ICON_STYLE,
     GESTURES,
     PAGE_EFFECTS,
@@ -79,6 +80,7 @@ object SlingshotSearchRegistry {
     val entries: List<SearchEntryRes> = listOf(
         // Home screen
         entry(R.string.slingshot_search_bar_position, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_subgrid, R.string.slingshot_subgrid_desc, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.auto_add_shortcuts_label, R.string.home_screen_locked, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.gesture_double_tap, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.infinite_scrolling_label, R.string.infinite_scrolling_description, HOME, SettingDestination.HOME_SCREEN),
@@ -156,6 +158,12 @@ object SlingshotSearchRegistry {
         entry(R.string.page_indicator_height, null, DOCK, SettingDestination.DOCK),
         entry(R.string.slingshot_page_indicator_style, null, DOCK, SettingDestination.DOCK),
         entry(R.string.slingshot_dock_side_margins, null, DOCK, SettingDestination.DOCK),
+
+        // Dock search bar
+        entry(R.string.slingshot_dock_search_title, R.string.slingshot_dock_search_row_desc, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_dock_search_sources, R.string.slingshot_dock_search_privacy, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_dock_search_provider, null, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_dock_search_legacy, R.string.slingshot_dock_search_legacy_desc, DOCK, SettingDestination.DOCK_SEARCH),
 
         // Icon style
         entry(R.string.color_style_label, null, ICONS, SettingDestination.ICON_STYLE),

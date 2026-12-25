@@ -2431,6 +2431,14 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         onCompleteRunnable = getWidgetResizeFrameRunnable(options,
                                 (LauncherAppWidgetHostView) cell, dropTargetLayout, forceWidgetResize);
                     }
+                    // Slingshot: subgrid placement. A drop in the second half of the cell sets
+                    // the half-cell offset on the X and/or Y axis.
+                    if (container == CONTAINER_DESKTOP) {
+                        applySubgridOnDrop(dropTargetLayout, info, mTargetCell, item.spanX, item.spanY);
+                    } else {
+                        info.subgridX = 0;
+                        info.subgridY = 0;
+                    }
                     mLauncher.getModelWriter().modifyItemInDatabase(info, container, screenId,
                             lp.getCellX(), lp.getCellY(), item.spanX, item.spanY);
                 } else {
@@ -3123,6 +3131,29 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * NOTE: This can also be called when we are outside of a drag event, when we want
      * to add an item to one of the workspace screens.
      */
+    /**
+     * Slingshot: half-cell placement for a home screen drop. Uses the drop point inside the
+     * target cell: the second half of the cell snaps to the half-cell offset. The offset is 0
+     * when the setting is off, in the dock, or at the edge of the grid.
+     */
+    private void applySubgridOnDrop(CellLayout layout, ItemInfo info, int[] cell, int spanX, int spanY) {
+        if (layout == null || info == null || cell == null) return;
+        if (mLauncher.isHotseatLayout(layout)
+                || !app.lawnchair.slingshot.home.SubgridPrefs.isEnabled(mLauncher)) {
+            info.subgridX = 0;
+            info.subgridY = 0;
+            return;
+        }
+        Rect cellRect = new Rect();
+        layout.cellToRect(cell[0], cell[1], 1, 1, cellRect);
+        info.subgridX = app.lawnchair.slingshot.home.SubgridSnap.offsetAt(
+                mDragViewVisualCenter[0], cellRect.left, cellRect.width(),
+                cell[0], spanX, layout.getCountX());
+        info.subgridY = app.lawnchair.slingshot.home.SubgridSnap.offsetAt(
+                mDragViewVisualCenter[1], cellRect.top, cellRect.height(),
+                cell[1], spanY, layout.getCountY());
+    }
+
     private void onDropExternal(final int[] touchXY, final CellLayout cellLayout, DragObject d) {
         final int container = mLauncher.isHotseatLayout(cellLayout)
                 ? CONTAINER_HOTSEAT
@@ -3186,6 +3217,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
                 item.spanX = resultSpan[0];
                 item.spanY = resultSpan[1];
+            }
+
+            if (container == CONTAINER_DESKTOP) {
+                applySubgridOnDrop(cellLayout, item, mTargetCell, item.spanX, item.spanY);
+            } else {
+                item.subgridX = 0;
+                item.subgridY = 0;
             }
 
             Runnable onAnimationCompleteRunnable = new Runnable() {
@@ -3254,6 +3292,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         null, mTargetCell, null, CellLayout.MODE_ON_DROP_EXTERNAL);
             } else {
                 cellLayout.findCellForSpan(mTargetCell, 1, 1);
+            }
+            // Slingshot: subgrid placement for an item dropped from the drawer or widget tray.
+            if (container == CONTAINER_DESKTOP) {
+                applySubgridOnDrop(cellLayout, info, mTargetCell, info.spanX, info.spanY);
+            } else {
+                info.subgridX = 0;
+                info.subgridY = 0;
             }
             // Add the item to DB before adding to screen ensures that the container and other
             // values of the info is properly updated.

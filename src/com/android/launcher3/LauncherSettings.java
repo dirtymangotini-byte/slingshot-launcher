@@ -306,6 +306,12 @@ public class LauncherSettings {
         /** Slingshot: per-folder sort order (0 = manual, 1 = name A-Z, 2 = name Z-A). */
         public static final String FOLDER_SORT = "folderSort";
 
+        /** Slingshot: home screen half-cell offset, 0 = cell edge, 1 = one half-cell right. */
+        public static final String SUBGRID_X = "subgridX";
+
+        /** Slingshot: home screen half-cell offset, 0 = cell edge, 1 = one half-cell down. */
+        public static final String SUBGRID_Y = "subgridY";
+
         /**
          * Stores the source container that the widget was added from.
          * <p>Type: INTEGER</p>
@@ -346,6 +352,8 @@ public class LauncherSettings {
             columnsToTypes.put(OPTIONS, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(FOLDER_COLOR, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(FOLDER_SORT, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(SUBGRID_X, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(SUBGRID_Y, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(APPWIDGET_SOURCE, "INTEGER NOT NULL DEFAULT -1");
             return columnsToTypes;
         }
