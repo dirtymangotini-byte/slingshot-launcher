@@ -276,6 +276,11 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     public int getBgColor() {
+        // Slingshot: a folder with its own colour uses it for the folder icon background.
+        if (mInvalidateDelegate instanceof FolderIcon fi && fi.mInfo != null
+                && fi.mInfo.folderColor != 0) {
+            return fi.mInfo.folderColor;
+        }
         return mBgColor;
     }
 

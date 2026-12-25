@@ -128,6 +128,8 @@ public class LoaderCursor extends CursorWrapper {
     private final int mSpanYIndex;
     private final int mRankIndex;
     private final int mOptionsIndex;
+    private final int mFolderColorIndex;
+    private final int mFolderSortIndex;
     private final int mAppWidgetSourceIndex;
 
     private final PackageManager mPM;
@@ -187,6 +189,8 @@ public class LoaderCursor extends CursorWrapper {
         mSpanYIndex = getColumnIndexOrThrow(Favorites.SPANY);
         mRankIndex = getColumnIndexOrThrow(Favorites.RANK);
         mOptionsIndex = getColumnIndexOrThrow(Favorites.OPTIONS);
+        mFolderColorIndex = getColumnIndexOrThrow(Favorites.FOLDER_COLOR);
+        mFolderSortIndex = getColumnIndexOrThrow(Favorites.FOLDER_SORT);
         mAppWidgetSourceIndex = getColumnIndexOrThrow(Favorites.APPWIDGET_SOURCE);
     }
 
@@ -307,6 +311,16 @@ public class LoaderCursor extends CursorWrapper {
      */
     public int getOptions() {
         return getInt(mOptionsIndex);
+    }
+
+    /** Slingshot: per-folder background colour, 0 means use the folder colour setting. */
+    public int getFolderColor() {
+        return getInt(mFolderColorIndex);
+    }
+
+    /** Slingshot: per-folder sort order. */
+    public int getFolderSort() {
+        return getInt(mFolderSortIndex);
     }
 
     /**

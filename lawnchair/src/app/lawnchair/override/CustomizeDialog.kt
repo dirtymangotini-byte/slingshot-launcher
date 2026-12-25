@@ -5,10 +5,13 @@ import android.graphics.drawable.Drawable
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -257,6 +261,10 @@ fun CustomizeFolderDialog(
     onTitleChange: (String) -> Unit,
     onCoverModeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    folderColor: Int = 0,
+    folderSort: Int = 0,
+    onFolderColorChange: (Int) -> Unit = {},
+    onFolderSortChange: (Int) -> Unit = {},
 ) {
     CustomizeDialog(
         icon = icon,
@@ -286,6 +294,116 @@ fun CustomizeFolderDialog(
                     onCheckedChange = onCoverModeChange,
                 )
             }
+            FolderColorRow(folderColor = folderColor, onFolderColorChange = onFolderColorChange)
+            FolderSortRow(folderSort = folderSort, onFolderSortChange = onFolderSortChange)
         },
     )
+}
+
+private val folderColorChoices = listOf(
+    0xFFEF5350.toInt(),
+    0xFFFFA726.toInt(),
+    0xFFFFEE58.toInt(),
+    0xFF66BB6A.toInt(),
+    0xFF42A5F5.toInt(),
+    0xFFAB47BC.toInt(),
+)
+
+@Composable
+private fun FolderColorRow(
+    folderColor: Int,
+    onFolderColorChange: (Int) -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = stringResource(id = R.string.slingshot_folder_colour),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val defaultSelected = folderColor == 0
+            Box(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .background(
+                        if (defaultSelected) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                    )
+                    .clickable { onFolderColorChange(0) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(id = R.string.slingshot_folder_default_colour),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            folderColorChoices.forEach { color ->
+                val selected = folderColor == color
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(Color(color))
+                        .then(
+                            if (selected) {
+                                Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clickable { onFolderColorChange(color) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FolderSortRow(
+    folderSort: Int,
+    onFolderSortChange: (Int) -> Unit,
+) {
+    val options = listOf(
+        0 to R.string.slingshot_folder_sort_manual,
+        1 to R.string.slingshot_folder_sort_name_asc,
+        2 to R.string.slingshot_folder_sort_name_desc,
+    )
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = stringResource(id = R.string.slingshot_folder_sort),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (value, label) ->
+                val selected = folderSort == value
+                Box(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .background(
+                            if (selected) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                        )
+                        .clickable { onFolderSortChange(value) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = stringResource(id = label),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+    }
 }

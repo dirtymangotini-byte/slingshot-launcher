@@ -363,8 +363,9 @@ public class DeviceProfile {
         mTextFactors = DeviceProfileOverrides.INSTANCE.get(context).getTextFactors();
 
         preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
-        allAppsCellHeightMultiplier = PreferenceCacheExtensionsKt
-                .firstCached(preferenceManager2.getDrawerCellHeightFactor());
+        // Slingshot: an app drawer row count maps to the cell height. 5 rows = 100 %.
+        int drawerRows = PreferenceManager.getInstance(context).getDrawerGridRows().get();
+        allAppsCellHeightMultiplier = 5f / Utilities.boundToRange((float) drawerRows, 3f, 8f);
         // Lawnchair: clamp the user padding factors to their slider ranges so a restored or
         // manually edited preference can't feed out-of-range values into the layout math.
         workspacePaddingHorizontalFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt

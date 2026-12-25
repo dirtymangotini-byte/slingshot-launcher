@@ -890,6 +890,12 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = GestureHandlerConfig.NoOp,
     )
 
+    /** Two-finger rotate on the home screen. */
+    val rotateGestureHandler = serializablePreference<GestureHandlerConfig>(
+        key = stringPreferencesKey("rotate_gesture_handler"),
+        defaultValue = GestureHandlerConfig.NoOp,
+    )
+
     val homePressGestureHandler = serializablePreference<GestureHandlerConfig>(
         key = stringPreferencesKey("home_press_gesture_handler"),
         defaultValue = GestureHandlerConfig.NoOp,

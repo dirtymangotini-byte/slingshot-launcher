@@ -3,6 +3,26 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.4.0] - 2026-12-25
+
+Slingshot 1.4.0 builds most of the open gap list: per-folder colour, folder sorting, a rotate gesture, and more layout settings.
+
+### New
+- **Per-folder colour**: each folder can have its own background colour. It applies to the folder icon and the opened folder. New "Folder colour" row in the folder Edit sheet. The choice is saved in a new `folderColor` folder database field. The database moves to schema version 33 with a working migration that keeps old folders.
+- **Folder sorting**: sort each folder by Manual, Name A–Z or Name Z–A. New "Sort apps" row in the folder Edit sheet. Saved in a new `folderSort` folder database field. The sort is applied when the folder contents are read, so the folder icons and the open folder show the sorted order.
+- **Two-finger rotate**: new gesture row "Rotate with two fingers" in Gestures and inputs. Turning two fingers 30 degrees runs the chosen action. A separate angle detector handles it; the touch is only taken after the turn passes the threshold.
+- **Page indicator style**: choose Dots or Line in Dock settings. The new Line style draws a track with a moving thumb.
+- **Dock side margins**: choose None, Small, Medium, Large or Extra large in Dock settings. The dock icons move in from the sides.
+- **App drawer rows**: choose 3 to 8 rows in App drawer settings. The row count sets the cell height (5 rows = 100 %). It replaces the old "Row height" slider.
+- **Drawer folder order**: new "Folders before apps" switch in App drawer settings. When off, drawers folders are placed after the apps.
+- **Nova import**: `folder_colors`, `folder_sort`, `drawer_app_grid_rows`, `dock_width_margin`, `desktop_scroll_indicator` and `drawer_folders_before_apps` are now read from a Nova backup.
+
+### Not built in this version
+- Immersive folder skin: needs a new full-screen folder renderer and open/close animation; not built.
+- Home search bar style and position: needs new search bar views and a new workspace layout; not built.
+- Landscape lock, and drawer transparency (the Nova value format is still not verified from a backup sample).
+- The Android-blocked items stay blocked: widget state, status bar hiding, kill-app on back, My Files picker.
+
 ## [1.3.0] - 2026-12-25
 
 Slingshot 1.3.0 adds assignable pinch gestures and imports more Nova settings. It also records the result of the 1.3.0 gap-list and rival review.

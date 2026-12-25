@@ -456,7 +456,9 @@ public class Hotseat extends FrameLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        setPadding(padding.left, padding.top, padding.right, padding.bottom);
+        int sideMarginLevel = PreferenceManager.getInstance(getContext()).getDockSideMargin().get();
+        int sideExtra = grid.getDeviceProperties().getWidthPx() * sideMarginLevel / 50;
+        setPadding(padding.left + sideExtra, padding.top, padding.right + sideExtra, padding.bottom);
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
     }

@@ -89,6 +89,10 @@ object NovaSettingsMapper {
     /** Lawnchair legacy preference keys applied from `nova.xml`. */
     const val KEY_LAUNCHER_THEME = "pref_launcherTheme"
     const val KEY_ALLOW_ROTATION = "pref_allowRotation"
+    const val KEY_DOCK_SIDE_MARGIN = "pref_dockSideMargin"
+    const val KEY_PAGE_INDICATOR_STYLE = "pref_pageIndicatorStyle"
+    const val KEY_DRAWER_GRID_ROWS = "pref_drawerGridRows"
+    const val KEY_DRAWER_FOLDERS_BEFORE_APPS = "pref_drawerFoldersBeforeApps"
 
     /**
      * Keys this mapper knows about and deliberately leaves alone, each with the reason.
@@ -98,11 +102,7 @@ object NovaSettingsMapper {
         "desktop_searchbar_style" to "Home search bar style (Slingshot has one search bar look)",
         "qsb_style" to "Search bar look (Slingshot has one search bar look)",
         "searchbar_placement" to "Home search bar position (Slingshot has one search bar position)",
-        "dock_width_margin" to "Dock side margins (Slingshot has no separate dock margin setting)",
-        "desktop_scroll_indicator" to "Page indicator style (Slingshot has one page indicator style)",
-        "drawer_app_grid_rows" to "App drawer grid rows (Slingshot sets row height instead)",
         "drawer_transparency" to "App drawer transparency (hidden by Slingshot theme colors)",
-        "drawer_folders_before_apps" to "Drawer folder order (Slingshot keeps folders in its own order)",
     )
 
     fun build(prefs: NovaPrefs): NovaSettingsPlan {
@@ -179,6 +179,26 @@ object NovaSettingsMapper {
                 mapped += if (allowRotation) "Screen rotation on (auto)" else "Screen rotation off (portrait)"
             } else {
                 notDecoded += "Screen orientation (value not supported; landscape lock is not available)"
+            }
+        }
+
+        // Dock side margins and page indicator style ------------------------
+        prefs.string("dock_width_margin")?.let { raw ->
+            val level = resolveDockSideMargin(raw)
+            if (level != null) {
+                ints += KEY_DOCK_SIDE_MARGIN to level
+                mapped += "Dock side margins ${raw.trim().uppercase()}"
+            } else {
+                notDecoded += "Dock side margins (unknown value)"
+            }
+        }
+        prefs.string("desktop_scroll_indicator")?.let { raw ->
+            val style = resolvePageIndicatorStyle(raw)
+            if (style != null) {
+                strings += KEY_PAGE_INDICATOR_STYLE to style
+                mapped += "Page indicator style ${styleLabel(style)}"
+            } else {
+                notDecoded += "Page indicator style (Nova style not supported)"
             }
         }
 
@@ -262,6 +282,16 @@ object NovaSettingsMapper {
         if (drawerCols != null) {
             dataStoreInts += "drawer_columns" to drawerCols
             mapped += "App drawer grid $drawerCols columns"
+        }
+        val drawerRows = prefs.int("drawer_app_grid_rows")?.takeIf { it in 3..9 }
+            ?: parseGrid(prefs.string("drawer_grid"))?.first?.takeIf { it in 3..9 }
+        if (drawerRows != null) {
+            ints += KEY_DRAWER_GRID_ROWS to drawerRows.coerceIn(3, 8)
+            mapped += "App drawer grid $drawerRows rows"
+        }
+        prefs.boolean("drawer_folders_before_apps")?.let { before ->
+            bools += KEY_DRAWER_FOLDERS_BEFORE_APPS to before
+            mapped += if (before) "Drawer folders before apps" else "Drawer folders after apps"
         }
         parseNovaColor(prefs.string("drawer_background_color"))?.let { color ->
             dataStoreStrings += "app_drawer_bg_color" to "custom|#${String.format("%08x", color)}"
@@ -441,6 +471,10 @@ object NovaSettingsMapper {
             "gesture_pinch_out",
             "night_mode",
             "screen_orientation",
+            "dock_width_margin",
+            "desktop_scroll_indicator",
+            "drawer_app_grid_rows",
+            "drawer_folders_before_apps",
         ) + KNOWN_NOT_DECODED.map { it.first } + ignoredBookkeeping
         val otherKeys = prefs.values.keys.filter { it !in handled }
         if (otherKeys.isNotEmpty()) {
@@ -518,6 +552,25 @@ object NovaSettingsMapper {
         "PORTRAIT" -> false
         else -> null
     }
+
+    /** Maps Nova `dock_width_margin` tokens to the Dock side margins level (None to Extra large). */
+    fun resolveDockSideMargin(raw: String?): Int? = when (raw?.trim()?.uppercase()) {
+        "NONE" -> 0
+        "SMALL" -> 1
+        "MEDIUM" -> 2
+        "LARGE" -> 3
+        "XLARGE" -> 4
+        else -> null
+    }
+
+    /** Maps Nova `desktop_scroll_indicator` to the page indicator style: `dots` or `line`. */
+    fun resolvePageIndicatorStyle(raw: String?): String? = when (raw?.trim()?.uppercase()) {
+        "DOT", "DOTS" -> "dots"
+        "LINE" -> "line"
+        else -> null
+    }
+
+    private fun styleLabel(style: String): String = if (style == "line") "line" else "dots"
 
     /** Maps Nova `desktop_width_margin` tokens to Lawnchair's horizontal padding factor. */
     fun resolveMarginFactor(raw: String): Float? = when (raw.trim().uppercase()) {

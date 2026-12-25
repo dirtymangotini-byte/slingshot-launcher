@@ -108,6 +108,8 @@ class LawnchairAlphabeticalAppsList<T>(
                 position++
             }
         } else {
+            val pendingFolders = ArrayList<Pair<FolderInfo, List<AppInfo>>>()
+            val folderMembers = ArrayList<AppInfo>()
             folderList.forEach { folderEntry ->
                 val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
                     val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
@@ -121,16 +123,28 @@ class LawnchairAlphabeticalAppsList<T>(
                         title = folderEntry.title
                         resolvedApps.forEach { add(it) }
                     }
+                    pendingFolders += folderInfo to resolvedApps
+                    folderMembers.addAll(resolvedApps)
+                }
+            }
+            val remainingApps = appList.filterNot { app -> folderMembers.contains(app) && prefs.folderApps.get() }
+            val addFolders = {
+                pendingFolders.forEach { (folderInfo, resolvedApps) ->
                     mAdapterItems.add(AdapterItem.asFolder(folderInfo))
                     position++
-
                     if (prefs.folderApps.get()) {
                         filteredList.addAll(resolvedApps)
                     }
                 }
             }
-            val remainingApps = appList.filterNot { app -> filteredList.contains(app) && prefs.folderApps.get() }
-            position = super.addAppsWithSections(remainingApps, position)
+            // Slingshot: Drawer folder order setting. Folders before apps is the default.
+            if (prefs.drawerFoldersBeforeApps.get()) {
+                addFolders()
+                position = super.addAppsWithSections(remainingApps, position)
+            } else {
+                position = super.addAppsWithSections(remainingApps, position)
+                addFolders()
+            }
         }
 
         return position

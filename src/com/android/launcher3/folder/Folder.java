@@ -685,6 +685,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
+        if (mBackground != null) {
+            mBackground.setColor(info.folderColor != 0
+                    ? info.folderColor
+                    : LawnchairUtilsKt.resolveFolderBackgroundColor(getContext()));
+        }
         mFromTitle = info.title;
         mFromLabelState = info.getFromLabelState();
         updateItemLocationsInDatabaseBatch(true);

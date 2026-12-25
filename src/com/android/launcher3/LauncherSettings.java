@@ -300,6 +300,12 @@ public class LauncherSettings {
          */
         public static final String OPTIONS = "options";
 
+        /** Slingshot: per-folder background colour (0 = use the folder colour setting). */
+        public static final String FOLDER_COLOR = "folderColor";
+
+        /** Slingshot: per-folder sort order (0 = manual, 1 = name A-Z, 2 = name Z-A). */
+        public static final String FOLDER_SORT = "folderSort";
+
         /**
          * Stores the source container that the widget was added from.
          * <p>Type: INTEGER</p>
@@ -338,6 +344,8 @@ public class LauncherSettings {
             columnsToTypes.put(PROFILE_ID, "INTEGER DEFAULT " + profileId);
             columnsToTypes.put(RANK, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(OPTIONS, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FOLDER_COLOR, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FOLDER_SORT, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(APPWIDGET_SOURCE, "INTEGER NOT NULL DEFAULT -1");
             return columnsToTypes;
         }

@@ -38,6 +38,7 @@ import app.lawnchair.data.wallpaper.service.WallpaperService
 import app.lawnchair.gestures.EdgeSwipeTouchController
 import app.lawnchair.gestures.GestureController
 import app.lawnchair.gestures.SlingshotPinchTouchController
+import app.lawnchair.gestures.SlingshotRotateTouchController
 import app.lawnchair.gestures.VerticalSwipeTouchController
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.ui.LawnchairShortcutActivity
@@ -330,9 +331,11 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun createTouchControllers(): Array<TouchController> {
         val edgeSwipeController = EdgeSwipeTouchController(this, gestureController)
         val pinchController = SlingshotPinchTouchController(this, gestureController)
+        val rotateController = SlingshotRotateTouchController(this, gestureController)
         val verticalSwipeController = VerticalSwipeTouchController(this, gestureController)
         return arrayOf<TouchController>(
             edgeSwipeController,
+            rotateController,
             pinchController,
             verticalSwipeController,
         ) + super.createTouchControllers()

@@ -54,6 +54,7 @@ import com.android.launcher3.util.Themes;
 
 import java.util.function.Consumer;
 
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.theme.color.tokens.ColorTokens;
 
 /**
@@ -483,6 +484,36 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
         setMeasuredDimension(width, height);
     }
 
+    /** Slingshot: the page indicator can be dots or a single line with a moving thumb. */
+    private boolean isLineStyle() {
+        try {
+            return "line".equals(PreferenceManager.getInstance(getContext()).getPageIndicatorStyle().get());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void drawLineIndicator(Canvas canvas) {
+        float width = Math.min(getWidth() * 0.36f, mCircleGap * mNumPages);
+        width = Math.max(width, getWidth() * 0.16f);
+        float height = Math.max(getResources().getDisplayMetrics().density * 2f, mDotRadius * 0.55f);
+        float left = (getWidth() - width) / 2f;
+        float centerY = getHeight() / 2f;
+        int alpha = mPaginationPaint.getAlpha();
+
+        sTempRect.set(left, centerY - height / 2f, left + width, centerY + height / 2f);
+        mPaginationPaint.setAlpha((int) (alpha * DOT_ALPHA));
+        canvas.drawRoundRect(sTempRect, height / 2f, height / 2f, mPaginationPaint);
+
+        float thumbWidth = width / mNumPages;
+        float position = Math.max(0f, Math.min(mNumPages - 1, mCurrentPosition));
+        float thumbLeft = left + (width - thumbWidth) * position / Math.max(1, mNumPages - 1);
+        sTempRect.set(thumbLeft, centerY - height / 2f, thumbLeft + thumbWidth, centerY + height / 2f);
+        mPaginationPaint.setAlpha(PAGE_INDICATOR_ALPHA);
+        canvas.drawRoundRect(sTempRect, height / 2f, height / 2f, mPaginationPaint);
+        mPaginationPaint.setAlpha(alpha);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (mNumPages < 2) {
@@ -491,6 +522,11 @@ public class PageIndicatorDots extends View implements Insettable, PageIndicator
 
         if (mShouldAutoHide && mTotalScroll == 0) {
             mPaginationPaint.setAlpha(INVISIBLE_ALPHA);
+            return;
+        }
+
+        if (isLineStyle()) {
+            drawLineIndicator(canvas);
             return;
         }
 

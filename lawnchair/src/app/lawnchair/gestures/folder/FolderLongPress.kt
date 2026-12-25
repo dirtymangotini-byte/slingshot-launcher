@@ -59,6 +59,8 @@ object FolderLongPress {
                     ) {
                         var title by remember { mutableStateOf(folderInfo.title?.toString() ?: "") }
                         var coverMode by remember { mutableStateOf(FolderCoverMode.isEnabled(folderInfo)) }
+                        var folderColor by remember { mutableStateOf(folderInfo.folderColor) }
+                        var folderSort by remember { mutableStateOf(folderInfo.folderSort) }
                         val icon = remember(coverMode) {
                             val folderSize = launcher.deviceProfile.folderIconSizePx
                             val outObj = Array<Any?>(1) { null }
@@ -113,6 +115,19 @@ object FolderLongPress {
                                 coverMode = it
                                 folderInfo.setOption(FolderInfo.FLAG_COVER_MODE, it, launcher.modelWriter)
                                 folderIcon.updateCoverMode()
+                            },
+                            folderColor = folderColor,
+                            folderSort = folderSort,
+                            onFolderColorChange = { color ->
+                                folderColor = color
+                                folderInfo.setFolderColor(color, launcher.modelWriter)
+                                folderIcon.invalidate()
+                                folderIcon.folder?.reapplyItemInfo()
+                            },
+                            onFolderSortChange = { sort ->
+                                folderSort = sort
+                                folderInfo.setFolderSort(sort, launcher.modelWriter)
+                                folderIcon.folder?.reapplyItemInfo()
                             },
                         )
                     }

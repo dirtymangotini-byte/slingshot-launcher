@@ -174,8 +174,12 @@ class NovaImportTest {
         assertTrue(plan.mapped.any { it.contains("Home page effect Cube") })
         assertTrue(plan.mapped.any { it.contains("App drawer scroll effect Zoom") })
 
+        // Page indicator style is mapped from desktop_scroll_indicator.
+        assertEquals("dots", plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_PAGE_INDICATOR_STYLE])
+        assertTrue(plan.mapped.any { it.contains("Page indicator style dots") })
+        assertFalse(plan.notDecoded.any { it.contains("Page indicator style") })
+
         // Settings with no Slingshot match stay open and say why.
-        assertTrue(plan.notDecoded.any { it.contains("Page indicator style") })
         assertTrue(plan.notDecoded.any { it.contains("Other Nova settings") })
         assertFalse(plan.notDecoded.any { it.contains("Home grid") })
     }
@@ -355,6 +359,50 @@ class NovaImportTest {
         assertFalse(cleaned.contains("extendedLaunchFlags"))
         assertTrue(cleaned.contains("component=com.a/.B"))
         assertNotNull(NovaLayoutMapper.extractSmartFolderContainerId("...component=com.teslacoilsw.launcher/FOLDER%3A-208;end")?.let { it.toInt() })
+    }
+
+    @Test
+    fun `maps dock margins page indicator drawer rows and folder order`() {
+        val prefs = NovaPrefs(
+            mapOf(
+                "dock_width_margin" to NovaPref("string", "LARGE"),
+                "desktop_scroll_indicator" to NovaPref("string", "LINE"),
+                "drawer_grid" to NovaPref("string", "6x5"),
+                "drawer_folders_before_apps" to NovaPref("boolean", "false"),
+            ),
+        )
+        val plan = NovaSettingsMapper.build(prefs)
+        assertEquals(3, plan.intPrefs.toMap()[NovaSettingsMapper.KEY_DOCK_SIDE_MARGIN])
+        assertEquals("line", plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_PAGE_INDICATOR_STYLE])
+        assertEquals(6, plan.intPrefs.toMap()[NovaSettingsMapper.KEY_DRAWER_GRID_ROWS])
+        assertEquals(false, plan.boolPrefs.toMap()[NovaSettingsMapper.KEY_DRAWER_FOLDERS_BEFORE_APPS])
+        assertTrue(plan.mapped.any { it.contains("Dock side margins LARGE") })
+        assertTrue(plan.mapped.any { it.contains("Page indicator style line") })
+        assertTrue(plan.mapped.any { it.contains("App drawer grid 6 rows") })
+        assertTrue(plan.mapped.any { it.contains("Drawer folders after apps") })
+        assertFalse(plan.notDecoded.any { it.contains("Dock side margins") })
+        assertFalse(plan.notDecoded.any { it.contains("Page indicator style") })
+        assertFalse(plan.notDecoded.any { it.contains("Drawer folder order") })
+
+        assertEquals(0, NovaSettingsMapper.resolveDockSideMargin("NONE"))
+        assertEquals(4, NovaSettingsMapper.resolveDockSideMargin("XLARGE"))
+        assertEquals("dots", NovaSettingsMapper.resolvePageIndicatorStyle("DOT"))
+        assertEquals("line", NovaSettingsMapper.resolvePageIndicatorStyle("line"))
+        assertNull(NovaSettingsMapper.resolveDockSideMargin("HUGE"))
+        assertNull(NovaSettingsMapper.resolvePageIndicatorStyle("TEXT"))
+    }
+
+    @Test
+    fun `unknown dock margins and page indicator styles stay listed`() {
+        val prefs = NovaPrefs(
+            mapOf(
+                "dock_width_margin" to NovaPref("string", "HUGE"),
+                "desktop_scroll_indicator" to NovaPref("string", "TEXT"),
+            ),
+        )
+        val plan = NovaSettingsMapper.build(prefs)
+        assertTrue(plan.notDecoded.any { it.contains("Dock side margins") })
+        assertTrue(plan.notDecoded.any { it.contains("Page indicator style") })
     }
 
     @Test

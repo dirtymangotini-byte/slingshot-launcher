@@ -55,6 +55,10 @@ fun GesturePreferences(
                 label = stringResource(id = R.string.gesture_pinch_out),
             )
             GestureHandlerPreference(
+                adapter = prefs.rotateGestureHandler.getAdapter(),
+                label = stringResource(id = R.string.gesture_rotate),
+            )
+            GestureHandlerPreference(
                 adapter = prefs.leftEdgeSwipeGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_left_edge_swipe),
             )

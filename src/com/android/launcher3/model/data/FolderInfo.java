@@ -90,6 +90,16 @@ public class FolderInfo extends CollectionInfo {
 
     public int options;
 
+    /** Slingshot: per-folder background colour, 0 means use the folder colour setting. */
+    public int folderColor = 0;
+
+    /** Slingshot: per-folder sort order. */
+    public int folderSort = SORT_MANUAL;
+
+    public static final int SORT_MANUAL = 0;
+    public static final int SORT_NAME_ASC = 1;
+    public static final int SORT_NAME_DESC = 2;
+
     public FolderNameInfos suggestedFolderNames;
 
     /**
@@ -116,6 +126,14 @@ public class FolderInfo extends CollectionInfo {
     @NonNull
     @Override
     public ArrayList<ItemInfo> getContents() {
+        if (folderSort != SORT_MANUAL && contents.size() > 1) {
+            contents.sort((a, b) -> {
+                String ta = a.title == null ? "" : a.title.toString();
+                String tb = b.title == null ? "" : b.title.toString();
+                int cmp = ta.compareToIgnoreCase(tb);
+                return folderSort == SORT_NAME_DESC ? -cmp : cmp;
+            });
+        }
         return contents;
     }
 
@@ -141,6 +159,26 @@ public class FolderInfo extends CollectionInfo {
     public void onAddToDatabase(@NonNull ContentWriter writer) {
         super.onAddToDatabase(writer);
         writer.put(LauncherSettings.Favorites.OPTIONS, options);
+        writer.put(LauncherSettings.Favorites.FOLDER_COLOR, folderColor);
+        writer.put(LauncherSettings.Favorites.FOLDER_SORT, folderSort);
+    }
+
+    /** Sets the folder background colour (0 = use the folder colour setting) and saves it. */
+    public void setFolderColor(int color, ModelWriter writer) {
+        if (folderColor == color) return;
+        folderColor = color;
+        if (writer != null) {
+            writer.updateItemInDatabase(this);
+        }
+    }
+
+    /** Sets the folder sort order and saves it. */
+    public void setFolderSort(int sort, ModelWriter writer) {
+        if (folderSort == sort) return;
+        folderSort = sort;
+        if (writer != null) {
+            writer.updateItemInDatabase(this);
+        }
     }
 
     public boolean hasOption(int optionFlag) {
@@ -237,6 +275,8 @@ public class FolderInfo extends CollectionInfo {
         super.copyFrom(info);
         if (info instanceof FolderInfo fi) {
             contents.addAll(fi.getContents());
+            folderColor = fi.folderColor;
+            folderSort = fi.folderSort;
         }
     }
 

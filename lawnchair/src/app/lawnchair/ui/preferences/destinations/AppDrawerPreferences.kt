@@ -146,11 +146,14 @@ fun AppDrawerPreferences(
                 )
             }
             SliderPreference(
-                adapter = prefs2.drawerCellHeightFactor.getAdapter(),
-                label = stringResource(id = R.string.row_height_label),
-                valueRange = 0.3F..1.5F,
-                step = 0.1F,
-                showAsPercentage = true,
+                adapter = preferenceManager().drawerGridRows.getAdapter(),
+                label = stringResource(id = R.string.slingshot_drawer_rows),
+                valueRange = 3..8,
+                step = 1,
+            )
+            SwitchPreference(
+                adapter = preferenceManager().drawerFoldersBeforeApps.getAdapter(),
+                label = stringResource(id = R.string.slingshot_drawer_folders_first),
             )
             SliderPreference(
                 adapter = prefs2.drawerLeftRightMarginFactor.getAdapter(),

@@ -42,6 +42,8 @@ import app.lawnchair.ui.preferences.components.WithWallpaper
 import app.lawnchair.ui.preferences.components.clipToBottomPercentage
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
 import app.lawnchair.ui.preferences.components.controls.MainSwitchPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
@@ -202,6 +204,25 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             valueRange = 0.0F..1.0F,
             step = 0.1F,
             showAsPercentage = true,
+        )
+        ListPreference(
+            adapter = prefs.pageIndicatorStyle.getAdapter(),
+            entries = listOf(
+                ListPreferenceEntry("dots") { stringResource(id = R.string.slingshot_indicator_dots) },
+                ListPreferenceEntry("line") { stringResource(id = R.string.slingshot_indicator_line) },
+            ),
+            label = stringResource(id = R.string.slingshot_page_indicator_style),
+        )
+        ListPreference(
+            adapter = prefs.dockSideMargin.getAdapter(),
+            entries = listOf(
+                ListPreferenceEntry(0) { stringResource(id = R.string.slingshot_margin_none) },
+                ListPreferenceEntry(1) { stringResource(id = R.string.slingshot_margin_small) },
+                ListPreferenceEntry(2) { stringResource(id = R.string.slingshot_margin_medium) },
+                ListPreferenceEntry(3) { stringResource(id = R.string.slingshot_margin_large) },
+                ListPreferenceEntry(4) { stringResource(id = R.string.slingshot_margin_xlarge) },
+            ),
+            label = stringResource(id = R.string.slingshot_dock_side_margins),
         )
     }
 }
