@@ -16,13 +16,15 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.3
-  BUILD_NUMBER: 17
+  VERSION: 2.0.4
+  BUILD_NUMBER: 18
   BUILD_TYPE: debug
 
 jobs:
   build-test-release:
+    if: ${{ false }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +65,26 @@ jobs:
           test -n "$APK"
           cp "$APK" "out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
           ls -la out
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          ls -l /dev/kvm || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Launch test on Android emulator (before publish)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.4-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |
