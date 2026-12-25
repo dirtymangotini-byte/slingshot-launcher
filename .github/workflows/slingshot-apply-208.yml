@@ -22,8 +22,8 @@ jobs:
       - name: Download and apply Slingshot 2.0.8 patch
         run: |
           set -euo pipefail
-          curl -sS -L -o /tmp/patch.gz 'https://pomf2.lain.la/f/8v5is3yj.gz'
-          echo '6bd604dd5ff1497e2e042498e1731bd191ff34e7144a7769f54597a2a5cabb57  /tmp/patch.gz' | sha256sum -c -
+          curl -sS -L -o /tmp/patch.gz 'https://pomf2.lain.la/f/42i8i14h.gz'
+          echo '86dda32dea0c6b0761cfd0c936dfb2813a99156b41240925d5cf6ba7b29da8ee  /tmp/patch.gz' | sha256sum -c -
           gzip -dc /tmp/patch.gz > /tmp/patch
           git apply --whitespace=nowarn /tmp/patch
           git config user.name 'github-actions[bot]'
