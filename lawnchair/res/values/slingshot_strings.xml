@@ -22,6 +22,9 @@
     <string name="slingshot_icon_layout_desc">Icon pack, icon shape, icon and label size</string>
     <string name="slingshot_icon_style">Icon style</string>
     <string name="slingshot_icon_style_desc">Icon theme, shape, size, labels and adaptive icons</string>
+    <string name="gesture_pinch_in">Pinch in with two fingers</string>
+    <string name="gesture_pinch_out">Pinch out with two fingers</string>
+    <string name="gesture_handler_show_overview">Show page overview</string>
     <string name="slingshot_gestures">Gestures and inputs</string>
     <string name="slingshot_gestures_desc">Swipe, edge swipe, double tap, two finger, buttons</string>
     <string name="slingshot_notification_badges">Notification badges</string>

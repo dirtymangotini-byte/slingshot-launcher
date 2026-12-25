@@ -142,7 +142,16 @@ class NovaImportTest {
         assertFalse(plan.notDecoded.any { it.contains("App drawer tabs") })
         assertFalse(plan.notDecoded.any { it.contains("App drawer grid columns") })
         assertTrue(plan.mapped.any { it.contains("App drawer grid 7 columns") })
-        assertTrue(plan.notDecoded.any { it.contains("Pinch gesture") })
+        // Pinch gestures, night mode and screen orientation are mapped.
+        assertEquals("\"showOverview\"", gestures[NovaSettingsMapper.GESTURE_PINCH_IN])
+        assertEquals("dark", plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_LAUNCHER_THEME])
+        assertEquals(false, plan.boolPrefs.toMap()[NovaSettingsMapper.KEY_ALLOW_ROTATION])
+        assertTrue(plan.mapped.any { it.contains("Pinch in gesture") })
+        assertTrue(plan.mapped.any { it.contains("Theme dark") })
+        assertTrue(plan.mapped.any { it.contains("Screen rotation off (portrait)") })
+        assertFalse(plan.notDecoded.any { it.contains("Pinch") })
+        assertFalse(plan.notDecoded.any { it.contains("Dark theme mode") })
+        assertFalse(plan.notDecoded.any { it.contains("Screen orientation") })
 
         // Icon and label sizes come from Nova cellspecs (1.25 scale = 100 %, 13 sp = 100 %).
         val floats = plan.dataStoreFloats.toMap()
@@ -166,8 +175,6 @@ class NovaImportTest {
         assertTrue(plan.mapped.any { it.contains("App drawer scroll effect Zoom") })
 
         // Settings with no Slingshot match stay open and say why.
-        assertTrue(plan.notDecoded.any { it.contains("Dark theme mode") })
-        assertTrue(plan.notDecoded.any { it.contains("Screen orientation") })
         assertTrue(plan.notDecoded.any { it.contains("Page indicator style") })
         assertTrue(plan.notDecoded.any { it.contains("Other Nova settings") })
         assertFalse(plan.notDecoded.any { it.contains("Home grid") })
@@ -201,7 +208,7 @@ class NovaImportTest {
         assertEquals("\"openAppSearch\"", NovaSettingsMapper.resolveNovaAction("APP_SEARCH"))
         assertEquals("\"openSearch\"", NovaSettingsMapper.resolveNovaAction("TEXT_SEARCH"))
         assertEquals("\"openSearch\"", NovaSettingsMapper.resolveNovaAction("SEARCH"))
-        assertEquals("\"recents\"", NovaSettingsMapper.resolveNovaAction("SHOW_PREVIEWS"))
+        assertEquals("\"showOverview\"", NovaSettingsMapper.resolveNovaAction("SHOW_PREVIEWS"))
         assertEquals("\"recents\"", NovaSettingsMapper.resolveNovaAction("SHOW_RECENT_APPS"))
         assertEquals("\"openNotificationdata\"", NovaSettingsMapper.resolveNovaAction("EXPAND_STATUS_BAR"))
         assertEquals("\"openQuickSettings\"", NovaSettingsMapper.resolveNovaAction("QUICK_SETTINGS"))
@@ -351,11 +358,38 @@ class NovaImportTest {
     }
 
     @Test
+    fun `maps night mode and screen orientation tokens`() {
+        assertEquals("system", NovaSettingsMapper.resolveNightMode("AUTO"))
+        assertEquals("dark", NovaSettingsMapper.resolveNightMode("ALWAYS"))
+        assertEquals("light", NovaSettingsMapper.resolveNightMode("NEVER"))
+        assertNull(NovaSettingsMapper.resolveNightMode("SOMETHING"))
+        assertEquals(true, NovaSettingsMapper.resolveAllowRotation("AUTO"))
+        assertEquals(false, NovaSettingsMapper.resolveAllowRotation("PORTRAIT"))
+        // Landscape lock is not offered by the launcher, so the value stays open.
+        assertNull(NovaSettingsMapper.resolveAllowRotation("LANDSCAPE"))
+    }
+
+    @Test
+    fun `unknown night mode and landscape stay listed as not decoded`() {
+        val prefs = NovaPrefs(
+            mapOf(
+                "night_mode" to NovaPref("string", "SOMETHING"),
+                "screen_orientation" to NovaPref("string", "LANDSCAPE"),
+            ),
+        )
+        val plan = NovaSettingsMapper.build(prefs)
+        assertTrue(plan.notDecoded.any { it.contains("Dark theme mode") })
+        assertTrue(plan.notDecoded.any { it.contains("Screen orientation") })
+        assertNull(plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_LAUNCHER_THEME])
+        assertNull(plan.boolPrefs.toMap()[NovaSettingsMapper.KEY_ALLOW_ROTATION])
+    }
+
+    @Test
     fun `unknown gesture returns null`() {
         assertNull(NovaSettingsMapper.resolveGesture("Take a screenshot$#Intent;end"))
         assertEquals("\"openSlingshotSettings\"", NovaSettingsMapper.resolveGesture("Nova Settings$#Intent;action=android.intent.action.MAIN;component=com.teslacoilsw.launcher/.preferences.SettingsActivity;end"))
         assertEquals("\"openAppSearch\"", NovaSettingsMapper.resolveGesture("Nova Search$#Intent;action=com.teslacoilsw.launcher.ACTION;component=com.teslacoilsw.launcher/.NovaShortcutHandler;S.LAUNCHER_ACTION=APP_SEARCH;end"))
-        assertEquals("\"recents\"", NovaSettingsMapper.resolveGesture("Desktop previews$#Intent;action=com.teslacoilsw.launcher.ACTION;component=com.teslacoilsw.launcher/.NovaShortcutHandler;S.LAUNCHER_ACTION=SHOW_PREVIEWS;end"))
+        assertEquals("\"showOverview\"", NovaSettingsMapper.resolveGesture("Desktop previews$#Intent;action=com.teslacoilsw.launcher.ACTION;component=com.teslacoilsw.launcher/.NovaShortcutHandler;S.LAUNCHER_ACTION=SHOW_PREVIEWS;end"))
         assertEquals("", NovaSettingsMapper.resolveGesture("No action$#Intent;end"))
         assertEquals("\"openAssistant\"", NovaSettingsMapper.resolveGesture("Google$#Intent;end"))
     }

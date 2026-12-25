@@ -258,6 +258,8 @@ class NovaBackupConverter(
                 NovaSettingsMapper.GESTURE_TWO_FINGER_DOWN -> prefs2.twoFingerSwipeDownGestureHandler.setBlocking(config)
                 NovaSettingsMapper.GESTURE_HOME_PRESS -> prefs2.homePressGestureHandler.setBlocking(config)
                 NovaSettingsMapper.GESTURE_BACK_PRESS -> prefs2.backPressGestureHandler.setBlocking(config)
+                NovaSettingsMapper.GESTURE_PINCH_IN -> prefs2.pinchInGestureHandler.setBlocking(config)
+                NovaSettingsMapper.GESTURE_PINCH_OUT -> prefs2.pinchOutGestureHandler.setBlocking(config)
             }
         }
         plan.dataStoreBools.forEach { (key, value) ->

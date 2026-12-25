@@ -878,6 +878,18 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = GestureHandlerConfig.OpenQuickSettings,
     )
 
+    /** Two-finger pinch in on the home screen, see [app.lawnchair.gestures.SlingshotPinchTouchController]. */
+    val pinchInGestureHandler = serializablePreference<GestureHandlerConfig>(
+        key = stringPreferencesKey("pinch_in_gesture_handler"),
+        defaultValue = GestureHandlerConfig.ShowOverview,
+    )
+
+    /** Two-finger pinch out on the home screen. */
+    val pinchOutGestureHandler = serializablePreference<GestureHandlerConfig>(
+        key = stringPreferencesKey("pinch_out_gesture_handler"),
+        defaultValue = GestureHandlerConfig.NoOp,
+    )
+
     val homePressGestureHandler = serializablePreference<GestureHandlerConfig>(
         key = stringPreferencesKey("home_press_gesture_handler"),
         defaultValue = GestureHandlerConfig.NoOp,

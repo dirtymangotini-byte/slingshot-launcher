@@ -329,7 +329,7 @@ class LawnchairLauncher : QuickstepLauncher() {
 
     override fun createTouchControllers(): Array<TouchController> {
         val edgeSwipeController = EdgeSwipeTouchController(this, gestureController)
-        val pinchController = SlingshotPinchTouchController(this)
+        val pinchController = SlingshotPinchTouchController(this, gestureController)
         val verticalSwipeController = VerticalSwipeTouchController(this, gestureController)
         return arrayOf<TouchController>(
             edgeSwipeController,

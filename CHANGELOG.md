@@ -3,6 +3,23 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [1.3.0] - 2026-12-25
+
+Slingshot 1.3.0 adds assignable pinch gestures and imports more Nova settings. It also records the result of the 1.3.0 gap-list and rival review.
+
+### New
+- **Pinch gestures on the home screen**: two-finger pinch in and pinch out each run a chosen action. New "Pinch in with two fingers" and "Pinch out with two fingers" rows in Gestures and inputs. Pinch in shows the page overview by default; pinch out does nothing by default. New action "Show page overview".
+- **Nova pinch gestures**: `gesture_pinch` and `gesture_pinch_out` are imported. Nova "Show previews" (page previews) now opens the page overview instead of the recent apps screen.
+- **Nova night mode**: `night_mode` (AUTO, ALWAYS, NEVER) sets the Slingshot theme to follow the system, dark or light.
+- **Nova screen orientation**: `screen_orientation` AUTO turns screen rotation on; PORTRAIT turns it off (portrait only). LANDSCAPE is reported as not applied because Slingshot has no landscape lock.
+- **Multi-row dock** is confirmed as already in the base: Dock → Dock rows sets 1 or 2 rows, on top of dock pages.
+
+### Not built in this version
+- Per-folder colour, folder sorting, two-finger rotate, Immersive folder skin, page indicator style, home search bar style and position, dock side margins, app drawer grid rows, drawer transparency, drawer folder order. The reasons are in docs/NOVA_GAP_LIST.md.
+
+### Changed
+- Gestures and inputs now lists pinch in and pinch out after the two-finger swipes.
+
 ## [1.2.1] - 2026-12-24
 
 Slingshot 1.2.1 cleans up the settings screen. Settings now opens straight into the one Slingshot settings list.

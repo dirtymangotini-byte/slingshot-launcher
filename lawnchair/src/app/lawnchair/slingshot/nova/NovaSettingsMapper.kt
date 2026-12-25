@@ -83,6 +83,12 @@ object NovaSettingsMapper {
     const val GESTURE_TWO_FINGER_DOWN = "two_finger_swipe_down_gesture_handler"
     const val GESTURE_HOME_PRESS = "home_press_gesture_handler"
     const val GESTURE_BACK_PRESS = "back_press_gesture_handler"
+    const val GESTURE_PINCH_IN = "pinch_in_gesture_handler"
+    const val GESTURE_PINCH_OUT = "pinch_out_gesture_handler"
+
+    /** Lawnchair legacy preference keys applied from `nova.xml`. */
+    const val KEY_LAUNCHER_THEME = "pref_launcherTheme"
+    const val KEY_ALLOW_ROTATION = "pref_allowRotation"
 
     /**
      * Keys this mapper knows about and deliberately leaves alone, each with the reason.
@@ -97,10 +103,6 @@ object NovaSettingsMapper {
         "drawer_app_grid_rows" to "App drawer grid rows (Slingshot sets row height instead)",
         "drawer_transparency" to "App drawer transparency (hidden by Slingshot theme colors)",
         "drawer_folders_before_apps" to "Drawer folder order (Slingshot keeps folders in its own order)",
-        "gesture_pinch" to "Pinch gesture (Slingshot has no pinch gesture slot)",
-        "gesture_pinch_out" to "Pinch out gesture (Slingshot has no pinch gesture slot)",
-        "screen_orientation" to "Screen orientation (Slingshot keeps the system rotation setting)",
-        "night_mode" to "Dark theme mode (Slingshot follows the system theme)",
     )
 
     fun build(prefs: NovaPrefs): NovaSettingsPlan {
@@ -158,6 +160,26 @@ object NovaSettingsMapper {
                 mapped += "Static wallpaper"
             }
             else -> notDecoded += "Wallpaper scrolling (missing or unknown value)"
+        }
+
+        // Night mode and screen orientation ---------------------------------
+        prefs.string("night_mode")?.let { raw ->
+            val theme = resolveNightMode(raw)
+            if (theme != null) {
+                strings += KEY_LAUNCHER_THEME to theme
+                mapped += "Theme ${themeLabel(theme)}"
+            } else {
+                notDecoded += "Dark theme mode (unknown value)"
+            }
+        }
+        prefs.string("screen_orientation")?.let { raw ->
+            val allowRotation = resolveAllowRotation(raw)
+            if (allowRotation != null) {
+                bools += KEY_ALLOW_ROTATION to allowRotation
+                mapped += if (allowRotation) "Screen rotation on (auto)" else "Screen rotation off (portrait)"
+            } else {
+                notDecoded += "Screen orientation (value not supported; landscape lock is not available)"
+            }
         }
 
         // App drawer style -------------------------------------------------
@@ -313,6 +335,22 @@ object NovaSettingsMapper {
             gestures,
             notDecoded,
         )
+        mapGesture(
+            prefs.string("gesture_pinch"),
+            GESTURE_PINCH_IN,
+            "Pinch in",
+            mapped,
+            gestures,
+            notDecoded,
+        )
+        mapGesture(
+            prefs.string("gesture_pinch_out"),
+            GESTURE_PINCH_OUT,
+            "Pinch out",
+            mapped,
+            gestures,
+            notDecoded,
+        )
 
         // Folder style (Window / Immersive), grid and background -----------------
         val folder = parseFolderWindowConfig(prefs.string("folder_window_config"))
@@ -399,6 +437,10 @@ object NovaSettingsMapper {
             "gesture_two_finger_scroll_down",
             "home_button_intent",
             "back_button_intent",
+            "gesture_pinch",
+            "gesture_pinch_out",
+            "night_mode",
+            "screen_orientation",
         ) + KNOWN_NOT_DECODED.map { it.first } + ignoredBookkeeping
         val otherKeys = prefs.values.keys.filter { it !in handled }
         if (otherKeys.isNotEmpty()) {
@@ -447,6 +489,34 @@ object NovaSettingsMapper {
         }
         val labelSp = f[2].trim().toDoubleOrNull()?.takeIf { it in 4.0..48.0 }
         return NovaCells(scale = scale, labels = labels, labelSp = labelSp)
+    }
+
+    /**
+     * Maps Nova `night_mode` to Lawnchair's launcher theme value: `system`, `dark` or `light`.
+     * Nova stores tokens such as `AUTO`, `ALWAYS` and `NEVER`.
+     */
+    fun resolveNightMode(raw: String?): String? = when (raw?.trim()?.uppercase()) {
+        "AUTO", "SYSTEM", "FOLLOW_SYSTEM" -> "system"
+        "ALWAYS", "ON", "DARK", "ENABLED", "TRUE" -> "dark"
+        "NEVER", "OFF", "LIGHT", "DISABLED", "FALSE" -> "light"
+        else -> null
+    }
+
+    private fun themeLabel(theme: String): String = when (theme) {
+        "dark" -> "dark"
+        "light" -> "light"
+        else -> "follow system"
+    }
+
+    /**
+     * Maps Nova `screen_orientation` to Lawnchair's screen rotation switch.
+     * Returns true for auto rotation, false for portrait only, and null when the value cannot be
+     * applied (Landscape lock).
+     */
+    fun resolveAllowRotation(raw: String?): Boolean? = when (raw?.trim()?.uppercase()) {
+        "AUTO", "UNSPECIFIED", "ROTATE", "DEFAULT" -> true
+        "PORTRAIT" -> false
+        else -> null
     }
 
     /** Maps Nova `desktop_width_margin` tokens to Lawnchair's horizontal padding factor. */
@@ -550,8 +620,10 @@ object NovaSettingsMapper {
             action == "APP_SEARCH" || lowerLabel in setOf("app search", "nova search") -> "\"openAppSearch\""
             action == "TEXT_SEARCH" || action == "SEARCH" || lowerLabel == "search" -> "\"openSearch\""
             action in setOf("GLOBAL_SEARCH", "GOOGLE_SEARCH") || lowerLabel == "google search" -> "\"openSearch\""
-            action in setOf("RECENTS", "SHOW_PREVIEWS", "SHOW_RECENT_APPS") ||
-                lowerLabel in setOf("recent apps", "show previews", "recents", "desktop previews") -> "\"recents\""
+            action in setOf("RECENTS", "SHOW_RECENT_APPS") ||
+                lowerLabel in setOf("recent apps", "recents") -> "\"recents\""
+            action == "SHOW_PREVIEWS" || lowerLabel in setOf("show previews", "desktop previews") ->
+                "\"showOverview\""
             action in setOf("NOTIFICATIONS", "EXPAND_STATUS_BAR") || lowerLabel == "expand notifications" ->
                 "\"openNotificationdata\""
             action in setOf("QUICK_SETTINGS", "EXPAND_QUICK_SETTINGS") || lowerLabel == "expand quick settings" ->

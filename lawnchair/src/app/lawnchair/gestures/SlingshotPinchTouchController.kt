@@ -17,27 +17,55 @@ package app.lawnchair.gestures
 
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.gestures.config.GestureHandlerConfig
+import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherState
 import com.android.launcher3.util.TouchController
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 /**
- * Nova-style pinch on the home screen: pinch in with two fingers to show the page overview.
- * Pinch out does nothing here; the drawer has its own pinch handler for the grid size.
+ * Nova-style two-finger pinch on the home screen. Pinch in and pinch out each run a chosen
+ * action: pinch in shows the page overview by default and pinch out does nothing by default.
+ * The app drawer has its own pinch handler for the grid size, so this controller only works in
+ * the normal home screen state.
  */
 class SlingshotPinchTouchController(
     private val launcher: LawnchairLauncher,
+    private val gestureController: GestureController,
 ) : TouchController, ScaleGestureDetector.OnScaleGestureListener {
 
+    private val prefs = PreferenceManager2.getInstance(launcher)
     private val detector = ScaleGestureDetector(launcher, this)
     private var startSpan = 0f
-    private var pinchedIn = false
+    private var triggered = false
     private var tracking = false
+    private var pinchInAction: GestureHandlerConfig = GestureHandlerConfig.ShowOverview
+    private var pinchOutAction: GestureHandlerConfig = GestureHandlerConfig.NoOp
+
+    private val prefsJob = launcher.lifecycleScope.launch {
+        prefs.pinchInGestureHandler.get()
+            .onEach { pinchInAction = it }
+            .launchIn(this)
+        prefs.pinchOutGestureHandler.get()
+            .onEach { pinchOutAction = it }
+            .launchIn(this)
+    }
+
+    override fun onTouchControllerDestroyed() {
+        prefsJob.cancel()
+    }
+
+    private fun hasAction() =
+        pinchInAction !is GestureHandlerConfig.NoOp || pinchOutAction !is GestureHandlerConfig.NoOp
 
     override fun onControllerInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            pinchedIn = false
+            triggered = false
             tracking = false
             startSpan = 0f
         }
@@ -45,10 +73,11 @@ class SlingshotPinchTouchController(
             if (ev.pointerCount < 2) return false
             if (!launcher.isInState(LauncherState.NORMAL)) return false
             if (AbstractFloatingView.getTopOpenView(launcher) != null) return false
+            if (!hasAction()) return false
             tracking = true
         }
         detector.onTouchEvent(ev)
-        return pinchedIn
+        return triggered
     }
 
     override fun onControllerTouchEvent(ev: MotionEvent): Boolean {
@@ -57,7 +86,7 @@ class SlingshotPinchTouchController(
         if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             tracking = false
         }
-        return pinchedIn
+        return triggered
     }
 
     override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
@@ -66,9 +95,17 @@ class SlingshotPinchTouchController(
     }
 
     override fun onScale(detector: ScaleGestureDetector): Boolean {
-        if (!pinchedIn && startSpan > 0f && detector.currentSpan / startSpan < PINCH_IN_RATIO) {
-            pinchedIn = true
-            launcher.stateManager.goToState(LauncherState.OVERVIEW)
+        if (!triggered && startSpan > 0f) {
+            val ratio = detector.currentSpan / startSpan
+            val action = when {
+                ratio < PINCH_IN_RATIO -> pinchInAction
+                ratio > PINCH_OUT_RATIO -> pinchOutAction
+                else -> null
+            }
+            if (action != null && action !is GestureHandlerConfig.NoOp) {
+                triggered = true
+                gestureController.handle(action)
+            }
         }
         return true
     }
@@ -76,7 +113,10 @@ class SlingshotPinchTouchController(
     override fun onScaleEnd(detector: ScaleGestureDetector) = Unit
 
     private companion object {
-        /** Fingers must move to less than this part of the starting span. */
+        /** Fingers must move to less than this part of the starting span for pinch in. */
         const val PINCH_IN_RATIO = 0.75f
+
+        /** Fingers must move to more than this part of the starting span for pinch out. */
+        const val PINCH_OUT_RATIO = 1.3f
     }
 }

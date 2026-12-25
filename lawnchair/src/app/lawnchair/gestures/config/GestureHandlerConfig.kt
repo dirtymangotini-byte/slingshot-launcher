@@ -21,6 +21,7 @@ import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
 import app.lawnchair.gestures.handlers.OpenSearchGestureHandler
 import app.lawnchair.gestures.handlers.OpenSideDrawerGestureHandler
 import app.lawnchair.gestures.handlers.RecentsGestureHandler
+import app.lawnchair.gestures.handlers.ShowOverviewGestureHandler
 import app.lawnchair.gestures.handlers.SleepGestureHandler
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.util.kotlinxJson
@@ -85,6 +86,14 @@ sealed class GestureHandlerConfig {
     @Serializable
     @SerialName("recents")
     data object Recents : Simple(R.string.gesture_handler_recents, ::RecentsGestureHandler) {
+        override val iconRes = R.drawable.ic_quickstep
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("showOverview")
+    data object ShowOverview :
+        Simple(R.string.gesture_handler_show_overview, ::ShowOverviewGestureHandler) {
         override val iconRes = R.drawable.ic_quickstep
         override fun isExternallyInvokable() = true
     }

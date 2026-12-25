@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 1.2.1, versionCode 6, Android 17 (SDK 37).
+Version 1.3.0, versionCode 7, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v1.2.1](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.2.1),
-  file `slingshot-1.2.1-debug.apk`
+- **This version:** [v1.3.0](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v1.3.0),
+  file `slingshot-1.3.0-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -34,7 +34,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   Add page and Edit pages; long-press an app for App info, Edit, Uninstall, Remove, shortcuts
   and Widgets; long-press empty app drawer space for Slingshot settings, Widgets and Wallpaper;
   pinch in on the home screen for the page overview; pinch in or out in the app drawer to change
-  the grid columns; double tap to sleep; swipe up for the drawer and swipe down for notifications.
+  the grid columns; pinch in and pinch out on the home screen run the actions set in Gestures and
+  inputs (pinch in shows the page overview by default); double tap to sleep; swipe up for the
+  drawer and swipe down for notifications.
 - **Edge swipe gestures** (from Lawnchair 16): swipe in from the left or right screen edge to run
   a chosen action, and an optional Side drawer.
 - **Use icon pack for all apps** (from Lawnchair 16): with an icon pack on, restyle apps the pack
@@ -49,7 +51,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   - Nova folder style data: Window or Immersive token, folder grid, background colour and opacity,
     preview layout token.
   - Per-icon swipe actions (swipe up / swipe down) from Nova `flingUpIntent` / `flingDownIntent`.
-  - Gestures: swipe up/down, two finger swipe up/down, double tap, home and back button.
+  - Gestures: swipe up/down, two finger swipe up/down, pinch in/out, double tap, home and back button.
+  - Night mode (`night_mode`: AUTO, ALWAYS, NEVER) sets the theme to follow the system, dark or light.
+  - Screen orientation (`screen_orientation`): AUTO turns rotation on, PORTRAIT turns it off.
   - Nova hidden apps (`appgroups` with `groupId = -1`) added to Slingshot hidden apps.
   - Icon and label sizes (`desktop_cellspecs`, `drawer_cellspecs`, `folder_cellspecs`), home screen
     side margins (`desktop_width_margin`), app drawer columns (`drawer_grid`), app drawer background
@@ -60,9 +64,9 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
     opens Slingshot settings; App drawer, App search, Search, Recent apps, Notifications, Quick
     settings, Sleep, Assistant and screen off actions run in Slingshot.
   - Not decoded yet (the app lists these before restore, with the reason): widget bound state,
-    Nova's Immersive folder skin, pinch gestures, screen orientation, night mode, page indicator
-    style, home search bar style and position, dock side margins, drawer transparency and drawer
-    folder order. See the gap list below.
+    Nova's Immersive folder skin, two-finger rotate, landscape lock, page indicator style, home
+    search bar style and position, dock side margins, app drawer grid rows, drawer transparency
+    and drawer folder order. See the gap list below.
 - **Own backup format (`.slingshotbackup`)**: a ZIP with `manifest.json` plus layout, settings and
   optional wallpaper. Create and restore from Slingshot settings → Backup and import. Restore is
   staged and all or nothing.
@@ -109,7 +113,7 @@ You can also long-press an empty part of the home screen → **Settings** → **
 
 - Feature gap list (what is done, what is already in Lawnchair, what is still open and why):
   [docs/NOVA_GAP_LIST.md](docs/NOVA_GAP_LIST.md)
-- Rival feature review (Lawnchair 16, Smart Launcher 6, Nova Launcher 8.1): what Slingshot has,
+- Rival feature review (Lawnchair 16, Smart Launcher 6.6, Nova Launcher 9): what Slingshot has,
   should have or skips, and why: [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md)
 - Changelog and what the Nova import maps: [CHANGELOG.md](CHANGELOG.md)
 - Licence: Apache License 2.0 ([LICENSE.txt](LICENSE.txt)). Slingshot is based on Lawnchair
