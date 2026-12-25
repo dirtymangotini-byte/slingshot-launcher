@@ -3,6 +3,20 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.4] - 2026-12-25
+
+Slingshot 2.0.4 adds a launch test on a real Android emulator before each release. A build that crashes on start no longer publishes. It also adds the app review and code review reports. No app feature changed.
+
+### New
+- **Launch test before publishing**: the release workflow starts an Android 15 (API 35) emulator on the CI runner, installs the debug APK, starts the launcher, waits, sends HOME, opens the app drawer with the launcher's normal ALL_APPS intent, and checks the process is alive, the launcher is in the foreground and there is no crash in logcat. The GitHub release and android-latest steps run only after this test passes. The 2.0.3 flower-grid startup crash would fail this test. Details in `docs/CI_LAUNCH_TEST.md`.
+- **App review**: `docs/APP_REVIEW.md` walks every screen and flow with file and line references: what works, what looks unfinished, where Nova still differs, and crash or edge risks. It is a code review only; nothing was viewed on a device.
+- **Code review**: `docs/CODE_REVIEW.md` lists defects by severity with file, line, why it is wrong and the smallest fix. Top findings: XML external entities in Nova import, update APK has no integrity check, update progress written from a background thread, unbounded ZIP/copy paths, newly added widgets lose the subgrid offset, stale downgrade schema, Combo widget shows the wrong card when a card is off, and news list duplicate keys.
+- **Docs**: README links the new CI test and review docs.
+
+### Notes
+- The emulator test uses API 35 `google_apis` x86_64, the image the emulator action tests on free Ubuntu runners. The app still targets Android 17 (SDK 37.2). The test checks the startup path on API 35; it does not test Android 17-only behavior.
+- No review finding is fixed in this patch. They are listed for the next patches.
+
 ## [2.0.3] - 2026-12-25
 
 Slingshot 2.0.3 is a small patch that fixes the startup crash on the Galaxy S23 Ultra (Android 17). The launcher crashed while opening because the app drawer adapter used the flower grid layout manager before it was created. The normal grid was not changed.

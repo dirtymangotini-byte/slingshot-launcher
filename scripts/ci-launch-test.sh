@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Slingshot 2.0.4: launch test for the Android emulator in CI.
+# Runs before the release and android-latest steps. Exits 1 on any failure.
+#
+# Usage: bash scripts/ci-launch-test.sh [path-to-apk]
+set -u
+
+PKG="com.mangotini.slingshot.debug"
+COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
+APK="${1:-out/slingshot-2.0.4-debug.apk}"
+FAIL=0
+
+fail() {
+    echo "LAUNCH TEST FAIL: $*"
+    FAIL=1
+}
+
+pass() {
+    echo "LAUNCH TEST PASS: $*"
+}
+
+dump_crash_logs() {
+    echo "----- crash buffer (tail) -----"
+    adb logcat -d -b crash 2>/dev/null | tail -n 60 || true
+    echo "----- main log FATAL lines -----"
+    adb logcat -d 2>/dev/null | grep -A 12 "FATAL EXCEPTION" | tail -n 80 || true
+    echo "-------------------------------"
+}
+
+pid_of_app() {
+    adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'
+}
+
+check_process_alive() {
+    local stage="$1"
+    local pid
+    pid="$(pid_of_app)"
+    if [ -z "$pid" ]; then
+        fail "$stage: process $PKG is not alive"
+        dump_crash_logs
+    else
+        pass "$stage: process alive (pid $pid)"
+    fi
+}
+
+check_launcher_foreground() {
+    local stage="$1"
+    local resumed
+    resumed="$(adb shell dumpsys activity activities 2>/dev/null \
+        | grep -E 'topResumedActivity|mResumedActivity' \
+        | grep -v 'mFocusedApp' \
+        | head -n 1)"
+    echo "resumed activity ($stage): ${resumed:-<none>}"
+    if echo "$resumed" | grep -q "$COMPONENT"; then
+        pass "$stage: launcher is the resumed activity"
+    else
+        fail "$stage: launcher $COMPONENT is not the resumed activity"
+        adb shell dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity|mResumedActivity' | head -n 5 || true
+    fi
+}
+
+check_no_fatal() {
+    local stage="$1"
+    local crash
+    crash="$(adb logcat -d 2>/dev/null | grep -A 6 'FATAL EXCEPTION' || true)"
+    if echo "$crash" | grep -q "Process: $PKG"; then
+        fail "$stage: FATAL EXCEPTION in $PKG"
+        dump_crash_logs
+    else
+        pass "$stage: no FATAL EXCEPTION in $PKG"
+    fi
+    if adb logcat -d -b crash 2>/dev/null | grep -q "$PKG"; then
+        fail "$stage: crash buffer has an entry for $PKG"
+        dump_crash_logs
+    fi
+}
+
+echo "== Emulator information"
+adb wait-for-device
+echo "Android $(adb shell getprop ro.build.version.release 2>/dev/null | tr -d '\r') (SDK $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')), $(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r'), $(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
+
+echo "== Install $APK"
+if ! adb install -r -t "$APK"; then
+    echo "LAUNCH TEST FAIL: adb install failed"
+    exit 1
+fi
+echo "Installed $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m 1 versionName | tr -d '\r')"
+
+# Let HOME go to Slingshot on the emulator. Not required for the test, but then HOME is tested too.
+adb shell cmd role add-role-holder android.app.role.HOME "$PKG" >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+
+# Clear logs so the checks below only look at this run.
+adb logcat -c >/dev/null 2>&1 || true
+
+echo "== 1. Cold start the launcher"
+adb shell am start -W -n "$COMPONENT" | tail -n 5
+sleep 12
+check_process_alive "cold start"
+check_launcher_foreground "cold start"
+check_no_fatal "cold start"
+
+echo "== 2. Send HOME and check the launcher stays alive"
+adb shell input keyevent KEYCODE_HOME
+sleep 4
+check_process_alive "after HOME"
+
+echo "== 3. Open the app drawer with the launcher's ALL_APPS intent"
+adb shell am start -W -a android.intent.action.ALL_APPS -n "$COMPONENT" | tail -n 5
+sleep 8
+check_process_alive "app drawer"
+check_launcher_foreground "app drawer"
+check_no_fatal "app drawer"
+
+DRAWER_LOG="$(adb logcat -d -s StateManager:D 2>/dev/null | grep 'toState: ALL_APPS' | tail -n 1 || true)"
+if [ -n "$DRAWER_LOG" ]; then
+    pass "app drawer state entered: $DRAWER_LOG"
+else
+    fail "app drawer state ALL_APPS was not logged by StateManager"
+    adb logcat -d -s StateManager:D 2>/dev/null | tail -n 20 || true
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+    echo "LAUNCH TEST RESULT: FAILED"
+    dump_crash_logs
+    exit 1
+fi
+echo "LAUNCH TEST RESULT: PASSED"

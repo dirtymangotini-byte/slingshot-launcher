@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.3, versionCode 17, Android 17 (SDK 37).
+Version 2.0.4, versionCode 18, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.3](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.3),
-  file `slingshot-2.0.3-debug.apk`
+- **This version:** [v2.0.4](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.4),
+  file `slingshot-2.0.4-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -107,6 +107,12 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   panel sources and saved stories, and the Combo widget stacks.
 - **Crash log and phone steps**: [docs/CRASH_LOG.md](docs/CRASH_LOG.md) says how crash capture
   works, what the 1.9.0 to 2.0.1 static check found, and how to send the crash text.
+- **CI launch test (new in 2.0.4)**: [docs/CI_LAUNCH_TEST.md](docs/CI_LAUNCH_TEST.md) explains the
+  Android emulator launch test that runs before the release and android-latest steps. A crash on
+  start stops the publish.
+- **Reviews (new in 2.0.4)**: [docs/APP_REVIEW.md](docs/APP_REVIEW.md) walks every screen and flow;
+  [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) ranks code defects by severity with the smallest fix.
+  Both are code inspection only, with no device run.
 - **Launcher research** (December 2026): [docs/LAUNCHER_RESEARCH.md](docs/LAUNCHER_RESEARCH.md)
   compares 12 launchers with a source link for every claim, and gives the ranked build list.
   [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md) and
