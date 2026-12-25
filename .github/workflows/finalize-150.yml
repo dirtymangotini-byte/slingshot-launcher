@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/xu4r5wfm.bin"
-          echo "d475fe08127a420cb6a9fd3fe99bf14732c230925d2de5b557d03829f3b722fb  /tmp/patch.bin" | sha256sum -c -
+          echo "d475fe08127a420cb6a9fd3fe99fb14732c230925d2de5b557d03829f3b722fb  /tmp/patch.bin" | sha256sum -c -
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git apply --index --binary /tmp/patch.bin
