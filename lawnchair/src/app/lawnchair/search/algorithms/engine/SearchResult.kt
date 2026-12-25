@@ -31,6 +31,7 @@ sealed interface SearchResult {
             val searchUrl: String,
             @DrawableRes val providerIconRes: Int,
             val tintIcon: Boolean = false,
+            val playStore: Boolean = false,
         ) : Action
         data class EmptyState(
             @StringRes val titleRes: Int,

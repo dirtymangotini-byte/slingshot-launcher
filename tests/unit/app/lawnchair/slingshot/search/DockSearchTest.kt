@@ -23,11 +23,13 @@ import org.junit.Test
 class DockSearchTest {
 
     @Test
-    fun `provider choice has three engines and falls back to Google`() {
-        assertEquals(3, SlingshotWebEngine.entries.size)
+    fun `provider choice has four engines and falls back to Google`() {
+        assertEquals(4, SlingshotWebEngine.entries.size)
         assertEquals(SlingshotWebEngine.GOOGLE, SlingshotWebEngine.fromId("google"))
         assertEquals(SlingshotWebEngine.DUCKDUCKGO, SlingshotWebEngine.fromId("duckduckgo"))
         assertEquals(SlingshotWebEngine.BING, SlingshotWebEngine.fromId("bing"))
+        assertEquals(SlingshotWebEngine.PLAY_STORE, SlingshotWebEngine.fromId("playstore"))
+        assertEquals(SlingshotWebEngine.PLAY_STORE, SlingshotWebEngine.fromId("play_store"))
         assertEquals(SlingshotWebEngine.GOOGLE, SlingshotWebEngine.fromId("startpage"))
         assertEquals(SlingshotWebEngine.GOOGLE, SlingshotWebEngine.fromId(null))
     }
@@ -37,6 +39,7 @@ class DockSearchTest {
         assertEquals("google", SlingshotWebEngine.GOOGLE.providerId())
         assertEquals("duckduckgo", SlingshotWebEngine.DUCKDUCKGO.providerId())
         assertEquals("bing", SlingshotWebEngine.BING.providerId())
+        assertEquals("playstore", SlingshotWebEngine.PLAY_STORE.providerId())
     }
 
     @Test
@@ -55,6 +58,10 @@ class DockSearchTest {
         assertEquals(
             "https://api.bing.com/osjson.aspx?query=weather%20today",
             SlingshotWebEngine.BING.suggestionUrl("weather today"),
+        )
+        assertEquals(
+            "https://play.google.com/store/search?q=weather%20today&c=apps",
+            SlingshotWebEngine.PLAY_STORE.searchUrl("weather today"),
         )
     }
 

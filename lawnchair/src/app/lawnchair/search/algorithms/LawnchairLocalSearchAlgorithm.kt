@@ -30,6 +30,7 @@ import app.lawnchair.search.algorithms.engine.provider.SettingsSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.ShortcutSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.apps.AppSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.CustomWebSearchProvider
+import app.lawnchair.search.algorithms.engine.provider.web.PlayStoreWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.WebSuggestionProvider
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.R
@@ -168,13 +169,14 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
                     searchUrl = webProvider.getSearchUrl(query),
                     providerIconRes = webProvider.iconRes,
                     tintIcon = webProvider is CustomWebSearchProvider,
+                    playStore = webProvider.id == PlayStoreWebSearchProvider.id,
                 ),
             )
         }
 
-        if (SearchLinksTarget.resolveMarketSearchActivity(context) != null) {
-            actions.add(SearchResult.Action.MarketSearch(query = query))
-        }
+        // Always offer Play Store search. The row is removed when the web row above already
+        // opens the Play Store.
+        actions.add(SearchResult.Action.MarketSearch(query = query))
 
         actions.add(SearchResult.Action.SearchSettings)
 

@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.7, versionCode 21, Android 17 (SDK 37).
+Version 2.0.8, versionCode 22, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.7](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.7),
-  file `slingshot-2.0.7-debug.apk`
+- **This version:** [v2.0.8](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.8),
+  file `slingshot-2.0.8-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does

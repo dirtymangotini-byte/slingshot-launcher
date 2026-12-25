@@ -132,14 +132,29 @@ public class PackageManagerHelper {
     public static Intent getMarketSearchIntent(Context context, String query) {
         try {
             Intent intent = Intent.parseUri(context.getString(R.string.market_search_intent), 0);
+            intent.setPackage(MARKET_PACKAGE);
             if (!TextUtils.isEmpty(query)) {
                 intent.setData(
                     intent.getData().buildUpon().appendQueryParameter("q", query).build());
             }
-            return intent;
+            if (intent.resolveActivity(context.getPackageManager()) != null) {
+                return intent;
+            }
+            // Play Store is not installed: open the Play Store web search page instead.
+            return new Intent(Intent.ACTION_VIEW, getMarketSearchWebUri(query));
         } catch (URISyntaxException e) {
-            throw new RuntimeException(e);
+            return new Intent(Intent.ACTION_VIEW, getMarketSearchWebUri(query));
         }
+    }
+
+    public static final String MARKET_PACKAGE = "com.android.vending";
+
+    public static Uri getMarketSearchWebUri(String query) {
+        Uri.Builder builder = Uri.parse("https://play.google.com/store/search?c=apps").buildUpon();
+        if (!TextUtils.isEmpty(query)) {
+            builder.appendQueryParameter("q", query);
+        }
+        return builder.build();
     }
 
     // Lawnchair

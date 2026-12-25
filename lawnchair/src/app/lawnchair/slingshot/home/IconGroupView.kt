@@ -245,7 +245,8 @@ class IconGroupView(
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(10f)
-                setColor(Color.argb(140, 96, 96, 96))
+                // Dark tile under white text keeps the +N count readable in light and dark.
+                setColor(Color.argb(220, 32, 32, 32))
             }
             contentDescription = label
             setOnClickListener { showMoreList() }

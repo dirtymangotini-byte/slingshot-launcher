@@ -95,6 +95,7 @@ import app.lawnchair.LawnchairAppKt;
 import app.lawnchair.hotseat.HotseatMode;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.slingshot.grid.SlingshotGridSizing;
 import app.lawnchair.theme.color.ColorOption;
 
 @SuppressLint("NewApi")
@@ -464,7 +465,21 @@ public class DeviceProfile {
 
         folderLabelTextScale = res.getFloat(R.dimen.folder_label_text_scale);
         numFolderRows = inv.numFolderRows[mTypeIndex];
-        numFolderColumns = inv.numFolderColumns[mTypeIndex];
+        int requestedFolderColumns = inv.numFolderColumns[mTypeIndex];
+        if (!mIsResponsiveGrid) {
+            int folderPaddingX = res.getDimensionPixelSize(R.dimen.folder_cell_x_padding);
+            int folderIconPx = Math.max(1, pxFromDp(inv.iconSize[mTypeIndex], mMetrics));
+            float folderLabelPx = pxFromSp(inv.iconTextSize[mTypeIndex], mMetrics)
+                    * Math.max(0f, mTextFactors.getIconFolderTextSizeFactor());
+            int minFolderColumnWidth = SlingshotGridSizing.minFolderColumnWidthPx(
+                    folderIconPx, folderLabelPx, folderPaddingX, mMetrics.density);
+            int folderMaxWidth = Math.round(mDeviceProperties.getAvailableWidthPx() * 0.9f)
+                    - pxFromDp(32, mMetrics);
+            requestedFolderColumns = SlingshotGridSizing.effectiveColumns(
+                    requestedFolderColumns, folderMaxWidth, 0, minFolderColumnWidth,
+                    SlingshotGridSizing.MIN_FOLDER_COLUMNS);
+        }
+        numFolderColumns = requestedFolderColumns;
 
         if (mIsScalableGrid && inv.folderStyle != INVALID_RESOURCE_HANDLE) {
             TypedArray folderStyle = context.obtainStyledAttributes(inv.folderStyle,
@@ -528,7 +543,19 @@ public class DeviceProfile {
         numHotseatPages = Math.max(1, Math.min(5, PreferenceManager.getInstance(context).getDockPages().get()));
         mHotseatColumnSpan = inv.numColumns;
 
-        numShownAllAppsColumns = displayOptionSpec.numAllAppsColumns;
+        int requestedAllAppsColumns = displayOptionSpec.numAllAppsColumns;
+        if (!mIsResponsiveGrid) {
+            // Keep a readable label: fewer columns win over two-letter labels at 7+ columns.
+            int allAppsIconPx = Math.max(1, pxFromDp(inv.allAppsIconSize[mTypeIndex], mMetrics));
+            float allAppsLabelPx = pxFromSp(inv.allAppsIconTextSize[mTypeIndex], mMetrics);
+            int minColumnWidth = SlingshotGridSizing.minDrawerColumnWidthPx(
+                    allAppsIconPx, allAppsLabelPx, inv.enableTwoLinesInAllApps, mMetrics.density);
+            requestedAllAppsColumns = SlingshotGridSizing.effectiveColumns(
+                    requestedAllAppsColumns, mDeviceProperties.getAvailableWidthPx(),
+                    pxFromDp(24, mMetrics), minColumnWidth,
+                    SlingshotGridSizing.MIN_DRAWER_COLUMNS);
+        }
+        numShownAllAppsColumns = requestedAllAppsColumns;
 
         int hotseatBarBottomSpace = pxFromDp(inv.hotseatBarBottomSpace[mTypeIndex], mMetrics);
         int minQsbMargin = res.getDimensionPixelSize(R.dimen.min_qsb_margin);
@@ -1573,7 +1600,8 @@ public class DeviceProfile {
         folderLabelTextSizePx = Math.max(minLabelTextSize,
                 (int) (folderChildTextSizePx * folderLabelTextScale));
         int textHeight = Utilities.calculateTextHeight(folderChildTextSizePx);
-        maxFolderChildTextLineCount = 1;
+        // Two lines keep folder labels legible when the folder has more columns.
+        maxFolderChildTextLineCount = 2;
 
         if (mIsScalableGrid) {
             if (inv.folderStyle == INVALID_RESOURCE_HANDLE) {
@@ -1584,7 +1612,9 @@ public class DeviceProfile {
                 folderCellHeightPx = roundPxValueFromFloat(folderCellHeightPx * scale);
             }
             // Recalculating padding and cell height
-            folderChildDrawablePaddingPx = getNormalizedFolderChildDrawablePaddingPx(textHeight);
+            folderChildDrawablePaddingPx = Math.max(
+                    getNormalizedFolderChildDrawablePaddingPx(textHeight),
+                    pxFromDp(6, mMetrics));
 
             CellContentDimensions cellContentDimensions = new CellContentDimensions(
                     folderChildIconSizePx,
@@ -1611,7 +1641,8 @@ public class DeviceProfile {
                     * scale);
 
             folderCellWidthPx = folderChildIconSizePx + 2 * cellPaddingX;
-            folderCellHeightPx = folderChildIconSizePx + 2 * cellPaddingY + textHeight;
+            folderCellHeightPx = folderChildIconSizePx + 2 * cellPaddingY
+                    + textHeight * maxFolderChildTextLineCount;
             folderContentPaddingTop = roundPxValueFromFloat(folderContentPaddingTop * scale);
             folderContentPaddingLeftRight =
                     res.getDimensionPixelSize(R.dimen.folder_content_padding_left_right);
@@ -1620,7 +1651,14 @@ public class DeviceProfile {
                             res.getDimensionPixelSize(R.dimen.folder_footer_height_default)
                                     * scale);
 
-            folderChildDrawablePaddingPx = getNormalizedFolderChildDrawablePaddingPx(textHeight);
+            folderChildDrawablePaddingPx = Math.max(
+                    getNormalizedFolderChildDrawablePaddingPx(textHeight),
+                    pxFromDp(6, mMetrics));
+            folderCellHeightPx = Math.max(folderCellHeightPx,
+                    SlingshotGridSizing.minFolderCellHeightPx(
+                            folderChildIconSizePx, folderChildDrawablePaddingPx,
+                            folderChildTextSizePx, maxFolderChildTextLineCount,
+                            mMetrics.density));
         }
 
         folderLabelTextSizePx *= mTextFactors.getIconFolderTextSizeFactor();

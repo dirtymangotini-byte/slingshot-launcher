@@ -30,6 +30,7 @@ import com.android.launcher3.responsive.CalculatedResponsiveSpec
 import com.android.launcher3.testing.shared.ResourceUtils.pxFromDp
 import com.android.launcher3.util.CellContentDimensions
 import com.android.launcher3.util.IconSizeSteps
+import app.lawnchair.slingshot.grid.SlingshotGridSizing
 import kotlin.math.max
 import kotlin.math.min
 
@@ -112,9 +113,16 @@ data class AllAppsProfile(
                 (allAppsIconSizePx +
                     Utilities.calculateTextHeight(allAppsIconTextSizePx) +
                     allAppsBorderSpacePx.y)
-            if (allAppsCellHeightPx < cellContentHeight) {
-                // Increase allAppsCellHeight to fit its content.
-                allAppsCellHeightPx = cellContentHeight
+            val minReadableHeight = SlingshotGridSizing.minDrawerCellHeightPx(
+                allAppsIconSizePx,
+                allAppsIconDrawablePaddingPx,
+                allAppsIconTextSizePx,
+                1,
+                metric.density,
+            )
+            if (allAppsCellHeightPx < max(cellContentHeight, minReadableHeight)) {
+                // Increase allAppsCellHeight to fit its content and keep a gap between rows.
+                allAppsCellHeightPx = max(cellContentHeight, minReadableHeight)
             }
 
             return AllAppsProfile(
@@ -140,11 +148,23 @@ data class AllAppsProfile(
             val allAppsIconSizePx = max(1, pxFromDp(inv.allAppsIconSize[typeIndex], metric, scale))
             val allAppsIconDrawablePaddingPx =
                 res.getDimensionPixelSize(R.dimen.all_apps_icon_drawable_padding)
+            val allAppsIconTextSizePx =
+                (pxFromSp(inv.allAppsIconTextSize[typeIndex], metric).toFloat() * scale)
+                    .toInt()
+                    .toFloat()
+            val configuredCellHeight =
+                pxFromDp(inv.allAppsCellSize.get(typeIndex).y, metric, cellHeightMultiplier) +
+                    allAppsBorderSpacePx.y
+            val minReadableHeight = SlingshotGridSizing.minDrawerCellHeightPx(
+                allAppsIconSizePx,
+                allAppsIconDrawablePaddingPx,
+                allAppsIconTextSizePx,
+                1,
+                metric.density,
+            )
             return AllAppsProfile(
                 borderSpacePx = allAppsBorderSpacePx,
-                cellHeightPx =
-                    (pxFromDp(inv.allAppsCellSize.get(typeIndex).y, metric, cellHeightMultiplier) +
-                        allAppsBorderSpacePx.y),
+                cellHeightPx = max(configuredCellHeight, minReadableHeight),
                 iconSizePx = allAppsIconSizePx,
                 iconTextSizePx =
                     (pxFromSp(inv.allAppsIconTextSize[typeIndex], metric).toFloat() * scale)

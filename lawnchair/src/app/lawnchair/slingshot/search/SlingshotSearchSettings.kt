@@ -25,7 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
-/** The three web search providers Slingshot offers for the dock search bar. */
+/** The search providers Slingshot offers for the dock search bar. */
 enum class SlingshotWebEngine(
     val id: String,
     val labelRes: Int,
@@ -50,6 +50,12 @@ enum class SlingshotWebEngine(
         searchTemplate = "https://www.bing.com/search?q=%s",
         suggestTemplate = "https://api.bing.com/osjson.aspx?query=%s",
     ),
+    PLAY_STORE(
+        id = "playstore",
+        labelRes = R.string.search_provider_play_store,
+        searchTemplate = "https://play.google.com/store/search?q=%s&c=apps",
+        suggestTemplate = PlaySuggestions.SUGGEST_TEMPLATE,
+    ),
     ;
 
     /** Search page for the typed words. Only the typed words leave the phone. */
@@ -63,7 +69,7 @@ enum class SlingshotWebEngine(
 
     companion object {
         fun fromId(id: String?): SlingshotWebEngine =
-            entries.firstOrNull { it.id == id } ?: GOOGLE
+            entries.firstOrNull { it.id == id || (id == "play_store" && it == PLAY_STORE) } ?: GOOGLE
 
         fun encode(query: String): String = URLEncoder.encode(query.trim(), "UTF-8").replace("+", "%20")
     }

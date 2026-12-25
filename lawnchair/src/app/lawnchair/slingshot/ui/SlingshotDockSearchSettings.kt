@@ -49,6 +49,7 @@ import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.search.algorithms.engine.provider.web.BingWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.DuckDuckGoWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.GoogleWebSearchProvider
+import app.lawnchair.search.algorithms.engine.provider.web.PlayStoreWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.WebSearchProvider
 import app.lawnchair.slingshot.search.SlingshotSearchSettings
 import app.lawnchair.slingshot.search.SlingshotWebEngine
@@ -253,4 +254,5 @@ fun SlingshotWebEngine.toProvider(): WebSearchProvider = when (this) {
     SlingshotWebEngine.GOOGLE -> GoogleWebSearchProvider
     SlingshotWebEngine.DUCKDUCKGO -> DuckDuckGoWebSearchProvider
     SlingshotWebEngine.BING -> BingWebSearchProvider
+    SlingshotWebEngine.PLAY_STORE -> PlayStoreWebSearchProvider
 }

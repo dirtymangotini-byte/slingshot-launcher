@@ -3,6 +3,18 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.8] - 2026-12-25
+
+Slingshot 2.0.8 fixes the dark theme folder popup, cracked folder and drawer labels, and adds Play Store search to the drawer search and provider setting.
+
+### Fixed
+- **White folder popup in dark theme**: importing a Nova backup stored Nova's default folder colour `-1` as a custom white colour. The folder card was then white while the title, app labels and **Edit name** hint used the dark theme light text colour, so they were unreadable. The Nova default is now treated as "no custom colour" and the folder card follows the dark or light Slingshot theme. The folder title, app labels, app pair labels, page dots and **Edit name** hint now use the folder background's contrasting text colour, and a custom folder background colour from the folder settings is still used. An explicit `#ffffffff` colour is kept, and the +N tile has a dark background under its white count.
+- **Squished folder and drawer labels**: the drawer and folder grids now keep a minimum readable column width based on the icon and label size: 72 dp minimum in the drawer, and folder columns include icon, label and cell padding. A requested column count that is too high for the screen is reduced to the number that fits (drawer at least 3 columns, folder at least 2), so 7 columns on a phone become readable columns with full labels and ellipsis instead of 2-3 letters. Folder labels can use two lines, folder cell height has room for two lines plus a row gap, drawer cells reserve label height, box padding and row spacing, and the two-line label measurement uses the real icon size and padding. The pinch gesture uses the same column limit.
+- **Play Store search**: the drawer search actions now always include a **Search on Play Store** row. It opens `market://search?c=apps&q=<query>` in `com.android.vending`, with a fallback to `https://play.google.com/store/search?c=apps&q=<query>` when the Play Store is not installed. **Play Store** is also a web/search provider choice in the drawer search and Slingshot dock search settings, so the default search action can be Play Store as well as Google. When Play Store is the selected provider, the separate Play Store row is not shown twice. Web search, files, apps, contacts and settings keep working as before.
+
+### Tests
+- New unit tests cover the drawer and folder column width rules, column clamping, row height rounding, two-line label height and the Play Store provider choice and URL. Nova import tests now expect the default folder colour to be unset and an explicit white colour to be kept.
+
 ## [2.0.7] - 2026-12-25
 
 Slingshot 2.0.7 adds **home screen icon groups**, like Smart Launcher's Icon Groups, and icon groups as pages in a widget stack (Smart Launcher 6.6 build 032). It is ranked item 2 in `docs/LAUNCHER_RESEARCH.md`.

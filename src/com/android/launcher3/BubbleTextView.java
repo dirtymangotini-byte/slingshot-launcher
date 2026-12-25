@@ -600,6 +600,10 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         if (mDisplay == DISPLAY_ALL_APPS || mDisplay == DISPLAY_PREDICTION_ROW) {
             return mDeviceProfile.inv.enableTwoLinesInAllApps;
         }
+        if (mDisplay == DISPLAY_FOLDER) {
+            // Folder labels can use two lines so longer names stay readable.
+            return mDeviceProfile.maxFolderChildTextLineCount >= 2;
+        }
 
         // Otherwise, show two lines if the cell declares it can fit two line label.
         return getCellSpecMaxTextLineCount() == 2;
@@ -610,6 +614,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
      * declared it can support.
      */
     private int getCellSpecMaxTextLineCount() {
+        if (mDisplay == DISPLAY_FOLDER) {
+            return mDeviceProfile.maxFolderChildTextLineCount;
+        }
         if (!enableScalabilityForDesktopExperience()) {
             return 1;
         }
@@ -620,9 +627,6 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
             }
             case DISPLAY_WORKSPACE -> {
                 return mDeviceProfile.maxIconTextLineCount;
-            }
-            case DISPLAY_FOLDER -> {
-                return mDeviceProfile.maxFolderChildTextLineCount;
             }
         }
         return 1;
@@ -1098,8 +1102,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         // Only apply two line for all_apps and device search only if necessary.
         if (shouldUseTwoLine() && (mLastOriginalText != null)) {
             int allowedVerticalSpace = height - getPaddingTop() - getPaddingBottom()
-                    - mDeviceProfile.getAllAppsProfile().getIconSizePx()
-                    - mDeviceProfile.getAllAppsProfile().getIconDrawablePaddingPx();
+                    - mIconSize - getCompoundDrawablePadding();
             CharSequence modifiedString = modifyTitleToSupportMultiLine(
                     MeasureSpec.getSize(widthMeasureSpec) - getCompoundPaddingLeft()
                             - getCompoundPaddingRight(),

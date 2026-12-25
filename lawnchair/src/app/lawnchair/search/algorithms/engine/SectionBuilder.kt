@@ -183,10 +183,9 @@ data object ActionsSectionBuilder : SectionBuilder {
 
         val targets = mutableListOf<SearchTargetCompat>()
 
-        if (marketSearch.isNotEmpty()) {
-            factory.createMarketSearchTarget(marketSearch.first().query)?.let {
-                targets.add(it)
-            }
+        val webIsPlayStore = webSearch.firstOrNull()?.playStore == true
+        if (marketSearch.isNotEmpty() && !webIsPlayStore) {
+            targets.add(factory.createMarketSearchTarget(marketSearch.first().query))
         }
         if (webSearch.isNotEmpty()) {
             factory.createWebSearchActionTarget(
@@ -195,6 +194,7 @@ data object ActionsSectionBuilder : SectionBuilder {
                 searchUrl = webSearch.first().searchUrl,
                 providerIconRes = webSearch.first().providerIconRes,
                 tintIcon = webSearch.first().tintIcon,
+                playStore = webSearch.first().playStore,
             ).let {
                 targets.add(it)
             }
