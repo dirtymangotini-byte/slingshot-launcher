@@ -147,6 +147,128 @@ added without a source link beside it.
 | Kvaesitso | Active; v1.42.2 on GitHub Dec 20, 2026 (F-Droid 1.42.1); search-first with tags instead of folders; GPL-3.0; section 2.7 has the feature table | [Release](https://github.com/MM2-0/Kvaesitso/releases/tag/v1.42.2), [F-Droid](https://f-droid.org/packages/de.mm20.launcher2.release) |
 | Total Launcher | Active; Play updated Dec 16, 2026; developer history v4.2.6 (Dec 14, 2026); v4.2.0 added a "Wallpaper effect" shape fill with blur, glass thickness and liquid glass, App group pager and Contacts pager widgets, and a Smart suggestions tag. Paid key/prices **not verified** in this pass | [Play](https://play.google.com/store/apps/details?id=com.ss.launcher2), [update history](https://total-launcher.blogspot.com/p/update-history.html) |
 
+### More Smart Launcher features checked on 2026-12-25
+
+Each item below names the rival that has it, the Slingshot state from the 2.0.6 tree (code read,
+not tested on a device), and a rough size. The small table at the end of this section lists only
+the missing parts.
+
+- **Built-in widgets of its own.** Smart Launcher ships responsive widgets for weather, calendar,
+  battery, music, notes and photos, and they fit the space they are given
+  ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree),
+  [6.1 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.1)). Rival: Smart
+  Launcher. Slingshot has its own **Combo** widget since **1.8.0** (`SlingshotComboWidgetProvider`,
+  `ComboCard`): clock, local weather, news headline, next calendar event, battery and now
+  playing. It has no notes or photo card and no separate widget for each type
+  (`lawnchair/src/app/lawnchair/slingshot/combo/`, [CHANGELOG](../CHANGELOG.md)). Missing: notes,
+  photos and standalone responsive widgets. Size: **medium**.
+- **Popup widgets.** A long-press on a home screen icon can show a chosen widget in a popup window
+  instead of placing it on the home screen ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+  [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions)).
+  Rivals: Smart Launcher (Pro), Niagara (pop-up widgets, Pro:
+  [Play](https://play.google.com/store/apps/details?id=bitpit.launcher)). Slingshot has no
+  popup widgets in the code. Size: **medium**.
+- **Search for contacts, common actions, shortcuts and custom providers.** Smart Search finds
+  apps and contacts, runs calculations and starts common actions from the search bar
+  ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)); 6.6 lets you add
+  your own web sites and services as search providers
+  ([2025 wrap-up](http://www.smartlauncher.net/blog/2025wrapupsl66)); build 027 adds app
+  shortcuts beside the search text ([Telegram](https://t.me/smartlauncher/333)); Nova 9.0.8 says
+  search finds shortcuts inside apps ([AppDashboard](https://appdashboard.app/app/com.teslacoilsw.launcher)).
+  Rivals: Smart Launcher, Nova. Slingshot search already finds contacts, files, Android settings
+  shortcuts, calculator and unit answers, Play Store suggestions and web suggestions (2.0.0 and
+  2.0.1, [README](../README.md); `lawnchair/src/app/lawnchair/slingshot/search/`). It has only
+  three fixed web engines, Google, DuckDuckGo and Bing (`SlingshotWebEngine`). Missing: app
+  shortcuts and more common actions, and user-defined search providers. Size: **medium**.
+- **Two-finger gestures and gestures for screen off or notifications.** Smart Launcher 6.6 has
+  two-finger pinch and rotate gestures, and gestures can turn off the screen or open
+  notifications ([6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+  [Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)). Rival: Smart
+  Launcher. Slingshot already has these in **2.0.6** (from the Lawnchair base): pinch in, pinch
+  out, rotate, two-finger swipe up and down and per-icon swipes (`GesturePreferences.kt`,
+  `PreferenceManager2.kt`); double tap defaults to Sleep and swipe down opens notifications
+  (`GestureHandlerConfig.Sleep`, `.OpenNotifications`). Nothing missing.
+- **Custom fonts (Google Fonts), blur, AMOLED black and Liquid Glass.** Smart Launcher has custom
+  fonts including Google Fonts, blur effects, an AMOLED Black mode and the 6.6 Liquid Glass
+  style ([Introduction](https://docs.smartlauncher.net/faq/start-here/introduction),
+  [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions),
+  [6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Rival: Smart
+  Launcher (Total Launcher 4.2.0 also adds a liquid glass fill:
+  [update history](https://total-launcher.blogspot.com/p/update-history.html)). Slingshot has
+  Google Fonts and custom font files in **2.0.6**, behind Experimental features → Enable font
+  selection (`FontSelectionPreference.kt`, `GoogleFontsListing.kt`, `FontCache.kt`). Blur exists
+  in the Lawnchair base on Android 12+ (`BlurUtils` in search and bottom sheets) and as an
+  experimental wallpaper blur. `ThemePreference.kt` has only Light, Dark and System; there is no
+  AMOLED black mode and no Liquid Glass style in the code. Missing: AMOLED black (**small**) and
+  Liquid Glass (**large**); blur is partial.
+- **Free-form placement of icons and widgets.** Smart Launcher's Fluid Grid lets you put any item
+  anywhere and line up widgets of different sizes ([Site](https://www.smartlauncher.net/features),
+  [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
+  Nova has subgrid placement ([Play](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher))
+  and Octopi resizes and places icons freely
+  ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Rivals: Smart Launcher,
+  Nova, Octopi. Slingshot has half-cell subgrid placement for icons and widgets since **2.0.1**,
+  plus widget overlap and resize from the base ([README](../README.md)). It has no free
+  placement, no alignment guide and no per-icon resize. Size: **medium**.
+- **Infinite scroll, first page and centre page.** Smart Launcher 6.6 loops home pages and lets
+  you choose which page opens first, including the app drawer or search as the centre page
+  ([6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+  [2025 wrap-up](http://www.smartlauncher.net/blog/2025wrapupsl66)). Rival: Smart Launcher.
+  Slingshot already has infinite scrolling in Home screen settings (`pref_infiniteScrolling`, off
+  by default) and a default page through long-press on the home screen → Set default page
+  (`LauncherOptionsPopup.kt`, `Workspace.setDefaultPage`) and the edit-mode page strip. It has no
+  drawer or search centre page. Missing: centre page. Size: **medium**.
+- **Swipe up on a folder.** A tap launches the first app in the folder, while a swipe up opens
+  the folder ([6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+  [2025 wrap-up](http://www.smartlauncher.net/blog/2025wrapupsl66)). Rival: Smart Launcher.
+  Slingshot folders open on tap and have cover mode, but no folder swipe action was found in the
+  folder code (`FolderCoverModeGestureListener.kt` only handles cover-mode drag). Size:
+  **small**.
+- **Home screen stickers.** Copy an image or text from another app and paste it on the home
+  screen as a sticker ([Sticky update](http://www.smartlauncher.net/blog/the-sticky-update)).
+  Rival: Smart Launcher. Slingshot has no sticker code or setting. Size: **medium**.
+- **News reading mode, topic browsing, provider filtering and bookmarks.** Smart Launcher 6.6
+  adds a reading mode, topic browsing, provider filtering and bookmarks to Your Feed
+  ([6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Rival: Smart
+  Launcher. Slingshot's news panel already has topic and source chips, keyword search, per-source
+  on/off, add-a-feed and bookmarks with a Saved chip since **2.0.0** (`NewsPanel.kt`,
+  `SavedStories.kt`, [README](../README.md)). A story opens in the external browser, so reading
+  mode and an in-panel article view are missing. Size: **medium**.
+- **Hide status bar, ultra immersive mode and a layout per screen rotation.** Smart Launcher can
+  hide the system bars and has separate layouts for foldable screens and landscape
+  ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree),
+  [Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+  [6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Rivals: Smart
+  Launcher, Octopi (separate layout per screen and orientation:
+  [Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot has a Hide
+  status bar switch in Home screen settings (`showStatusBar`, [HomeScreenPreferences.kt](../lawnchair/src/app/lawnchair/ui/preferences/destinations/HomeScreenPreferences.kt)),
+  and the shared base has a fixed-landscape grid and foldable display profiles. It has no option
+  to hide the navigation bar and no separate user layout for each rotation. Missing: ultra
+  immersive mode (**small**) and per-rotation layout (**medium**).
+- **Notification badges in the app list and a view of active notifications.** Smart Launcher Pro
+  shows notification badges in the app page, and Smart Launcher can show which apps have active
+  notifications without an extra plugin ([Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions),
+  [Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)); Niagara has
+  Integrated Notifications ([Play](https://play.google.com/store/apps/details?id=bitpit.launcher)).
+  Rivals: Smart Launcher, Niagara. Slingshot has notification dots and counts on icons, including
+  the app list (`BubbleTextView` is used by both home and drawer adapters; Slingshot settings →
+  Notification badges). The only use of `activeNotifications` in the launcher code is in the bug
+  reporter, so there is no view of apps with active notifications. Missing: active-notifications
+  view. Size: **small**.
+- **Share your home screen as a picture.** Smart Launcher exports the home screen as an image,
+  and build 031 redesigned it with formats, a wallpaper background and setup info
+  ([Telegram build 031](https://t.me/s/smartlauncher/346),
+  [how-to](https://www.smartlauncher.net/blog/how-to-create-the-perfect-setup-with-smart-launcher)).
+  Rival: Smart Launcher. Slingshot has no share-home-screen action; `screenshot.png` exists only
+  as a backup preview (`LawnchairBackup.kt`). Size: **medium**.
+- **Smart screen off by double tap.** Smart Launcher lets a gesture turn off the screen, and its
+  Smart Display Off turns the screen off after the phone lies face down for 3 seconds
+  ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree),
+  [Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary)). Rival:
+  Smart Launcher. Slingshot already turns the screen off on double tap by default
+  (`doubleTapGestureHandler` defaults to `Sleep`, with root, accessibility and device-admin
+  methods in `SleepGestureHandler.kt`). The lay-down automatic off is missing. Size: **small**.
+
 ### Where Slingshot can win
 
 - **Open source, free, no ads.** Slingshot is Apache 2.0, free, with no ads, no paid tier and
@@ -185,18 +307,45 @@ added without a source link beside it.
   ([Nova FAQ](https://novalauncher.com/faq/)); Smart Launcher collects its own usage analytics
   ([privacy](https://www.smartlauncher.net/privacy)); Microsoft Launcher collects 9 data types
   per Play's declaration ([AppDashboard](https://appdashboard.app/app/com.microsoft.launcher)).
-- **Where Slingshot is behind.** Real widget stacks that hold app widgets, Widget Stacks that
-  hold icon groups, and home-screen icon groups; an alphabetical index on the drawer scroll bar
-  (AOSP letter-list code exists but `letter_fast_scroller` is off:
-  `FeatureFlagsImpl.letterFastScroller()` returns `false`, with no override found); scheduled
-  light/dark theme (`ThemePreference.kt` has only Light, Dark and System); tablet/foldable
-  layouts are in the shared base (`DockPreferences.kt` folded/unfolded dock icon counts,
-  `LawnchairWindowManagerProxy.kt` foldable display handling) but README does not claim them
-  and they were not tested; gestures inside other apps, reading mode, Smart Search shortcuts
-  and Share home screen are missing. Nova still has deeper search (shortcuts inside apps,
-  package tracking) plus AI themes/widgets/Agents, which Slingshot leaves out on purpose.
-  Smart Launcher is ahead on widget stacks, icon groups and Liquid Glass (Liquid Glass is left
-  out on purpose too).
+- **Where Slingshot is behind.** Widget stacks that hold app widgets are done in 2.0.6. Slingshot
+  is still behind on home-screen icon groups and Widget Stacks that hold them, free-form
+  placement with alignment, built-in notes/photo widgets and standalone responsive widgets,
+  popup widgets, app shortcuts and custom search providers, reading mode, stickers, share home
+  screen, an active-notifications view and Liquid Glass. It also lacks an alphabetical index on
+  the drawer scroll bar (AOSP letter-list code exists but `letter_fast_scroller` is off:
+  `FeatureFlagsImpl.letterFastScroller()` returns `false`, with no override found), a scheduled
+  light/dark theme (`ThemePreference.kt` has only Light, Dark and System), tablet/foldable/
+  rotation layouts (the shared base has folded/unfolded dock counts in `DockPreferences.kt` and
+  foldable display handling in `LawnchairWindowManagerProxy.kt`, but README does not claim them
+  and they were not tested), folder swipe up, ultra immersive mode, AMOLED black, gestures
+  inside other apps and Smart Search shortcut chips. Nova still has deeper search (shortcuts
+  inside apps, package tracking) plus AI themes/widgets/Agents, which Slingshot leaves out on
+  purpose.
+
+### Missing items and rough size (after 2.0.6)
+
+Only the missing parts are listed. Already present in 2.0.6 and not listed: two-finger
+pinch/rotate, screen-off and notification gestures, Google Fonts and custom fonts, base blur,
+infinite scroll, default page, hide status bar, notification dots and counts in the app list,
+and news topics, sources and bookmarks.
+
+| Missing item | Rival | Size |
+|---|---|---|
+| Built-in widgets: notes and photo cards, standalone responsive widgets | Smart Launcher | Medium |
+| Popup widgets | Smart Launcher, Niagara | Medium |
+| Search: app shortcuts/common actions and custom search providers | Smart Launcher, Nova | Medium |
+| AMOLED black mode | Smart Launcher | Small |
+| Liquid Glass theme | Smart Launcher, Total Launcher | Large |
+| Free-form placement, alignment and per-icon resize | Smart Launcher, Nova, Octopi | Medium |
+| App drawer or search as centre page | Smart Launcher | Medium |
+| Swipe up on a folder (tap launches first app) | Smart Launcher | Small |
+| Home screen stickers | Smart Launcher | Medium |
+| News reading mode and in-panel article view | Smart Launcher | Medium |
+| Ultra immersive mode (hide navigation bar) | Smart Launcher | Small |
+| Separate home layout per screen rotation | Smart Launcher, Octopi | Medium |
+| Active notifications view | Smart Launcher, Niagara | Small |
+| Share home screen as picture | Smart Launcher | Medium |
+| Lay-down auto screen off (Smart Display Off) | Smart Launcher | Small |
 
 ## 2. Feature tables
 
@@ -445,20 +594,20 @@ Source for ownership: [Nova is here to stay](https://novalauncher.com/nova-is-he
 ## 4. Ranked build list for Slingshot
 
 Ranked by what a person switching from Nova or Smart Launcher would miss first, after
-Slingshot 2.0.4 (revised 2026-12-25). Every item here fits free, local, no account unless it is
+Slingshot 2.0.6 (revised 2026-12-25). Every item here fits free, local, no account unless it is
 marked "stay out". Items already in Slingshot from 1.9.0 to 2.0.4 are collected once above the
 ranked list and are not repeated as new work.
 
 ### Already in Slingshot (1.9.0 to 2.0.4; do not list again)
 
-Rival holders are noted so no item is counted twice. Slingshot state is from the 2.0.4 tree and
+Rival holders are noted so no item is counted twice. Slingshot state is from the 2.0.6 tree and
 [README](../README.md), read on 2026-12-25.
 
 - App categories, automatic local sorting, sort orders, sections/pages/flat drawer, flower grid
   (Smart Launcher App page categories; added in Slingshot 1.9.0).
 - Icon packs, adaptive icons, **icon shapes**, themed icons, icon size. Slingshot has the System
   shape, **27 built-in presets** and a custom app/folder shape editor (`IconShape.kt`,
-  `IconShapePreference.kt`), present in the 2.0.4 tree. Rivals: Lawnchair 16 Beta 1 (release
+  `IconShapePreference.kt`), present in the 2.0.6 tree. Rivals: Lawnchair 16 Beta 1 (release
   says "10+ icon shapes", blog says "20+"), Smart Launcher 6.6 (30 icon shapes with Pro), Nova
   (reshape all icons). Already in Slingshot; not ranked.
 - Folders with colour, sorting, **cover mode**, immersive folder skin. Cover mode is in the
@@ -470,11 +619,11 @@ Rival holders are noted so no item is counted twice. Slingshot state is from the
   icon counts on foldables (`DockPreferences.kt`), page indicator style and dock margins.
   Rivals: Lawnchair 16 Beta 1 (extra dock row, multiple dock pages) and Smart Launcher 6.6
   (multiple rows, columns, widgets, pages). The extra dock row and multiple dock pages are
-  already in Slingshot; only a third dock row is new (low priority, item 10).
+  already in Slingshot; only a third dock row is new (low priority, ranked item 19).
 - Widgets (including widgets in the dock), Combo widget stack (clock, weather, headline,
   calendar, battery, now playing), news panel (RSS topics, sources, search), notification dots
-  and counts. The Combo stack holds only Slingshot's own cards; real widget stacks are ranked
-  below.
+  and counts. The Combo stack holds only Slingshot's own cards; real widget stacks are done in
+  2.0.6 (see above).
 - Hide apps, sleep gesture, backup/restore, Nova backup import with a log, settings search,
   weather clock card, search across apps/contacts/files/web/settings/calculator.
 - **New in 2.0.0:** offline unit conversion in search (Nova Micro Results, Smart Search),
@@ -521,7 +670,8 @@ fix, the CI emulator launch test and the app/code reviews (2.0.4). See
 ### Ranked next work (new items, biggest switching pain first; revised 2026-12-25)
 
 Only items not already in Slingshot appear here. Each item names the rival that has it; Slingshot
-status is from the 2.0.4 tree and [README](../README.md), read on 2026-12-25.
+status is from the 2.0.6 tree and [README](../README.md), read on 2026-12-25. "Was item N" keeps
+the old numbering from the previous revision. Done items stay for history.
 
 1. **Widget stacks that hold other apps' widgets (DONE in Slingshot 2.0.6; kept for history).** Rivals: Smart Launcher 6.6 ("Widget stacks
    let you place multiple widgets in the same space and scroll between them"; build 031 adds
@@ -531,88 +681,169 @@ status is from the 2.0.4 tree and [README](../README.md), read on 2026-12-25.
    Niagara (Widget Stack of up to four widgets, Pro: section 2.5 and
    [site](https://niagaralauncher.com/)), Octopi (auto-scrolling widget stacks:
    [Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Nova has Cards, not a
-   widget stack (section 2.1). Slingshot: the Combo stack holds only its own six cards. Plan: a
-   host `AppWidgetHostView` pager with its own widget ids in the database and a drag target.
-   Large; affects widget restore and backup.
-2. **Home-screen icon groups, and Widget Stacks that can hold them (still open; 2.0.6 built widget stacks only, without apps or folders as pages).** Rival: Smart Launcher
+   widget stack (section 2.1). Slingshot built widget stacks in 2.0.6 (Android widgets only).
+2. **Home-screen icon groups, and Widget Stacks that can hold them (was item 2; still open; 2.0.6 built widget stacks only, without apps or folders as pages).** Rival: Smart Launcher
    Icon Groups, and build 032 adds "Widget Stacks can hold icon groups" with drag in or
    long-press → Add icon ([Telegram build 032](https://t.me/smartlauncher/348)). Slingshot has
    no home-screen icon group (flower/honeycomb/arch containers). Plan: a widget-like host view
    backed by an AppWidget entry that draws apps from a list, with its own editor; a stack can
-   then hold one. Large. (Existing ranked item 3, merged with the new stack case.)
-3. **Tablet and foldable layouts (verify and finish).** Rivals: Lawnchair 16 Beta 1 "adapts its
-   layout to your device... tablet, a foldable"
-   ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)),
-   Smart Launcher 6.6 "Foldable and landscape layouts"
-   ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)), Octopi separate
-   layouts per screen and orientation
-   ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot: the shared
-   base has foldable display handling and separate folded/unfolded dock icon counts
-   (`LawnchairWindowManagerProxy.kt`, `DockPreferences.kt`), but README does not claim tablet
-   or foldable layouts and no device test was done in this pass. **Status on real hardware is
-   unconfirmed.** Start with a device/emulator test, then fill gaps. Medium.
-4. **Alphabetical index on the app list scroll bar.** Rival: Smart Launcher 6.6 build 031 adds
-   an alphabetical index when the App page is sorted by name
-   ([Telegram build 031](https://t.me/smartlauncher/346),
-   [AppDashboard notes](https://appdashboard.app/app/ginlemon.flowerfree)). Slingshot: the AOSP
-   letter-list code is present (`AllAppsRecyclerView`, `RecyclerViewFastScroller`) but gated by
-   `Flags.letterFastScroller()`; `FeatureFlagsImpl.letterFastScroller()` returns `false` and no
-   override was found, so users do not see it today. Small: enable and test it with the
-   alphabet fast scroll setting, or add a Slingshot letter strip for the drawer when sorted by
-   name. (Do not change in this docs-only pass.)
-5. **Scheduled light and dark theme.** Rival: Nova Night Mode, with Follow System, Auto, Custom
-   schedule and Always
-   ([AndroidAyuda guide](https://en.androidayuda.com/applications/Tutorials/download-nova-launcher-7-android),
-   [PCMobiTech](https://www.pcmobitech.com/enable-disable-use-nova-launcher-night-mode); Nova's
-   current FAQ does not mention the schedule). Slingshot: `ThemePreference.kt` offers only
-   Light, Dark and System; there is no time schedule. Small to medium: add a local schedule
-   with start and end times, default off.
-6. **Gestures inside other apps ("gesture anywhere").** Existing item. Rivals: no rival was
-   confirmed to have gestures inside other apps; Nova's edge swipes and Smart Launcher's
-   two-finger/full-screen gestures run on the home screen (sections 2.1, 2.2). Plan: an
-   optional accessibility service that only listens for edge swipes and edge double taps, off
-   by default, no data collected. Medium; privacy-sensitive.
-7. **Reading mode and in-panel article view for the news panel.** Rival: Smart Launcher 6.6
+   then hold one. Large. (Existing ranked item 2, merged with the stack case.)
+3. **Free-form placement of icons and widgets, with alignment and per-icon resize (new; absorbs part of old item 11).** Rivals: Smart Launcher Fluid Grid lets you place any item
+   freely and line up different widget sizes ([Site](https://www.smartlauncher.net/features),
+   [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
+   Nova has subgrid ([Play](https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher));
+   Octopi resizes icons and places them freely
+   ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot:
+   half-cell subgrid since 2.0.1 ([README](../README.md)) and widget overlap/resize from the
+   base, but no arbitrary placement, alignment guides or per-icon resize. Medium; touches the
+   database.
+4. **Search: app shortcuts, common actions and custom search providers (new).** Rivals: Smart
+   Launcher Smart Search finds contacts and starts common actions
+   ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)), build 027 adds
+   shortcuts beside the text ([Telegram](https://t.me/smartlauncher/333)) and 6.6 lets users add
+   their own web sites and services ([2025 wrap-up](http://www.smartlauncher.net/blog/2025wrapupsl66));
+   Nova 9.0.8 finds shortcuts inside apps
+   ([AppDashboard](https://appdashboard.app/app/com.teslacoilsw.launcher)). Slingshot already
+   has contacts, files, Android settings shortcuts, calculator/units and Play/web suggestions
+   (2.0.0, 2.0.1) but only Google, DuckDuckGo and Bing as web engines (`SlingshotWebEngine`).
+   Plan: read `ShortcutManager` shortcuts and add a user-defined URL search template, local
+   only. Medium.
+5. **Built-in responsive widgets: notes and photo, plus standalone widgets (new).** Rival:
+   Smart Launcher's own weather, calendar, battery, music, notes and photo widgets
+   ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree),
+   [6.1 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.1)). Slingshot has
+   the Combo widget since 1.8.0 (clock, weather, news, calendar, battery, now playing) but no
+   notes or photo card and no separate widget for each type
+   (`lawnchair/src/app/lawnchair/slingshot/combo/`). Plan: add notes and photo cards first,
+   then split the cards into standalone responsive widgets where they earn their place. Medium.
+6. **Popup widgets (new).** Rival: Smart Launcher Pro shows a chosen widget in a popup window
+   on a double tap of an icon ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+   [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
+   Niagara Pro has pop-up widgets ([Play](https://play.google.com/store/apps/details?id=bitpit.launcher)).
+   Slingshot: none. Plan: bind a widget in an overlay window from the icon long-press menu,
+   reuse the widget host and release it when closed. Medium.
+7. **Reading mode and in-panel article view for the news panel (was item 7).** Rival: Smart Launcher 6.6
    "reading mode" in Your Feed
    ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Plan: open the
    story link in an in-app WebView with a reader mode that strips scripts and keeps text and
-   images; no extra service. Medium.
-8. **Search shortcuts beside the search bar.** Rival: Smart Launcher 6.6 build 027 adds app
-   shortcuts and small widgets (weather, date, battery, notification count) beside the search
-   text ([Telegram build 027](https://t.me/smartlauncher/333)). Slingshot has the universal
-   dock search bar since 2.0.1 ([README](../README.md)) but no local shortcut chips. Plan:
-   small Compose chips from local data sources next to the search field. Small to medium.
-9. **Local card page like Nova Now.** Rival: Nova Now
-   ([Nova 8.1](https://novalauncher.com/nova-8-1)). Slingshot's news panel is off by default.
-   Plan: only a local page with shortcuts, saved stories and Combo cards; no online feed.
-   Medium.
-10. **A third dock row.** Rivals: Smart Launcher 6.6 dock with multiple rows, columns,
+   images; no extra service. Medium. Slingshot already has topics, sources, search, per-source
+   on/off and bookmarks (Saved chip, 2.0.0).
+8. **Tablet, foldable and per-rotation layouts (verify and finish; was item 3).** Rivals:
+   Lawnchair 16 Beta 1 "adapts its layout to your device... tablet, a foldable"
+   ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)),
+   Smart Launcher 6.6 "Foldable and landscape layouts" with a separate layout per rotation
+   ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)), Octopi separate
+   layouts per screen and orientation
+   ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot: the shared
+   base has foldable display handling, a fixed-landscape grid and separate folded/unfolded dock
+   icon counts (`LawnchairWindowManagerProxy.kt`, `DockPreferences.kt`, `InvariantDeviceProfile.java`),
+   but README does not claim tablet or foldable layouts and no device test was done in this
+   pass. **Status on real hardware is unconfirmed.** Start with a device/emulator test, then add
+   a per-rotation layout. Medium.
+9. **Swipe up on a folder (new).** Rival: Smart Launcher 6.6 makes a tap launch the first app
+   in a folder and a swipe up open the folder
+   ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+   [2025 wrap-up](http://www.smartlauncher.net/blog/2025wrapupsl66)). Slingshot: none; folders
+   open on tap and `FolderCoverModeGestureListener.kt` only handles cover-mode drag. Small:
+   handle swipe up in the folder icon touch listener as an option, default off.
+10. **Search shortcuts beside the search bar (was item 8).** Rival: Smart Launcher 6.6 build 027 adds app
+    shortcuts and small widgets (weather, date, battery, notification count) beside the search
+    text ([Telegram build 027](https://t.me/smartlauncher/333)). Slingshot has the universal
+    dock search bar since 2.0.1 ([README](../README.md)) but no local shortcut chips. Plan:
+    small Compose chips from local data sources next to the search field. Small to medium.
+11. **Local card page like Nova Now (was item 9).** Rival: Nova Now
+    ([Nova 8.1](https://novalauncher.com/nova-8-1)). Slingshot's news panel is off by default.
+    Plan: only a local page with shortcuts, saved stories and Combo cards; no online feed.
+    Medium.
+12. **Home screen stickers (new).** Rival: Smart Launcher 6.6 build 010 pastes an image or text
+    from another app onto the home screen as a sticker
+    ([Sticky update](http://www.smartlauncher.net/blog/the-sticky-update)). Slingshot: none.
+    Plan: image files in app storage, a new favorites row type, drag and resize, and include
+    stickers in `.slingshotbackup`. Medium.
+13. **Share the home screen as a picture (new).** Rival: Smart Launcher exports a picture of the
+    home screen, redesigned in build 031 with formats, wallpaper background and setup info
+    ([Telegram build 031](https://t.me/s/smartlauncher/346),
+    [how-to](https://www.smartlauncher.net/blog/how-to-create-the-perfect-setup-with-smart-launcher)).
+    Slingshot: none; `screenshot.png` is only a backup preview. Plan: draw the workspace views
+    to a bitmap and share it with a `FileProvider`, with a local-only option. Medium.
+14. **Active notifications view (new).** Rivals: Smart Launcher can show which apps have active
+    notifications without an extra plugin
+    ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)); Niagara has
+    Integrated Notifications ([Play](https://play.google.com/store/apps/details?id=bitpit.launcher)).
+    Slingshot: dots and counts are present, including the app list; `activeNotifications` is
+    read only by the bug reporter, so there is no list of apps with active notifications. Small:
+    a settings or search screen that lists apps with active notifications from the existing
+    notification listener.
+15. **App drawer or search as the centre page (new).** Rival: Smart Launcher 6.6 lets the app
+    drawer or search be the central page, with a chosen default page
+    ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Slingshot:
+    infinite scroll and the default home page are already present (`pref_infiniteScrolling`,
+    long-press home → Set default page), but the default page must be a home page. Medium:
+    allow the drawer or search page in the page list and make it the default.
+16. **Alphabetical index on the app list scroll bar (was item 4).** Rival: Smart Launcher 6.6 build 031 adds
+    an alphabetical index when the App page is sorted by name
+    ([Telegram build 031](https://t.me/smartlauncher/346),
+    [AppDashboard notes](https://appdashboard.app/app/ginlemon.flowerfree)). Slingshot: the AOSP
+    letter-list code is present (`AllAppsRecyclerView`, `RecyclerViewFastScroller`) but gated by
+    `Flags.letterFastScroller()`; `FeatureFlagsImpl.letterFastScroller()` returns `false` and no
+    override was found, so users do not see it today. Small: enable and test it with the
+    alphabet fast scroll setting, or add a Slingshot letter strip for the drawer when sorted by
+    name.
+17. **Scheduled light and dark theme (was item 5).** Rival: Nova Night Mode, with Follow System, Auto, Custom
+    schedule and Always
+    ([AndroidAyuda guide](https://en.androidayuda.com/applications/Tutorials/download-nova-launcher-7-android),
+    [PCMobiTech](https://www.pcmobitech.com/enable-disable-use-nova-launcher-night-mode); Nova's
+    current FAQ does not mention the schedule). Slingshot: `ThemePreference.kt` offers only
+    Light, Dark and System; there is no time schedule. Small to medium: add a local schedule
+    with start and end times, default off.
+18. **Ultra immersive mode (new).** Rival: Smart Launcher hides the Android navigation bar while
+    it is the active launcher ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+    [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions)).
+    Slingshot: the Hide status bar switch exists (`showStatusBar`), but there is no option to
+    hide the navigation bar. Small: sticky immersive flags while the launcher is resumed, with a
+    clear warning about gesture navigation.
+19. **A third dock row (was item 10).** Rivals: Smart Launcher 6.6 dock with multiple rows, columns,
     widgets and pages ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)),
     Lawnchair 16 Beta 1 extra dock row
     ([release](https://github.com/LawnchairLauncher/lawnchair/releases/tag/v16.0.0-beta1.0)).
     Slingshot already has Dock rows 1-2, Dock pages 1-5, dock icons 3-10 and folded/unfolded
     dock icon counts (`DockPreferences.kt`); only more than 2 rows remains. Merge of the old
     "more dock rows and columns" item (the column part is already done). Small to medium.
-11. **Free icon placement and per-icon resize.** Rival: Octopi resizes individual icons and
-    places them freely; Nova has subgrid
-    ([Axo](https://www.axolauncher.com/blog/octopi-vs-nova-vs-lawnchair)). Slingshot has
-    half-cell subgrid since 2.0.1 ([README](../README.md)) but not arbitrary placement or a
-    per-icon size. Merge of the old "subgrid-style free placement" part of item 9; low
-    priority, touches the database.
-12. **Stay out: per-app lock with PIN.** Rival: Smart Launcher hides private apps and protects
+20. **AMOLED black mode (new).** Rival: Smart Launcher Pro has an AMOLED Black mode
+    ([Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions)).
+    Slingshot: `ThemePreference.kt` has only Light, Dark and System; no pure-black theme was
+    found. Small: a true-black palette for dark theme surfaces and drawers.
+21. **Liquid Glass theme (new).** Rivals: Smart Launcher 6.6 Liquid Glass, with adjustable
+    intensity and a wallpaper-coloured edge light in build 031
+    ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6),
+    [Telegram build 031](https://t.me/s/smartlauncher/346)); Total Launcher 4.2.0 adds a liquid
+    glass wallpaper fill ([update history](https://total-launcher.blogspot.com/p/update-history.html)).
+    Slingshot: none; the base blur stays as it is. Large: needs a separate renderer for frosted
+    widgets and surfaces, with a battery and performance warning.
+22. **Smart Display Off (lay-down auto screen off) (new).** Rival: Smart Launcher Pro turns the
+    screen off after the phone lies face down for 3 seconds
+    ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+    [how-to](https://www.smartlauncher.net/blog/how-to-enable-smart-display-off-on-your-smart-launcher)).
+    Slingshot: double-tap sleep is already the default gesture (`SleepGestureHandler.kt`); the
+    lay-down automatic off is missing. Small: listen to the proximity sensor while the launcher
+    is resumed, off by default.
+23. **Gestures inside other apps ("gesture anywhere") (was item 6).** Rivals: no rival was
+    confirmed to have gestures inside other apps; Nova's edge swipes and Smart Launcher's
+    two-finger/full-screen gestures run on the home screen (sections 2.1, 2.2). Plan: an
+    optional accessibility service that only listens for edge swipes and edge double taps, off
+    by default, no data collected. Medium; privacy-sensitive.
+24. **Stay out: per-app lock with PIN (was item 12).** Rival: Smart Launcher hides private apps and protects
     them with a PIN
     ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)). Lawnchair
     rejected a launcher lock because it is not a security boundary
     ([rejected features](https://docs.lawnchair.app/community/about/rejected-features)). Keep
-    out, and say why. (Existing item 10.)
+    out, and say why.
 
 ### Do not build, and why
 - **AI themes, AI widgets, Nova Agents** (Nova 9): need an online AI service and account.
 - **Online smart category sorting** (Smart Launcher server sorting): would send the app list
   to a server; Slingshot's local rules stay.
 - **Nova Prime / Smart Launcher Pro tiers**: no paid tier in Slingshot.
-- **Blur of hidden apps and Liquid Glass theme** (Smart Launcher Pro): separate renderer;
-  the base blur and Material 3 Expressive look stay.
 - **Google Discover integration**: broken in third-party launchers since late 2026, and the
   news panel already covers the need locally.
 - **Action Launcher's Shutters and Quickedit**: bind to specific apps (inbox, social) and
