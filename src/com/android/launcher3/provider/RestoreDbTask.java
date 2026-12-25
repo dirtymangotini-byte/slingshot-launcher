@@ -338,6 +338,8 @@ public class RestoreDbTask {
 
         // Override shortcuts
         maybeOverrideShortcuts(context, controller, db, myProfileId);
+        // Slingshot: restored stack pages must bind their widgets again on this device.
+        app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.resetForRestore(db);
         return itemsDeletedCount;
     }
 

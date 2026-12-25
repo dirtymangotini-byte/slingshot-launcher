@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 34;
+    public static final int SCHEMA_VERSION = 35;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -111,6 +111,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
         mMaxItemId.set(1);
 
         addTableToDb(db, getDefaultUserSerial(), false /* optional */);
+        app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.createTable(db);
 
         // Fresh and clean launcher DB.
         mMaxItemId.set(initializeMaxItemId(db));
@@ -297,6 +298,12 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 34: {
+                // Slingshot 2.0.6: widget stacks. Pages of a stack (itemType 12) live in their
+                // own table, keyed by stackId and ordered by rank.
+                app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.createTable(db);
+            }
+            // Fall through
+            case 35: {
                 // DB Upgraded successfully
                 return;
             }
@@ -326,6 +333,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
         try (SQLiteTransaction t = new SQLiteTransaction(db)) {
             dropTable(db, Favorites.TABLE_NAME);
             dropTable(db, "workspaceScreens");
+            dropTable(db, app.lawnchair.slingshot.stack.WidgetStackDb.TABLE);
             onCreate(db);
             t.commit();
         }
@@ -351,6 +359,11 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             final IntSet validWidgets = IntSet.wrap(LauncherDbUtils.queryIntArray(false, db,
                     Favorites.TABLE_NAME, Favorites.APPWIDGET_ID,
                     "itemType=" + Favorites.ITEM_TYPE_APPWIDGET, null, null));
+            // Slingshot: widget ids owned by stack pages are valid too.
+            for (int stackWidgetId : app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE
+                    .stackWidgetIds(db)) {
+                validWidgets.add(stackWidgetId);
+            }
             boolean isAnyWidgetRemoved = false;
             for (int widgetId : allWidgets) {
                 if (!validWidgets.contains(widgetId)) {

@@ -28,7 +28,9 @@ import static java.util.Collections.emptyList;
 import android.animation.Animator;
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
@@ -39,6 +41,7 @@ import android.os.UserManager;
 import android.util.AttributeSet;
 import android.util.Pair;
 import android.util.SparseArray;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -66,6 +69,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.BaseActivity;
 import com.android.launcher3.DeviceProfile;
+import com.android.launcher3.Launcher;
+import com.android.launcher3.model.data.WidgetStackInfo;
+import app.lawnchair.slingshot.stack.WidgetStackActions;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.PendingAnimation;
@@ -88,6 +94,7 @@ import com.android.launcher3.workprofile.PersonalWorkSlidingTabStrip.OnActivePag
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -123,6 +130,17 @@ public class WidgetsFullSheet extends BaseWidgetSheet
     protected final boolean mHasWorkProfile;
     // Number of recommendations displayed
     protected int mRecommendedWidgetsCount;
+    // Slingshot: widget stack multi-select mode in the picker.
+    private boolean mStackMode = false;
+    private WidgetStackInfo mStackTarget = null;
+    private final LinkedHashMap<String, WidgetItem> mStackSelection = new LinkedHashMap<>();
+    private LinearLayout mStackTabBar;
+    private TextView mWidgetsTabView;
+    private TextView mStackTabView;
+    private LinearLayout mStackBar;
+    private TextView mStackSummary;
+    private Button mStackConfirm;
+
     private List<WidgetItem> mRecommendedWidgets = new ArrayList<>();
     private Map<WidgetRecommendationCategory, List<WidgetItem>> mRecommendedWidgetsMap =
             new HashMap<>();
@@ -242,6 +260,8 @@ public class WidgetsFullSheet extends BaseWidgetSheet
         mWidgetRecommendationsView.setWidgetCellOnClickListener(this);
 
         mHeaderTitle = mSearchScrollView.findViewById(R.id.title);
+
+        setupStackTabs();
 
         onWidgetsBound();
     }
@@ -779,6 +799,160 @@ public class WidgetsFullSheet extends BaseWidgetSheet
         sheet.open(animate);
         return sheet;
     }
+
+    // region Slingshot widget stack picker
+
+    private void setupStackTabs() {
+        Context context = getContext();
+        mStackTabBar = new LinearLayout(context);
+        mStackTabBar.setOrientation(LinearLayout.HORIZONTAL);
+        mStackTabBar.setGravity(Gravity.CENTER);
+        mWidgetsTabView = makeStackTab(context, R.string.slingshot_stack_tab_widgets);
+        mStackTabView = makeStackTab(context, R.string.slingshot_stack_tab_stack);
+        mStackTabBar.addView(mWidgetsTabView);
+        mStackTabBar.addView(mStackTabView);
+        mWidgetsTabView.setOnClickListener(v -> setStackMode(false, null));
+        mStackTabView.setOnClickListener(v -> setStackMode(true, null));
+
+        int titleIndex = mSearchScrollView.indexOfChild(mHeaderTitle);
+        LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tabLp.gravity = Gravity.CENTER_HORIZONTAL;
+        mSearchScrollView.addView(mStackTabBar, titleIndex + 1, tabLp);
+
+        mStackBar = new LinearLayout(context);
+        mStackBar.setOrientation(LinearLayout.HORIZONTAL);
+        mStackBar.setGravity(Gravity.CENTER_VERTICAL);
+        mStackSummary = new TextView(context);
+        mStackSummary.setLayoutParams(
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        mStackConfirm = new Button(context);
+        mStackConfirm.setOnClickListener(v -> confirmStackSelection());
+        mStackBar.addView(mStackSummary);
+        mStackBar.addView(mStackConfirm);
+        mStackBar.setVisibility(View.GONE);
+        mSearchScrollView.addView(mStackBar, titleIndex + 2,
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+        updateStackTabs();
+    }
+
+    private TextView makeStackTab(Context context, int textRes) {
+        TextView tab = new TextView(context);
+        tab.setText(textRes);
+        tab.setTextSize(14f);
+        tab.setPadding(32, 16, 32, 16);
+        tab.setClickable(true);
+        tab.setGravity(Gravity.CENTER);
+        return tab;
+    }
+
+    private void updateStackTabs() {
+        if (mWidgetsTabView == null) return;
+        boolean single = !mStackMode;
+        int active = mHeaderTitle != null ? mHeaderTitle.getCurrentTextColor() : Color.WHITE;
+        int inactive = (active & 0x00FFFFFF) | 0x96000000;
+        mWidgetsTabView.setTypeface(null, single ? Typeface.BOLD : Typeface.NORMAL);
+        mWidgetsTabView.setTextColor(single ? active : inactive);
+        mStackTabView.setTypeface(null, mStackMode ? Typeface.BOLD : Typeface.NORMAL);
+        mStackTabView.setTextColor(mStackMode ? active : inactive);
+        if (mStackBar != null) {
+            mStackBar.setVisibility(mStackMode ? View.VISIBLE : View.GONE);
+        }
+        updateStackBar();
+    }
+
+    private void updateStackBar() {
+        if (mStackSummary == null || mStackConfirm == null) return;
+        if (!mStackMode) {
+            mStackBar.setVisibility(View.GONE);
+            return;
+        }
+        mStackBar.setVisibility(View.VISIBLE);
+        int selected = mStackSelection.size();
+        boolean addToExisting = mStackTarget != null;
+        mStackSummary.setText(getContext().getString(R.string.slingshot_stack_selected, selected));
+        int need = addToExisting ? 1 : 2;
+        mStackConfirm.setEnabled(selected >= need);
+        mStackConfirm.setText(addToExisting
+                ? getContext().getString(R.string.slingshot_stack_add, selected)
+                : getContext().getString(R.string.slingshot_stack_create, selected));
+    }
+
+    /** Switches between the single widget list and widget stack multi-select. */
+    private void setStackMode(boolean stackMode, @Nullable WidgetStackInfo target) {
+        mStackMode = stackMode;
+        mStackTarget = stackMode ? target : null;
+        mStackSelection.clear();
+        resetStackSelectionVisuals();
+        updateStackTabs();
+    }
+
+    /** Opens the picker directly in "add to this stack" mode (from the stack editor). */
+    public void enterStackAddMode(WidgetStackInfo stack) {
+        setStackMode(true, stack);
+    }
+
+    @Override
+    protected boolean onWidgetCellClick(WidgetCell wc) {
+        if (!mStackMode) return false;
+        WidgetItem item = wc.getWidgetItem();
+        if (item == null || item.isShortcut() || item.widgetInfo == null) return true;
+        if (!mCurrentUser.equals(item.user)) return true;
+        String key = item.toString();
+        boolean selected;
+        if (mStackSelection.containsKey(key)) {
+            mStackSelection.remove(key);
+            selected = false;
+        } else {
+            mStackSelection.put(key, item);
+            selected = true;
+        }
+        wc.setAlpha(selected ? 0.45f : 1f);
+        wc.setScaleX(selected ? 0.94f : 1f);
+        wc.setScaleY(selected ? 0.94f : 1f);
+        updateStackBar();
+        return true;
+    }
+
+    private void resetStackSelectionVisuals() {
+        for (int i = 0; i < mAdapters.size(); i++) {
+            AdapterHolder holder = mAdapters.valueAt(i);
+            if (holder != null && holder.mWidgetsRecyclerView != null) {
+                resetCellVisuals(holder.mWidgetsRecyclerView);
+            }
+        }
+    }
+
+    private void resetCellVisuals(View view) {
+        if (view instanceof WidgetCell) {
+            view.setAlpha(1f);
+            view.setScaleX(1f);
+            view.setScaleY(1f);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                resetCellVisuals(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void confirmStackSelection() {
+        int selected = mStackSelection.size();
+        WidgetStackInfo target = mStackTarget;
+        if (target == null && selected < 2) return;
+        if (target != null && selected == 0) return;
+        List<WidgetItem> picks = new ArrayList<>(mStackSelection.values());
+        Launcher launcher = Launcher.getLauncher(mActivityContext);
+        close(true);
+        if (target == null) {
+            WidgetStackActions.INSTANCE.createStack(launcher, picks);
+        } else {
+            WidgetStackActions.INSTANCE.addWidgetsToStack(launcher, target, picks);
+        }
+    }
+
+    // endregion
 
     /**
      * Updates the widget picker's title and description in the header to the provided values (if

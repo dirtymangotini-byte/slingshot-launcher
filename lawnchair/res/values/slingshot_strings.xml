@@ -323,4 +323,33 @@
     <string name="slingshot_crash_copied">Crash text copied</string>
     <string name="slingshot_crash_close">Close</string>
     <string name="slingshot_crash_empty">No crash text was found.</string>
+
+    <!-- Widget stacks (2.0.6) -->
+    <string name="slingshot_stack_title">Widget stack</string>
+    <string name="slingshot_stack_tab_widgets">Widgets</string>
+    <string name="slingshot_stack_tab_stack">Widget stack</string>
+    <string name="slingshot_stack_missing">Widget not available</string>
+    <string name="slingshot_stack_needs_setup">Tap to set up</string>
+    <string name="slingshot_stack_cannot_add">Could not add these widgets</string>
+    <string name="slingshot_stack_need_two">Pick at least two widgets</string>
+    <string name="slingshot_stack_added">Added to stack</string>
+    <string name="slingshot_stack_none">No widget stack on the home screen</string>
+    <string name="slingshot_stack_choose">Add to stack</string>
+    <string name="slingshot_stack_choose_item">%1$s (%2$d pages)</string>
+    <string name="slingshot_stack_widget_default">Widget</string>
+    <string name="slingshot_stack_add_to_stack">Add to stack</string>
+    <string name="slingshot_stack_move_or_resize">Move or resize</string>
+    <string name="slingshot_stack_selected">Selected: %1$d</string>
+    <string name="slingshot_stack_create">Create stack (%1$d)</string>
+    <string name="slingshot_stack_add">Add to stack (%1$d)</string>
+    <string name="slingshot_stack_editor_hint">Tap a page to open it. Use the arrows to reorder, and X to remove.</string>
+    <string name="slingshot_stack_editor_page">%1$d. %2$s</string>
+    <string name="slingshot_stack_editor_current">Showing now</string>
+    <string name="slingshot_stack_editor_tap_open">Tap to open</string>
+    <string name="slingshot_stack_add_widget">Add widget</string>
+    <string name="slingshot_stack_width">Width %1$d</string>
+    <string name="slingshot_stack_height">Height %1$d</string>
+    <string name="slingshot_stack_delete">Delete stack</string>
+    <string name="slingshot_stack_haptics">Widget stack haptics</string>
+    <string name="slingshot_stack_haptics_desc">Tick when a swipe changes the widget stack page</string>
 </resources>

@@ -3,6 +3,27 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.6] - 2026-12-25
+
+Slingshot 2.0.6 adds **widget stacks**: one home screen block that holds two or more real app widgets, like Smart Launcher's Widget Stacks. It is ranked item 1 in `docs/LAUNCHER_RESEARCH.md`.
+
+### New
+- **Widget stacks**: a stack is a home screen item (new favorites itemType `12`) sized like a normal widget block. Each page holds a real app widget bound through the launcher's own widget host. Swipe up or down on the stack to change pages (wrap-around), with dots at the bottom, a short settle animation, and a haptic tick on each page change if **Home screen → Widget stack haptics** is on (new setting, on by default, also in settings search). Pausing on a page keeps that widget on screen.
+- **Picker with tabs**: the existing widget picker now has **Widgets** and **Widget stack** tabs. Picking **Widget stack** opens the same list in multi-select: tap two or more widgets and tap **Create stack (N)**, then one stack drops on the home screen. Picking a single widget in the **Widgets** tab still adds a single widget exactly as before.
+- **Stack editor**: long press a stack to open its editor. Reorder pages, remove a page (a stack keeps at least one page; Delete stack removes it and its widgets), tap a page to show it and open its setup if needed, add another widget into the stack, and resize width and height (all pages follow). In edit mode a long press drags the stack like any widget. Resizing or a device profile change updates every page's widget size.
+- **Add to stack from a single widget**: long press a single widget while a stack exists on the home screen to get **Add to stack** and **Move or resize**. Add to stack lists the stacks on the home screen and moves the widget into the chosen stack, reusing its widget id when possible so its state stays.
+- **Touch rule** (documented in the code and the README): a mostly horizontal gesture always goes to the widget; a gesture that starts on a vertically scrollable widget child (list, scroll view) always goes to the widget; otherwise a clearly vertical swipe pages the stack. Taps and short moves always reach the widget, so buttons and sliders still work.
+- **Data and restore**: stack pages are stored in the new `widget_stack_pages` table (stackId, rank, appWidgetId, provider, label, state) and the current page is stored in `favorites.options`. Database schema is now 35, with an upgrade step from 34 that keeps existing data; `res/raw/downgrade_schema.json` is now version 35 and drops the stack table when downgraded to 34 (this also fixes the code review flag that the schema file stopped at 32). Ghost-widget cleanup keeps widget ids owned by stack pages. `RestoreDbTask` resets restored stack pages so each page re-binds its widget when the provider is installed; a missing provider shows a labelled **Widget not available** placeholder while the rest of the stack keeps working.
+- **Backup**: `.slingshotbackup` carries the stack rows in `backup.zip` (`launcher.db`), and now also writes a readable `widget_stacks.json` entry with stack ids, current page, page order, widget ids, providers, labels and state. Restore validates that entry when present; older backups without it restore as before.
+- **Not in this patch**: apps and folders as stack pages (Smart Launcher icon groups). Widget stacks hold app widgets only in 2.0.6.
+
+### Tests
+- New unit tests cover the stack model, page order and wrap-around, move/add/remove, repository persistence, backup codec round trip (including older/sparse/malformed files), missing widget provider placeholders, restored pages that need binding, the touch/gesture rule and swipe release decisions, plus the stack table schema statements.
+- The emulator launch test still runs on API 35 before publishing; it now also checks that the debug launcher database contains the `widget_stack_pages` table. A stack drop is not scripted in the launch test.
+
+### Notes
+- No other CODE_REVIEW finding is changed in this patch beyond the `downgrade_schema.json` version fix that the stack table needs.
+
 ## [2.0.5] - 2026-12-25
 
 Slingshot 2.0.5 fixes two crashes from the Galaxy S23 Ultra (Android 17) report on 2.0.3: the settings search crash and the news panel crash on duplicate stories. It also adds clear news empty and error states with a retry, and fixes the Combo widget showing the wrong card when some cards are off.

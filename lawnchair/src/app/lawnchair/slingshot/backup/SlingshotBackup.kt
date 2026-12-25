@@ -20,6 +20,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.slingshot.stack.WidgetStackBackup
+import app.lawnchair.slingshot.stack.WidgetStackCodec
 import com.android.launcher3.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
@@ -42,6 +44,7 @@ import kotlinx.serialization.json.longOrNull
  *
  * It is a ZIP file that holds:
  *  - `manifest.json` – format name, format version, app version, build number, time and contents
+ *  - `widget_stacks.json` – readable copy of widget stack pages (2.0.6); optional on restore
  *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
  *
  * The layout and settings payload reuses Lawnchair's well-tested staged restore, so a restore
@@ -112,6 +115,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
                     zip.write(manifestJson(contents).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(WidgetStackCodec.ENTRY))
+                    zip.write(WidgetStackBackup.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -134,6 +140,7 @@ object SlingshotBackup {
         val payload = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.zip")
         try {
             var manifest: Manifest? = null
+            var stacksJson: String? = null
             context.contentResolver.openInputStream(uri)?.use { input ->
                 ZipInputStream(input.buffered()).use { zip ->
                     var entry = zip.nextEntry
@@ -143,6 +150,9 @@ object SlingshotBackup {
                                 val text = zip.readBytes().toString(Charsets.UTF_8)
                                 manifest = parseManifest(text)
                             }
+                            WidgetStackCodec.ENTRY -> {
+                                stacksJson = zip.readBytes().toString(Charsets.UTF_8)
+                            }
                             PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
                         }
                         entry = zip.nextEntry
@@ -151,6 +161,16 @@ object SlingshotBackup {
             } ?: error("Cannot open backup file")
             val parsed = manifest ?: error("Missing or unsupported manifest")
             check(payload.exists()) { "Missing backup payload" }
+            // 2.0.6 and newer: validate the readable stack entry when present. The stack rows are
+            // also restored with launcher.db by the staged restore below.
+            stacksJson?.let { text ->
+                val stacks = WidgetStackCodec.decode(text)
+                if (stacks == null) {
+                    Log.w(TAG, "Ignoring unreadable widget_stacks.json; restoring launcher.db only")
+                } else {
+                    Log.d(TAG, "Backup has ${stacks.size} widget stack(s)")
+                }
+            }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)
             backup.readInfoAndPreview()
             val contents = LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or

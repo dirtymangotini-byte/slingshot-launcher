@@ -153,6 +153,12 @@ public class LauncherSettings {
         public static final int ITEM_TYPE_PRIVATE_SPACE_INSTALL_APP_BUTTON = 11;
 
         /**
+         * Slingshot: a widget stack. A home screen block with two or more app widgets as pages.
+         * Pages live in the widget_stack_pages table; options holds the current page index.
+         */
+        public static final int ITEM_TYPE_WIDGET_STACK = 12;
+
+        /**
          * The custom icon bitmap.
          * <P>Type: BLOB</P>
          */
@@ -224,6 +230,7 @@ public class LauncherSettings {
                 case ITEM_TYPE_APP_PAIR: return "APP_PAIR";
                 case ITEM_TYPE_PRIVATE_SPACE_INSTALL_APP_BUTTON:
                     return "PRIVATE_SPACE_INSTALL_APP_BUTTON";
+                case ITEM_TYPE_WIDGET_STACK: return "WIDGET_STACK";
                 default: return String.valueOf(type);
             }
         }
