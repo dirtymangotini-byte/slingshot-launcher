@@ -23,6 +23,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("carousel", true),
         LauncherOptionPopupItem("wallpaper", true),
         LauncherOptionPopupItem("widgets", true),
+        LauncherOptionPopupItem("icon_group", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("add_page", true),
         LauncherOptionPopupItem("edit_mode", true),
@@ -134,6 +135,13 @@ object LauncherOptionsPopup {
                 LauncherEvent.LAUNCHER_WIDGETSTRAY_BUTTON_TAP_OR_LONGPRESS,
                 onStartWidgetsMenu,
             ),
+            "icon_group" to OptionItem(
+                launcher,
+                R.string.slingshot_icon_group_option,
+                R.drawable.ic_apps,
+                LauncherEvent.IGNORE,
+                ::startIconGroupPicker,
+            ),
             "enterAllApps" to OptionItem(
                 launcher,
                 R.string.all_apps_button_label,
@@ -165,7 +173,7 @@ object LauncherOptionsPopup {
             .filter {
                 if (lockHomeScreen) {
                     it.identifier != "edit_mode" && it.identifier != "widgets" &&
-                        it.identifier != "add_page"
+                        it.identifier != "icon_group" && it.identifier != "add_page"
                 } else {
                     true
                 }
@@ -175,6 +183,13 @@ object LauncherOptionsPopup {
             .forEach { options.add(it) }
 
         return options
+    }
+
+    /** Opens the app picker in multi-select and places a new icon group on the home screen. */
+    private fun startIconGroupPicker(v: View): Boolean {
+        val launcher = Launcher.getLauncher(v.context)
+        app.lawnchair.slingshot.home.IconGroupActions.pickAndCreate(launcher)
+        return true
     }
 
     /** Adds one empty home screen page at the end and shows it. */
@@ -233,6 +248,11 @@ object LauncherOptionsPopup {
             "widgets" -> LauncherOptionMetadata(
                 label = R.string.widget_button_text,
                 icon = SystemShortcut.Widgets.getDrawableId(),
+            )
+
+            "icon_group" -> LauncherOptionMetadata(
+                label = R.string.slingshot_icon_group_option,
+                icon = R.drawable.ic_apps,
             )
 
             "all_apps" -> LauncherOptionMetadata(

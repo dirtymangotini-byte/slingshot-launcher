@@ -1,9 +1,14 @@
-# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.6)
+# Nova Launcher feature gap list (updated 2026-12-25, Slingshot 2.0.7)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
 See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers, with a source link for every claim and the ranked build list.
+
+## Done in Slingshot 2.0.7 (icon groups)
+- **Home screen icon groups** (ranked item 2 in [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md); Smart Launcher Icon Groups): one home screen item (favorites itemType 13) that shows two or more apps as a small grid of icons inside a normal cell, each one tap from launch. A 1x1 group shows a 2x2 grid of four icons and a larger group shows up to nine in a 3x3 grid; extra apps sit behind a **+N** tile that opens them as a list. Create from the home screen long-press **Icon group** option (multi-select picker) or by dragging one app icon onto another (folders keep their old behaviour). Long press a group to reorder, remove, add, pick Auto/2x2/3x3, resize, **Ungroup** to single icons, or delete; an app's long-press menu has **Add to group**. Data: `icon_groups` and `icon_group_apps` tables, schema 36 with a non-destructive 35 to 36 upgrade, downgrade schema 36, `.slingshotbackup` with a readable `icon_groups.json`; a missing app after restore shows as a labelled placeholder. The flower/honeycomb/arch container looks are not built; the group is a tidy grid.
+- **Icon groups as widget stack pages** (Smart Launcher 6.6 build 032): the stack editor has **Add icon group** and the widget picker **Widget stack** tab has an **Icon group** button. The stack's swipe paging and touch rules apply; taps launch the small icons. Stack pages store `kind` and `groupId`; `widget_stacks.json` keeps them.
+- **Tests**: grid size and more-tile rules, order, add/remove, ungroup, persistence, backup round trip, missing app placeholder, stack with a group page, older backups and the schema statements. The emulator launch test also checks the new `icon_group_apps` and `icon_groups` tables.
 
 ## Done in Slingshot 2.0.6 (widget stacks)
 - **Widget stacks** (ranked item 1 in [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md)): one home screen block with two or more real app widgets as pages. Pick two or more widgets from the **Widget stack** tab in the widget picker; swipe up or down to change pages (dots, short settle animation, optional haptic tick in Home screen settings). Long press a stack to reorder, remove, open/set up, add a widget, resize and delete pages; long press a single widget for **Add to stack** when a stack exists. Touch rule: horizontal gestures and gestures that start on vertically scrollable widget children go to the widget; clear vertical swipes elsewhere page the stack. Data: favorites itemType 12, `widget_stack_pages` table, schema 35 with a non-destructive 34 → 35 upgrade, downgrade schema 35, restore re-binds pages or shows a labelled placeholder for a missing provider, and `.slingshotbackup` includes the stacks in `launcher.db` plus a readable `widget_stacks.json`. Apps and folders as stack pages (Smart Launcher icon groups) are not in 2.0.6.
@@ -26,9 +31,9 @@ See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research 
 - **Tests**: 11 unit conversion tests and 7 saved stories tests.
 
 ## Ranked next (from the December 2026 research, biggest switching pain first; updated for 2.0.1)
-Items 1 and 2 (drag to category, subgrid placement) are done in 2.0.1. The rest, in rank order:
-1. **Home screen Icon Groups (flower / honeycomb / arch containers)** (Smart Launcher Icon Groups). Plan: a widget-like host view that draws apps from a list and opens its own editor; add or remove apps from the Edit sheet. Large; new container.
-2. **Widget stacks that hold other apps' widgets** (Smart Launcher, Action Launcher, Niagara). Plan: a host `AppWidgetHostView` pager with its own widget ids in the database and a drag target. Large; affects widget restore and backup. Slingshot's Combo widget holds its own six cards.
+Items 1 and 2 (drag to category, subgrid placement) are done in 2.0.1; widget stacks are done in 2.0.6 and home screen icon groups are done in 2.0.7. The rest, in rank order:
+1. **Home screen Icon Groups (DONE in 2.0.7; flower / honeycomb / arch container looks are not built).** Smart Launcher Icon Groups are done as tidy icon grids in 2.0.7 (see above), with an editor and stack pages.
+2. **Widget stacks that hold other apps' widgets (DONE in 2.0.6).** Smart Launcher, Action Launcher, Niagara; built with an app widget host pager, `widget_stack_pages` table, backup and restore.
 3. **Gestures inside other apps ("gesture anywhere")** (Smart Launcher full-screen gestures). Plan: an optional accessibility service that only listens for edge swipes and edge double taps, off by default, collects no data, with a plain explanation before it is enabled. Medium; privacy-sensitive.
 4. **Reading mode in the news panel** (Smart Launcher Your Feed). Plan: open a story in an in-app reader that keeps text and images and drops scripts, with an "open in browser" button. Medium; no extra service.
 5. **Search shortcuts beside the search bar** (Smart Launcher 6.6: weather, date, battery, notification count). Plan: small local chips from on-phone data next to the search field. Small to medium.
@@ -50,7 +55,7 @@ Stays out (with reason):
 - **Tests**: category suggestion, grouping and the four sort orders.
 
 Stays out (with reason):
-- Home screen Icon Groups (flower / honeycomb / arch containers placed like widgets): needs a widget-like container, a database layout field, drag and drop inside it and an editor. The drawer flower grid covers the packing request.
+- Home screen Icon Groups: **built in 2.0.7** as icon groups (icon grids with an editor and stack pages). The flower / honeycomb / arch container looks are still not built; the drawer flower grid covers the packing request.
 - Server-side automatic sorting: Smart Launcher used a server lookup of the app list. Slingshot uses local rules only, so no app list leaves the phone.
 - Dragging an app between categories inside the drawer: replaced by Edit categories (tap an app, pick a category).
 

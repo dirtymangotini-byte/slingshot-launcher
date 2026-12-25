@@ -352,4 +352,35 @@
     <string name="slingshot_stack_delete">Delete stack</string>
     <string name="slingshot_stack_haptics">Widget stack haptics</string>
     <string name="slingshot_stack_haptics_desc">Tick when a swipe changes the widget stack page</string>
+    <string name="slingshot_stack_add_icon_group">Add icon group</string>
+
+    <!-- Icon groups (2.0.7) -->
+    <string name="slingshot_icon_group_title">Icon group</string>
+    <string name="slingshot_icon_group_pick_title">Choose apps for the icon group</string>
+    <string name="slingshot_icon_group_pick_confirm">Create</string>
+    <string name="slingshot_icon_group_need_two">Pick at least two apps</string>
+    <string name="slingshot_icon_group_created">Icon group added</string>
+    <string name="slingshot_icon_group_no_apps">No apps to pick</string>
+    <string name="slingshot_icon_group_missing">%1$s (not available)</string>
+    <string name="slingshot_icon_group_more_title">More apps in this group</string>
+    <string name="slingshot_icon_group_more_count">%1$d more apps</string>
+    <string name="slingshot_icon_group_editor_hint">Change the order, remove or add apps. Ungroup puts every app back as a single icon.</string>
+    <string name="slingshot_icon_group_add_app">Add app</string>
+    <string name="slingshot_icon_group_grid_size">Grid size</string>
+    <string name="slingshot_icon_group_grid_auto">Auto</string>
+    <string name="slingshot_icon_group_grid_2">2×2</string>
+    <string name="slingshot_icon_group_grid_3">3×3</string>
+    <string name="slingshot_icon_group_grid_too_big">This grid size needs a larger group</string>
+    <string name="slingshot_icon_group_ungroup">Ungroup</string>
+    <string name="slingshot_icon_group_ungrouped">Put %1$d apps back on the home screen</string>
+    <string name="slingshot_icon_group_ungrouped_skipped">Put %1$d apps back; %2$d apps are not installed</string>
+    <string name="slingshot_icon_group_delete">Delete group</string>
+    <string name="slingshot_icon_group_add_to_group">Add to group</string>
+    <string name="slingshot_icon_group_none">No icon group on the home screen</string>
+    <string name="slingshot_icon_group_choose_item">%1$s (%2$d apps)</string>
+    <string name="slingshot_icon_group_already">This app is already in the group</string>
+    <string name="slingshot_icon_group_added">Added to group</string>
+    <string name="slingshot_icon_group_cannot_add">Could not add the icon group</string>
+    <string name="slingshot_icon_group_stack_added">Icon group page added to the stack</string>
+    <string name="slingshot_icon_group_option">Icon group</string>
 </resources>

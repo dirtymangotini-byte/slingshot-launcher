@@ -81,6 +81,12 @@ public class ItemLongClickListener {
                     .onStackLongClick(v, launcher);
         }
 
+        if (v instanceof app.lawnchair.slingshot.home.IconGroupView) {
+            launcher.setWaitingForResult(null);
+            return app.lawnchair.slingshot.home.IconGroupActions.INSTANCE
+                    .onGroupLongClick(v, launcher);
+        }
+
         // Slingshot: a single widget offers "Add to stack" when a stack is on the home screen.
         if (v instanceof LauncherAppWidgetHostView && launcher.isInState(NORMAL)
                 && app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE.hasStacks(launcher)) {

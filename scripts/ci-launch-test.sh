@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.6: launch test for the Android emulator in CI.
+# Slingshot 2.0.7: launch test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -7,7 +7,7 @@ set -u
 
 PKG="com.mangotini.slingshot.debug"
 COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.6-debug.apk}"
+APK="${1:-out/slingshot-2.0.7-debug.apk}"
 FAIL=0
 
 fail() {
@@ -119,6 +119,11 @@ if adb exec-out "run-as $PKG sh -c 'cat databases/launcher*.db databases/launche
 else
     fail "launcher database does not have the widget_stack_pages table"
     adb shell run-as "$PKG" ls -la databases 2>&1 || true
+fi
+if [ -f "$STACK_DB_DUMP" ] && grep -aq icon_group_apps "$STACK_DB_DUMP" && grep -aq icon_groups "$STACK_DB_DUMP"; then
+    pass "launcher database has the icon_group_apps and icon_groups tables"
+else
+    fail "launcher database does not have the icon group tables"
 fi
 rm -f "$STACK_DB_DUMP"
 

@@ -451,6 +451,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 } else if (view instanceof app.lawnchair.slingshot.stack.WidgetStackView) {
                     // Slingshot: every page of a widget stack follows the stack's spans.
                     ((app.lawnchair.slingshot.stack.WidgetStackView) view).updateForSize();
+                } else if (view instanceof app.lawnchair.slingshot.home.IconGroupView) {
+                    // Slingshot: icon group tiles follow the group's cell size.
+                    ((app.lawnchair.slingshot.home.IconGroupView) view).updateForSize();
                 }
             }
         }
@@ -2230,6 +2233,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (aboveShortcut && willBecomeShortcut) {
             ItemInfo sourceInfo = (ItemInfo) newView.getTag();
             ItemInfo destInfo = (ItemInfo) v.getTag();
+            // Slingshot 2.0.7: an app dropped on another app makes an icon group. A folder
+            // dropped on an app keeps the folder behaviour below.
+            if (tryCreateIconGroupFromDrop(target, container, screenId, targetCell, v, newView,
+                    sourceInfo, destInfo, external, d)) {
+                return true;
+            }
             // if the drag started here, we need to remove it from the workspace
             if (!external) {
                 getParentCellLayoutForView(mDragInfo.cell).removeView(mDragInfo.cell);
@@ -2263,6 +2272,69 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             return true;
         }
         return false;
+    }
+
+    /**
+     * Slingshot 2.0.7: dragging an app icon onto another app icon creates an icon group.
+     * Folders keep the folder behaviour (a folder dropped on an app still makes a folder).
+     */
+    private boolean tryCreateIconGroupFromDrop(CellLayout target, int container, int screenId,
+            int[] targetCell, View v, View newView, ItemInfo sourceInfo, ItemInfo destInfo,
+            boolean external, DragObject d) {
+        if (!(sourceInfo instanceof com.android.launcher3.model.data.WorkspaceItemInfo)
+                || !(destInfo instanceof com.android.launcher3.model.data.WorkspaceItemInfo)) {
+            return false;
+        }
+        if (!isIconGroupSourceType(sourceInfo.itemType)
+                || !isIconGroupSourceType(destInfo.itemType)) {
+            return false;
+        }
+        android.content.ComponentName srcComp = sourceInfo.getTargetComponent();
+        android.content.ComponentName dstComp = destInfo.getTargetComponent();
+        if (srcComp == null || dstComp == null || srcComp.equals(dstComp)) return false;
+
+        java.util.List<app.lawnchair.slingshot.home.IconGroupApp> apps = new java.util.ArrayList<>();
+        apps.add(new app.lawnchair.slingshot.home.IconGroupApp(
+                dstComp.flattenToString(),
+                destInfo.title == null ? "" : destInfo.title.toString(), 0));
+        apps.add(new app.lawnchair.slingshot.home.IconGroupApp(
+                srcComp.flattenToString(),
+                sourceInfo.title == null ? "" : sourceInfo.title.toString(), 0));
+
+        // Remove the two icons from the screen and the database; the group owns its app list.
+        if (!external && mDragInfo != null) {
+            CellLayout parentLayout = getParentCellLayoutForView(mDragInfo.cell);
+            if (parentLayout != null) {
+                parentLayout.removeView(mDragInfo.cell);
+            }
+        }
+        target.removeView(v);
+        java.util.List<ItemInfo> toDelete = new java.util.ArrayList<>();
+        if (destInfo.id != ItemInfo.NO_ID) toDelete.add(destInfo);
+        if (!external && sourceInfo.id != ItemInfo.NO_ID) toDelete.add(sourceInfo);
+        if (!toDelete.isEmpty()) {
+            mLauncher.getModelWriter().deleteItemsFromDatabase(toDelete, "moved to icon group");
+        }
+
+        com.android.launcher3.model.data.IconGroupInfo group =
+                new com.android.launcher3.model.data.IconGroupInfo();
+        group.options = 0;
+        mLauncher.getModelWriter().addIconGroupToDatabase(group, apps, container, screenId,
+                targetCell[0], targetCell[1]);
+        View groupView = mLauncher.getItemInflater().inflateItem(group, target, container);
+        if (groupView == null) return false;
+        addInScreen(groupView, group);
+        if (d != null && d.dragView != null) {
+            mLauncher.getDragLayer().animateViewIntoPosition(d.dragView, groupView, this);
+        } else if (d != null) {
+            d.deferDragViewCleanupPostAnimation = false;
+        }
+        return true;
+    }
+
+    private static boolean isIconGroupSourceType(int itemType) {
+        return itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
+                || itemType == LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT;
     }
 
     boolean addToExistingFolderIfNecessary(View newView, CellLayout target, int[] targetCell,

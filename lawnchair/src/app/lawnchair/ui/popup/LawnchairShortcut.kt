@@ -126,6 +126,20 @@ class LawnchairShortcut {
                 UnInstall(activity, itemInfo, view)
             }
 
+        val ADD_TO_ICON_GROUP =
+            SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, originalView: View ->
+                val type = itemInfo.itemType
+                if (type != ITEM_TYPE_APPLICATION &&
+                    type != com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
+                ) {
+                    return@Factory null
+                }
+                if (itemInfo.targetComponent == null) return@Factory null
+                val launcher = activity.asContext() as? LawnchairLauncher ?: return@Factory null
+                if (!app.lawnchair.slingshot.home.IconGroupActions.hasGroups(launcher)) return@Factory null
+                AddToIconGroup(launcher, itemInfo, originalView)
+            }
+
         private val SUPPORTED_STORES = setOf(
             "com.android.vending",
             "com.aurora.store",
@@ -325,6 +339,23 @@ class LawnchairShortcut {
                 return
             }
             AbstractFloatingView.closeAllOpenViews(target)
+        }
+    }
+
+    class AddToIconGroup(
+        target: LawnchairLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<LawnchairLauncher>(
+        R.drawable.ic_apps,
+        R.string.slingshot_icon_group_add_to_group,
+        target,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(mTarget)
+            app.lawnchair.slingshot.home.IconGroupActions.chooseGroupForApp(mTarget, mItemInfo)
         }
     }
 
