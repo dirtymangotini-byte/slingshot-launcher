@@ -83,6 +83,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.Alarm;
+import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DragSource;
@@ -97,6 +98,7 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.accessibility.AccessibleDragListenerAdapter;
 import com.android.launcher3.accessibility.FolderAccessibilityHelper;
 import com.android.launcher3.anim.KeyboardInsetAnimationCallback;
+import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.compat.AccessibilityManagerCompat;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.dagger.LauncherComponentProvider;
@@ -299,6 +301,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     private @NonNull GradientDrawable mBackground;
 
     PreferenceManager2 preferenceManager2;
+    private int mFolderForegroundColor;
 
     /**
      * Used to inflate the Workspace from XML.
@@ -393,6 +396,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                         mContent.getCurrentPage() - 1));
             }
         }
+        applyFolderForeground();
     }
 
     /**
@@ -1458,11 +1462,51 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 ? folderColor
                 : LawnchairUtilsKt.resolveFolderBackgroundColor(getContext());
         mBackground.setColor(color);
+        mFolderForegroundColor = LawnchairUtilsKt.folderForegroundColor(color);
         if (isImmersive()) {
             mBackground.setAlpha(255);
             mBackground.setCornerRadius(0f);
         } else {
             mBackground.setAlpha(LawnchairUtilsKt.getFolderBackgroundAlpha(getContext()));
+        }
+        applyFolderForeground();
+    }
+
+    /** Applies a readable title, label, hint and indicator color on the folder card. */
+    void applyFolderForeground() {
+        if (mFolderForegroundColor == 0) return;
+        int color = mFolderForegroundColor;
+        int hint = LawnchairUtilsKt.folderHintColor(color);
+        if (mFolderName != null) {
+            mFolderName.setTextColor(color);
+            mFolderName.setHintTextColor(hint);
+        }
+        if (mPageIndicator != null) {
+            mPageIndicator.setPaintColor(color);
+        }
+        if (mLeftArrow != null && mLeftArrow.getForeground() != null) {
+            mLeftArrow.getForeground().setTint(color);
+        }
+        if (mRightArrow != null && mRightArrow.getForeground() != null) {
+            mRightArrow.getForeground().setTint(color);
+        }
+        if (mContent != null) {
+            for (int i = 0; i < mContent.getChildCount(); i++) {
+                CellLayout page = (CellLayout) mContent.getChildAt(i);
+                ShortcutAndWidgetContainer container = page.getShortcutsAndWidgets();
+                for (int j = 0; j < container.getChildCount(); j++) {
+                    applyFolderItemTextColor(container.getChildAt(j));
+                }
+            }
+        }
+    }
+
+    void applyFolderItemTextColor(View icon) {
+        if (icon == null || mFolderForegroundColor == 0) return;
+        if (icon instanceof BubbleTextView bubble) {
+            bubble.setTextColor(mFolderForegroundColor);
+        } else if (icon instanceof AppPairIcon pair) {
+            pair.getTitleTextView().setTextColor(mFolderForegroundColor);
         }
     }
 
@@ -1551,6 +1595,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             return;
         }
         mContent.arrangeChildren(getIconsInReadingOrder());
+        applyFolderForeground();
         mItemsInvalidated = true;
     }
 

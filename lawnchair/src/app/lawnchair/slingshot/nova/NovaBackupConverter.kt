@@ -901,7 +901,7 @@ class NovaBackupConverter(
                 if (gridOption != null) prefs2.folderColumns.set(plan.folderCols, gridOption)
             }
             plan.folderBackgroundOpacity?.let { prefs2.folderBackgroundOpacity.setBlocking(it) }
-            plan.folderBackgroundColor?.let { color ->
+            plan.folderBackgroundColor?.takeIf { it != 0 }?.let { color ->
                 prefs2.folderColor.setBlocking(ColorOption.CustomColor(color))
             }
         }.onSuccess {

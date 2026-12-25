@@ -212,20 +212,23 @@ class SearchTargetFactory(
             .build()
     }
 
-    internal fun createMarketSearchTarget(query: String): SearchTargetCompat? {
-        val marketSearchComponent = SearchLinksTarget.resolveMarketSearchActivity(context) ?: return null
+    internal fun createMarketSearchTarget(query: String): SearchTargetCompat {
+        val marketSearchComponent = SearchLinksTarget.resolveMarketSearchActivity(context)
         val id = "marketSearch:$query"
         val action = SearchActionCompat.Builder(
             id,
-            context.getString(R.string.all_apps_search_market_message),
+            context.getString(R.string.all_apps_search_play_store_message),
         )
             .setIcon(Icon.createWithResource(context, R.drawable.ic_launcher_home))
             .setIntent(PackageManagerHelper.getMarketSearchIntent(context, query))
             .build()
-        val extras = bundleOf(
-            SearchResultView.EXTRA_ICON_COMPONENT_KEY to marketSearchComponent.toString(),
-            SearchResultView.EXTRA_HIDE_SUBTITLE to true,
-        )
+        val extras = bundleOf(SearchResultView.EXTRA_HIDE_SUBTITLE to true)
+        if (marketSearchComponent != null) {
+            extras.putString(
+                SearchResultView.EXTRA_ICON_COMPONENT_KEY,
+                marketSearchComponent.toString(),
+            )
+        }
         return createSearchLinksTarget(
             id,
             action,
@@ -255,9 +258,14 @@ class SearchTargetFactory(
         searchUrl: String,
         @DrawableRes providerIconRes: Int,
         tintIcon: Boolean = false,
+        playStore: Boolean = false,
     ): SearchTargetCompat {
         val id = "browser:$query:$providerName"
-        val browserIntent = Intent(Intent.ACTION_VIEW, searchUrl.toUri())
+        val browserIntent = if (playStore) {
+            PackageManagerHelper.getMarketSearchIntent(context, query)
+        } else {
+            Intent(Intent.ACTION_VIEW, searchUrl.toUri())
+        }
         val title = context.getString(R.string.all_apps_search_on_web_message, providerName)
 
         val icon = Icon.createWithResource(context, providerIconRes).apply {
@@ -538,6 +546,8 @@ object SearchLinksTarget {
         val intent = PackageManagerHelper.getMarketSearchIntent(context, "")
         val resolveInfo = context.packageManager.resolveActivity(intent, 0) ?: return null
         val packageName = resolveInfo.activityInfo.packageName
+        // Only the real Play Store gets the Play icon; a browser fallback keeps its own icon.
+        if (packageName != "com.android.vending") return null
         val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return null
         return ComponentKey(launchIntent.component, Process.myUserHandle())
     }

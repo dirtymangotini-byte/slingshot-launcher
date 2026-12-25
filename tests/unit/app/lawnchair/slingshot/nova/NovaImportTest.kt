@@ -133,7 +133,8 @@ class NovaImportTest {
         assertEquals("window", plan.stringPrefs.toMap()[NovaSettingsMapper.KEY_FOLDER_WINDOW_STYLE])
         assertEquals(3, plan.folderRows)
         assertEquals(4, plan.folderCols)
-        assertEquals(-1, plan.folderBackgroundColor)
+        // Nova -1 means "theme default", not a custom white folder colour.
+        assertEquals(null, plan.folderBackgroundColor)
         assertEquals(172 / 255f, plan.folderBackgroundOpacity!!, 0.0001f)
         assertEquals("GRID_9", plan.folderPreviewStyle)
 
@@ -190,7 +191,8 @@ class NovaImportTest {
         val window = NovaSettingsMapper.parseFolderWindowConfig("WINDOW:255:-1:24:true:true:3:4:HORIZONTAL:true:false:true")
         assertEquals("WINDOW", window!!.style)
         assertEquals(1f, window.backgroundOpacity!!, 0.0001f)
-        assertEquals(-1, window.backgroundColor)
+        // Nova -1 is the theme default, not a custom white colour.
+        assertNull(window.backgroundColor)
         assertEquals(3 to 4, window.rows to window.cols)
 
         val immersive = NovaSettingsMapper.parseFolderWindowConfig("IMMERSIVE:128:#ffffffff:18:true:true:5:5:VERTICAL")

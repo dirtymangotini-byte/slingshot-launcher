@@ -791,7 +791,11 @@ object NovaSettingsMapper {
         if (f.size < 8) return null
         val style = f[0].trim().uppercase().takeIf { it in setOf("WINDOW", "IMMERSIVE") }
         val alpha = f[1].trim().toIntOrNull()?.takeIf { it in 0..255 }
-        val color = parseNovaColor(f[2].trim())
+        // Nova stores -1 for "use the Nova theme default". It is not a white custom colour;
+        // keep Slingshot's dark/light default instead of pinning white. An explicit
+        // #ffffffff colour token is still kept.
+        val rawColor = f[2].trim()
+        val color = if (rawColor == "-1") null else parseNovaColor(rawColor)?.takeIf { it != 0 }
         val rows = f[6].trim().toIntOrNull()?.takeIf { it in 1..10 }
         val cols = f[7].trim().toIntOrNull()?.takeIf { it in 1..10 }
         if (style == null && color == null && rows == null && cols == null) return null

@@ -880,6 +880,7 @@
     <string name="search_provider_startpage" translatable="false">Startpage</string>
     <string name="search_provider_startpage_eu" translatable="false">Startpage (EU)</string>
     <string name="search_provider_google" translatable="false">Google</string>
+    <string name="search_provider_play_store" translatable="false">Play Store</string>
     <string name="search_provider_google_go" translatable="false">Google Go</string>
     <string name="search_provider_duckduckgo" translatable="false">DuckDuckGo</string>
     <string name="search_provider_wikipedia" translatable="false">Wikipedia</string>
@@ -996,6 +997,7 @@
     <string name="all_apps_search_result_settings_entry_from_device">Settings from device</string>
 
     <string name="all_apps_search_market_message">Search for more apps</string>
+    <string name="all_apps_search_play_store_message">Search on Play Store</string>
     <string name="all_apps_search_on_web_message">Search on <xliff:g example="Startpage" id="web_search_provider">%1$s</xliff:g>
     </string>
     <string name="error_no_market_or_browser_installed">No app store or browser installed</string>

@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.slingshot.grid.SlingshotGridSizing
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
@@ -96,10 +97,26 @@ object SlingshotDrawerTouch {
                         val gridOption =
                             InvariantDeviceProfile.INSTANCE.get(context).closestProfile
                                 ?: return true
-                        val current = prefs2.drawerColumns.firstCached(gridOption = gridOption)
+                        val profile = Launcher.getLauncher(context).deviceProfile
+                        val density = context.resources.displayMetrics.density
+                        val minColumnWidth = SlingshotGridSizing.minDrawerColumnWidthPx(
+                            profile.allAppsProfile.iconSizePx,
+                            profile.allAppsProfile.iconTextSizePx,
+                            profile.inv.enableTwoLinesInAllApps,
+                            density,
+                        )
+                        val maxColumns = SlingshotGridSizing.effectiveColumns(
+                            MAX_COLUMNS,
+                            profile.deviceProperties.availableWidthPx,
+                            (24f * density).toInt(),
+                            minColumnWidth,
+                            MIN_COLUMNS,
+                        )
+                        val stored = prefs2.drawerColumns.firstCached(gridOption = gridOption)
+                        val current = stored.coerceAtMost(maxColumns)
                         val next = (if (ratio > 1f) current + 1 else current - 1)
-                            .coerceIn(MIN_COLUMNS, MAX_COLUMNS)
-                        if (next != current) {
+                            .coerceIn(MIN_COLUMNS, maxColumns)
+                        if (next != stored) {
                             val launcher = Launcher.getLauncher(context) as? LawnchairLauncher
                             launcher?.lifecycleScope?.launch {
                                 prefs2.drawerColumns.set(next, gridOption)

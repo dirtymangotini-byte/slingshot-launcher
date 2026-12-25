@@ -51,6 +51,7 @@ import androidx.core.os.UserManagerCompat
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.theme.UiColorMode
 import app.lawnchair.theme.color.ColorOption
 import app.lawnchair.theme.color.tokens.ColorTokens
 import com.android.launcher3.BaseActivity
@@ -215,13 +216,17 @@ fun getCustomFolderColor(context: Context): Int {
     return if (Utilities.isDarkTheme(context)) entry.darkColor(context) else lightColor
 }
 
+/** Light/dark mode that follows the selected Slingshot theme, not the view context theme. */
+private fun folderColorMode(context: Context): UiColorMode =
+    if (Utilities.isDarkTheme(context)) UiColorMode.Dark else UiColorMode.Light
+
 /** Closed-folder preview circle color (includes preview opacity). */
 fun resolveFolderPreviewColor(context: Context): Int {
     val custom = getCustomFolderColor(context)
     val base = if (custom != 0) {
         custom
     } else {
-        ColorTokens.FolderPreviewColor.resolveColor(context)
+        ColorTokens.FolderPreviewColor.resolveColor(context, folderColorMode(context))
     }
     return ColorUtils.setAlphaComponent(base, getFolderPreviewAlpha(context))
 }
@@ -235,9 +240,24 @@ fun resolveFolderBackgroundColor(context: Context): Int {
     return if (custom != 0) {
         custom
     } else {
-        ColorTokens.FolderBackgroundColor.resolveColor(context)
+        ColorTokens.FolderBackgroundColor.resolveColor(context, folderColorMode(context))
     }
 }
+
+private const val FOLDER_FOREGROUND_DARK = 0xFF1F1F1F.toInt()
+private const val FOLDER_FOREGROUND_LIGHT = 0xFFF2F2F2.toInt()
+
+/** Text, label and indicator color with the best contrast for the folder card color. */
+fun folderForegroundColor(backgroundColor: Int): Int {
+    val opaque = ColorUtils.setAlphaComponent(backgroundColor, 255)
+    val darkContrast = ColorUtils.calculateContrast(FOLDER_FOREGROUND_DARK, opaque)
+    val lightContrast = ColorUtils.calculateContrast(FOLDER_FOREGROUND_LIGHT, opaque)
+    return if (darkContrast >= lightContrast) FOLDER_FOREGROUND_DARK else FOLDER_FOREGROUND_LIGHT
+}
+
+/** Hint color for the folder name field ("Edit name"), readable on the card. */
+fun folderHintColor(foregroundColor: Int): Int =
+    ColorUtils.setAlphaComponent(foregroundColor, 180)
 
 /** Get the actual folder anim duration with user's speed setting applied in milliseconds */
 fun getFolderAnimDuration(context: Context): Int {

@@ -55,6 +55,7 @@ interface WebSearchProvider {
             StartPageWebSearchProvider,
             StartPageEUWebSearchProvider,
             KagiWebSearchProvider,
+            PlayStoreWebSearchProvider,
             CustomWebSearchProvider,
         )
 
@@ -65,6 +66,7 @@ interface WebSearchProvider {
             "startpage" -> StartPageWebSearchProvider
             "startpage-eu" -> StartPageEUWebSearchProvider
             "kagi" -> KagiWebSearchProvider
+            "playstore", "play_store" -> PlayStoreWebSearchProvider
             "custom" -> CustomWebSearchProvider
             else -> GoogleWebSearchProvider
         }
