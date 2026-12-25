@@ -15,7 +15,6 @@
  */
 package app.lawnchair.slingshot.home
 
-import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherApps
@@ -25,6 +24,7 @@ import android.widget.Toast
 import app.lawnchair.slingshot.stack.StackPage
 import app.lawnchair.slingshot.stack.StackPageKind
 import app.lawnchair.slingshot.stack.StackPageState
+import app.lawnchair.slingshot.SlingshotDialogs
 import app.lawnchair.slingshot.stack.WidgetStackDb
 import app.lawnchair.slingshot.stack.WidgetStackView
 import com.android.launcher3.CellLayout
@@ -265,7 +265,7 @@ object IconGroupActions {
                 group.apps.size,
             )
         }.toTypedArray()
-        AlertDialog.Builder(launcher)
+        SlingshotDialogs.builder(launcher)
             .setTitle(R.string.slingshot_icon_group_add_to_group)
             .setItems(labels) { _, which ->
                 val group = groups.getOrNull(which) ?: return@setItems
@@ -368,7 +368,7 @@ object IconGroupActions {
     }
 
     /** Finds a free (spanX, spanY) block on the current page, else any page, else a new page. */
-    private fun findFreeCell(launcher: Launcher, spanX: Int, spanY: Int): Pair<Int, IntArray>? {
+    internal fun findFreeCell(launcher: Launcher, spanX: Int, spanY: Int): Pair<Int, IntArray>? {
         val ws = launcher.workspace
         val screens = ws.screenOrder
         if (screens.isEmpty()) return null

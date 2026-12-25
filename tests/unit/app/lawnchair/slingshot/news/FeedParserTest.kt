@@ -190,6 +190,27 @@ class FeedParserTest {
     }
 
     @Test
+    fun parsesLiveBbcFeedFixture() {
+        val items = FeedParser.parse(fixture("bbc_live_2026-12-25.xml"), fallbackSource = "BBC News")
+        assertTrue("Expected BBC headlines", items.size >= 5)
+        val first = items[0]
+        assertTrue(first.title.isNotBlank())
+        assertTrue(first.link.startsWith("https://"))
+        assertEquals("BBC News", first.source)
+        assertTrue(first.publishedAt > 0L)
+    }
+
+    @Test
+    fun brokenFixtureThrowsBrokenFeedWithDetail() {
+        try {
+            FeedParser.parse(fixture("broken.xml"))
+            fail("Expected BrokenFeedException")
+        } catch (e: BrokenFeedException) {
+            assertTrue(!e.message.isNullOrBlank())
+        }
+    }
+
+    @Test
     fun rfcDateFormatMatchesSimpleDateFormat() {
         val expected = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("GMT")

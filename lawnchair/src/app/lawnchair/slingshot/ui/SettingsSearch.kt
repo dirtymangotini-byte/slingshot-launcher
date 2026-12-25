@@ -200,6 +200,7 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_drawer_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
 
         // News panel
+        entry(R.string.slingshot_news_open, R.string.slingshot_news_open_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_show, R.string.slingshot_news_show_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_sources, R.string.slingshot_news_sources_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_add_source, R.string.slingshot_news_add_source_desc, NEWS, SettingDestination.NEWS),

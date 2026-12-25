@@ -134,7 +134,9 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
     val navController = LocalNavController.current
     val novaImport = restoreNovaBackupOpener()
     val homeEffect = SlingshotEffectPrefs.homeEffect(context)
+    val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
     // Search box at the top of the list. An empty query shows the normal list below.
     Box(
@@ -232,6 +234,12 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         )
     }
     PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
+        ClickablePreference(
+            label = stringResource(R.string.slingshot_reset_layout),
+            subtitle = stringResource(R.string.slingshot_reset_layout_desc),
+            iconResource = R.drawable.ic_undo,
+            onClick = { showResetDialog = true },
+        )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_backup),
             subtitle = stringResource(R.string.slingshot_backup_desc),
@@ -263,6 +271,47 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             subtitle = stringResource(R.string.slingshot_about_desc),
             iconResource = R.drawable.ic_about,
             destination = About,
+        )
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text(stringResource(R.string.slingshot_reset_layout_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.slingshot_reset_layout_removed))
+                    Text(
+                        text = stringResource(R.string.slingshot_reset_layout_kept),
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                runCatching { SlingshotResetLayout.reset(context) }.isSuccess
+                            }
+                            Toast.makeText(
+                                context,
+                                if (ok) R.string.slingshot_reset_layout_done else R.string.slingshot_reset_layout_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            if (ok) restartLauncher(context)
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.slingshot_reset_layout_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text(stringResource(R.string.slingshot_reset_layout_cancel))
+                }
+            },
         )
     }
 }

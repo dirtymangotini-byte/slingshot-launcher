@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.news
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.net.ConnectException
@@ -47,13 +48,17 @@ object NewsStore {
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
-    private const val USER_AGENT = "Slingshot/1.8 (Android; news panel)"
+    private const val USER_AGENT = "Slingshot/2.0.9 (Android; news panel)"
+    internal const val TAG = "SlingshotNews"
+    private const val MAX_REDIRECTS = 4
 
     data class NewsFetch(
         val feed: CachedFeed,
         val error: FeedError?,
         val fromCache: Boolean,
         val items: List<NewsItem> = feed.items,
+        /** Plain detail for the error text and logcat, for example "HTTP 403" or "HTTP 503". */
+        val errorDetail: String? = null,
     )
 
     private fun prefs(context: Context): SharedPreferences =
@@ -219,6 +224,17 @@ object NewsStore {
             intervalMinutes = refreshMinutes(context),
         ) { httpGet(source.url) }
         if (result.error == null && !result.fromCache) save(context, result.feed)
+        if (result.error != null) {
+            Log.w(
+                TAG,
+                "Feed ${source.id} failed: ${result.error} ${result.errorDetail ?: ""} (${source.url})",
+            )
+        } else {
+            Log.i(
+                TAG,
+                "Feed ${source.id} loaded: ${result.items.size} items, fromCache=${result.fromCache}",
+            )
+        }
         result
     }
 
@@ -253,29 +269,61 @@ object NewsStore {
                 is IOException -> FeedError.NO_NETWORK
                 else -> FeedError.UNKNOWN
             }
-            fallback(cached, reason, source)
+            val detail = (e.message ?: e.javaClass.simpleName).trim().takeIf { it.isNotBlank() }
+            fallback(cached, reason, detail, source)
         }
     }
 
-    private fun fallback(cached: CachedFeed?, error: FeedError, source: NewsSource): NewsFetch {
+    private fun fallback(
+        cached: CachedFeed?,
+        error: FeedError,
+        detail: String?,
+        source: NewsSource,
+    ): NewsFetch {
         val feed = NewsCache.fallbackFeed(cached, source.id)
-        return NewsFetch(feed = feed, error = error, fromCache = cached != null)
+        return NewsFetch(
+            feed = feed,
+            error = error,
+            fromCache = cached != null,
+            errorDetail = detail,
+        )
     }
 
+    /**
+     * Opens the URL with a Slingshot user agent and follows redirects by hand up to
+     * [MAX_REDIRECTS]. Manual redirects also work for 307/308 and cross-scheme redirects, which
+     * HttpURLConnection does not always follow on Android.
+     */
     private fun httpGet(url: String): String {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
+        var current = url
+        repeat(MAX_REDIRECTS + 1) { redirectCount ->
+            val conn = (URL(current).openConnection() as HttpURLConnection).apply {
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", USER_AGENT)
+                setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
+            }
+            try {
+                conn.connect()
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val location = conn.getHeaderField("Location")
+                    if (location.isNullOrBlank()) {
+                        throw BrokenFeedException("HTTP $code without a Location header")
+                    }
+                    if (redirectCount >= MAX_REDIRECTS) {
+                        throw BrokenFeedException("Too many redirects (last HTTP $code)")
+                    }
+                    current = URL(URL(current), location).toString()
+                } else {
+                    if (code !in 200..299) throw BrokenFeedException("HTTP $code")
+                    return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                }
+            } finally {
+                conn.disconnect()
+            }
         }
-        try {
-            conn.connect()
-            if (conn.responseCode !in 200..299) throw BrokenFeedException("HTTP ${conn.responseCode}")
-            return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } finally {
-            conn.disconnect()
-        }
+        throw BrokenFeedException("Too many redirects")
     }
 }

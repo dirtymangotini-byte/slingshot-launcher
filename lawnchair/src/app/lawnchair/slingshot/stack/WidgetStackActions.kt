@@ -24,7 +24,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites
@@ -220,7 +220,7 @@ object WidgetStackActions {
         val labels = stacks.map {
             launcher.getString(R.string.slingshot_stack_choose_item, it.label, it.pageCount)
         }.toTypedArray()
-        AlertDialog.Builder(launcher)
+        SlingshotDialogs.builder(launcher)
             .setTitle(R.string.slingshot_stack_choose)
             .setItems(labels) { _, which ->
                 moveWidgetIntoStack(launcher, widgetView, widgetInfo, stacks[which])

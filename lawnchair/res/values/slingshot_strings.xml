@@ -383,4 +383,22 @@
     <string name="slingshot_icon_group_cannot_add">Could not add the icon group</string>
     <string name="slingshot_icon_group_stack_added">Icon group page added to the stack</string>
     <string name="slingshot_icon_group_option">Icon group</string>
+
+    <!-- 2.0.9 -->
+    <string name="slingshot_news_open">Open news panel</string>
+    <string name="slingshot_news_open_desc">Opens the panel now. If it is off, this turns it on first.</string>
+    <string name="slingshot_news_err_detail">%1$s (%2$s)</string>
+    <string name="slingshot_reset_layout">Reset layout to default</string>
+    <string name="slingshot_reset_layout_desc">Home pages, grid, dock, icon and label sizes, folders, icon groups and widget stacks</string>
+    <string name="slingshot_reset_layout_title">Reset layout to default?</string>
+    <string name="slingshot_reset_layout_removed">Removed: all home screen pages and icons, dock icons, folders, icon groups and widget stacks on the home screen.</string>
+    <string name="slingshot_reset_layout_kept">Kept: backups and backup files, installed apps, import and export, and unrelated settings such as theme, gestures, news, search and icon style. Grid, dock, icon and label sizes return to their defaults.</string>
+    <string name="slingshot_reset_layout_confirm">Reset layout</string>
+    <string name="slingshot_reset_layout_cancel">Cancel</string>
+    <string name="slingshot_reset_layout_done">Layout reset to default</string>
+    <string name="slingshot_reset_layout_failed">Could not reset the layout</string>
+    <string name="slingshot_settings_shortcut">Slingshot settings</string>
+    <string name="slingshot_settings_shortcut_option">Settings shortcut</string>
+    <string name="slingshot_settings_shortcut_added">Settings shortcut added</string>
+    <string name="slingshot_settings_shortcut_out_of_space">No room for the settings shortcut</string>
 </resources>

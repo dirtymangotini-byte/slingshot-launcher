@@ -3,6 +3,30 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.9] - 2026-12-25
+
+Slingshot 2.0.9 fixes the icon group picker crash, fixes the news panel open path and failure messages, adds **Reset layout to default** and a **settings shortcut** on the home screen.
+
+### Fixed
+- **Icon group picker crash (`Resources$NotFoundException: Resource ID #0x0`)**: the picker and the other view-based Slingshot dialogs built `androidx.appcompat.app.AlertDialog.Builder(launcher)`. The launcher activity theme descends from the platform Material theme, not from an AppCompat theme, so the AppCompat `alertDialogTheme` and `alertDialogStyle` attributes resolved to `0`. `AlertController` then tried to inflate layout resource `0x0`. Every view-based Slingshot dialog now goes through `SlingshotDialogs.builder(context)`, which wraps the launcher context in `SlingshotDialogTheme` (a `Theme.AppCompat.Dialog.Alert` theme with both attributes set) and fails fast with a clear error if either attribute is missing. This covers the icon group picker, **Add to group**, the group **more apps** list, the icon group editor, the widget stack picker and editor, and the app Pause dialog. The folder edit screen is a Compose preferences screen, and folder rename is the inline name field in the folder, so neither uses `AlertDialog.Builder`. No new permissions.
+- **News panel**: the settings screen now has an **Open news panel** row. It opens the panel directly and turns the panel on first if it was off (the panel is still off by default). Feed requests use the `Slingshot/2.0.9` user agent and follow redirects by hand up to four hops, including 307, 308 and cross-scheme redirects that `HttpURLConnection` can skip. A failed fetch now shows the failure detail beside the plain reason (for example "This feed could not be read (HTTP 403)" or "No internet connection (Unable to resolve host)") and still keeps saved headlines with **Try again**. Each failed or loaded fetch writes a line to logcat under the tag `SlingshotNews` with the source id, error kind, detail and URL. Feed failures are never swallowed without a message.
+- **Live feed fixtures**: the unit tests now parse a real BBC News feed saved on 2026-12-25 and the broken fixture, through both the parser and the fetch-outcome path.
+
+### New
+- **Reset layout to default** (Slingshot settings → Backup and restore → **Reset layout to default**): the confirm dialog says exactly what is removed (all home screen pages and icons, dock icons, folders, icon groups and widget stacks on the home screen) and what is kept (backups and backup files, installed apps, import and export, and unrelated settings such as theme, gestures, news, search and icon style). Confirming clears the home screen and dock, page list, icon group rows and widget stack rows in every launcher database file, and returns the home grid, dock, icon and label sizes, folder grid and appearance and related layout preferences to their defaults. The launcher restarts after the reset.
+- **Settings shortcut**: long press the home screen and pick **Settings shortcut** to place a normal 1x1 home item titled **Slingshot settings**. Tapping it opens Slingshot settings directly, not Android app info. It is a legacy shortcut row in `favorites` with an explicit `PreferenceActivity` deep-link intent and an icon blob, so it is saved in backups and restored with the other home screen items.
+
+### Tests
+- New unit tests cover the dialog theme guard (missing `alertDialogTheme` or `alertDialogStyle` fails), the `SlingshotDialogTheme` attributes, and a source check that no Slingshot dialog calls `AlertDialog.Builder(...)` directly. The icon group picker uses the themed helper. These are JVM tests; the dialog was not inflated on a device in this pass.
+- News tests cover the live BBC fixture, the broken fixture with its detail, HTTP 403 detail, the user agent and the `SlingshotNews` log tag.
+- Reset layout tests cover the reset key sets, the database tables, the kept preferences and the confirm dialog wording.
+- Settings shortcut tests cover the legacy shortcut item type, the deep link and the home menu entry.
+- Full local unit test run: 205 tests, 0 failures.
+
+### Docs
+- `docs/CRASH_LOG.md` records the icon group crash, cause, fix and tests.
+- `docs/LAUNCHER_RESEARCH.md` adds the reset-layout and settings-shortcut rival check.
+
 ## [2.0.8] - 2026-12-25
 
 Slingshot 2.0.8 fixes the dark theme folder popup, cracked folder and drawer labels, and adds Play Store search to the drawer search and provider setting.

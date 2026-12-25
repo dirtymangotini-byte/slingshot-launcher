@@ -30,7 +30,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.R
 import com.android.launcher3.model.data.IconGroupInfo
 import kotlin.math.min
@@ -273,7 +273,7 @@ class IconGroupView(
                 context.getString(R.string.slingshot_icon_group_missing, IconGroupRules.missingLabel(app))
             }
         }.toTypedArray()
-        AlertDialog.Builder(context)
+        SlingshotDialogs.builder(context)
             .setTitle(R.string.slingshot_icon_group_more_title)
             .setItems(labels) { _, which ->
                 val app = items.getOrNull(which) ?: return@setItems

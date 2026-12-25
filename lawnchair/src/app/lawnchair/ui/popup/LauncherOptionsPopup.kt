@@ -25,6 +25,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("widgets", true),
         LauncherOptionPopupItem("icon_group", true),
         LauncherOptionPopupItem("home_settings", true),
+        LauncherOptionPopupItem("settings_shortcut", true),
         LauncherOptionPopupItem("add_page", true),
         LauncherOptionPopupItem("edit_mode", true),
         LauncherOptionPopupItem("lock", false),
@@ -149,6 +150,13 @@ object LauncherOptionsPopup {
                 LauncherEvent.LAUNCHER_ALL_APPS_TAP_OR_LONGPRESS,
                 onStartAllApps,
             ),
+            "settings_shortcut" to OptionItem(
+                launcher,
+                R.string.slingshot_settings_shortcut_option,
+                R.drawable.ic_setting,
+                LauncherEvent.IGNORE,
+                ::addSettingsShortcut,
+            ),
             "home_settings" to OptionItem(
                 launcher,
                 R.string.slingshot_settings_label,
@@ -189,6 +197,13 @@ object LauncherOptionsPopup {
     private fun startIconGroupPicker(v: View): Boolean {
         val launcher = Launcher.getLauncher(v.context)
         app.lawnchair.slingshot.home.IconGroupActions.pickAndCreate(launcher)
+        return true
+    }
+
+    /** Places a 1x1 Slingshot settings shortcut on the home screen. */
+    private fun addSettingsShortcut(v: View): Boolean {
+        val launcher = Launcher.getLauncher(v.context)
+        app.lawnchair.slingshot.home.SlingshotSettingsShortcut.place(launcher)
         return true
     }
 
@@ -258,6 +273,11 @@ object LauncherOptionsPopup {
             "all_apps" -> LauncherOptionMetadata(
                 label = R.string.all_apps_button_label,
                 icon = R.drawable.ic_apps,
+            )
+
+            "settings_shortcut" -> LauncherOptionMetadata(
+                label = R.string.slingshot_settings_shortcut_option,
+                icon = R.drawable.ic_setting,
             )
 
             "home_settings" -> LauncherOptionMetadata(

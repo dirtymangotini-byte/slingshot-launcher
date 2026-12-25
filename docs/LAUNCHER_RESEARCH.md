@@ -323,6 +323,25 @@ the missing parts.
   inside apps, package tracking) plus AI themes/widgets/Agents, which Slingshot leaves out on
   purpose.
 
+### Reset layout and settings shortcut check (2.0.9, checked 2026-12-25)
+
+A short check for the two 2.0.9 additions. "Reset layout" means a user-facing way to clear the
+home screen layout without wiping installed apps and backups. "Settings shortcut" means a home
+screen item that opens the launcher's own settings.
+
+| Launcher | Reset layout to default | Settings shortcut on the home screen | Source |
+|---|---|---|---|
+| Lawnchair 16 Beta 1 | **Yes, full reset only.** Official docs: Home settings → More → App info → Storage and cache → Clear storage resets Lawnchair to its default state and loses all custom settings, including the home screen layout. No in-app selective layout reset is documented. | **Not found** in the docs page read. | [Lawnchair docs, backup-restore-and-reset](https://docs.lawnchair.app/core-features/backup-restore-and-reset), [raw page](https://raw.githubusercontent.com/LawnchairLauncher/docs/main/help/core-features/backup-restore-and-reset.md) |
+| Nova Launcher | **Yes, reported.** Older third-party guides describe Backup & import settings → **Reset to defaults**, with a confirmation, resetting Nova to a fresh install (Gadget Hacks, 2017; Digital Trends, 2021). Nova's current FAQ and site pages read today do not list that path; current-version behaviour was not tested. | **Not found** as a home shortcut in the sources read. Guides say Nova Settings can be opened by long-pressing the home screen or from a separate Nova Settings app icon. | [Gadget Hacks](https://android.gadgethacks.com/how-to/nova-launcher-101-back-up-restore-your-home-screen-settings-0179912), [Digital Trends](https://www.digitaltrends.com/phones/how-to-use-nova-launcher), [Android Authority](https://www.androidauthority.com/nova-launcher-885296) |
+| Smart Launcher 6.6 | **Not found** in the official docs pages read today; backup and restore is documented, not a layout reset. | **Not found** in the sources read. | [Move to a new phone](https://docs.smartlauncher.net/products/faq/start-here/move-smart-launcher-to-a-new-phone), [changelog 6.6](https://docs.smartlauncher.net/products/faq/changelog/6.6) |
+| Smart Launcher, Octopi, Action Launcher, Niagara, Total Launcher, Microsoft Launcher | **Not found** in the sources read in this pass. The general Android guides (Sekin, PCnMobile) only say to look for a Reset layout or Restore defaults entry in the launcher's settings, or to clear the launcher's app storage. | **Not found** in the sources read. | [Sekin](https://sekin.in/how-to-reset-android-home-screen-layout-to-default), [PCnMobile](https://pcnmobile.com/how-to-reset-your-android-home-screen-back-to-the-default) |
+
+Plain result: Lawnchair has a full reset (Clear storage), and older Nova guides report a Reset
+to defaults entry; no launcher checked here was found to have a home screen settings-shortcut
+item, and only Lawnchair's reset is backed by its current official docs. Slingshot 2.0.9 adds a
+selective reset (keeps backups, installed apps, import/export and unrelated settings) and a 1x1
+home screen settings shortcut plus a long-press menu entry.
+
 ### Missing items and rough size (after 2.0.7)
 
 Only the missing parts are listed. Already present in 2.0.7 and not listed: widget stacks

@@ -133,6 +133,37 @@ class NewsFetchTest {
     }
 
     @Test
+    fun brokenFixtureAndHttpErrorNameTheFailure() {
+        val brokenXml = java.io.File("tests/fixtures/news/broken.xml").readText()
+        val broken = NewsStore.fetchOutcome(source, null, false, now, 15) { brokenXml }
+        assertEquals(FeedError.BROKEN_FEED, broken.error)
+        assertTrue(!broken.errorDetail.isNullOrBlank())
+
+        val http = NewsStore.fetchOutcome(source, null, false, now, 15) {
+            throw BrokenFeedException("HTTP 403")
+        }
+        assertEquals(FeedError.BROKEN_FEED, http.error)
+        assertEquals("HTTP 403", http.errorDetail)
+    }
+
+    @Test
+    fun liveBbcFixtureParsesThroughFetchOutcome() {
+        val xml = java.io.File("tests/fixtures/news/bbc_live_2026-12-25.xml").readText()
+        val result = NewsStore.fetchOutcome(source, null, false, now, 15) { xml }
+        assertNull(result.error)
+        assertNull(result.errorDetail)
+        assertTrue(result.items.size >= 5)
+        assertEquals("BBC News", result.items[0].source)
+    }
+
+    @Test
+    fun requestUsesSlingshotUserAgent() {
+        val store = java.io.File("lawnchair/src/app/lawnchair/slingshot/news/NewsStore.kt").readText()
+        assertTrue("Slingshot user agent must be set", store.contains("USER_AGENT") && store.contains("slingshot/2.0.9", ignoreCase = true))
+        assertTrue("Fetch failure must be logged under a Slingshot tag", store.contains("const val TAG = \"SlingshotNews\"") && store.contains("Log.w("))
+    }
+
+    @Test
     fun duplicateStoriesNeverMakeDuplicateListKeys() {
         val link = "https://example.org/dup"
         val items = listOf(

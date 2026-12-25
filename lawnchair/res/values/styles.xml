@@ -253,4 +253,12 @@
         <item name="folderCellHeight">83dp</item>
         <item name="folderCellWidth">58dp</item>
     </style>
+    <!-- Slingshot 2.0.9: view-based dialogs opened from the launcher need a dialog theme that
+         defines the AppCompat alert dialog attributes. The launcher activity theme is a platform
+         Material theme, so androidx AlertDialog read layout resource 0x0 without this wrapper. -->
+    <style name="SlingshotDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="alertDialogTheme">@style/ThemeOverlay.AppCompat.Dialog.Alert</item>
+        <item name="alertDialogStyle">@style/AlertDialog.AppCompat</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.AppCompat.Dialog.Alert</item>
+    </style>
 </resources>

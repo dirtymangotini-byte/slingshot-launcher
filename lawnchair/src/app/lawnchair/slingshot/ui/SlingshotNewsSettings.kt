@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.slingshot.news.NewsCache
 import app.lawnchair.slingshot.news.NewsSources
 import app.lawnchair.slingshot.news.NewsStore
+import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
@@ -74,6 +75,17 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_open),
+                subtitle = stringResource(R.string.slingshot_news_open_desc),
+                onClick = {
+                    if (!NewsStore.isEnabled(context)) {
+                        NewsStore.setEnabled(context, true)
+                        version++
+                    }
+                    SlingshotNewsActivity.open(context)
+                },
+            )
             SwitchPreference(
                 checked = enabled,
                 onCheckedChange = { checked ->
