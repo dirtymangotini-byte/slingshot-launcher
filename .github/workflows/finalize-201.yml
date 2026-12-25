@@ -1,0 +1,26 @@
+name: Finalize 2.0.1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-201.yml'
+permissions:
+  contents: write
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply Slingshot 2.0.1 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/zqgaf822.patch"
+          echo "4cde93e8170b99ca5338d7a65cf03e486b6561b4794bac957d5becc739ed4ef4  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git commit -m "Slingshot 2.0.1: category drag, home subgrid placement and universal dock search"
+          git push origin HEAD:main
