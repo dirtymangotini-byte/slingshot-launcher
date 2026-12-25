@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.1, versionCode 15, Android 17 (SDK 37).
+Version 2.0.2, versionCode 16, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.1](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.1),
-  file `slingshot-2.0.1-debug.apk`
+- **This version:** [v2.0.2](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.2),
+  file `slingshot-2.0.2-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -39,6 +39,11 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Drag to a category** (new in 2.0.1): long-press a category header or tab in the drawer to
   turn on drag mode, then drag an app onto a category. **Subgrid placement** (new in 2.0.1):
   Home screen → Widgets → Subgrid placement puts icons and widgets at half-cell positions.
+- **Crash text** (fixed in 2.0.2): on a crash Slingshot writes `slingshot-crash.txt` to the
+  public Downloads folder and to the app's own files, and posts the notification "Slingshot
+  crashed, tap to view the error" that opens the text with a Copy button. The handler starts in
+  attachBaseContext, so a crash in Application.onCreate is caught too. Where to find the file
+  and what to send: [docs/CRASH_LOG.md](docs/CRASH_LOG.md).
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.
@@ -96,6 +101,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   optional wallpaper. Create and restore from Slingshot settings → Backup and import. Restore is
   staged and all or nothing. Since 2.0.0 it also holds the app categories and sort, the news
   panel sources and saved stories, and the Combo widget stacks.
+- **Crash log and phone steps**: [docs/CRASH_LOG.md](docs/CRASH_LOG.md) says how crash capture
+  works, what the 1.9.0 to 2.0.1 static check found, and how to send the crash text.
 - **Launcher research** (December 2026): [docs/LAUNCHER_RESEARCH.md](docs/LAUNCHER_RESEARCH.md)
   compares 12 launchers with a source link for every claim, and gives the ranked build list.
   [docs/RIVAL_FEATURES.md](docs/RIVAL_FEATURES.md) and

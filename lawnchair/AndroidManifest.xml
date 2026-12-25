@@ -20,6 +20,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Slingshot: crash text in the public Downloads folder on Android 9 and older only. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- Slingshot: calendar card of the combo widget, asked only when that card is added. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Slingshot: optional coarse location for the predicted app row (learned places, on phone only). -->
@@ -213,6 +215,16 @@
             android:exported="false"
             android:label="@string/slingshot_news_title"
             android:theme="@style/Theme.Lawnchair" />
+
+        <!-- Slingshot 2.0.2: crash text screen, opened from the crash notification. -->
+        <activity
+            android:name="app.lawnchair.slingshot.crash.SlingshotCrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/slingshot_crash_screen_title"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/SlingshotCrashTheme" />
 
         <activity
             android:name="app.lawnchair.slingshot.combo.ComboWidgetConfigureActivity"

@@ -3,6 +3,17 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.2] - 2026-12-25
+
+Slingshot 2.0.2 is a small patch that fixes crash capture. On the Galaxy S23 Ultra (Android 17) the crash report of 2.0.0 and 2.0.1 never appeared because the handler was installed too late. Nothing else changed.
+
+### Fixed
+- **Crash capture starts before the app starts**: the crash handler is now installed in the Application's attachBaseContext, before Application.onCreate and every other part of the app, in every process. A crash in Application.onCreate or in startup code is caught now. The report handler from 2.0.1 is installed at the same point and kept.
+- **Crash text in Downloads**: on a crash Slingshot writes slingshot-crash.txt to the public Downloads folder (MediaStore Downloads on Android 10 and newer) and to the app's own files. The text has the time, device model, Android version, app version and versionCode, process name, thread name and the full stack trace. Open it from the phone's Files app, no root needed.
+- **Crash notification**: Slingshot posts "Slingshot crashed, tap to view the error". A tap opens a plain screen with the crash text, a Copy button and a Close button. On Android 13 and newer Slingshot asks once for the notification permission when the launcher starts, so the notification can show.
+- **Static check of 1.9.0 to 2.0.1**: the new subgrid columns (schema 33 to 34), the new launch code and the new resources and classes were checked. No clear startup crash was found in that diff. Details are in `docs/CRASH_LOG.md`.
+- **Tests**: new tests for the crash report text (file name, Downloads path, time, device, version, process, thread and full stack trace).
+
 ## [2.0.1] - 2026-12-25
 
 Slingshot 2.0.1 is the first small patch after 2.0.0. Small improvements ship as patch versions in 0.0.1 steps from here on. It adds drag-to-category in the drawer, subgrid placement on the home screen and a universal dock search bar. Free, local, no account.

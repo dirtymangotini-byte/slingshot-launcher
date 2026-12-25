@@ -16,13 +16,17 @@
 
 package app.lawnchair
 
+import android.Manifest
 import android.animation.AnimatorSet
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.util.Pair
 import android.view.Display
 import android.view.View
@@ -158,11 +162,33 @@ class LawnchairLauncher : QuickstepLauncher() {
     private lateinit var colorScheme: ColorScheme
     private var hasBackGesture = false
 
+    /**
+     * Slingshot 2.0.2: the crash notification needs the notification permission on Android 13
+     * and newer. Ask once so the notification that opens the crash text can show.
+     */
+    private fun askForCrashNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        try {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            val prefs = getSharedPreferences("slingshot_crash_notify", MODE_PRIVATE)
+            if (prefs.getBoolean("asked", false)) return
+            prefs.edit().putBoolean("asked", true).apply()
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7301)
+        } catch (t: Throwable) {
+            Log.w("LawnchairLauncher", "Could not ask for the notification permission", t)
+        }
+    }
+
     val gestureController by unsafeLazy { GestureController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
         super.onCreate(savedInstanceState)
+        askForCrashNotificationPermissionOnce()
 
         prefs.launcherTheme.subscribeChanges(this, ::updateTheme)
         prefs.feedProvider.subscribeChanges(this, defaultOverlay::reconnect)

@@ -313,4 +313,14 @@
     <string name="slingshot_dock_search_legacy_desc">Off: the dock search bar opens Slingshot search. On: it opens the search app directly as before.</string>
     <string name="slingshot_dock_search_permission_denied">Permission not granted. The source stays off.</string>
     <string name="all_apps_search_result_play_store">Play Store</string>
+
+    <!-- Crash capture (2.0.2) -->
+    <string name="slingshot_crash_notification_title">Slingshot crashed, tap to view the error</string>
+    <string name="slingshot_crash_notification_channel">Slingshot crashes</string>
+    <string name="slingshot_crash_screen_title">Slingshot crash log</string>
+    <string name="slingshot_crash_saved_hint">The same text is saved in Downloads as slingshot-crash.txt. Use Copy and paste it into a message to send it.</string>
+    <string name="slingshot_crash_copy">Copy crash text</string>
+    <string name="slingshot_crash_copied">Crash text copied</string>
+    <string name="slingshot_crash_close">Close</string>
+    <string name="slingshot_crash_empty">No crash text was found.</string>
 </resources>

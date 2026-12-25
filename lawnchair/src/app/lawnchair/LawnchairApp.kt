@@ -22,6 +22,7 @@ import android.app.ActivityManager
 import android.app.Application
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.profileinstaller.ProfileInstaller
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.bugreport.LawnchairBugReporter
+import app.lawnchair.slingshot.crash.SlingshotCrashCapture
 import app.lawnchair.flowerpot.Flowerpot
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.ModalBottomSheetContent
@@ -69,6 +72,24 @@ class LawnchairApp : LauncherApplication() {
     private val isAtleastT = Utilities.ATLEAST_T
     internal var accessibilityService: LawnchairAccessibilityService? = null
     val isVibrateOnIconAnimation: Boolean by unsafeLazy { getSystemUiBoolean("config_vibrateOnIconAnimation", false) }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // Slingshot 2.0.2: install crash capture before any other app code runs, in every
+        // process, so a crash in Application.onCreate (or earlier) is still saved and posted.
+        // The report handler from 2.0.1 is installed this early too and kept as before.
+        try {
+            val app = this
+            // getApplicationContext() can be null this early; give the handler the app itself.
+            val earlyContext = object : ContextWrapper(app) {
+                override fun getApplicationContext(): Context = app
+            }
+            LawnchairBugReporter.INSTANCE.get(earlyContext)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not install the bug report handler early", t)
+        }
+        SlingshotCrashCapture.install(this)
+    }
 
     override fun onCreate() {
         // A restored backup is moved into place before super.onCreate() starts loading the
