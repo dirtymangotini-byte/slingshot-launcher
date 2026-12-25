@@ -266,6 +266,13 @@ class SlingshotFlowerLayoutManager(private val context: Context) : RecyclerView.
     }
 
     companion object {
+        /**
+         * Even rows of the flower grid hold one more icon than the drawer columns, and never
+         * fewer than 3 icons. Shared by the adapter and the layout manager so a column count
+         * change always reaches the flower grid.
+         */
+        fun columnsForAppsPerRow(appsPerRow: Int): Int = (appsPerRow + 1).coerceAtLeast(3)
+
         private const val SLINGSHOT_ROW_VIEW_TYPE = 1 shl 12
         private const val CATEGORY_HEADER_VIEW_TYPE = 1 shl 14
         private const val CATEGORY_BAR_VIEW_TYPE = 1 shl 15

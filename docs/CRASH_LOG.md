@@ -1,6 +1,7 @@
 # Crash log and how to send it
 
 Slingshot 2.0.2 (versionCode 16) makes crash capture work for startup crashes.
+Slingshot 2.0.3 (versionCode 17) fixes the startup crash that 2.0.2 captured on the phone.
 
 ## What happens on a crash
 
@@ -71,9 +72,38 @@ Checked for a clear startup crash; no guesswork.
   `applyPendingRestore` and after the first steps of `MainProcessInitializer`, so a crash there
   or before it could not be caught. 2.0.2 installs capture first.
 
+## Startup crash fixed in 2.0.3
+
+Mango's crash text from 2.0.1 (Galaxy S23 Ultra, Android 17) shows this path:
+
+```
+Unable to start activity app.lawnchair.LawnchairLauncher
+  InflateException: layout/launcher -> layout/all_apps -> SearchContainerView
+  NullPointerException: void SlingshotFlowerLayoutManager.setColumns(int) on a null object
+    at SlingshotAllAppsAdapter.setAppsPerRow(SlingshotAllAppsAdapter.kt:140)
+    at AllAppsGridAdapter.<init>(AllAppsGridAdapter.java:89)
+    at SlingshotAllAppsAdapter.<init>(SlingshotAllAppsAdapter.kt:53)
+```
+
+Cause: `AllAppsGridAdapter`'s constructor calls `setAppsPerRow()`, which is overridden in
+`SlingshotAllAppsAdapter`. The subclass fields, including `flowerManager`, are initialized
+only after the parent constructor returns, so `flowerManager` was null in that call. The
+flower grid code arrived in 1.9.0, so every build from 1.9.0 to 2.0.2 crashed on start.
+
+Fix in 2.0.3:
+- `flowerManager` is nullable in the adapter. `setAppsPerRow` only sets its columns when it
+exists, so the early call from the parent constructor is safe.
+- The `init` block creates the flower layout manager after the parent constructor and sets
+its columns to the drawer column count with the shared helper
+`SlingshotFlowerLayoutManager.columnsForAppsPerRow` (drawer columns + 1, at least 3).
+- `resolveLayoutManager` and later `setAppsPerRow` calls (grid changes) use the same helper.
+The normal grid still uses `AllAppsGridAdapter.setAppsPerRow` unchanged.
+- Checked the rest of the 1.9.0 to 2.0.2 diff for constructor-time view or field use in
+`init` blocks or overridden methods called from constructors. No other case was found.
+
 ## Steps for Mango to send the crash text
 
-1. Install `slingshot-2.0.2-debug.apk` from the v2.0.2 release.
+1. Install `slingshot-2.0.3-debug.apk` from the v2.0.3 release.
 2. Use the phone for a minute. If Slingshot crashes, open the **Files** app (Samsung: My Files),
    then **Downloads** (or **Internal storage → Download**).
 3. Open **slingshot-crash.txt**. Long-press the text, choose **Select all**, then **Copy**.

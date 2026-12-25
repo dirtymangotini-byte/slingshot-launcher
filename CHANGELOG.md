@@ -3,6 +3,15 @@
 All notable changes to Slingshot are listed here, newest first.
 This file is also the single source for the in-app **Settings → Slingshot settings → What's new** screen.
 
+## [2.0.3] - 2026-12-25
+
+Slingshot 2.0.3 is a small patch that fixes the startup crash on the Galaxy S23 Ultra (Android 17). The launcher crashed while opening because the app drawer adapter used the flower grid layout manager before it was created. The normal grid was not changed.
+
+### Fixed
+- **Startup crash (app drawer adapter)**: `SlingshotAllAppsAdapter` set the flower grid columns in an overridden method that the parent constructor calls before the adapter's own fields exist. That threw a NullPointerException and the launcher could not start. The flower layout manager is now null-checked in that early call, created after the parent constructor, and given the drawer column count there. Later grid changes still update the flower columns. This was present from 1.9.0 on.
+- **Other late-bound references checked**: the 1.9.0 to 2.0.2 additions were searched for constructor-time view or field use. No other case was found in that diff.
+- **Tests**: new tests for the flower column count from the drawer columns (one extra icon per even row, at least 3 columns, normal grid count unchanged).
+
 ## [2.0.2] - 2026-12-25
 
 Slingshot 2.0.2 is a small patch that fixes crash capture. On the Galaxy S23 Ultra (Android 17) the crash report of 2.0.0 and 2.0.1 never appeared because the handler was installed too late. Nothing else changed.

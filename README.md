@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.2, versionCode 16, Android 17 (SDK 37).
+Version 2.0.3, versionCode 17, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.2](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.2),
-  file `slingshot-2.0.2-debug.apk`
+- **This version:** [v2.0.3](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.3),
+  file `slingshot-2.0.3-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -39,6 +39,10 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Drag to a category** (new in 2.0.1): long-press a category header or tab in the drawer to
   turn on drag mode, then drag an app onto a category. **Subgrid placement** (new in 2.0.1):
   Home screen → Widgets → Subgrid placement puts icons and widgets at half-cell positions.
+- **Startup crash** (fixed in 2.0.3): the app drawer adapter asked the flower grid layout
+  manager for its columns before it existed, which crashed the launcher on start from 1.9.0 on.
+  The adapter now waits for the layout manager and still passes the drawer column count to the
+  flower grid. The normal grid is unchanged.
 - **Crash text** (fixed in 2.0.2): on a crash Slingshot writes `slingshot-crash.txt` to the
   public Downloads folder and to the app's own files, and posts the notification "Slingshot
   crashed, tap to view the error" that opens the text with a Copy button. The handler starts in

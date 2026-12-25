@@ -59,8 +59,19 @@ class SlingshotAllAppsAdapter<T>(
     where T : Context, T : ActivityContext {
 
     private val prefs = PreferenceManager.getInstance(activityContext)
-    private val flowerManager = SlingshotFlowerLayoutManager(activityContext)
     private val categoryPager = apps as? CategoryPager
+
+    // Nullable because the parent constructor calls setAppsPerRow() before this field is
+    // initialized. It is created in the init block right after the parent constructor.
+    private var flowerManager: SlingshotFlowerLayoutManager? = null
+
+    init {
+        val manager = SlingshotFlowerLayoutManager(activityContext)
+        manager.columns = SlingshotFlowerLayoutManager.columnsForAppsPerRow(
+            activityContext.getDeviceProfile().numShownAllAppsColumns,
+        )
+        flowerManager = manager
+    }
 
     /** Slingshot: drag apps onto a category header or tab to move them (2.0.1). */
     private var categoryMoveMode = false
@@ -127,17 +138,21 @@ class SlingshotAllAppsAdapter<T>(
 
     /** The layout manager for the main drawer: flower grid when on, normal grid otherwise. */
     fun resolveLayoutManager(profile: DeviceProfile): RecyclerView.LayoutManager {
-        if (prefs.flowerGrid.get()) {
-            flowerManager.columns = (profile.numShownAllAppsColumns + 1).coerceAtLeast(3)
-            flowerManager.iconRowHeightPx = profile.allAppsProfile.cellHeightPx
-            return flowerManager
+        val manager = flowerManager
+        if (prefs.flowerGrid.get() && manager != null) {
+            manager.columns = SlingshotFlowerLayoutManager.columnsForAppsPerRow(profile.numShownAllAppsColumns)
+            manager.iconRowHeightPx = profile.allAppsProfile.cellHeightPx
+            return manager
         }
         return super.getLayoutManager()
     }
 
     override fun setAppsPerRow(appsPerRow: Int) {
         super.setAppsPerRow(appsPerRow)
-        flowerManager.columns = (appsPerRow + 1).coerceAtLeast(3)
+        // AllAppsGridAdapter's constructor calls this before our fields exist, so
+        // flowerManager can still be null here. The init block then applies the same
+        // column count. Later calls (for example on a grid change) update it directly.
+        flowerManager?.columns = SlingshotFlowerLayoutManager.columnsForAppsPerRow(appsPerRow)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseAllAppsAdapter.ViewHolder {
