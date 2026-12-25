@@ -22,7 +22,6 @@ env:
 
 jobs:
   build-test-release:
-    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
