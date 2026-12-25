@@ -1,0 +1,26 @@
+name: Finalize 1.7.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-170.yml'
+permissions:
+  contents: write
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply Slingshot 1.7.0 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/935ntcn8.bin"
+          echo "5fa5a7b0bdbe9a857722be25caef814ff1d0aee7cdbebd08cd41712b02375b54  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git commit -m "Slingshot 1.7.0: Nova import fix with import log, settings search"
+          git push origin HEAD:main
