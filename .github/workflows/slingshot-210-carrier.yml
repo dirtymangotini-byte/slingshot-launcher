@@ -1,0 +1,33 @@
+name: Slingshot 2.0.10 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.10
+
+permissions:
+  contents: write
+
+jobs:
+  apply_patch:
+    if: "contains(github.event.head_commit.message, 'trigger carrier')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.10
+          fetch-depth: 0
+
+      - name: Download, verify and apply the Slingshot 2.0.10 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_2_0_10.patch.gz "https://pomf2.lain.la/f/ojpj1ojn.gz"
+          gzip -dc /tmp/slingshot_2_0_10.patch.gz > /tmp/slingshot_2_0_10.patch
+          echo "162e49734b2171e196b2e4a790ff0327adb13a65146d334c8da8000bab6873bb  /tmp/slingshot_2_0_10.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_2_0_10.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.10: integrations - messages, smart home, live cards"
+          git push origin HEAD:slingshot-2.0.10
