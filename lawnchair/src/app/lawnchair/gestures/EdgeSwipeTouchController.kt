@@ -7,6 +7,7 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.sidedrawer.SideDrawer
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherState
 import com.android.launcher3.Utilities
@@ -132,6 +133,9 @@ class EdgeSwipeTouchController(
 
     private fun edgeAt(ev: MotionEvent): Edge? {
         if ((ev.edgeFlags and Utilities.EDGE_NAV_BAR) != 0 || !canTrigger()) return null
+        // Slingshot 2.0.28: on the News or Messages page an edge swipe changes the page like
+        // the home screen, so it must not open the news panel or the side drawer again.
+        if (SlingshotHomePages.isOverlayPageTouch(launcher, ev)) return null
         val dragLayer = launcher.dragLayer
         val insets = dragLayer.insets
         val leftHasAction = leftAction !is GestureHandlerConfig.NoOp || newsLeftEdgeEnabled()

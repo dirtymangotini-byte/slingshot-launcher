@@ -28,14 +28,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,9 +57,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
@@ -72,6 +81,7 @@ import app.lawnchair.slingshot.perf.PerfModePreference
 import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
 import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.slingshot.update.SlingshotUpdater
+import app.lawnchair.slingshot.update.UpdateBannerPolicy
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
 import app.lawnchair.theme.color.ColorOption
@@ -226,6 +236,10 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         )
         return
     }
+
+    // 2.0.28: update banner at the top of the main settings page, under the search box and
+    // above Appearance and home screen. It is not shown when this build is current.
+    SlingshotUpdateBanner(onOpenUpdate = { navController.navigate(SlingshotUpdate) })
 
     // 2.0.18: one short row per settings area. Each row opens a small sub-screen, while the
     // area order keeps the old top-level order. Search still finds every setting.
@@ -777,6 +791,125 @@ fun SlingshotWhatsNewPreference(modifier: Modifier = Modifier) {
     }
 }
 
+
+/**
+ * Slingshot 2.0.28: update banner for the main settings page. It shows the same update check
+ * and download/install flow as the update page, uses the saved check result when it is fresh,
+ * and opens the update page when the card is tapped.
+ */
+@Composable
+private fun SlingshotUpdateBanner(onOpenUpdate: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf(SlingshotUpdater.cached(context)) }
+    var downloaded by remember { mutableStateOf<java.io.File?>(null) }
+    var progress by remember { mutableStateOf<Int?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // Reuses the saved result while it is fresh, so opening settings does not wake the
+        // network every time. It refreshes only when the saved result is old, missing, or
+        // was saved for another build.
+        SlingshotUpdater.checkCached(context, force = false).onSuccess { status = it }
+    }
+
+    val current = status ?: return
+    val release = UpdateBannerPolicy.releaseFor(current) ?: return
+    val install: (java.io.File) -> Unit = { file ->
+        if (SlingshotUpdater.canInstallPackages(context)) {
+            SlingshotUpdater.install(context, file)
+        } else {
+            Toast.makeText(
+                context,
+                R.string.slingshot_update_install_permission,
+                Toast.LENGTH_LONG,
+            ).show()
+            SlingshotUpdater.openInstallPermissionSettings(context)
+        }
+    }
+
+    Surface(
+        onClick = onOpenUpdate,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 10.dp, bottom = 2.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_new_releases),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.slingshot_update_banner_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(
+                        R.string.slingshot_update_banner_desc,
+                        release.version,
+                        release.versionCode,
+                        current.currentVersionCode,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    val file = downloaded
+                    if (file != null) {
+                        install(file)
+                    } else if (!downloading) {
+                        scope.launch {
+                            downloading = true
+                            progress = 0
+                            val result = SlingshotUpdater.download(context, release) { progress = it }
+                            downloading = false
+                            result.onSuccess { saved ->
+                                progress = null
+                                downloaded = saved
+                                install(saved)
+                            }.onFailure { err ->
+                                progress = null
+                                Toast.makeText(
+                                    context,
+                                    err.message ?: context.getString(R.string.slingshot_update_failed),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
+                    }
+                },
+                enabled = !downloading,
+            ) {
+                Text(
+                    text = when {
+                        downloading -> stringResource(R.string.slingshot_update_downloading, progress ?: 0)
+                        downloaded != null -> stringResource(R.string.slingshot_update_install)
+                        else -> stringResource(R.string.slingshot_update_download)
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -789,10 +922,12 @@ fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
     var downloadError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        val result = SlingshotUpdater.check()
+        // The update page always asks GitHub when it opens and saves the result, so the
+        // settings banner can reuse it without another network check.
+        val result = SlingshotUpdater.checkCached(context, force = true)
         checking = false
         failed = result.isFailure
-        status = result.getOrNull()
+        result.onSuccess { status = it }
     }
 
     PreferenceLayout(

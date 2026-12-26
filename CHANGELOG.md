@@ -1,3 +1,23 @@
+## [2.0.28] - 2026-12-26
+
+Slingshot 2.0.28 is one bundled release built on 2.0.27. It fixes the two issues Mango filed from his Samsung SM-S918B phone test (issues #9 and #10 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.
+
+### News panel
+- **Smooth scrolling**: the News and Messages pages now lock the drag direction on touch. A vertical drag belongs to the story list and scrolls from the first card to the last. A horizontal drag changes the page. The home page pager no longer starts a page drag on a vertical move, so the list stops cleanly at the top and bottom.
+- **Back swipe**: a horizontal swipe anywhere on the News page, including over a story card, returns to the home page. A swipe from the left or right screen edge changes the page like the home screen instead of opening the news panel or the side drawer again. The home screen long press, double tap and options popup no longer run on the News or Messages pages. A tap on a story card still opens the story.
+- **Tighter look**: one clear header (News, the privacy line and Refresh), a rounded search box with a leading search icon and an evenly spaced filter chip row, and matching 20 dp side margins on the header, search box, chips and cards. Story cards have even padding, rounded corners and consistent type sizes. The duplicate big "News" heading in the list is gone; the list shows only the active source name. The list ends above the dock and search bar on the home page, so the last card is never cut off behind them.
+- News still loads feed text without JavaScript, and only feed addresses leave the phone.
+
+### Main settings
+- **Update banner**: when the shared update check finds a newer release than the installed build, the main Slingshot settings page shows an update card under the search box and above Appearance and home screen. It names the new version and build, has a button that uses the existing download and install flow (with progress and install permission handling), and opens the update page when the card is tapped. When this build is current, nothing is shown.
+- **Shared check result**: the update check now saves its last result for the installed build for 6 hours. The settings banner reuses that result and only asks GitHub when it is missing, old or saved for another build. The update page still refreshes on open and saves the result for the banner. A release with no build number, or an installed build the check cannot name, never shows the banner.
+
+### Tests
+- Added tests for the drag direction lock, the edge and news swipe controllers skipping the News and Messages pages, the home touch listener skipping those pages, the one-header News layout and dock clearance, the update banner policy, the shared cached update check and banner placement.
+
+versionCode: 42
+build: 42
+
 ## [2.0.27] - 2026-12-26
 
 Slingshot 2.0.27 is one bundled release built on 2.0.26. It fixes the three issues Mango filed from his Samsung SM-S918B phone test (issues #6, #7 and #8 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.

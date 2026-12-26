@@ -37,6 +37,25 @@ data class ReleaseInfo(
     val apkDigest: String? = null,
 )
 
+/**
+ * Slingshot 2.0.28: decides when the settings page shows the update banner. The banner only
+ * appears for a release the update flow can check, name and download: a newer build with a
+ * build number, a version name and a usable APK link and digest. An installed build the check
+ * cannot name (build 0 or an empty version name) never shows the banner.
+ */
+object UpdateBannerPolicy {
+    fun releaseFor(status: SlingshotUpdater.UpdateStatus?): ReleaseInfo? {
+        status ?: return null
+        if (!status.isNewer) return null
+        if (status.currentVersionCode <= 0 || status.currentVersionName.isBlank()) return null
+        val release = status.release ?: return null
+        if (release.version.isBlank() || release.versionCode <= 0) return null
+        if (ReleaseParser.downloadUrlProblem(release.apkUrl) != null) return null
+        if (ReleaseParser.digestProblem(release.apkDigest) != null) return null
+        return release
+    }
+}
+
 object ReleaseParser {
     const val REPO_OWNER = "dirtymangotini-byte"
     const val REPO_NAME = "slingshot-launcher"
