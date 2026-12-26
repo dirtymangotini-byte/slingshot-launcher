@@ -55,6 +55,7 @@ import com.android.launcher3.testing.shared.TestProtocol;
 import com.android.launcher3.util.TouchUtil;
 
 import app.lawnchair.LawnchairLauncher;
+import app.lawnchair.slingshot.home.SlingshotHomePages;
 import app.lawnchair.slingshot.news.SlingshotNewsGestures;
 
 /**
@@ -84,6 +85,9 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
 
     private final GestureDetector mGestureDetector;
     private boolean mDoubleTapPending = false;
+    // Slingshot 2.0.28: touches on the News or Messages page belong to the page, not the
+    // home screen long press, double tap or options popup.
+    private boolean mOverlayPageTouch = false;
 
     DevicePolicyManager mDpm;
 
@@ -102,6 +106,17 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
         int action = ev.getActionMasked();
         if (action == ACTION_DOWN) {
             mDoubleTapPending = false;
+            mOverlayPageTouch = SlingshotHomePages.isOverlayPageTouch(mLauncher, ev);
+            if (mOverlayPageTouch) {
+                cancelLongPress();
+                return false;
+            }
+        }
+        if (mOverlayPageTouch) {
+            if (action == ACTION_UP || action == ACTION_CANCEL) {
+                mOverlayPageTouch = false;
+            }
+            return false;
         }
 
         mGestureDetector.onTouchEvent(ev);

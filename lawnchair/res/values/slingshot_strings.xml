@@ -181,6 +181,8 @@
 
     <string name="slingshot_update_checking">Checking GitHub Releases…</string>
     <string name="slingshot_update_up_to_date">This is the newest version (build %1$d).</string>
+    <string name="slingshot_update_banner_title">Update available</string>
+    <string name="slingshot_update_banner_desc">Slingshot %1$s (build %2$d) is ready. This app: build %3$d.</string>
     <string name="slingshot_update_available">Update available: v%1$s (build %2$d). This app: build %3$d.</string>
     <string name="slingshot_update_download">Download and install</string>
     <string name="slingshot_update_downloading">Downloading… %1$d%%</string>

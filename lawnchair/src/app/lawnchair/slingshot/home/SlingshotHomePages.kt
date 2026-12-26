@@ -26,6 +26,7 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
@@ -194,7 +195,13 @@ object SlingshotHomePages {
         val insert = index.coerceIn(0, workspace.screenOrder.size())
         val page = workspace.addSlingshotPage(NEWS_SCREEN_ID, insert)
         addComposePage(page, NEWS_TAG) {
-            NewsPanel(onClose = {}, showClose = false, modifier = Modifier.fillMaxSize())
+            NewsPanel(
+                onClose = {},
+                showClose = false,
+                // Keep the last story card above the dock and the search bar on the home page.
+                bottomContentPadding = 176.dp,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
         return true
     }

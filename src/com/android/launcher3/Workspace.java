@@ -1273,7 +1273,59 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (isTrackpadMultiFingerSwipe(ev)) {
             return false;
         }
+        // Slingshot 2.0.28: the News and Messages pages scroll their own list. Lock the drag
+        // direction on these pages so a vertical drag goes to the list and a horizontal drag
+        // changes the page. PagedView alone starts a page drag on any movement past the slop.
+        if (handleOverlayPageTouch(ev)) {
+            return false;
+        }
         return super.onInterceptTouchEvent(ev);
+    }
+
+    // Slingshot 2.0.28: direction lock for the News and Messages overlay pages.
+    private boolean mOverlayPageTouch = false;
+    // 0 = not decided, 1 = horizontal page drag, 2 = vertical list scroll.
+    private int mOverlayDragLock = 0;
+    private float mOverlayDownX = 0f;
+    private float mOverlayDownY = 0f;
+
+    private boolean handleOverlayPageTouch(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mOverlayPageTouch = app.lawnchair.slingshot.home.SlingshotHomePages
+                        .isOverlayPageTouch(mLauncher, ev);
+                mOverlayDragLock = 0;
+                mOverlayDownX = ev.getX();
+                mOverlayDownY = ev.getY();
+                return false;
+            case MotionEvent.ACTION_MOVE: {
+                if (!mOverlayPageTouch) return false;
+                if (mOverlayDragLock == 2) {
+                    resetTouchState();
+                    return true;
+                }
+                if (mOverlayDragLock == 0) {
+                    float dx = Math.abs(ev.getX() - mOverlayDownX);
+                    float dy = Math.abs(ev.getY() - mOverlayDownY);
+                    if (Math.max(dx, dy) > mTouchSlop) {
+                        if (dy > dx) {
+                            mOverlayDragLock = 2;
+                            resetTouchState();
+                            return true;
+                        }
+                        mOverlayDragLock = 1;
+                    }
+                }
+                return false;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                mOverlayPageTouch = false;
+                mOverlayDragLock = 0;
+                return false;
+            default:
+                return false;
+        }
     }
 
     // Lawnchair: Icon swipe gesture feature

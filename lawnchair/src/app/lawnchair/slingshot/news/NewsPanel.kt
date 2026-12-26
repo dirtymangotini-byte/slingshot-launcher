@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -47,6 +48,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.android.launcher3.R
@@ -93,6 +96,7 @@ fun NewsPanel(
     startWithSourcePicker: Boolean = false,
     finishOnPickerDone: Boolean = false,
     showClose: Boolean = true,
+    bottomContentPadding: Dp = 24.dp,
 ) {
     val context = LocalContext.current
     var sourcesVersion by remember { mutableIntStateOf(0) }
@@ -190,19 +194,30 @@ fun NewsPanel(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding(),
+                .statusBarsPadding()
+                .navigationBarsPadding(),
         ) {
+            // One clear header: the page name, the privacy line and the refresh action.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 8.dp, top = 8.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.slingshot_news_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.slingshot_news_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.slingshot_news_privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 TextButton(onClick = {
                     forceNext = true
                     reloadToken++
@@ -215,17 +230,12 @@ fun NewsPanel(
                     }
                 }
             }
-            Text(
-                text = stringResource(R.string.slingshot_news_privacy),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
 
+            // Search box and button share one row and the same 20 dp side margin as the cards.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedTextField(
@@ -233,17 +243,26 @@ fun NewsPanel(
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
                     placeholder = { Text(stringResource(R.string.slingshot_news_search_hint)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { runSearch() }),
                 )
-                TextButton(onClick = { runSearch() }) {
+                Spacer(Modifier.width(4.dp))
+                TextButton(onClick = { runSearch() }, enabled = query.isNotBlank()) {
                     Text(stringResource(R.string.slingshot_news_search))
                 }
             }
 
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item(key = "add_source") {
@@ -286,7 +305,7 @@ fun NewsPanel(
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
 
             val currentError = error
             val items = if (savedMode) {
@@ -362,7 +381,15 @@ fun NewsPanel(
                     LazyColumn(
                         state = feedListState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 24.dp),
+                        // The list scrolls to its last card and stops above the dock on the
+                        // home page, and above the gesture bar in the standalone panel.
+                        contentPadding = PaddingValues(
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = 0.dp,
+                            bottom = bottomContentPadding,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         item(key = "topic_header") {
                             val topic = if (savedMode) {
@@ -370,25 +397,14 @@ fun NewsPanel(
                             } else {
                                 (searchSource ?: active)?.name ?: stringResource(R.string.slingshot_news_title)
                             }
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                            ) {
-                                Text(
-                                    text = topic,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(R.string.slingshot_news_title),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
+                            Text(
+                                text = topic,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+                            )
                         }
                         itemsIndexed(items, key = { _, item -> item.link }) { index, item ->
                             if (index == 0) {
@@ -431,9 +447,15 @@ private fun SourceChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(50))
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
-        Text(text = label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -464,7 +486,7 @@ private fun ErrorBanner(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -507,7 +529,6 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick),
@@ -521,10 +542,10 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f),
         )
-        Column(modifier = Modifier.padding(start = 18.dp, end = 8.dp, top = 14.dp, bottom = 14.dp)) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 12.dp)) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -534,7 +555,7 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = meta,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -549,7 +570,7 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
 
 @Composable
 private fun SaveButton(saved: Boolean, onToggleSaved: () -> Unit) {
-    IconButton(onClick = onToggleSaved) {
+    IconButton(onClick = onToggleSaved, modifier = Modifier.size(40.dp)) {
         Icon(
             imageVector = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
             contentDescription = stringResource(
@@ -566,11 +587,10 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
-            .padding(12.dp),
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Every story row has a fixed-shape image slot: the cached image or a placeholder tile.
@@ -578,12 +598,12 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
             url = item.imageUrl,
             contentDescription = item.title,
             contentScale = ContentScale.Crop,
-            corner = 16.dp,
+            corner = 12.dp,
             modifier = Modifier
-                .width(112.dp)
+                .width(96.dp)
                 .aspectRatio(4f / 3f),
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,
@@ -593,7 +613,7 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
                 overflow = TextOverflow.Ellipsis,
             )
             if (meta.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = meta,
                     style = MaterialTheme.typography.bodySmall,

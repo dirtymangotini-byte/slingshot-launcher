@@ -18,6 +18,7 @@ package app.lawnchair.slingshot.news
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherState
 import com.android.launcher3.util.TouchController
@@ -97,7 +98,10 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
                 claimed = false
                 val gesture = activeGesture()
                 firstPageGesture = gesture == NewsOpenGesture.FIRST_PAGE_SWIPE
-                tracking = gesture != null && canStart()
+                // Slingshot 2.0.28: on the News or Messages page a horizontal swipe changes
+                // the page back to the home screen; it must not open the news panel again.
+                tracking = gesture != null && canStart() &&
+                    !SlingshotHomePages.isOverlayPageTouch(launcher, ev)
                 if (tracking) {
                     downX = ev.x
                     downY = ev.y

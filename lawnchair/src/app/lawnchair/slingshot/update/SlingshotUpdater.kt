@@ -45,6 +45,91 @@ object SlingshotUpdater {
         val currentVersionName: String,
     )
 
+    private const val CACHE_PREFS = "slingshot_update_cache"
+
+    /** How long one GitHub Releases check is reused by the settings banner and the update page. */
+    const val CACHE_TTL_MS = 6 * 60 * 60 * 1000L
+
+    /**
+     * The last saved check result for this exact installed build, or null when there is none
+     * or it was saved for a different build.
+     */
+    @JvmStatic
+    fun cached(context: Context): UpdateStatus? {
+        val p = context.applicationContext.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+        if (!p.contains("checkedAt")) return null
+        if (p.getInt("currentVersionCode", -1) != BuildConfig.VERSION_CODE) return null
+        if (p.getString("currentVersionName", null) != BuildConfig.VERSION_NAME) return null
+        val release = p.getString("version", null)?.takeIf { it.isNotBlank() }?.let { version ->
+            ReleaseInfo(
+                tag = p.getString("tag", "") ?: "",
+                version = version,
+                versionCode = p.getInt("versionCode", 0),
+                apkUrl = p.getString("apkUrl", null),
+                apkName = p.getString("apkName", null),
+                body = p.getString("body", "") ?: "",
+                htmlUrl = p.getString("htmlUrl", "") ?: "",
+                apkDigest = p.getString("apkDigest", null),
+            )
+        }
+        return UpdateStatus(
+            release = release,
+            isNewer = p.getBoolean("isNewer", false),
+            currentVersionCode = p.getInt("currentVersionCode", 0),
+            currentVersionName = p.getString("currentVersionName", "") ?: "",
+        )
+    }
+
+    /** True when a saved check exists for this build and is younger than [CACHE_TTL_MS]. */
+    @JvmStatic
+    @JvmOverloads
+    fun isCacheFresh(context: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val p = context.applicationContext.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+        if (!p.contains("checkedAt")) return false
+        if (cached(context) == null) return false
+        return (now - p.getLong("checkedAt", 0L)) in 0 until CACHE_TTL_MS
+    }
+
+    /**
+     * Shared update check with a saved result. A fresh saved result is returned without any
+     * network use. [force] always asks GitHub, as the update page does when it opens.
+     */
+    suspend fun checkCached(
+        context: Context,
+        force: Boolean = false,
+        now: Long = System.currentTimeMillis(),
+    ): Result<UpdateStatus> {
+        val saved = cached(context)
+        if (!force && saved != null && isCacheFresh(context, now)) return Result.success(saved)
+        val result = check()
+        result.onSuccess { saveCache(context, it, now) }
+        return result
+    }
+
+    private fun saveCache(context: Context, status: UpdateStatus, now: Long) {
+        val release = status.release
+        val editor = context.applicationContext
+            .getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .putLong("checkedAt", now)
+            .putInt("currentVersionCode", status.currentVersionCode)
+            .putString("currentVersionName", status.currentVersionName)
+            .putBoolean("isNewer", status.isNewer)
+        if (release != null) {
+            editor
+                .putString("tag", release.tag)
+                .putString("version", release.version)
+                .putInt("versionCode", release.versionCode)
+                .putString("apkUrl", release.apkUrl)
+                .putString("apkName", release.apkName)
+                .putString("body", release.body)
+                .putString("htmlUrl", release.htmlUrl)
+                .putString("apkDigest", release.apkDigest)
+        }
+        editor.apply()
+    }
+
     suspend fun check(): Result<UpdateStatus> = withContext(Dispatchers.IO) {
         runCatching {
             val json = httpGet(ReleaseParser.RELEASES_API, "application/vnd.github+json")
