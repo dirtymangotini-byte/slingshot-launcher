@@ -29,7 +29,6 @@ import com.android.launcher3.BuildConfig
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Base64 as JBase64
 
 /** Debug-only on-phone list of bug captures. Never used in release builds. */
 object BugCaptureStore {
@@ -80,17 +79,20 @@ object BugCaptureStore {
         File(screenshotsDir(context), BugCapturePolicy.screenshotFileName(timeMillis))
 }
 
-/** Debug-only: sends a capture to the private bug repo as a GitHub issue when a token is built in. */
+/**
+ * Debug-only: sends a capture to the private bug report repo as a GitHub issue when the
+ * build has both secrets. The screenshot is attached to the issue body. No token means no
+ * upload; any failure is caught and the capture stays on the phone with the Downloads file.
+ */
 object DebugBugUploader {
     private const val TAG = "SlingshotBugUpload"
 
-    private fun repo(): String =
-        BuildConfig.SLINGSHOT_BUG_REPORT_REPO.ifBlank { BugCapturePolicy.DEFAULT_REPO }
+    private fun repo(): String = BuildConfig.SLINGSHOT_BUG_REPORT_REPO.trim()
 
-    private fun token(): String = BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN
+    private fun token(): String = BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN.trim()
 
     fun canUpload(): Boolean =
-        BuildConfig.DEBUG && BugCapturePolicy.hasUploadToken(token())
+        BugCapturePolicy.canUpload(BuildConfig.DEBUG, token(), repo())
 
     /** Runs on a worker thread. Returns the new issue URL, or null on any failure. */
     fun upload(context: Context, item: BugCaptureItem): String? {
@@ -98,27 +100,13 @@ object DebugBugUploader {
         val auth = "Bearer " + token()
         val repo = repo()
         val screenshotFile = File(item.screenshotPath)
-        var uploadedScreenshotPath: String? = null
         return try {
+            var screenshotUrl = ""
             if (screenshotFile.exists()) {
-                val bytes = screenshotFile.readBytes()
-                val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                val path = "bug-captures/" + screenshotFile.name
-                val response = request(
-                    method = "PUT",
-                    url = "https://api.github.com/repos/$repo/contents/$path",
-                    auth = auth,
-                    body = """{"message":"Add bug capture screenshot ${screenshotFile.name}","content":"$encoded"}""",
-                )
-                if (response.first in 200..299) uploadedScreenshotPath = path
+                screenshotUrl = uploadAttachment(auth, repo, screenshotFile)
+                    ?: uploadToRepoContents(auth, repo, screenshotFile).orEmpty()
             }
-            val body = BugCapturePolicy.issueBody(item).let { text ->
-                if (uploadedScreenshotPath != null) {
-                    text + "\nScreenshot: https://github.com/$repo/blob/main/$uploadedScreenshotPath"
-                } else {
-                    text
-                }
-            }
+            val body = BugCapturePolicy.issueBody(item, screenshotUrl)
             val payload = org.json.JSONObject()
                 .put("title", BugCapturePolicy.title(item.note))
                 .put("body", body)
@@ -127,7 +115,8 @@ object DebugBugUploader {
                 method = "POST",
                 url = "https://api.github.com/repos/$repo/issues",
                 auth = auth,
-                body = payload,
+                body = payload.toByteArray(Charsets.UTF_8),
+                contentType = "application/json; charset=utf-8",
             )
             if (issue.first !in 200..299) {
                 Log.w(TAG, "GitHub issue create failed: ${issue.first}")
@@ -141,22 +130,85 @@ object DebugBugUploader {
         }
     }
 
-    private fun request(method: String, url: String, auth: String, body: String): Pair<Int, String> {
+    /**
+     * Uploads the screenshot with the same user-attachments endpoint that gh --attach uses.
+     * Returns the asset URL, or null when the upload fails.
+     */
+    private fun uploadAttachment(auth: String, repo: String, file: File): String? {
+        val repoInfo = request(
+            method = "GET",
+            url = "https://api.github.com/repos/$repo",
+            auth = auth,
+            body = null,
+            contentType = null,
+        )
+        if (repoInfo.first !in 200..299) {
+            Log.w(TAG, "Bug repo lookup failed: ${repoInfo.first}")
+            return null
+        }
+        val repoId = org.json.JSONObject(repoInfo.second).optLong("id", 0L)
+        if (repoId <= 0L) return null
+        val response = request(
+            method = "POST",
+            url = BugCapturePolicy.USER_ASSET_UPLOAD_URL + "?" +
+                BugCapturePolicy.attachmentUploadQuery(file.name, repoId),
+            auth = auth,
+            body = file.readBytes(),
+            contentType = BugCapturePolicy.SCREENSHOT_MIME_TYPE,
+        )
+        if (response.first !in 200..299) {
+            Log.w(TAG, "Screenshot attachment upload failed: ${response.first}")
+            return null
+        }
+        return org.json.JSONObject(response.second).optString("url")
+            .takeIf { it.startsWith("https://") }
+    }
+
+    /** Fallback: puts the screenshot in the bug repo when the token has contents write. */
+    private fun uploadToRepoContents(auth: String, repo: String, file: File): String? {
+        val encoded = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
+        val path = "bug-captures/" + file.name
+        val payload = org.json.JSONObject()
+            .put("message", "Add bug capture screenshot ${file.name}")
+            .put("content", encoded)
+            .toString()
+        val response = request(
+            method = "PUT",
+            url = "https://api.github.com/repos/$repo/contents/$path",
+            auth = auth,
+            body = payload.toByteArray(Charsets.UTF_8),
+            contentType = "application/json; charset=utf-8",
+        )
+        if (response.first !in 200..299) {
+            Log.w(TAG, "Screenshot repo upload failed: ${response.first}")
+            return null
+        }
+        return "https://github.com/$repo/blob/main/$path?raw=true"
+    }
+
+    private fun request(
+        method: String,
+        url: String,
+        auth: String,
+        body: ByteArray?,
+        contentType: String?,
+    ): Pair<Int, String> {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = 10_000
-            readTimeout = 20_000
-            doOutput = true
+            readTimeout = 30_000
             setRequestProperty("Authorization", auth)
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            if (contentType != null) setRequestProperty("Content-Type", contentType)
             setRequestProperty("User-Agent", "Slingshot-Debug-Bug/${BuildConfig.VERSION_NAME}")
         }
         return try {
-            val bytes = body.toByteArray(Charsets.UTF_8)
-            conn.setFixedLengthStreamingMode(bytes.size)
-            conn.outputStream.use { it.write(bytes) }
+            if (body != null) {
+                conn.doOutput = true
+                conn.setFixedLengthStreamingMode(body.size)
+                conn.outputStream.use { it.write(body) }
+            }
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()

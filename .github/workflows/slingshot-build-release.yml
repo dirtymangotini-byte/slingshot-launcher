@@ -16,12 +16,13 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.23
-  BUILD_NUMBER: 37
+  VERSION: 2.0.24
+  BUILD_NUMBER: 38
   BUILD_TYPE: debug
-  # Debug-only bug capture. Set the repository secrets to enable GitHub issue upload.
+  # 2.0.24: debug-only bug capture upload. Both secrets must exist; the build fails without them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
   SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
+  SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG: "true"
 
 jobs:
   build-test-release:
@@ -34,6 +35,18 @@ jobs:
           ref: main
           submodules: recursive
           fetch-depth: 0
+
+      - name: Check bug report secrets are set
+        run: |
+          if [ -z "${SLINGSHOT_BUG_REPORT_TOKEN:-}" ]; then
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing. The debug bug upload cannot be built."
+            exit 1
+          fi
+          if [ -z "${SLINGSHOT_BUG_REPORT_REPO:-}" ]; then
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing. The debug bug upload cannot be built."
+            exit 1
+          fi
+          echo "Bug report secrets are set (values hidden)."
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -57,8 +70,32 @@ jobs:
       - name: Unit tests
         run: ./gradlew testLawnWithQuickstepGithubDebugUnitTest --no-daemon --stacktrace
 
+      - name: Verify bug upload against the real bug report repo
+        run: bash scripts/ci-bug-upload-check.sh
+
       - name: Build debug APK
         run: ./gradlew assembleLawnWithQuickstepGithubDebug --no-daemon --stacktrace
+
+      - name: Confirm bug report secrets reached debug BuildConfig
+        run: |
+          BUILD_CONFIG=$(find build/generated -name BuildConfig.java | grep -E 'Github/debug|GithubDebug' | head -n 1)
+          if [ -z "$BUILD_CONFIG" ]; then
+            echo "::error::Could not find the debug BuildConfig.java"
+            exit 1
+          fi
+          python3 - "$BUILD_CONFIG" <<'PY'
+          import re, sys
+          text = open(sys.argv[1]).read()
+          token = re.search(r'SLINGSHOT_BUG_REPORT_TOKEN = "(.*)";', text)
+          repo = re.search(r'SLINGSHOT_BUG_REPORT_REPO = "(.*)";', text)
+          if not token or len(token.group(1)) < 20:
+              print("::error::SLINGSHOT_BUG_REPORT_TOKEN is empty in the debug BuildConfig")
+              sys.exit(1)
+          if not repo or "/" not in repo.group(1):
+              print("::error::SLINGSHOT_BUG_REPORT_REPO is empty in the debug BuildConfig")
+              sys.exit(1)
+          print("Debug BuildConfig has the bug report token and repo (values hidden).")
+          PY
 
       - name: Collect APK
         run: |
@@ -86,7 +123,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.23-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.24-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |
