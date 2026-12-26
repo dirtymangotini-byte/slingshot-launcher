@@ -242,25 +242,7 @@ class SlingshotAllAppsAdapter<T>(
             icon.reset()
             icon.applyFromApplicationInfo(app)
             cell.addView(icon)
-            // One short reason line under the icon, never over it. Most used rows have none.
-            val reason = item.reasons.getOrNull(index)
-            if (!reason.isNullOrBlank()) {
-                val context = mActivityContext
-                val reasonView = TextView(context)
-                reasonView.text = reason
-                reasonView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                reasonView.setTextColor(resolveColor(context, android.R.attr.textColorSecondary, Color.LTGRAY))
-                reasonView.gravity = Gravity.CENTER
-                reasonView.maxLines = 1
-                reasonView.ellipsize = android.text.TextUtils.TruncateAt.END
-                reasonView.setPadding(
-                    (2 * context.resources.displayMetrics.density).toInt(),
-                    (3 * context.resources.displayMetrics.density).toInt(),
-                    (2 * context.resources.displayMetrics.density).toInt(),
-                    0,
-                )
-                cell.addView(reasonView)
-            }
+            // 2.0.23: no explanatory line under predicted or most-used apps.
             container.addView(cell)
         }
     }

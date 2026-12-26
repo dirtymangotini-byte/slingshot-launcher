@@ -58,6 +58,8 @@ import app.lawnchair.slingshot.feedback.FeedbackEnvironment
 import app.lawnchair.slingshot.feedback.FeedbackFile
 import app.lawnchair.slingshot.feedback.FeedbackHistory
 import app.lawnchair.slingshot.feedback.FeedbackHistoryItem
+import app.lawnchair.slingshot.feedback.FeedbackInput
+import app.lawnchair.slingshot.feedback.FeedbackPreviewPolicy
 import app.lawnchair.slingshot.feedback.FeedbackStore
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
@@ -102,7 +104,11 @@ fun SlingshotFeedbackPreference(modifier: Modifier = Modifier) {
         includeCrash = includeCrash,
         crashText = crashText,
     )
-    val preview = FeedbackComposer.preview(draft, env)
+    // 2.0.23: build the preview from a short crash copy and only when a form value changes.
+    // Before this, every keystroke laid out the whole crash log and froze the screen.
+    val preview = remember(message, categoryName, replyNote, includeDevice, includeCrash, crashText, env) {
+        FeedbackComposer.preview(FeedbackPreviewPolicy.forDisplay(draft), env)
+    }
     val canSend = FeedbackComposer.canSend(message)
 
     PreferenceLayout(
@@ -121,7 +127,7 @@ fun SlingshotFeedbackPreference(modifier: Modifier = Modifier) {
         PreferenceGroup {
             OutlinedTextField(
                 value = message,
-                onValueChange = { message = it },
+                onValueChange = { message = FeedbackInput.typeMessage(message, it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -151,7 +157,7 @@ fun SlingshotFeedbackPreference(modifier: Modifier = Modifier) {
             }
             OutlinedTextField(
                 value = replyNote,
-                onValueChange = { replyNote = it },
+                onValueChange = { replyNote = FeedbackInput.typeReplyNote(replyNote, it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -290,7 +296,7 @@ fun SlingshotFeedbackPreference(modifier: Modifier = Modifier) {
                             }
                             if (accepted) {
                                 message = ""
-                                replyNote = ""
+                                replyNote = FeedbackInput.clearNote()
                             }
                         }
                     },

@@ -25,6 +25,7 @@ import app.lawnchair.slingshot.home.SlingshotSettingsShortcut
 import app.lawnchair.slingshot.integrations.messages.CannedReplies
 import app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm
 import app.lawnchair.slingshot.integrations.messages.MessageStore
+import app.lawnchair.slingshot.integrations.messages.StashRetention
 import app.lawnchair.slingshot.integrations.messages.SnoozeChoice
 import app.lawnchair.slingshot.integrations.messages.SnoozeCodec
 import app.lawnchair.slingshot.integrations.messages.SnoozeState
@@ -65,6 +66,7 @@ object IntegrationPrefs {
     private const val KEY_EXCLUDED_APPS = "message_excluded_apps"
     private const val KEY_BADGE = "message_home_badge"
     private const val KEY_DEFAULT_SNOOZE = "message_default_snooze"
+    private const val KEY_STASH_RETENTION = "message_stash_retention"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -198,6 +200,14 @@ object IntegrationPrefs {
 
     fun setDefaultSnooze(context: Context, choice: SnoozeChoice) {
         prefs(context).edit().putString(KEY_DEFAULT_SNOOZE, choice.key).apply()
+    }
+
+    /** 2.0.23: how long the on-phone message archive keeps a seen message. */
+    fun stashRetention(context: Context): StashRetention =
+        StashRetention.fromKey(prefs(context).getString(KEY_STASH_RETENTION, null))
+
+    fun setStashRetention(context: Context, retention: StashRetention) {
+        prefs(context).edit().putString(KEY_STASH_RETENTION, retention.key).apply()
     }
 
     /** Notification access is granted in Android settings, not with a runtime permission dialog. */

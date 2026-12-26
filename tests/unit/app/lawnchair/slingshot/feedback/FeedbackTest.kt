@@ -181,6 +181,32 @@ class FeedbackTest {
     }
 
     @Test
+    fun `typing in the note field works key by key and the preview never lays out a huge crash log`() {
+        var note = ""
+        for (ch in "my GitHub name is mango") {
+            note = FeedbackInput.typeReplyNote(note, note + ch)
+        }
+        assertEquals("my GitHub name is mango", note)
+        assertEquals(FeedbackInput.MAX_NOTE_LENGTH, FeedbackInput.typeReplyNote("", "x".repeat(999)).length)
+        assertEquals("", FeedbackInput.clearNote())
+
+        val hugeCrash = "crash line\n".repeat(20_000)
+        val typed = FeedbackDraft(message = "Bug", replyNote = note, crashText = hugeCrash)
+        val preview = FeedbackComposer.preview(FeedbackPreviewPolicy.forDisplay(typed), env)
+        assertTrue(preview.length < FeedbackPreviewPolicy.MAX_CRASH_PREVIEW_CHARS + 1000)
+        assertTrue(preview.contains(FeedbackPreviewPolicy.TRUNCATED_MARKER))
+        assertTrue(preview.contains("Reply note: $note"))
+        // The full crash log still goes into the issue text.
+        assertTrue(FeedbackComposer.issueBody(typed, env).length > hugeCrash.length)
+
+        val screen = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotFeedbackSettings.kt").readText()
+        assertTrue(screen.contains("onValueChange = { replyNote = FeedbackInput.typeReplyNote(replyNote, it) }"))
+        assertTrue(screen.contains("FeedbackPreviewPolicy.forDisplay(draft)"))
+        assertTrue(screen.contains("remember(message, categoryName, replyNote, includeDevice, includeCrash, crashText, env)"))
+        assertFalse(screen.contains("val preview = FeedbackComposer.preview(draft, env)"))
+    }
+
+    @Test
     fun `history keeps the last ten items with date category sent flag and text`() {
         val item = FeedbackHistoryItem(
             timeMillis = 1_790_000_000_000L,

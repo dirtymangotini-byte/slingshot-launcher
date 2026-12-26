@@ -31,7 +31,6 @@ import app.lawnchair.ui.preferences.destinations.AppDrawerPreferences
 import app.lawnchair.ui.preferences.destinations.BackupAndRestorePreference
 import app.lawnchair.ui.preferences.destinations.CustomIconShapePreference
 import app.lawnchair.ui.preferences.destinations.DebugMenuPreferences
-import app.lawnchair.ui.preferences.destinations.DismissedPredictionAppsPreferences
 import app.lawnchair.ui.preferences.destinations.DockPreferences
 import app.lawnchair.ui.preferences.destinations.DummyPreference
 import app.lawnchair.ui.preferences.destinations.ExperimentalFeaturesPreferences
@@ -65,11 +64,13 @@ import app.lawnchair.slingshot.ui.SlingshotAppearanceAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotBackupAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotBackupPreference
 import app.lawnchair.slingshot.ui.SlingshotDockDrawerAreaPreference
+import app.lawnchair.slingshot.bugcapture.SlingshotBugCapturesPreference
 import app.lawnchair.slingshot.ui.SlingshotFeedbackPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotWidgetsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
+import app.lawnchair.slingshot.ui.SlingshotDrawerTabsPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
 import app.lawnchair.slingshot.ui.SlingshotMessageCentrePreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
@@ -260,6 +261,9 @@ fun PreferenceNavigation(
         composable<SlingshotCategories>(
             deepLinks = getDeepLink(SlingshotCategories),
         ) { SlingshotCategoriesPreference() }
+        composable<SlingshotDrawerTabs>(
+            deepLinks = getDeepLink(SlingshotDrawerTabs),
+        ) { SlingshotDrawerTabsPreference() }
         composable<SlingshotSimpleMode>(
             deepLinks = getDeepLink(SlingshotSimpleMode),
         ) { SlingshotSimpleModePreference() }
@@ -308,6 +312,9 @@ fun PreferenceNavigation(
         composable<SlingshotFeedback>(
             deepLinks = getDeepLink(SlingshotFeedback),
         ) { SlingshotFeedbackPreference() }
+        composable<SlingshotBugCaptures>(
+            deepLinks = getDeepLink(SlingshotBugCaptures),
+        ) { SlingshotBugCapturesPreference() }
 
         composable<About>(
             deepLinks = getDeepLink(About),
@@ -336,7 +343,6 @@ fun PreferenceNavigation(
         composable<Predictions>(
             deepLinks = getDeepLink(Predictions),
         ) { PredictionsPreferences() }
-        composable<DismissedPredictionApps> { DismissedPredictionAppsPreferences() }
         composable<ColorSelection> { backStackEntry ->
             val screen: ColorSelection = backStackEntry.toRoute()
             val modelList = ColorPreferenceModelList.INSTANCE.get(LocalContext.current)

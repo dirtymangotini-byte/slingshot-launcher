@@ -1,0 +1,276 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.bugcapture
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.provider.MediaStore
+import android.util.Base64
+import android.util.Log
+import com.android.launcher3.BuildConfig
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Base64 as JBase64
+
+/** Debug-only on-phone list of bug captures. Never used in release builds. */
+object BugCaptureStore {
+    const val PREFS_NAME = "slingshot_bug_captures"
+    private const val KEY_ITEMS = "bug_capture_items"
+    private const val TAG = "SlingshotBugCapture"
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun items(context: Context): List<BugCaptureItem> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        return runCatching { BugCaptureCodec.decode(prefs(context).getString(KEY_ITEMS, null)) }
+            .getOrDefault(emptyList())
+    }
+
+    private fun save(context: Context, items: List<BugCaptureItem>) {
+        if (!BuildConfig.DEBUG) return
+        prefs(context).edit().putString(KEY_ITEMS, BugCaptureCodec.encode(items)).apply()
+    }
+
+    fun add(context: Context, item: BugCaptureItem): List<BugCaptureItem> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        val next = (listOf(item) + items(context)).take(100)
+        save(context, next)
+        return next
+    }
+
+    fun markUploaded(context: Context, id: String, issueUrl: String): List<BugCaptureItem> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        val next = items(context).map {
+            if (it.id == id) it.copy(uploaded = true, issueUrl = issueUrl) else it
+        }
+        save(context, next)
+        return next
+    }
+
+    fun clear(context: Context) {
+        if (!BuildConfig.DEBUG) return
+        prefs(context).edit().remove(KEY_ITEMS).apply()
+        screenshotsDir(context).listFiles()?.forEach { runCatching { it.delete() } }
+    }
+
+    fun screenshotsDir(context: Context): File =
+        File(context.applicationContext.filesDir, "bug_captures").apply { mkdirs() }
+
+    fun screenshotFile(context: Context, timeMillis: Long): File =
+        File(screenshotsDir(context), BugCapturePolicy.screenshotFileName(timeMillis))
+}
+
+/** Debug-only: sends a capture to the private bug repo as a GitHub issue when a token is built in. */
+object DebugBugUploader {
+    private const val TAG = "SlingshotBugUpload"
+
+    private fun repo(): String =
+        BuildConfig.SLINGSHOT_BUG_REPORT_REPO.ifBlank { BugCapturePolicy.DEFAULT_REPO }
+
+    private fun token(): String = BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN
+
+    fun canUpload(): Boolean =
+        BuildConfig.DEBUG && BugCapturePolicy.hasUploadToken(token())
+
+    /** Runs on a worker thread. Returns the new issue URL, or null on any failure. */
+    fun upload(context: Context, item: BugCaptureItem): String? {
+        if (!canUpload()) return null
+        val auth = "Bearer " + token()
+        val repo = repo()
+        val screenshotFile = File(item.screenshotPath)
+        var uploadedScreenshotPath: String? = null
+        return try {
+            if (screenshotFile.exists()) {
+                val bytes = screenshotFile.readBytes()
+                val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                val path = "bug-captures/" + screenshotFile.name
+                val response = request(
+                    method = "PUT",
+                    url = "https://api.github.com/repos/$repo/contents/$path",
+                    auth = auth,
+                    body = """{"message":"Add bug capture screenshot ${screenshotFile.name}","content":"$encoded"}""",
+                )
+                if (response.first in 200..299) uploadedScreenshotPath = path
+            }
+            val body = BugCapturePolicy.issueBody(item).let { text ->
+                if (uploadedScreenshotPath != null) {
+                    text + "\nScreenshot: https://github.com/$repo/blob/main/$uploadedScreenshotPath"
+                } else {
+                    text
+                }
+            }
+            val payload = org.json.JSONObject()
+                .put("title", BugCapturePolicy.title(item.note))
+                .put("body", body)
+                .toString()
+            val issue = request(
+                method = "POST",
+                url = "https://api.github.com/repos/$repo/issues",
+                auth = auth,
+                body = payload,
+            )
+            if (issue.first !in 200..299) {
+                Log.w(TAG, "GitHub issue create failed: ${issue.first}")
+                null
+            } else {
+                org.json.JSONObject(issue.second).optString("html_url").takeIf { it.isNotBlank() }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "Bug capture upload failed; item stays on the phone", t)
+            null
+        }
+    }
+
+    private fun request(method: String, url: String, auth: String, body: String): Pair<Int, String> {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 10_000
+            readTimeout = 20_000
+            doOutput = true
+            setRequestProperty("Authorization", auth)
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("User-Agent", "Slingshot-Debug-Bug/${BuildConfig.VERSION_NAME}")
+        }
+        return try {
+            val bytes = body.toByteArray(Charsets.UTF_8)
+            conn.setFixedLengthStreamingMode(bytes.size)
+            conn.outputStream.use { it.write(bytes) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            code to text
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun hasNetwork(context: Context): Boolean = try {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val network = manager.activeNetwork ?: return false
+        val caps = manager.getNetworkCapabilities(network) ?: return false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Saves one finished capture: always on the phone, uploaded when a token exists. */
+    fun finishCapture(
+        context: Context,
+        note: String,
+        screenshotPath: String,
+        timeMillis: Long = System.currentTimeMillis(),
+    ): BugCaptureItem {
+        val app = context.applicationContext
+        val item = BugCaptureItem(
+            id = "bug-$timeMillis",
+            timeMillis = timeMillis,
+            note = BugCapturePolicy.note(note),
+            device = BugCapturePolicy.deviceInfo(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT),
+            appVersion = "Slingshot ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            screenshotPath = screenshotPath,
+        )
+        var saved = item
+        if (canUpload() && hasNetwork(app)) {
+            val url = upload(app, item)
+            if (url != null) {
+                saved = item.copy(uploaded = true, issueUrl = url)
+            }
+        }
+        BugCaptureStore.add(app, saved)
+        if (!saved.uploaded) {
+            BugCaptureFile.saveDownloads(app, BugCapturePolicy.exportText(BugCaptureStore.items(app)))
+        }
+        return saved
+    }
+}
+
+/** Writes the local capture list to Downloads, so a capture is never lost without a token. */
+object BugCaptureFile {
+    const val MIME_TYPE = "text/plain"
+    const val DOWNLOADS_RELATIVE_PATH = "Download/"
+    const val DOWNLOADS_PATH_LABEL = "Downloads/${BugCapturePolicy.DOWNLOADS_FILE_NAME}"
+
+    fun saveDownloads(context: Context, text: String): String? {
+        if (!BuildConfig.DEBUG) return null
+        val app = context.applicationContext ?: context
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val resolver = app.contentResolver
+                val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val existing = runCatching {
+                    resolver.query(
+                        collection,
+                        arrayOf(MediaStore.Downloads._ID),
+                        "${MediaStore.Downloads.DISPLAY_NAME} = ?",
+                        arrayOf(BugCapturePolicy.DOWNLOADS_FILE_NAME),
+                        null,
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            Uri.withAppendedPath(collection, cursor.getLong(0).toString())
+                        } else {
+                            null
+                        }
+                    }
+                }.getOrNull()
+                val uri = existing ?: resolver.insert(
+                    collection,
+                    ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, BugCapturePolicy.DOWNLOADS_FILE_NAME)
+                        put(MediaStore.Downloads.MIME_TYPE, MIME_TYPE)
+                        put(MediaStore.Downloads.RELATIVE_PATH, DOWNLOADS_RELATIVE_PATH)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    },
+                ) ?: return null
+                resolver.openOutputStream(uri, "wt")?.use { out ->
+                    out.write(text.toByteArray(Charsets.UTF_8))
+                    out.flush()
+                } ?: return null
+                if (existing == null) {
+                    resolver.update(
+                        uri,
+                        ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                        null,
+                        null,
+                    )
+                }
+                DOWNLOADS_PATH_LABEL
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = android.os.Environment
+                    .getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                dir.mkdirs()
+                val file = File(dir, BugCapturePolicy.DOWNLOADS_FILE_NAME)
+                file.writeText(text, Charsets.UTF_8)
+                file.absolutePath
+            }
+        }.getOrNull() ?: runCatching {
+            val dir = File(app.filesDir, "bug_captures")
+            dir.mkdirs()
+            val file = File(dir, BugCapturePolicy.DOWNLOADS_FILE_NAME)
+            file.writeText(text, Charsets.UTF_8)
+            file.absolutePath
+        }.getOrNull()
+    }
+}

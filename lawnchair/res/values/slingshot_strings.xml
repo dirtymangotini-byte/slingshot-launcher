@@ -768,7 +768,66 @@
     <string name="slingshot_mc_settings_mute_none">Nothing is muted.</string>
     <string name="slingshot_mc_settings_unmute">Unmute</string>
     <string name="slingshot_mc_settings_saved_conv">Saved conversation</string>
-    <string name="slingshot_mc_settings_privacy">Everything stays on this phone. There is no account and no server. Message text stays in memory only. Snooze, mute, included apps and canned replies are saved on this phone and go into your launcher backup. Contacts are optional and only used to show a name and picture for a phone number.</string>
+    <string name="slingshot_mc_settings_privacy">Everything stays on this phone. There is no account and no server. Message text in the live list stays in memory only. The separate on-phone archive keeps seen messages only on this phone and is not in launcher backups. Snooze, mute, included apps, canned replies and archive retention are saved on this phone and go into your launcher backup. Contacts are optional and only used to show a name and picture for a phone number.</string>
+
+    <!-- Slingshot 2.0.23: custom app drawer tabs. -->
+    <string name="slingshot_drawer_tabs_title">Drawer tabs</string>
+    <string name="slingshot_drawer_tabs_desc">Add tabs, rename, reorder or delete them, assign apps, and pick the default tab.</string>
+    <string name="slingshot_drawer_tab_all">All</string>
+    <string name="slingshot_drawer_tabs_add">Add tab</string>
+    <string name="slingshot_drawer_tabs_add_desc">Give the new tab a short name. It is shown in the app drawer tab bar.</string>
+    <string name="slingshot_drawer_tabs_rename">Rename</string>
+    <string name="slingshot_drawer_tabs_name_hint">Tab name</string>
+    <string name="slingshot_drawer_tabs_apps_heading">Apps in tabs</string>
+    <string name="slingshot_drawer_tabs_no_tabs">Add a tab first, then assign apps to it here.</string>
+    <string name="slingshot_drawer_tabs_app_all_only">Only in All</string>
+    <string name="slingshot_drawer_tabs_pick_title">Choose tabs for %1$s</string>
+
+    <!-- Slingshot 2.0.23: on-phone message archive (stash). -->
+    <string name="slingshot_mc_archive">Archive</string>
+    <string name="slingshot_mc_archive_back">Messages</string>
+    <string name="slingshot_mc_archive_open">Open message archive</string>
+    <string name="slingshot_mc_archive_search_hint">Search archived messages</string>
+    <string name="slingshot_mc_archive_retention_current">Keep: %1$s</string>
+    <string name="slingshot_mc_archive_retention_title">Archive retention</string>
+    <string name="slingshot_mc_archive_retention_7">7 days</string>
+    <string name="slingshot_mc_archive_retention_30">30 days</string>
+    <string name="slingshot_mc_archive_retention_90">90 days</string>
+    <string name="slingshot_mc_archive_retention_all">Keep all</string>
+    <string name="slingshot_mc_archive_export">Export</string>
+    <string name="slingshot_mc_archive_exported">Archive written to %1$s</string>
+    <string name="slingshot_mc_archive_export_failed">Could not write the archive file.</string>
+    <string name="slingshot_mc_archive_clear">Clear</string>
+    <string name="slingshot_mc_archive_cleared">Archive cleared</string>
+    <string name="slingshot_mc_archive_privacy">Seen messages stay only on this phone. Nothing is sent anywhere on its own.</string>
+    <string name="slingshot_mc_archive_count">%1$d messages shown</string>
+    <string name="slingshot_mc_archive_empty">No archived messages yet. Messages the centre sees are kept here, even after you clear the notification.</string>
+
+    <!-- Slingshot 2.0.23: debug-only floating bug button. -->
+    <string name="slingshot_bug_title">Floating bug button</string>
+    <string name="slingshot_bug_desc">Debug builds only: floating BUG button, screenshots and saved notes</string>
+    <string name="slingshot_bug_button_label">Slingshot bug button</string>
+    <string name="slingshot_bug_service_desc">Debug builds only. Shows a small floating BUG button above other apps. A tap takes a screenshot and opens a short note sheet.</string>
+    <string name="slingshot_bug_float_heading">Floating button</string>
+    <string name="slingshot_bug_float_enable">Turn on the floating bug button</string>
+    <string name="slingshot_bug_float_on">On. The BUG button sits above every app. Tap it in Android accessibility settings to turn it off.</string>
+    <string name="slingshot_bug_float_off">Off. Open Android accessibility settings, then turn on Slingshot debug bug button.</string>
+    <string name="slingshot_bug_upload_on">A GitHub token is built in. Captures go to the bug report repo as issues. Failed uploads stay on this phone.</string>
+    <string name="slingshot_bug_upload_off">No GitHub token is built in. Captures stay on this phone and are written to a Downloads file.</string>
+    <string name="slingshot_bug_sheet_title">New bug capture</string>
+    <string name="slingshot_bug_sheet_time">Screenshot taken %1$s</string>
+    <string name="slingshot_bug_sheet_note_label">Short note</string>
+    <string name="slingshot_bug_sheet_screenshot_ready">Screenshot saved. Device info and time are added.</string>
+    <string name="slingshot_bug_sheet_save">Save</string>
+    <string name="slingshot_bug_list_heading">Saved captures</string>
+    <string name="slingshot_bug_export">Save list to Downloads</string>
+    <string name="slingshot_bug_exported">Capture list written to %1$s</string>
+    <string name="slingshot_bug_export_failed">Could not write the capture file.</string>
+    <string name="slingshot_bug_clear">Clear</string>
+    <string name="slingshot_bug_cleared">Capture list cleared</string>
+    <string name="slingshot_bug_list_empty">No bug captures yet.</string>
+    <string name="slingshot_bug_sent">Sent to GitHub: %1$s</string>
+    <string name="slingshot_bug_kept_local">Kept on this phone (not sent)</string>
 
     <string name="slingshot_feedback_title">Feedback</string>
     <string name="slingshot_feedback_desc">Send a bug, idea or other note to Slingshot on GitHub</string>

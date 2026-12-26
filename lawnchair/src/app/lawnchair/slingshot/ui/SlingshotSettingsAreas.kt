@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.slingshot.crash.DebugCrashUploadPreference
+import app.lawnchair.slingshot.bugcapture.BugCapturePolicy
 import app.lawnchair.slingshot.perf.PerfModePreference
 import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -45,6 +46,7 @@ import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotBugCaptures
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotFeedback
@@ -309,6 +311,14 @@ fun SlingshotAdvancedAreaPreference(modifier: Modifier = Modifier) {
         if (BuildConfig.DEBUG) {
             PreferenceGroup(heading = stringResource(R.string.slingshot_debug_section)) {
                 DebugCrashUploadPreference()
+                if (BugCapturePolicy.available(BuildConfig.DEBUG)) {
+                    NavigationActionPreference(
+                        label = stringResource(R.string.slingshot_bug_title),
+                        subtitle = stringResource(R.string.slingshot_bug_desc),
+                        iconResource = R.drawable.ic_edit,
+                        destination = SlingshotBugCaptures,
+                    )
+                }
                 SlingshotPerfDebugRow()
             }
         }

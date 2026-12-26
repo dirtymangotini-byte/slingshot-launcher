@@ -58,10 +58,13 @@ import app.lawnchair.slingshot.home.SlingshotHomePages
 import app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity
 import app.lawnchair.slingshot.integrations.messages.MessagePermissionPlanner
 import app.lawnchair.slingshot.integrations.messages.MessageStore
+import app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity
+import app.lawnchair.slingshot.integrations.messages.StashRetention
 import app.lawnchair.slingshot.integrations.messages.MessagingApps
 import app.lawnchair.slingshot.integrations.messages.SnoozeChoice
 import app.lawnchair.slingshot.integrations.messages.SnoozePlanner
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
@@ -351,6 +354,18 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
             }
         }
 
+        PreferenceGroup(
+            heading = stringResource(R.string.slingshot_mc_archive),
+            description = stringResource(R.string.slingshot_mc_archive_privacy),
+        ) {
+            val retention = remember(tick) { IntegrationPrefs.stashRetention(context) }
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_mc_archive_open),
+                subtitle = stringResource(R.string.slingshot_mc_archive_retention_current, retentionLabel(retention)),
+                onClick = { SlingshotMessagesActivity.openArchive(context) },
+            )
+        }
+
         Text(
             text = stringResource(R.string.slingshot_mc_settings_privacy),
             style = MaterialTheme.typography.bodySmall,
@@ -514,6 +529,16 @@ private fun AddAppDialog(
         },
     )
 }
+
+@Composable
+private fun retentionLabel(retention: StashRetention): String = stringResource(
+    when (retention) {
+        StashRetention.SEVEN_DAYS -> R.string.slingshot_mc_archive_retention_7
+        StashRetention.THIRTY_DAYS -> R.string.slingshot_mc_archive_retention_30
+        StashRetention.NINETY_DAYS -> R.string.slingshot_mc_archive_retention_90
+        StashRetention.KEEP_ALL -> R.string.slingshot_mc_archive_retention_all
+    },
+)
 
 @Composable
 private fun snoozeDefaultLabel(choice: SnoozeChoice): String = stringResource(

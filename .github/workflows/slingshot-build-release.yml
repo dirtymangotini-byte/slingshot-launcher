@@ -16,9 +16,12 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.22
-  BUILD_NUMBER: 36
+  VERSION: 2.0.23
+  BUILD_NUMBER: 37
   BUILD_TYPE: debug
+  # Debug-only bug capture. Set the repository secrets to enable GitHub issue upload.
+  SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
+  SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
 
 jobs:
   build-test-release:
@@ -83,7 +86,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.22-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.23-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |
