@@ -1,3 +1,19 @@
+## [2.0.25] - 2026-12-26
+
+Slingshot 2.0.25 is one bundled release built on 2.0.24. It fixes a security problem. The debug APK holds the bug-report token, and the 2.0.24 APK was committed to the `android-latest` branch. GitHub secret scanning found the token in that commit and revoked it. Version 2.0.25 removes all Slingshot APK files from git history, stops the release workflow from committing APKs, and builds with a new fine-grained bug-report token from the repository secrets. Launcher database schema is still 39. The slingshot backup format is still 1. Nothing changes in release builds: the BUG button, the accessibility service, the note sheet and the upload stay debug-only.
+
+### Security
+- **APKs removed from git history**: the old `android-latest` commit held `slingshot-2.0.24-debug.apk` and `slingshot-latest-debug.apk`, which contained the revoked token. The branch now points to a text-only commit. A CI step checks all git history and fails if any `slingshot-*.apk` file is present.
+- **android-latest holds text only**: the release workflow writes only `version.txt` to the `android-latest` branch. `version.txt` gives the version, build number, APK name and the GitHub Release asset URL: `https://github.com/dirtymangotini-byte/slingshot-launcher/releases/download/v<version>/slingshot-<version>-debug.apk`. Release APKs stay only as GitHub Release assets.
+- **Update check**: the in-app update checker reads GitHub Releases (`/releases/latest`) and downloads the release asset. It does not use the `android-latest` branch. The README and CI docs now say this too.
+- **New token**: the workflow reads the new `SLINGSHOT_BUG_REPORT_TOKEN` secret. The old 2.0.24 token is dead. The BUG upload code, the screenshot upload, the Downloads fallback and the CI bug-upload check stay the same.
+
+### Tests
+- Added a workflow check that fails if a Slingshot APK is in git history, and a unit test that checks the `android-latest` step writes text only and gives the release asset URL.
+
+versionCode: 39
+build: 39
+
 ## [2.0.24] - 2026-12-26
 
 Slingshot 2.0.24 is one bundled release built on 2.0.23. It bakes the debug bug-capture upload into the debug APK. Version 2.0.23 was built before the bug-report secrets existed, so its included BUG button saved captures to Downloads only. Launcher database schema is still 39. The slingshot backup format is still 1. Nothing changes in release builds: the BUG button, the accessibility service, the note sheet and the upload are debug-only and use `BuildConfig.DEBUG` guards.

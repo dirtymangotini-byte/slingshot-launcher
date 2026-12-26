@@ -11,9 +11,10 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 
 - **Latest release APK:** https://github.com/dirtymangotini-byte/slingshot-launcher/releases/latest
   (file `slingshot-<version>-debug.apk`, also on the [Releases page](https://github.com/dirtymangotini-byte/slingshot-launcher/releases))
-- **Direct file on the `android-latest` branch:**
-  https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
-  (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
+- **Release asset link:** the APK is always a GitHub Release asset:
+  `https://github.com/dirtymangotini-byte/slingshot-launcher/releases/download/v<version>/slingshot-<version>-debug.apk`.
+  The `android-latest` branch holds text only: `version.txt` with the version, build number and
+  release asset URL. It holds no APK files.
 - **This version:** [v2.0.15](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.15),
   file `slingshot-2.0.15-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
@@ -266,7 +267,7 @@ The debug APK is written to
 `build/outputs/apk/lawnWithQuickstepGithub/debug/Lawnchair.<version>.github.debug.apk`.
 The GitHub Actions workflow `.github/workflows/slingshot-build-release.yml` runs the unit tests,
 builds the APK, publishes release `v<version>` with `slingshot-<version>-debug.apk`, and updates
-the `android-latest` branch.
+the `android-latest` branch with text files only (no APK).
 
 ---
 

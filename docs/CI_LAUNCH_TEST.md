@@ -1,7 +1,8 @@
 # CI launch and UI smoke test (2.0.15)
 
 Slingshot 2.0.4 added a launch test that runs on an Android emulator in GitHub Actions **before**
-the GitHub release and the `android-latest` branch are updated. 2.0.15 expands it into a UI smoke
+the GitHub release is published and the `android-latest` branch is updated with text files only
+(no APK). 2.0.15 expands it into a UI smoke
 test: it opens every Slingshot settings screen, the settings search, the news panel, an open
 folder, the icon group dialog and the icon group app picker, and fails on a crash or an empty
 screen. This is meant to catch the class of crash/blank screen Mango hit on his phone (a screen
@@ -24,7 +25,7 @@ The workflow `.github/workflows/slingshot-build-release.yml` has these steps in 
    - `ramsize: 2048M`, 2 cores
    - `-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot`
    - the script `scripts/ci-launch-test.sh out/slingshot-2.0.15-debug.apk`
-4. Publish GitHub release and update `android-latest`. These steps have the default
+4. Publish GitHub release and update `android-latest` (text files only: `version.txt`, no APK). These steps have the default
    `if: success()`, so they only run when the emulator test step passes.
 
 ## Why API 35 and not 37.2
