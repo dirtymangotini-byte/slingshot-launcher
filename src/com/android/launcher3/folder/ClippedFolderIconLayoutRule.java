@@ -51,7 +51,8 @@ public class ClippedFolderIconLayoutRule {
         mIconSize = intrinsicIconSize;
         mIsRtl = rtl;
         mBaselineIconScale = availableSpace / intrinsicIconSize;
-        mNumFolderColumns = numFolderColumns;
+        // Guard against a transient dummy profile that has no folder columns yet.
+        mNumFolderColumns = Math.max(1, numFolderColumns);
     }
 
     /**
