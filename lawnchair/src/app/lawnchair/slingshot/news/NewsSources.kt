@@ -451,18 +451,6 @@ object NewsSources {
         return "$GOOGLE_RSS_BASE/search?q=$encoded&${language.edition}"
     }
 
-    fun searchSource(query: String, language: NewsLanguage = NewsLanguage.DEFAULT): NewsSource {
-        val clean = query.trim()
-        return NewsSource(
-            id = "google:search:${clean.lowercase(Locale.US)}",
-            name = "Search: $clean",
-            url = googleNewsSearchUrl(clean, language),
-            topic = NewsTopics.NEWS,
-            mark = "S",
-            color = 0xFF1A73E8,
-        )
-    }
-
     /** Returns the trimmed http/https URL, or null when it is not a usable feed address. */
     fun validateUrl(raw: String): String? {
         val url = raw.trim()

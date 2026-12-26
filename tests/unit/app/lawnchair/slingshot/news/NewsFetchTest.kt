@@ -63,7 +63,11 @@ class NewsFetchTest {
 
     @Test
     fun freshCacheIsShownWithoutALoad() {
-        val fresh = saved.copy(fetchedAt = now - 60_000L, imagesChecked = true)
+        val fresh = saved.copy(
+            fetchedAt = now - 60_000L,
+            imagesChecked = true,
+            imagesVersion = NewsStore.IMAGE_RESOLVER_VERSION,
+        )
         var loads = 0
         val result = NewsStore.fetchOutcome(source, fresh, force = false, now = now, intervalMinutes = 15) {
             loads++
@@ -101,7 +105,11 @@ class NewsFetchTest {
 
     @Test
     fun forceSkipsAFreshCache() {
-        val fresh = saved.copy(fetchedAt = now - 60_000L, imagesChecked = true)
+        val fresh = saved.copy(
+            fetchedAt = now - 60_000L,
+            imagesChecked = true,
+            imagesVersion = NewsStore.IMAGE_RESOLVER_VERSION,
+        )
         val result = NewsStore.fetchOutcome(source, fresh, force = true, now = now, intervalMinutes = 15) { rss }
         assertFalse(result.fromCache)
         assertNull(result.error)

@@ -191,14 +191,22 @@
     <string name="slingshot_update_failed">Could not check for updates. Check the internet connection.</string>
     <string name="slingshot_update_install_permission">Allow this app to install updates, then try again.</string>
     <string name="slingshot_update_not_available">No release found yet.</string>
+    <string name="slingshot_update_auto_group">Automatic update check</string>
+    <string name="slingshot_update_auto_label">Check for updates automatically</string>
+    <string name="slingshot_update_auto_desc">Checks GitHub Releases in the background and shows a notification when a newer build is ready. It never downloads or installs by itself.</string>
+    <string name="slingshot_update_auto_off">Off</string>
+    <string name="slingshot_update_auto_daily">Every day</string>
+    <string name="slingshot_update_auto_weekly">Every week</string>
+    <string name="slingshot_update_auto_monthly">Every month</string>
+    <string name="slingshot_update_channel_name">Slingshot updates</string>
+    <string name="slingshot_update_notification_title">Slingshot update available</string>
+    <string name="slingshot_update_notification_text">Slingshot v%1$s (build %2$d) is ready. This app: build %3$d. Tap to open the update page.</string>
 
     <!-- News panel -->
     <string name="slingshot_news">News panel</string>
-    <string name="slingshot_news_desc">Top stories, topics, search and your own RSS or Atom feeds</string>
+    <string name="slingshot_news_desc">Top stories, topics and your own RSS or Atom feeds</string>
     <string name="slingshot_news_title">News</string>
     <string name="slingshot_news_privacy">Only the feed addresses leave your phone. No account, no ads, no tracking.</string>
-    <string name="slingshot_news_search_hint">Search news</string>
-    <string name="slingshot_news_search">Search</string>
     <string name="slingshot_news_refresh">Refresh</string>
     <string name="slingshot_news_close">Close</string>
     <string name="slingshot_news_loading">Loading headlines…</string>
@@ -229,7 +237,6 @@
     <string name="slingshot_news_gesture_swipe_down">Swipe down on an empty home area</string>
     <string name="slingshot_news_gesture_double_tap">Double tap on an empty home area</string>
     <string name="slingshot_news_gesture_long_press">Long press on an empty home area</string>
-    <string name="slingshot_news_no_image">No image</string>
     <string name="slingshot_news_full_text_unavailable">Slingshot could not fetch the full text of this story. Here is the summary from the feed. Open it in your browser for the full story.</string>
     <string name="slingshot_news_sources">Sources</string>
     <string name="slingshot_news_sources_desc">Sources shown in the panel. Add or remove sources with Add news source.</string>
@@ -387,8 +394,6 @@
     <string name="slingshot_dock_search_message_centre_desc">Open recent messages and quick replies</string>
     <string name="slingshot_page_show_news">Show News on the home screen</string>
     <string name="slingshot_page_show_news_desc">Adds the News panel as a page in your home screen pages. It appears in the page dots.</string>
-    <string name="slingshot_page_show_messages">Show Messages on the home screen</string>
-    <string name="slingshot_page_show_messages_desc">Adds the Messages panel as a page in your home screen pages. It appears in the page dots.</string>
     <string name="slingshot_page_side">Side of the home screen</string>
     <string name="slingshot_page_side_desc">Put this panel on the left or right of your home pages. News and Messages can sit on the same side or on opposite sides.</string>
     <string name="slingshot_page_side_left">Left</string>
@@ -688,14 +693,18 @@
     <string name="slingshot_mc_filter_all">All</string>
     <string name="slingshot_mc_snoozed_count">Snoozed: %1$d</string>
     <string name="slingshot_mc_off">Message centre is off. Turn it on in Slingshot settings → Message centre.</string>
-    <string name="slingshot_mc_needs_access">Notification access is off. The message centre cannot read messages until you allow it.</string>
+    <string name="slingshot_mc_needs_access_title">Notification access is off</string>
+    <string name="slingshot_mc_needs_access">Slingshot needs notification access to read messages. Turn it on in Android settings: Slingshot → allow notification access. Messages stay on this phone.</string>
+    <string name="slingshot_mc_grant_access">Allow notification access</string>
     <string name="slingshot_mc_empty">No recent messages. New messages from WhatsApp, Telegram, SMS and other included apps will show here.</string>
     <string name="slingshot_mc_empty_search">No messages match your search.</string>
     <string name="slingshot_mc_empty_snoozed">All conversations are snoozed. They will come back when the snooze time ends.</string>
     <string name="slingshot_mc_open_failed">Could not open the conversation</string>
     <string name="slingshot_mc_snooze">Snooze</string>
     <string name="slingshot_mc_mute">Mute</string>
-    <string name="slingshot_mc_disabled">The Message Centre is off in settings.</string>
+    <string name="slingshot_mc_disabled">The Message centre is off.</string>
+    <string name="slingshot_mc_disabled_help">Nothing is read while it is off. Turn it on to read messages from WhatsApp, Telegram, SMS and other included apps and to show the Messages page.</string>
+    <string name="slingshot_mc_turn_on">Turn on Message centre</string>
     <string name="slingshot_mc_reply">Quick reply</string>
     <string name="slingshot_mc_reply_hint">Quick reply</string>
     <string name="slingshot_mc_send">Send</string>
@@ -742,8 +751,8 @@
 
     <string name="slingshot_mc_settings_title">Message centre</string>
     <string name="slingshot_mc_settings_switch">Message centre</string>
-    <string name="slingshot_mc_settings_switch_desc">Read messages from notifications and show them in one list. Off by default.</string>
-    <string name="slingshot_mc_settings_status_off">Off. Nothing is read.</string>
+    <string name="slingshot_mc_settings_switch_desc">Read messages from notifications, show them in one list and show the Messages page on the home screen. Off by default.</string>
+    <string name="slingshot_mc_settings_status_off">Off. Nothing is read and the Messages page is hidden.</string>
     <string name="slingshot_mc_settings_status_missing">On, but notification access is off. No messages show until you allow it.</string>
     <string name="slingshot_mc_settings_status_ready">On. The message centre can read message notifications.</string>
     <string name="slingshot_mc_settings_permissions">Permissions and privacy</string>

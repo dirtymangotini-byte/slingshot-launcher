@@ -181,7 +181,7 @@ fun SlingshotIntegrationsAreaPreference(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_integrations),
                 subtitle = stringResource(R.string.slingshot_integrations_desc),
-                iconResource = R.drawable.ic_settings_background,
+                iconResource = R.drawable.ic_integrations,
                 destination = SlingshotIntegrationsRoute,
             )
             NavigationActionPreference(
@@ -199,7 +199,7 @@ fun SlingshotIntegrationsAreaPreference(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_app_rules_title),
                 subtitle = stringResource(R.string.slingshot_app_rules_desc),
-                iconResource = R.drawable.ic_settings_background,
+                iconResource = R.drawable.ic_app_rules,
                 destination = SlingshotPredictionRules,
             )
         }
@@ -315,7 +315,7 @@ fun SlingshotAdvancedAreaPreference(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_simple_mode),
                 subtitle = stringResource(R.string.slingshot_simple_mode_desc),
-                iconResource = R.drawable.ic_settings_background,
+                iconResource = R.drawable.ic_simple_mode,
                 destination = SlingshotSimpleMode,
             )
             PerfModePreference()

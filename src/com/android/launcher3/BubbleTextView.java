@@ -593,20 +593,10 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
      * Only if actual text can be displayed in two line, the {@code true} value will be effective.
      */
     protected boolean shouldUseTwoLine() {
-        // For all apps and search UI, respect user selection in home settings. Note that all apps
-        // cell spec can declare support for two line labels, but it's used primarily to decide
-        // whether the BubbleTextView height needs to be increased to accommodate an extra line of
-        // text.
-        if (mDisplay == DISPLAY_ALL_APPS || mDisplay == DISPLAY_PREDICTION_ROW) {
-            return mDeviceProfile.inv.enableTwoLinesInAllApps;
-        }
-        if (mDisplay == DISPLAY_FOLDER) {
-            // Folder labels can use two lines so longer names stay readable.
-            return mDeviceProfile.maxFolderChildTextLineCount >= 2;
-        }
-
-        // Otherwise, show two lines if the cell declares it can fit two line label.
-        return getCellSpecMaxTextLineCount() == 2;
+        // Slingshot 2.0.29: every label (drawer apps, drawer folders, home folders, home apps,
+        // predictions, search results) is laid out for the full name. onMeasure wraps at word
+        // boundaries and shrinks the text a little when one line cannot show the whole name.
+        return true;
     }
 
     /**
@@ -666,6 +656,12 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     /** This is used for testing to forcefully set the display. */
     @VisibleForTesting
+    /** Called when the label text is set again, so auto-fit starts from the normal size. */
+    public void resetLabelAutoFit() {
+        mLabelBaseTextSize = 0f;
+        mLastModifiedText = "";
+    }
+
     public void setDisplay(int display) {
         mDisplay = display;
     }
@@ -1099,30 +1095,60 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                     mAppTitleHorizontalPadding + mRoundRectPadding,
                     getPaddingBottom());
         }
-        // Only apply two line for all_apps and device search only if necessary.
+        // Slingshot 2.0.29: show the full label. Wrap at a word boundary when a second line
+        // fits, and shrink the text step by step down to about half size when the name still
+        // does not fit. The view bounds and grid stay the same, so icons stay aligned.
         if (shouldUseTwoLine() && (mLastOriginalText != null)) {
+            int availableWidth = MeasureSpec.getSize(widthMeasureSpec) - getCompoundPaddingLeft()
+                    - getCompoundPaddingRight();
             int allowedVerticalSpace = height - getPaddingTop() - getPaddingBottom()
                     - mIconSize - getCompoundDrawablePadding();
-            CharSequence modifiedString = modifyTitleToSupportMultiLine(
-                    MeasureSpec.getSize(widthMeasureSpec) - getCompoundPaddingLeft()
-                            - getCompoundPaddingRight(),
-                    allowedVerticalSpace,
-                    mLastOriginalText,
-                    getPaint(),
-                    mBreakPointsIntArray,
-                    getLineSpacingMultiplier(),
-                    getLineSpacingExtra());
-            if (!TextUtils.equals(modifiedString, mLastModifiedText)) {
-                mLastModifiedText = modifiedString;
+            if (mLabelBaseTextSize <= 0f) {
+                mLabelBaseTextSize = getTextSize();
+            }
+            float baseSize = mLabelBaseTextSize > 0f ? mLabelBaseTextSize : getTextSize();
+            TextPaint paint = getPaint();
+            CharSequence chosen = null;
+            float chosenSize = baseSize;
+            int steps = 10;
+            for (int step = 0; step <= steps; step++) {
+                float factor = 1f - 0.05f * step; // 100% down to 50%
+                float size = baseSize * factor;
+                paint.setTextSize(size);
+                CharSequence candidate = modifyTitleToSupportMultiLine(
+                        availableWidth,
+                        allowedVerticalSpace,
+                        mLastOriginalText,
+                        paint,
+                        mBreakPointsIntArray,
+                        getLineSpacingMultiplier(),
+                        getLineSpacingExtra());
+                chosen = candidate;
+                chosenSize = size;
+                if (labelFits(candidate, paint, availableWidth, allowedVerticalSpace)) {
+                    break;
+                }
+            }
+            if (chosen == null) {
+                chosen = mLastOriginalText;
+                chosenSize = baseSize;
+            }
+            paint.setTextSize(chosenSize);
+            boolean sizeChanged = Math.abs(getTextSize() - chosenSize) > 0.5f;
+            if (sizeChanged) {
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, chosenSize);
+            }
+            if (sizeChanged || !TextUtils.equals(chosen, mLastModifiedText)) {
+                mLastModifiedText = chosen;
                 if (Flags.useNewIconForArchivedApps()
                         && getTag() instanceof ItemInfoWithIcon infoWithIcon
                         && infoWithIcon.isInactiveArchive()) {
-                    setTextWithArchivingIcon(modifiedString);
+                    setTextWithArchivingIcon(chosen);
                 } else {
-                    setText(modifiedString);
+                    setText(chosen);
                 }
                 // if text contains NEW_LINE, set max lines to 2
-                if (TextUtils.indexOf(modifiedString, NEW_LINE) != -1) {
+                if (TextUtils.indexOf(chosen, NEW_LINE) != -1) {
                     setSingleLine(false);
                     setMaxLines(2);
                 } else {
@@ -1132,6 +1158,26 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /** Base label text size before any auto-fit shrink. */
+    private float mLabelBaseTextSize = 0f;
+
+    /** True when every line of [text] fits the width and the height fits the cell. */
+    private static boolean labelFits(CharSequence text, TextPaint paint, int width, int allowedHeight) {
+        if (text == null || width <= 0) return true;
+        String value = text.toString();
+        if (TextUtils.indexOf(value, NEW_LINE) != -1) {
+            StaticLayout layout = new StaticLayout(
+                    value, paint, width, android.text.Layout.Alignment.ALIGN_NORMAL,
+                    1f, 0f, false);
+            if (layout.getLineCount() > 2) return false;
+            for (int line = 0; line < layout.getLineCount(); line++) {
+                if (layout.getLineWidth(line) > width + 0.5f) return false;
+            }
+            return allowedHeight <= 0 || layout.getHeight() <= allowedHeight;
+        }
+        return paint.measureText(value) <= width + 0.5f;
     }
 
     @Override

@@ -43,21 +43,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,11 +66,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -84,8 +83,10 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 /**
- * The news panel: chips for Google News top stories, topics and sources, a keyword search,
- * and a list of headlines with source, time and thumbnail. A fetch only runs while this panel
+ * The news panel: chips for Google News top stories, topics and sources, and a list of
+ * headlines with source, time and thumbnail. The chip row is the first item of the story list
+ * so a vertical drag that starts on a chip scrolls the list, and a horizontal drag that
+ * starts on a chip scrolls the chips on their own (the workspace leaves that touch to Compose). A fetch only runs while this panel
  * is on screen (and on its refresh interval while it is open). Saved headlines show with a
  * plain reason when the network or the feed fails.
  */
@@ -105,9 +106,10 @@ fun NewsPanel(
         mutableStateOf(startWithSourcePicker || !NewsStore.hasSeenSourcePicker(context))
     }
     var selected by remember { mutableStateOf<NewsSource?>(null) }
-    var searchSource by remember { mutableStateOf<NewsSource?>(null) }
-    var query by remember { mutableStateOf("") }
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
+    DisposableEffect(Unit) {
+        onDispose { SlingshotHomePages.clearNewsChipBarBounds() }
+    }
     var error by remember { mutableStateOf<FeedError?>(null) }
     var errorDetail by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -127,7 +129,7 @@ fun NewsPanel(
         }
     }
 
-    val active: NewsSource? = searchSource ?: selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
+    val active: NewsSource? = selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
 
     LaunchedEffect(active?.id, reloadToken, savedMode) {
         if (savedMode) return@LaunchedEffect
@@ -153,15 +155,6 @@ fun NewsPanel(
         }
     }
 
-    fun runSearch() {
-        val clean = query.trim()
-        if (clean.isEmpty()) return
-        searchSource = NewsSources.searchSource(clean, NewsStore.language(context))
-        savedMode = false
-        selected = null
-        forceNext = false
-    }
-
     fun finishSourcePicker() {
         NewsStore.setSourcePickerSeen(context)
         if (finishOnPickerDone) {
@@ -171,7 +164,6 @@ fun NewsPanel(
         showSourcePicker = false
         sourcesVersion++
         selected = null
-        searchSource = null
         savedMode = false
     }
 
@@ -231,82 +223,6 @@ fun NewsPanel(
                 }
             }
 
-            // Search box and button share one row and the same 20 dp side margin as the cards.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    placeholder = { Text(stringResource(R.string.slingshot_news_search_hint)) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { runSearch() }),
-                )
-                Spacer(Modifier.width(4.dp))
-                TextButton(onClick = { runSearch() }, enabled = query.isNotBlank()) {
-                    Text(stringResource(R.string.slingshot_news_search))
-                }
-            }
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item(key = "add_source") {
-                    SourceChip(
-                        label = stringResource(R.string.slingshot_news_add_source_chip),
-                        selected = false,
-                        onClick = { showSourcePicker = true },
-                    )
-                }
-                item(key = "saved") {
-                    SourceChip(
-                        label = stringResource(R.string.slingshot_news_saved),
-                        selected = savedMode,
-                        onClick = {
-                            savedMode = true
-                            searchSource = null
-                        },
-                    )
-                }
-                items(sources, key = { it.id }) { source ->
-                    val isSelected = !savedMode && searchSource == null && active?.id == source.id
-                    SourceChip(
-                        label = source.name,
-                        selected = isSelected,
-                        onClick = {
-                            savedMode = false
-                            searchSource = null
-                            selected = source
-                            forceNext = false
-                        },
-                    )
-                }
-                searchSource?.let { source ->
-                    item(key = "search") {
-                        SourceChip(
-                            label = source.name,
-                            selected = !savedMode,
-                            onClick = { savedMode = false },
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-
             val currentError = error
             val items = if (savedMode) {
                 uniqueStories(savedStories)
@@ -322,7 +238,7 @@ fun NewsPanel(
             }
 
             when {
-                active == null && searchSource == null && !savedMode -> {
+                active == null && !savedMode -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -391,11 +307,54 @@ fun NewsPanel(
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        item(key = "chips") {
+                            LazyRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onGloballyPositioned { coords ->
+                                        val bounds = coords.boundsInWindow()
+                                        SlingshotHomePages.setNewsChipBarBounds(
+                                            bounds.left,
+                                            bounds.top,
+                                            bounds.right,
+                                            bounds.bottom,
+                                        )
+                                    },
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                item(key = "add_source") {
+                                    SourceChip(
+                                        label = stringResource(R.string.slingshot_news_add_source_chip),
+                                        selected = false,
+                                        onClick = { showSourcePicker = true },
+                                    )
+                                }
+                                item(key = "saved") {
+                                    SourceChip(
+                                        label = stringResource(R.string.slingshot_news_saved),
+                                        selected = savedMode,
+                                        onClick = { savedMode = true },
+                                    )
+                                }
+                                items(sources, key = { it.id }) { source ->
+                                    val isSelected = !savedMode && active?.id == source.id
+                                    SourceChip(
+                                        label = source.name,
+                                        selected = isSelected,
+                                        onClick = {
+                                            savedMode = false
+                                            selected = source
+                                            forceNext = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
                         item(key = "topic_header") {
                             val topic = if (savedMode) {
                                 stringResource(R.string.slingshot_news_saved)
                             } else {
-                                (searchSource ?: active)?.name ?: stringResource(R.string.slingshot_news_title)
+                                active?.name ?: stringResource(R.string.slingshot_news_title)
                             }
                             Text(
                                 text = topic,
@@ -533,15 +492,18 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick),
     ) {
-        NewsImage(
-            url = item.imageUrl,
-            contentDescription = item.title,
-            contentScale = ContentScale.Crop,
-            corner = 24.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f),
-        )
+        // A story without an image is a clean text card: no empty image box at all.
+        if (!item.imageUrl.isNullOrBlank()) {
+            NewsImage(
+                url = item.imageUrl,
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                corner = 24.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f),
+            )
+        }
         Column(modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 12.dp)) {
             Text(
                 text = item.title,
@@ -593,17 +555,19 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Every story row has a fixed-shape image slot: the cached image or a placeholder tile.
-        NewsImage(
-            url = item.imageUrl,
-            contentDescription = item.title,
-            contentScale = ContentScale.Crop,
-            corner = 12.dp,
-            modifier = Modifier
-                .width(96.dp)
-                .aspectRatio(4f / 3f),
-        )
-        Spacer(Modifier.width(12.dp))
+        // Only a story with an image gets the thumbnail slot; text cards have no empty box.
+        if (!item.imageUrl.isNullOrBlank()) {
+            NewsImage(
+                url = item.imageUrl,
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                corner = 12.dp,
+                modifier = Modifier
+                    .width(96.dp)
+                    .aspectRatio(4f / 3f),
+            )
+            Spacer(Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,

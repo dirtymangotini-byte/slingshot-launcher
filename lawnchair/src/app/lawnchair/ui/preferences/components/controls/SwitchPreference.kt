@@ -38,10 +38,12 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
+import app.lawnchair.ui.preferences.components.PreferenceIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
@@ -53,6 +55,7 @@ fun SwitchPreference(
     description: String? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    iconResource: Int? = null,
 ) {
     val checked = adapter.state.value
     SwitchPreference(
@@ -63,6 +66,7 @@ fun SwitchPreference(
         description = description,
         onClick = onClick,
         enabled = enabled,
+        iconResource = iconResource,
     )
 }
 
@@ -78,6 +82,7 @@ fun SwitchPreference(
     description: String? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    iconResource: Int? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
@@ -92,6 +97,8 @@ fun SwitchPreference(
         modifier = modifier,
         enabled = enabled,
         description = description?.let { { Text(text = it) } },
+        // Mango's rule: an icon on every settings option.
+        startWidget = { PreferenceIcon(iconResource ?: R.drawable.ic_edit) },
         endWidget = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

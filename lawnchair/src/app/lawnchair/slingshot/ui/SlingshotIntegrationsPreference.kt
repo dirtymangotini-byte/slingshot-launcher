@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -51,6 +52,7 @@ import app.lawnchair.slingshot.integrations.messages.SlingshotMessagesWidgetProv
 import app.lawnchair.slingshot.integrations.smarthome.SmartHomeLogic
 import app.lawnchair.slingshot.integrations.smarthome.SmartHomeSystem
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.PreferenceIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
@@ -108,6 +110,7 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
             description = stringResource(R.string.slingshot_integrations_your_data),
         ) {
             IntegrationRow(
+                iconResource = R.drawable.ic_message,
                 title = stringResource(R.string.slingshot_integrations_messages),
                 why = stringResource(R.string.slingshot_integrations_messages_why),
                 status = stringResource(
@@ -177,6 +180,7 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
             }
 
             IntegrationRow(
+                iconResource = R.drawable.ic_lightbulb,
                 title = stringResource(R.string.slingshot_integrations_smarthome),
                 why = stringResource(R.string.slingshot_integrations_smarthome_why),
                 status = stringResource(
@@ -210,6 +214,7 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
             }
 
             IntegrationRow(
+                iconResource = R.drawable.ic_smartspace,
                 title = stringResource(R.string.slingshot_integrations_livecards),
                 why = stringResource(R.string.slingshot_integrations_livecards_why),
                 status = stringResource(
@@ -258,6 +263,7 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
 
 @Composable
 private fun IntegrationRow(
+    iconResource: Int,
     title: String,
     why: String,
     status: String,
@@ -278,6 +284,8 @@ private fun IntegrationRow(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            PreferenceIcon(iconResource)
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = title, style = MaterialTheme.typography.titleMedium)
                 Text(

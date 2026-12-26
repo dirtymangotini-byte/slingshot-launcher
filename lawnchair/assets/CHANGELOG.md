@@ -1,3 +1,38 @@
+## [2.0.29] - 2026-12-26
+
+Slingshot 2.0.29 is one bundled release built on 2.0.28. It fixes the nine issues Mango filed from his Samsung SM-S918B phone test (issues #12, #14, #15, #16, #17, #18, #19, #20 and #21 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.
+
+### Labels
+- **Full app and folder names**: labels on the home screen, in folders, in the app drawer and in search no longer cut off with "...". A label wraps at a word boundary onto a second line when there is room, and the text shrinks in small steps (down to half size) until the whole name fits. The view bounds and icon grid do not change, so icons stay aligned. Two-line app drawer labels are on by default.
+
+### News panel
+- **No image placeholder**: a story without an image is a clean text card; the grey "No image" box is gone. If an image fails to load, the empty box is removed.
+- **Better image coverage**: the story image resolver now handles redirects, relative and protocol-relative addresses, `srcset`, `data-src`/`data-lazy-src`, `data-srcset`, `og:image` variants, `twitter:image`, `itemprop="image"`, JSON-LD image objects and arrays, and falls back to the best image tag on the page. Feed excerpts with lazy or responsive images are read too. Failures are logged under the `SlingshotNews` tag. Feeds cached by older builds are checked again once, so missing Guardian-style images are filled in.
+- **No search**: the "Search news" box and Search button are removed from the News page, along with the keyword search feed. Source chips, Saved, Refresh, feed loading and the reading view stay.
+- **Chip row scrolling**: the chip row is now the first item of the story list. A horizontal drag that starts on the chips scrolls the chips on their own and never pages the home screen; a horizontal drag outside the chip row still pages as before, and a vertical drag that starts on the chips scrolls the story list.
+
+### News and Messages pages
+- **No vertical launcher gestures**: swipe up for the app drawer, swipe down for notifications, long press and double tap are off on the News and Messages pages only. They still work on normal home pages. Horizontal page swipes and list scrolling still work.
+
+### Message centre
+- **One switch**: "Show Messages on the home screen" and "Message centre" are merged into one Message centre switch that reads messages and shows the Messages page. The "Side of the home screen" row stays. The Messages page is hidden while the switch is off.
+- **Existing messages**: the message list now loads the on-phone archive (recent 48 hours) and the active notifications when the listener connects or the page opens, and the listener is asked to rebind when the switch is turned on with access granted. Messages that arrived before are picked up where the platform allows it.
+- **Clear off state**: when the Message centre is off or notification access is missing, the page says exactly what is off and offers buttons to turn it on and open the permission page.
+- **No duplicate apps**: "Which apps to include" merges rows with the same visible app name (Samsung and Google "Messages" are one row); the switch applies to both packages.
+- **Tests**: added tests for the notification parse path and the merged app rows.
+
+### Integrations and settings icons
+- **Proper icons**: Integrations and App rules have their own icons (`ic_integrations`, `ic_app_rules`); Simple mode, Advanced, Adaptive icons and the free resize action no longer use the grey square placeholder. Switch, slider, list and integration rows now always show an icon, and the Integrations rows show their own (Messages, Smart home, Live cards).
+
+### Updates
+- **Automatic update checks**: the Check for updates page has a new setting: Off, Every day, Every week or Every month (default Off). One inexact repeating alarm asks the existing GitHub Releases check on that period, with no wake lock and no polling. A newer build is only saved to the existing update cache and announced with a notification that opens the update page when tapped. It never downloads or installs by itself. The settings update card picks up the background result because it reads the same cache.
+
+### Tests
+- Added and updated tests for label auto-fit, News image resolution (Guardian-style page, srcset, data-src, relative URLs), removed News search, chip row touch handling, the Notification parse path, merged included-app rows and the single Message centre switch, auto update intervals and settings, and the settings icon audit.
+
+versionCode: 43
+build: 43
+
 ## [2.0.28] - 2026-12-26
 
 Slingshot 2.0.28 is one bundled release built on 2.0.27. It fixes the two issues Mango filed from his Samsung SM-S918B phone test (issues #9 and #10 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.

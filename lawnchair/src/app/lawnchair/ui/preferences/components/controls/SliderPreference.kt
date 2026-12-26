@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.rememberTransformAdapter
+import app.lawnchair.ui.preferences.components.PreferenceIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
@@ -67,6 +68,7 @@ fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    iconResource: Int? = null,
 ) {
     val transformedAdapter = rememberTransformAdapter(
         adapter = adapter,
@@ -83,6 +85,7 @@ fun SliderPreference(
         showAsPercentage = showAsPercentage,
         showUnit = showUnit,
         enabled = enabled,
+        iconResource = iconResource,
     )
 }
 
@@ -96,6 +99,7 @@ fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    iconResource: Int? = null,
 ) {
     var adapterValue by adapter
 
@@ -111,6 +115,7 @@ fun SliderPreference(
         showAsPercentage = showAsPercentage,
         showUnit = showUnit,
         enabled = enabled,
+        iconResource = iconResource,
     )
 }
 
@@ -125,6 +130,7 @@ private fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    iconResource: Int? = null,
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
     var thresholdReached by remember { mutableStateOf<SliderThreshold?>(null) }
@@ -174,6 +180,8 @@ private fun SliderPreference(
             }
         },
         modifier = modifier,
+        // Mango's rule: an icon on every settings option.
+        startWidget = { PreferenceIcon(iconResource ?: R.drawable.ic_edit) },
         description = {
             Slider(
                 value = sliderValue,

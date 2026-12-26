@@ -171,9 +171,6 @@ class NewsSourcesTest {
         assertTrue(us.contains("hl=en-US&gl=US&ceid=US:en"))
         assertTrue(uk.contains("q=site%3Athetimes.com"))
         assertTrue(uk != us)
-        val search = NewsSources.searchSource("storm", NewsLanguage.EN_US)
-        assertTrue(search.url.contains("ceid=US:en"))
-        assertEquals(NewsTopics.NEWS, search.topic)
     }
 
     @Test

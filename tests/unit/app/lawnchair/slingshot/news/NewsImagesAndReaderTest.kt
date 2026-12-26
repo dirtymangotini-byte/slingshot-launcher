@@ -44,20 +44,22 @@ class NewsImagesAndReaderTest {
     }
 
     @Test
-    fun `story list and story view show images with a placeholder and use the cache`() {
+    fun `story list and story view show images without a placeholder and use the cache`() {
         val panel = File("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt").readText()
         assertTrue(panel.contains("NewsImage("))
-        assertFalse(panel.contains("if (!item.imageUrl.isNullOrBlank())"))
+        // 2.0.29: no image box for a story without an image.
+        assertTrue(panel.contains("if (!item.imageUrl.isNullOrBlank())"))
+        assertFalse(panel.contains("slingshot_news_no_image"))
         val screen = File("lawnchair/src/app/lawnchair/slingshot/news/ArticleScreen.kt").readText()
         assertTrue(screen.contains("NewsImage("))
         assertTrue(screen.contains("item.imageUrl"))
         val images = File("lawnchair/src/app/lawnchair/slingshot/news/NewsImages.kt").readText()
         assertTrue(images.contains("news_images"))
         assertTrue(images.contains("cachedFile"))
-        assertTrue(images.contains("slingshot_news_no_image"))
+        assertFalse(images.contains("slingshot_news_no_image"))
         assertTrue(images.contains("BitmapFactory.decodeByteArray"))
         val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
-        assertTrue(strings.contains("name=\"slingshot_news_no_image\""))
+        assertFalse(strings.contains("name=\"slingshot_news_no_image\""))
         val store = File("lawnchair/src/app/lawnchair/slingshot/news/NewsStore.kt").readText()
         assertTrue(store.contains("NewsImageStore.clear(context)"))
     }

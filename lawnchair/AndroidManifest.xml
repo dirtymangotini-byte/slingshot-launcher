@@ -376,6 +376,18 @@
             android:exported="false" />
 
         <receiver
+            android:name="app.lawnchair.slingshot.update.UpdateCheckReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="app.lawnchair.slingshot.update.UpdateCheckBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesWidgetProvider"
             android:exported="false"
             android:label="@string/slingshot_messages_widget_label">

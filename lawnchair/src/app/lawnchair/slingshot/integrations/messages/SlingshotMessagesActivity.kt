@@ -74,6 +74,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,7 +96,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import app.lawnchair.slingshot.home.MessageCentreShortcut
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
+import app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
@@ -189,6 +192,11 @@ fun MessageCentreScreen(
 
     val enabled = remember(resumeTick) { IntegrationPrefs.messagesEnabled(context) }
     val access = remember(resumeTick) { IntegrationPrefs.notificationAccessGranted(context) }
+    // 2.0.29: on open and after returning from Android settings, pick up messages that are
+    // already active or archived so the list is not empty while the listener catches up.
+    LaunchedEffect(enabled, access, resumeTick) {
+        if (enabled) MessageStore.reloadFromActive(context)
+    }
     val rows = remember(revision, resumeTick) {
         if (enabled && access) MessageStore.conversations(context) else emptyList()
     }
@@ -469,13 +477,30 @@ fun MessageCentreScreen(
                     ) {
                         Spacer(Modifier.height(24.dp))
                         Text(stringResource(R.string.slingshot_mc_disabled), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(10.dp))
-                        Button(onClick = { MessageCentreShortcut.openSettings(context) }) {
-                            Text(stringResource(R.string.slingshot_mc_settings))
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.slingshot_mc_disabled_help),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Button(onClick = {
+                            IntegrationPrefs.setMessagesEnabled(context, true)
+                            SlingshotHomePages.setVisible(context, news = null, messages = true)
+                            if (!IntegrationPrefs.notificationAccessGranted(context)) {
+                                MessageCentrePermissionActivity.open(context)
+                            }
+                            refresh()
+                        }) {
+                            Text(stringResource(R.string.slingshot_mc_turn_on))
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(onClick = { MessageCentrePermissionActivity.open(context) }) {
                             Text(stringResource(R.string.slingshot_mc_permission_page))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = { MessageCentreShortcut.openSettings(context) }) {
+                            Text(stringResource(R.string.slingshot_mc_settings))
                         }
                     }
                 }
@@ -485,9 +510,19 @@ fun MessageCentreScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Spacer(Modifier.height(24.dp))
-                        Text(stringResource(R.string.slingshot_mc_needs_access), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(10.dp))
-                        Button(onClick = { MessageCentrePermissionActivity.open(context) }) {
+                        Text(stringResource(R.string.slingshot_mc_needs_access_title), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.slingshot_mc_needs_access),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Button(onClick = { IntegrationPrefs.openNotificationAccess(context) }) {
+                            Text(stringResource(R.string.slingshot_mc_grant_access))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = { MessageCentrePermissionActivity.open(context) }) {
                             Text(stringResource(R.string.slingshot_mc_open_permission_page))
                         }
                     }

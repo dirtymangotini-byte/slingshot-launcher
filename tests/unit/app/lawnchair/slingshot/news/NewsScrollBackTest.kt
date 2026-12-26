@@ -36,7 +36,7 @@ class NewsScrollBackTest {
         // Vertical drags return false so the page list keeps the touch; horizontal drags
         // fall through to the normal pager.
         val block = workspace.substring(workspace.indexOf("private boolean handleOverlayPageTouch"))
-        assertTrue(block.contains("if (mOverlayDragLock == 2)"))
+        assertTrue(block.contains("if (mOverlayDragLock == 2 || mOverlayDragLock == 3)"))
         assertTrue(block.contains("return true;"))
         assertTrue(block.contains("return false;"))
     }
@@ -81,7 +81,10 @@ class NewsScrollBackTest {
         assertTrue(panel.contains("horizontal = 20.dp"))
         assertTrue(panel.contains("RoundedCornerShape(24.dp)"))
         assertTrue(panel.contains("RoundedCornerShape(18.dp)"))
-        assertTrue(panel.contains("Icons.Rounded.Search"))
+        // 2.0.29: no News search box or Search button on the News page.
+        assertFalse(panel.contains("slingshot_news_search_hint"))
+        assertFalse(panel.contains("Icons.Rounded.Search"))
+        assertFalse(panel.contains("OutlinedTextField"))
         // Cards keep their tap action and the save action still has its own button.
         assertTrue(panel.contains(".clickable(onClick = onClick)"))
         assertTrue(panel.contains("SaveButton("))

@@ -1283,8 +1283,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     }
 
     // Slingshot 2.0.28: direction lock for the News and Messages overlay pages.
+    // Slingshot 2.0.29: the News chip row owns touches that start on it (lock 3).
     private boolean mOverlayPageTouch = false;
-    // 0 = not decided, 1 = horizontal page drag, 2 = vertical list scroll.
+    private boolean mOverlayChipBarTouch = false;
+    // 0 = not decided, 1 = horizontal page drag, 2 = vertical list scroll, 3 = chip row owns it.
     private int mOverlayDragLock = 0;
     private float mOverlayDownX = 0f;
     private float mOverlayDownY = 0f;
@@ -1294,17 +1296,28 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             case MotionEvent.ACTION_DOWN:
                 mOverlayPageTouch = app.lawnchair.slingshot.home.SlingshotHomePages
                         .isOverlayPageTouch(mLauncher, ev);
+                mOverlayChipBarTouch = mOverlayPageTouch &&
+                        app.lawnchair.slingshot.home.SlingshotHomePages
+                                .isNewsChipBarTouch(mLauncher, ev);
                 mOverlayDragLock = 0;
                 mOverlayDownX = ev.getX();
                 mOverlayDownY = ev.getY();
                 return false;
             case MotionEvent.ACTION_MOVE: {
                 if (!mOverlayPageTouch) return false;
-                if (mOverlayDragLock == 2) {
+                if (mOverlayDragLock == 2 || mOverlayDragLock == 3) {
+                    // The list (lock 2) or the chip row and list (lock 3) scroll themselves.
                     resetTouchState();
                     return true;
                 }
                 if (mOverlayDragLock == 0) {
+                    if (mOverlayChipBarTouch) {
+                        // A drag that started on the chips never pages the home screen: Compose
+                        // scrolls the chip strip sideways and the story list up and down.
+                        mOverlayDragLock = 3;
+                        resetTouchState();
+                        return true;
+                    }
                     float dx = Math.abs(ev.getX() - mOverlayDownX);
                     float dy = Math.abs(ev.getY() - mOverlayDownY);
                     if (Math.max(dx, dy) > mTouchSlop) {
@@ -1321,6 +1334,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 mOverlayPageTouch = false;
+                mOverlayChipBarTouch = false;
                 mOverlayDragLock = 0;
                 return false;
             default:

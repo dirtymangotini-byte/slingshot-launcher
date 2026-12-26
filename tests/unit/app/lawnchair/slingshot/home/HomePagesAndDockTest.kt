@@ -62,13 +62,17 @@ class HomePagesAndDockTest {
         assertTrue(side.contains("R.string.slingshot_page_side_right"))
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
         assertTrue(strings.contains("name=\"slingshot_page_show_news\">Show News on the home screen"))
-        assertTrue(strings.contains("name=\"slingshot_page_show_messages\">Show Messages on the home screen"))
+        // 2.0.29: one Message centre switch, no separate "Show Messages on the home screen" switch.
+        assertFalse(messagesSettings.contains("slingshot_page_show_messages"))
+        assertFalse(strings.contains("name=\"slingshot_page_show_messages\""))
+        assertTrue(pages.contains("IntegrationPrefs.messagesEnabled(context)"))
     }
 
     @Test
     fun `the news and messages pages scroll themselves instead of the launcher gesture`() {
         val pages = text("lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt")
         assertTrue(pages.contains("fun isOverlayPageTouch("))
+        val workspace = text("src/com/android/launcher3/Workspace.java")
         val vertical = text("lawnchair/src/app/lawnchair/gestures/VerticalSwipeTouchController.kt")
         assertTrue(vertical.contains("SlingshotHomePages.isOverlayPageTouch(launcher, ev)"))
         val allApps = text("src/com/android/launcher3/touch/AllAppsSwipeController.java")
@@ -76,6 +80,24 @@ class HomePagesAndDockTest {
         // The opening gesture on normal home pages still works.
         assertTrue(vertical.contains("NewsOpenGesture.isHomeSwipe"))
         assertTrue(text("lawnchair/src/app/lawnchair/slingshot/news/SlingshotNewsSwipeTouchController.kt").contains("NewsOpenGesture.LAST_PAGE_SWIPE"))
+        // 2.0.29: no swipe-up app drawer and no swipe-down notifications on those pages only.
+        val portrait = text("quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/PortraitStatesTouchController.java")
+        assertTrue(portrait.contains("SlingshotHomePages.isOverlayPageTouch(mLauncher, ev)"))
+        val statusBar = text("quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/StatusBarTouchController.java")
+        assertTrue(statusBar.contains("SlingshotHomePages.isOverlayPageTouch(launcher, ev)"))
+        val touch = text("src/com/android/launcher3/touch/WorkspaceTouchListener.java")
+        assertTrue(touch.contains("SlingshotHomePages.isOverlayPageTouch(mLauncher, ev)"))
+        // 2.0.29: the News chip row owns touches that start on it.
+        assertTrue(pages.contains("fun isNewsChipBarTouch("))
+        assertTrue(pages.contains("fun isInsideChipBar("))
+        assertTrue(workspace.contains("isNewsChipBarTouch(mLauncher, ev)"))
+        assertTrue(workspace.contains("mOverlayDragLock = 3"))
+        val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
+        assertTrue(panel.contains("setNewsChipBarBounds("))
+        assertTrue(panel.contains("item(key = \"chips\")"))
+        val chipIndex = panel.indexOf("item(key = \"chips\")")
+        val headerIndex = panel.indexOf("item(key = \"topic_header\")")
+        assertTrue("Chips must sit inside the story list before the topic header", chipIndex in 1 until headerIndex)
     }
 
     @Test

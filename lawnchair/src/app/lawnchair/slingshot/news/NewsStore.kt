@@ -67,6 +67,8 @@ object NewsStore {
     internal const val FEED_ACCEPT =
         "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
     internal const val TAG = "SlingshotNews"
+    /** Version of the story image resolver. Bump when image coverage improves so old caches refetch. */
+    internal const val IMAGE_RESOLVER_VERSION = 2
     private const val MAX_REDIRECTS = 4
 
     data class NewsFetch(
@@ -362,6 +364,7 @@ object NewsStore {
         load: () -> String,
     ): NewsFetch {
         if (!force && cached != null && cached.imagesChecked &&
+            cached.imagesVersion >= IMAGE_RESOLVER_VERSION &&
             !NewsCache.isStale(cached.fetchedAt, now, intervalMinutes)
         ) {
             return NewsFetch(feed = cached, error = null, fromCache = true)
@@ -374,7 +377,13 @@ object NewsStore {
                 loadPage = loadPage,
             )
             NewsFetch(
-                feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items, imagesChecked = true),
+                feed = CachedFeed(
+                    sourceId = source.id,
+                    fetchedAt = now,
+                    items = items,
+                    imagesChecked = true,
+                    imagesVersion = IMAGE_RESOLVER_VERSION,
+                ),
                 error = null,
                 fromCache = false,
             )
@@ -412,11 +421,25 @@ object NewsStore {
                 val image = runCatching {
                     val target = resolveLink(item.link)
                     if (target.isNullOrBlank()) {
+                        Log.w(TAG, "No publisher link for ${item.link}; no image for: ${item.title}")
                         null
                     } else {
-                        val html = loadPage(target)
-                        if (html.isNullOrBlank()) null else PageImageParser.extract(html, target)
+                        val html = runCatching { loadPage(target) }
+                            .onFailure { Log.w(TAG, "Page fetch failed for $target: ${it.javaClass.simpleName} ${it.message ?: ""}") }
+                            .getOrNull()
+                        if (html.isNullOrBlank()) {
+                            Log.w(TAG, "Empty page for $target; no image for: ${item.title}")
+                            null
+                        } else {
+                            PageImageParser.extract(html, target).also { found ->
+                                if (found.isNullOrBlank()) {
+                                    Log.w(TAG, "No image found on page $target for: ${item.title}")
+                                }
+                            }
+                        }
                     }
+                }.onFailure {
+                    Log.w(TAG, "Image lookup failed for ${item.link}: ${it.javaClass.simpleName} ${it.message ?: ""}")
                 }.getOrNull()
                 if (image.isNullOrBlank()) item else item.copy(imageUrl = image)
             }
@@ -431,9 +454,18 @@ object NewsStore {
     internal fun resolveArticleLink(link: String): String? {
         if (!GoogleNews.isArticleLink(link)) return link
         val html = downloadPage(link)
-        val params = GoogleNews.parseParams(html) ?: return null
+        val params = GoogleNews.parseParams(html)
+        if (params == null) {
+            Log.w(TAG, "Google News page has no article parameters: $link")
+            return null
+        }
         val body = httpPostForm(GoogleNews.BATCHEXECUTE_URL, GoogleNews.batchRequestBody(params))
-        return GoogleNews.parseBatchResponse(body)
+        val resolved = GoogleNews.parseBatchResponse(body)
+        if (resolved.isNullOrBlank()) {
+            Log.w(TAG, "Google News batchexecute gave no publisher link for: $link")
+            return null
+        }
+        return resolved
     }
 
     private fun fallback(
