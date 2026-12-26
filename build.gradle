@@ -139,7 +139,7 @@ final def isReleaseBuild = ciBuild
         || ciRef.endsWith("-stable"))
 final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildCommit})"
 
-final def version = "2.0.20"
+final def version = "2.0.21"
 final def versionDisplayName = version
 final def majorVersion = versionDisplayName.split("\\.")[0]
 

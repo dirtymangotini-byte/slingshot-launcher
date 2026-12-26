@@ -219,6 +219,11 @@ data object SlingshotAboutArea : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object SlingshotFeedback : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-feedback"
+}
+
+@Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/experimental-features"
 }

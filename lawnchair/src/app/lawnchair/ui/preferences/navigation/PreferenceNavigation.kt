@@ -65,6 +65,7 @@ import app.lawnchair.slingshot.ui.SlingshotAppearanceAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotBackupAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotBackupPreference
 import app.lawnchair.slingshot.ui.SlingshotDockDrawerAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotFeedbackPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotWidgetsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
@@ -304,6 +305,9 @@ fun PreferenceNavigation(
         composable<SlingshotAboutArea>(
             deepLinks = getDeepLink(SlingshotAboutArea),
         ) { SlingshotAboutAreaPreference() }
+        composable<SlingshotFeedback>(
+            deepLinks = getDeepLink(SlingshotFeedback),
+        ) { SlingshotFeedbackPreference() }
 
         composable<About>(
             deepLinks = getDeepLink(About),

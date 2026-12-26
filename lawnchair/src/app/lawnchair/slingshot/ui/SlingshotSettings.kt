@@ -114,6 +114,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBacku
 import app.lawnchair.ui.preferences.navigation.SlingshotBackupArea
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotFeedback
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotDockDrawerArea
 import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
@@ -218,6 +219,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.PERF_MODE -> navController.navigate(SlingshotSettingsRoute)
                     SettingDestination.WHATS_NEW -> navController.navigate(SlingshotWhatsNew)
                     SettingDestination.UPDATE -> navController.navigate(SlingshotUpdate)
+                    SettingDestination.FEEDBACK -> navController.navigate(SlingshotFeedback)
                     SettingDestination.ABOUT -> navController.navigate(About)
                 }
             },
