@@ -235,4 +235,32 @@ class SettingsSearchTest {
             assertNotNull("$name must have a plain description", row?.description)
         }
     }
+
+    @Test
+    fun `small wins rows are in settings search`() {
+        val required = listOf(
+            com.android.launcher3.R.string.slingshot_pure_black_title to "Pure black dark theme",
+            com.android.launcher3.R.string.slingshot_ultra_immersive_title to "Ultra immersive",
+            com.android.launcher3.R.string.slingshot_dark_schedule_title to "Dark theme schedule",
+            com.android.launcher3.R.string.slingshot_folder_swipe_title to "Swipe up on a folder",
+            com.android.launcher3.R.string.slingshot_face_down_title to "Face-down screen off",
+            com.android.launcher3.R.string.slingshot_letter_index_title to "Drawer letter index",
+        )
+        required.forEach { (id, name) ->
+            val row = SlingshotSearchRegistry.entries.firstOrNull { it.title == id }
+            assertNotNull("$name is missing from settings search", row)
+            assertNotNull("$name must have a plain description", row?.description)
+        }
+        val ids = SlingshotSearchRegistry.entries.map { it.title }
+        val versionSource = File("lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt").readText()
+        val added = listOf(
+            "slingshot_pure_black_title",
+            "slingshot_ultra_immersive_title",
+            "slingshot_dark_schedule_title",
+            "slingshot_folder_swipe_title",
+            "slingshot_face_down_title",
+            "slingshot_letter_index_title",
+        )
+        added.forEach { key -> assertTrue("Missing search row $key", versionSource.contains("R.string.$key") && ids.isNotEmpty()) }
+    }
 }

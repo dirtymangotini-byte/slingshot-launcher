@@ -835,6 +835,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 mCoverGestureListener = FolderCoverMode.INSTANCE.createGestureListener(this);
             }
             setOnTouchListener(mCoverGestureListener);
+        } else if (app.lawnchair.slingshot.settings.SmallWinsSettings.folderSwipeUpExpanded(getContext())) {
+            if (!(mCoverGestureListener instanceof app.lawnchair.gestures.folder.FolderSwipeExpandedGestureListener)) {
+                mCoverGestureListener = new app.lawnchair.gestures.folder.FolderSwipeExpandedGestureListener(this);
+            }
+            setOnTouchListener(mCoverGestureListener);
         } else {
             setOnTouchListener(null);
         }

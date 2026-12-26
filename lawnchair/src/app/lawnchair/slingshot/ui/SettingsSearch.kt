@@ -140,9 +140,11 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_edit_categories, R.string.slingshot_edit_categories_desc, DRAWER, SettingDestination.CATEGORIES),
         entry(R.string.slingshot_flower_grid, R.string.slingshot_flower_grid_desc, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_flower_rows, null, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_letter_index_title, R.string.slingshot_letter_index_desc, DRAWER, SettingDestination.APP_DRAWER),
 
         // Folders
         entry(R.string.slingshot_folder_style, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.slingshot_folder_swipe_title, R.string.slingshot_folder_swipe_desc, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_shape_label, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_preview_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
@@ -181,12 +183,16 @@ object SlingshotSearchRegistry {
         entry(R.string.icon_shape_label, R.string.slingshot_icon_shape_desc, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.themed_icon_title, R.string.slingshot_themed_icons_desc, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.slingshot_adaptive_icons, R.string.slingshot_adaptive_icons_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_pure_black_title, R.string.slingshot_pure_black_desc, ICONS, SettingDestination.ICON_STYLE),
+        entry(R.string.slingshot_dark_schedule_title, R.string.slingshot_dark_schedule_desc, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.slingshot_icon_size, null, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.slingshot_label, null, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.slingshot_label_size, null, ICONS, SettingDestination.ICON_STYLE),
         entry(R.string.twoline_label, null, ICONS, SettingDestination.ICON_STYLE),
 
         // Gestures and inputs
+        entry(R.string.slingshot_ultra_immersive_title, R.string.slingshot_ultra_immersive_desc, GESTURES, SettingDestination.GESTURES),
+        entry(R.string.slingshot_face_down_title, R.string.slingshot_face_down_desc, GESTURES, SettingDestination.GESTURES),
         entry(R.string.gesture_double_tap, null, GESTURES, SettingDestination.GESTURES),
         entry(R.string.gesture_swipe_up, null, GESTURES, SettingDestination.GESTURES),
         entry(R.string.gesture_swipe_down, null, GESTURES, SettingDestination.GESTURES),

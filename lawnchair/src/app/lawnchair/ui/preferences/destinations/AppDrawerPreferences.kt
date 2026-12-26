@@ -59,6 +59,7 @@ import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.categories.DrawerGrouping
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
@@ -100,6 +101,7 @@ fun AppDrawerPreferences(
     val sort = remember(categoriesVersion) { AppCategoryStore.sort(context) }
     var showGrouping by remember { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
+    var smallWins by remember { mutableStateOf(SmallWinsSettings.values(context)) }
 
     PreferenceLayout(
         label = stringResource(id = R.string.app_drawer_label),
@@ -349,6 +351,15 @@ fun AppDrawerPreferences(
             SwitchPreference(
                 label = stringResource(id = R.string.pref_all_apps_show_scrollbar_title),
                 adapter = prefs2.showScrollbar.getAdapter(),
+            )
+            SwitchPreference(
+                checked = smallWins.drawerLetterIndex,
+                onCheckedChange = {
+                    smallWins = smallWins.copy(drawerLetterIndex = it)
+                    SmallWinsSettings.setValues(context, smallWins)
+                },
+                label = stringResource(R.string.slingshot_letter_index_title),
+                description = stringResource(R.string.slingshot_letter_index_desc),
             )
         }
     }

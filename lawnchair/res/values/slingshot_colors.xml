@@ -2,4 +2,8 @@
 <resources>
     <!-- Slingshot splash screen background: deep navy behind the amber star icon. -->
     <color name="slingshot_splash">#0B1B3A</color>
+    <!-- Drawer letter index (2.0.13) -->
+    <color name="slingshot_letter_index_bg">#73000000</color>
+    <color name="slingshot_letter_index_idle">#CCFFFFFF</color>
+    <color name="slingshot_letter_index_active">#FFFFFFFF</color>
 </resources>

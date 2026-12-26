@@ -525,4 +525,25 @@
     <string name="slingshot_news_clear_article_text">Clear saved article text</string>
     <string name="slingshot_news_clear_article_text_desc">Removes saved article text kept for saved stories on this phone: %1$d stories</string>
     <string name="slingshot_news_article_text_cleared">Saved article text cleared</string>
+    <!-- Slingshot 2.0.13 small wins -->
+    <string name="slingshot_pure_black_title">Pure black dark theme</string>
+    <string name="slingshot_pure_black_desc">In dark theme, launcher surfaces use true #000000 instead of dark grey: drawer, folders, panels, settings and sheets. The status bar area stays black. Light theme is not changed.</string>
+    <string name="slingshot_ultra_immersive_title">Ultra immersive</string>
+    <string name="slingshot_ultra_immersive_desc">Hide the status bar and the navigation bar while on the home screen. Both bars return as soon as an app or a panel opens. Gestures can be harder to use with it on: the first swipe may only show the bars again.</string>
+    <string name="slingshot_dark_schedule_title">Dark theme schedule</string>
+    <string name="slingshot_dark_schedule_desc">Follow the system, or use dark theme during a time window (default 20:00 to 07:00). A window past midnight works too.</string>
+    <string name="slingshot_dark_schedule_follow_system">Follow system</string>
+    <string name="slingshot_dark_schedule_window">Time window</string>
+    <string name="slingshot_dark_schedule_mode">Mode</string>
+    <string name="slingshot_dark_schedule_start">Start time</string>
+    <string name="slingshot_dark_schedule_end">End time</string>
+    <string name="slingshot_dark_schedule_summary">Dark from %1$s to %2$s</string>
+    <string name="slingshot_dark_schedule_done">Done</string>
+    <string name="slingshot_folder_swipe_title">Swipe up on a folder</string>
+    <string name="slingshot_folder_swipe_desc">Swipe up on a folder icon to open it as a full-screen grid instead of the small popup. Swipe down on the open folder to close it. A normal tap still opens the small popup.</string>
+    <string name="slingshot_face_down_title">Face-down screen off</string>
+    <string name="slingshot_face_down_desc">Turn the screen off when the phone is placed face down on a flat surface while on the home screen. Uses the proximity sensor only while Slingshot is visible. Screen lock uses the Sleep action method (root, accessibility or device admin); no new permission is added.</string>
+    <string name="slingshot_face_down_unavailable">Unavailable: no proximity sensor on this phone</string>
+    <string name="slingshot_letter_index_title">Drawer letter index</string>
+    <string name="slingshot_letter_index_desc">A to Z plus # index down the right edge of the vertical app drawer. Tap or drag a letter to jump to the first app in that section. Shown only when the drawer is sorted by name and has enough apps; hidden in paged or grid drawer modes.</string>
 </resources>

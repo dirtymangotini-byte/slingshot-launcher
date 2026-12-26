@@ -22,8 +22,14 @@ import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.app.KeyguardManager
+import android.graphics.Color
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -45,6 +51,7 @@ import app.lawnchair.gestures.SlingshotPinchTouchController
 import app.lawnchair.gestures.SlingshotRotateTouchController
 import app.lawnchair.gestures.VerticalSwipeTouchController
 import app.lawnchair.gestures.config.GestureHandlerConfig
+import app.lawnchair.gestures.handlers.SleepGestureHandler
 import app.lawnchair.gestures.ui.LawnchairShortcutActivity
 import app.lawnchair.nexuslauncher.OverlayCallbackImpl
 import app.lawnchair.preferences.PreferenceManager
@@ -52,6 +59,9 @@ import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.root.RootHelperManager
 import app.lawnchair.root.RootNotAvailableException
+import app.lawnchair.slingshot.settings.DarkSchedule
+import app.lawnchair.slingshot.settings.FaceDown
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.ui.popup.LauncherOptionsPopup
 import app.lawnchair.ui.popup.LawnchairShortcut
@@ -112,6 +122,84 @@ class LawnchairLauncher : QuickstepLauncher() {
         WindowInsetsControllerCompat(window, rootView)
     }
     private val themeProvider by unsafeLazy { ThemeProvider.INSTANCE.get(this) }
+    private var proximityRegistered = false
+    private var faceDownTriggered = false
+
+    /** 2.0.13: hide both system bars on the home screen only while Ultra immersive is on. */
+    private fun applySmallWinsBars() {
+        val immersive = SmallWinsSettings.ultraImmersive(this) &&
+            stateManager.currentStableState == LauncherState.NORMAL &&
+            hasWindowFocus()
+        with(insetsController) {
+            if (immersive) {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        val pureBlack = SmallWinsSettings.pureBlackActive(this)
+        window?.decorView?.setBackgroundColor(if (pureBlack) Color.BLACK else Color.TRANSPARENT)
+    }
+
+    private val smallWinsStateListener = object : StateManager.StateListener<LauncherState> {
+        override fun onStateTransitionComplete(finalState: LauncherState) {
+            applySmallWinsBars()
+        }
+    }
+
+    /** 2.0.13: face-down screen off. Uses the proximity sensor; no permission is needed. */
+    private val proximityListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent?) {
+            val sensor = event?.sensor ?: return
+            val near = FaceDown.isNear(event.values.firstOrNull() ?: 0f, sensor.maximumRange)
+            if (!near) {
+                faceDownTriggered = false
+                return
+            }
+            if (faceDownTriggered) return
+            val keyguard = getSystemService(KeyguardManager::class.java)
+            if (stateManager.currentStableState != LauncherState.NORMAL || !hasWindowFocus()) return
+            if (keyguard?.isKeyguardLocked == true) return
+            faceDownTriggered = true
+            lifecycleScope.launch {
+                runCatching { SleepGestureHandler(this@LawnchairLauncher).onTrigger(this@LawnchairLauncher) }
+            }
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    }
+
+    private fun updateFaceDownListener() {
+        val manager = getSystemService(SensorManager::class.java) ?: return
+        val wanted = SmallWinsSettings.faceDownScreenOff(this) &&
+            manager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null
+        if (wanted && !proximityRegistered) {
+            proximityRegistered = manager.registerListener(
+                proximityListener,
+                manager.getDefaultSensor(Sensor.TYPE_PROXIMITY),
+                SensorManager.SENSOR_DELAY_NORMAL,
+            )
+        } else if (!wanted && proximityRegistered) {
+            manager.unregisterListener(proximityListener)
+            proximityRegistered = false
+        }
+    }
+
+    /** Rechecks the dark theme time window and AMOLED surfaces when the launcher resumes. */
+    private fun updateSmallWinsTheme() {
+        val values = SmallWinsSettings.values(this)
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (prefs.launcherTheme.get() == "system" && values.darkScheduleEnabled) {
+            val wantDark = DarkSchedule.isDarkAt(DarkSchedule.nowMinute(), values)
+            if (wantDark != night) {
+                recreate()
+                return
+            }
+        }
+        applySmallWinsBars()
+    }
     private val noStatusBarStateListener = object : StateManager.StateListener<LauncherState> {
         override fun onStateTransitionStart(toState: LauncherState) {
             if (toState is OverviewState) {
@@ -196,6 +284,7 @@ class LawnchairLauncher : QuickstepLauncher() {
             defaultOverlay.setEnableFeed(enable)
         }.launchIn(scope = lifecycleScope)
         launcher.stateManager.addStateListener(clearSearchStateListener)
+        launcher.stateManager.addStateListener(smallWinsStateListener)
 
         if (prefs.autoLaunchRoot.get()) {
             lifecycleScope.launch {
@@ -343,6 +432,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         } else {
             mWallpaperThemeManager.updateTheme()
         }
+        updateSmallWinsTheme()
     }
 
     override fun onStateBack() {
@@ -531,6 +621,14 @@ class LawnchairLauncher : QuickstepLauncher() {
         super.onResume()
         restartIfPending()
         refreshPredictionContainersFromModel()
+        updateFaceDownListener()
+        updateSmallWinsTheme()
+        lifecycleScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(30_000L)
+                if (!isFinishing && !isDestroyed) updateSmallWinsTheme()
+            }
+        }
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -555,6 +653,17 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onStateSetEnd(state: LauncherState) {
         super.onStateSetEnd(state)
         refreshPredictionContainersFromModel()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Restore both bars as soon as an app or a panel takes over.
+        with(insetsController) { show(WindowInsetsCompat.Type.systemBars()) }
+        val manager = getSystemService(SensorManager::class.java)
+        if (proximityRegistered && manager != null) {
+            manager.unregisterListener(proximityListener)
+            proximityRegistered = false
+        }
     }
 
     override fun onDestroy() {

@@ -24,6 +24,7 @@ import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
 import app.lawnchair.slingshot.home.IconGroupBackupExporter
 import app.lawnchair.slingshot.home.IconGroupCodec
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.usage.PredictionRuleBackupExporter
 import app.lawnchair.usage.PredictionRuleCodec
 import com.android.launcher3.BuildConfig
@@ -51,6 +52,8 @@ import kotlinx.serialization.json.longOrNull
  *  - `widget_stacks.json` – readable copy of widget stack pages (2.0.6); optional on restore
  *  - `icon_groups.json` – readable copy of icon groups and their ordered apps (2.0.7); optional
  *  - `prediction_rules.json` – readable copy of app prediction rules (2.0.11); optional
+ *  - `small_wins.json` – readable copy of the 2.0.13 settings (pure black, immersive,
+ *    dark theme schedule, folder swipe, face-down screen off, drawer letter index); optional
  *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
  *
  * Learned prediction data (launch counts, launch times, learned places) stays in a private
@@ -133,6 +136,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(PredictionRuleCodec.ENTRY))
                     zip.write(PredictionRuleBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(SmallWinsSettings.JSON_ENTRY))
+                    zip.write(SmallWinsSettings.encodeJson(SmallWinsSettings.values(context)).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -158,6 +164,7 @@ object SlingshotBackup {
             var stacksJson: String? = null
             var groupsJson: String? = null
             var rulesJson: String? = null
+            var smallWinsJson: String? = null
             context.contentResolver.openInputStream(uri)?.use { input ->
                 ZipInputStream(input.buffered()).use { zip ->
                     var entry = zip.nextEntry
@@ -175,6 +182,9 @@ object SlingshotBackup {
                             }
                             PredictionRuleCodec.ENTRY -> {
                                 rulesJson = zip.readBytes().toString(Charsets.UTF_8)
+                            }
+                            SmallWinsSettings.JSON_ENTRY -> {
+                                smallWinsJson = zip.readBytes().toString(Charsets.UTF_8)
                             }
                             PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
                         }
@@ -214,6 +224,15 @@ object SlingshotBackup {
                 Log.w(TAG, "Ignoring unreadable prediction_rules.json; restoring launcher.db only")
             } else {
                 Log.d(TAG, "Backup has ${rules.size} prediction rule(s)")
+            }
+            // 2.0.13 and newer: restore the small settings from the readable JSON entry.
+            // Older backups without it restore as before and leave the current values alone.
+            val smallWins = SmallWinsSettings.decodeJson(smallWinsJson)
+            if (smallWins == null) {
+                if (smallWinsJson != null) Log.w(TAG, "Ignoring unreadable small_wins.json")
+            } else {
+                SmallWinsSettings.setValues(context, smallWins)
+                Log.d(TAG, "Backup has the 2.0.13 small settings")
             }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)
             backup.readInfoAndPreview()

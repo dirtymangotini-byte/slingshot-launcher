@@ -239,6 +239,8 @@ fun resolveFolderBackgroundColor(context: Context): Int {
     val custom = getCustomFolderColor(context)
     return if (custom != 0) {
         custom
+    } else if (app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(context)) {
+        android.graphics.Color.BLACK
     } else {
         ColorTokens.FolderBackgroundColor.resolveColor(context, folderColorMode(context))
     }

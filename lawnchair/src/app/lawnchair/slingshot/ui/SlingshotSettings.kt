@@ -59,6 +59,7 @@ import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.slingshot.backup.SlingshotBackup
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.slingshot.effects.SlingshotEffects
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.slingshot.update.SlingshotUpdater
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
@@ -391,6 +392,7 @@ fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
     val showNotificationCount = showNotificationCountAdapter.state.value
     val dotColor = prefs2.notificationDotColor.getAdapter().state.value
     val dotTextColor = prefs2.notificationDotTextColor.getAdapter().state.value
+    var smallWins by remember { mutableStateOf(SmallWinsSettings.values(context)) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_icon_style),
@@ -399,6 +401,16 @@ fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
     ) {
         PreferenceGroup(heading = stringResource(R.string.slingshot_theme_group)) {
             ThemePreference()
+            SwitchPreference(
+                checked = smallWins.pureBlackDark,
+                onCheckedChange = {
+                    smallWins = smallWins.copy(pureBlackDark = it)
+                    SmallWinsSettings.setValues(context, smallWins)
+                },
+                label = stringResource(R.string.slingshot_pure_black_title),
+                description = stringResource(R.string.slingshot_pure_black_desc),
+            )
+            DarkThemeSchedulePreference()
             ColorPreference(preference = prefs2.accentColor)
             ExpandAndShrink(visible = showColorStyle) {
                 ColorStylePreference(accentColorAdapter = prefs2.colorStyle.getAdapter())

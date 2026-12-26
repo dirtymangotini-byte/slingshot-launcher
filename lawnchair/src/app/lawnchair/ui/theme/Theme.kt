@@ -16,6 +16,8 @@
 
 package app.lawnchair.ui.theme
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -30,9 +32,10 @@ import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -41,18 +44,45 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.settings.DarkSchedule
+import app.lawnchair.slingshot.settings.SmallWinsSettings
+import app.lawnchair.slingshot.settings.SmallWinsValues
 import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.theme.toComposeColorScheme
 import app.lawnchair.ui.preferences.components.ThemeChoice
 import app.lawnchair.wallpaper.WallpaperManagerCompat
 import com.android.launcher3.Utilities
+import kotlinx.coroutines.delay
+
+@Composable
+fun rememberSmallWinsValues(): SmallWinsValues {
+    val context = LocalContext.current
+    var values by remember { mutableStateOf(SmallWinsSettings.values(context)) }
+    DisposableEffect(context) {
+        val prefs: SharedPreferences = context.applicationContext
+            .getSharedPreferences(SmallWinsSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            values = SmallWinsSettings.values(context)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    LaunchedEffect(context) {
+        while (true) {
+            delay(20_000L)
+            values = SmallWinsSettings.values(context)
+        }
+    }
+    return values
+}
 
 @Composable
 fun LawnchairTheme(
     darkTheme: Boolean = isSelectedThemeDark,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = getColorScheme(darkTheme = darkTheme)
+    val smallWins = rememberSmallWinsValues()
+    val colorScheme = getColorScheme(darkTheme = darkTheme, pureBlack = darkTheme && smallWins.pureBlackDark)
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = Typography,
@@ -65,7 +95,9 @@ fun LawnchairTheme(
 @Composable
 fun ComponentActivity.EdgeToEdge() {
     val darkTheme = isSelectedThemeDark
-    val scrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f).toArgb()
+    val smallWins = rememberSmallWinsValues()
+    val pureBlack = darkTheme && smallWins.pureBlackDark
+    val scrimColor = if (pureBlack) Color.BLACK else MaterialTheme.colorScheme.surface.copy(alpha = 0.95f).toArgb()
     val contentColor = MaterialTheme.colorScheme.onSurface.toArgb()
 
     LaunchedEffect(darkTheme) {
@@ -89,8 +121,11 @@ fun ComponentActivity.EdgeToEdge() {
 }
 
 @Composable
-fun getColorScheme(darkTheme: Boolean): ColorScheme {
-    if (LocalInspectionMode.current) return getPreviewColorScheme(darkTheme)
+fun getColorScheme(darkTheme: Boolean, pureBlack: Boolean = false): ColorScheme {
+    if (LocalInspectionMode.current) {
+        val preview = getPreviewColorScheme(darkTheme)
+        return if (darkTheme && pureBlack) pureBlackScheme(preview) else preview
+    }
 
     val context = LocalContext.current
     val preferenceManager2 = preferenceManager2()
@@ -101,8 +136,23 @@ fun getColorScheme(darkTheme: Boolean): ColorScheme {
         ThemeProvider.INSTANCE.get(context).colorScheme
     }
 
-    return colorScheme.toComposeColorScheme(isDark = darkTheme)
+    val base = colorScheme.toComposeColorScheme(isDark = darkTheme)
+    return if (darkTheme && pureBlack) pureBlackScheme(base) else base
 }
+
+/** AMOLED pure black dark theme: every neutral surface becomes #000000, light theme is kept. */
+fun pureBlackScheme(scheme: ColorScheme): ColorScheme = scheme.copy(
+    background = androidx.compose.ui.graphics.Color.Black,
+    surface = androidx.compose.ui.graphics.Color.Black,
+    surfaceDim = androidx.compose.ui.graphics.Color.Black,
+    surfaceBright = androidx.compose.ui.graphics.Color.Black,
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color.Black,
+    surfaceContainerLow = androidx.compose.ui.graphics.Color.Black,
+    surfaceContainer = androidx.compose.ui.graphics.Color.Black,
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color.Black,
+    surfaceContainerHighest = androidx.compose.ui.graphics.Color.Black,
+    surfaceVariant = androidx.compose.ui.graphics.Color.Black,
+)
 
 private fun getPreviewColorScheme(darkTheme: Boolean) = if (darkTheme) {
     darkColorScheme()
@@ -115,11 +165,15 @@ val isSelectedThemeDark: Boolean
         if (LocalInspectionMode.current) return isAutoThemeDark
 
         val themeChoice by preferenceManager().launcherTheme.observeAsState()
-        return when (themeChoice) {
-            ThemeChoice.LIGHT -> false
-            ThemeChoice.DARK -> true
-            else -> isAutoThemeDark
+        val smallWins = rememberSmallWinsValues()
+        var nowMinute by remember { mutableStateOf(DarkSchedule.nowMinute()) }
+        LaunchedEffect(smallWins.darkScheduleEnabled) {
+            while (true) {
+                nowMinute = DarkSchedule.nowMinute()
+                delay(20_000L)
+            }
         }
+        return DarkSchedule.effectiveDark(themeChoice, isAutoThemeDark, smallWins, nowMinute)
     }
 
 val isAutoThemeDark: Boolean @Composable get() =
