@@ -357,39 +357,23 @@ slingshot-categories|Categor
 slingshot-dock-search|Search
 slingshot-backup|Backup
 slingshot-predictions|Prediction
-slingshot-rules|Prediction
+slingshot-rules|Your rules
 slingshot-whats-new|What
 slingshot-update|Update
 slingshot-nova-help|Switching from Nova
 slingshot-your-data|Your data
 slingshot-oem-gestures|Samsung
 "
-# Run each screen with stdin from /dev/null. Otherwise adb (a child process) reads the rest of
-# the here-string and the loop stops after the first screen.
-open_and_verify_settings() {
-    local slug="$1"
-    local expected="$2"
-    echo "-- settings/$slug (expect '$expected')"
-    open_settings_slug "$slug"
-    sleep 2
-    verify_settings_screen "settings/$slug" "$expected" 1
-}
-while IFS='|' read -r slug expected; do
-    [ -z "$slug" ] && continue
-    open_and_verify_settings "$slug" "$expected" </dev/null
-done <<< "$SETTINGS_SCREENS"
-
-echo "== 4b. Test the Slingshot settings search"
-open_settings_slug "slingshot"
-sleep 2
-wake_device
-if wait_for_ui "settings search entry" "Slingshot" 15 0; then
-    pass "settings search: main screen is non-empty"
-else
-    fail "settings search: main screen is empty"
-    show_ui_head
-fi
-SEARCH_BOUNDS="$(python3 - "$UI_DUMP" <<'PY'
+run_settings_search_test() {
+    echo "== 4b. Test the Slingshot settings search (on the main Slingshot settings screen)"
+    wake_device
+    if wait_for_ui "settings search entry" "Slingshot" 15 0; then
+        pass "settings search: main screen is non-empty"
+    else
+        fail "settings search: main screen is empty"
+        show_ui_head
+    fi
+    SEARCH_BOUNDS="$(python3 - "$UI_DUMP" <<'PY'
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -417,36 +401,54 @@ for node in root.iter("node"):
             sys.exit(0)
 
 # 2. Compose can merge the field semantics into a plain View node. Pick the wide field
-#    near the top of the screen (below the toolbar, above the list).
+#    near the top of the list (below the toolbar, above the list rows).
 for node in root.iter("node"):
     b = center(node)
     if not b:
         continue
     x1, y1, x2, y2 = b
     w, h = x2 - x1, y2 - y1
-    if w >= 700 and 80 <= h <= 260 and 150 <= y1 <= 520:
+    if w >= 700 and 100 <= h <= 230 and 180 <= y1 <= 420:
         print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
         sys.exit(0)
 print("540 300")
 PY
 )" || true
-[ -z "$SEARCH_BOUNDS" ] && SEARCH_BOUNDS="540 300"
-pass "settings search: tapping the search field at $SEARCH_BOUNDS"
-# shellcheck disable=SC2086
-adb shell input tap $SEARCH_BOUNDS
-sleep 1
-adb shell input text nova
-sleep 2
-if wait_for_ui "settings search results" "Switching from Nova" 12 0; then
-    pass "settings search: query 'nova' shows the Switching from Nova result"
-else
-    fail "settings search: query 'nova' did not show the Switching from Nova result"
-    show_ui_head
-fi
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
-check_process_alive "settings search"
-check_no_fatal "settings search"
-check_foreground "settings search" "$SETTINGS_COMPONENT"
+    [ -z "$SEARCH_BOUNDS" ] && SEARCH_BOUNDS="540 300"
+    pass "settings search: tapping the search field at $SEARCH_BOUNDS"
+    # shellcheck disable=SC2086
+    adb shell input tap $SEARCH_BOUNDS
+    sleep 1
+    adb shell input text nova
+    sleep 2
+    if wait_for_ui "settings search results" "Switching from Nova" 12 0; then
+        pass "settings search: query 'nova' shows the Switching from Nova result"
+    else
+        fail "settings search: query 'nova' did not show the Switching from Nova result"
+        show_ui_head
+    fi
+    check_process_alive "settings search"
+    check_no_fatal "settings search"
+    check_foreground "settings search" "$SETTINGS_COMPONENT"
+}
+
+# Run each screen with stdin from /dev/null. Otherwise adb (a child process) reads the rest of
+# the here-string and the loop stops after the first screen.
+open_and_verify_settings() {
+    local slug="$1"
+    local expected="$2"
+    echo "-- settings/$slug (expect '$expected')"
+    open_settings_slug "$slug"
+    sleep 2
+    verify_settings_screen "settings/$slug" "$expected" 1
+    if [ "$slug" = "slingshot" ]; then
+        run_settings_search_test
+    fi
+}
+while IFS='|' read -r slug expected; do
+    [ -z "$slug" ] && continue
+    open_and_verify_settings "$slug" "$expected" </dev/null
+done <<< "$SETTINGS_SCREENS"
 
 echo "== 5. Open folder, icon group dialog, icon group picker and news panel"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
