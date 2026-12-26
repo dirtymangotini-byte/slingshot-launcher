@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_search_actions_group">Search actions</string>
+    <string name="slingshot_search_actions_group_desc">Type an action word and a name or search at the start of the drawer search bar.</string>
+
+    <string name="slingshot_search_action_messages_title">Message action</string>
+    <string name="slingshot_search_action_messages_desc">Type \"message\" and a contact name to open the message app for that contact. Contact matching uses device contacts only. Without contacts permission this action stays off and does not ask for it.</string>
+    <string name="slingshot_search_action_music_title">Music action</string>
+    <string name="slingshot_search_action_music_desc">Type \"play\" and a song, artist or album to ask a music app to play it. Playback depends on the music app. Slingshot does not ask for new permissions.</string>
+    <string name="slingshot_search_action_call_title">Call action</string>
+    <string name="slingshot_search_action_call_desc">Type \"call\" and a contact name. With call permission it starts the call. Otherwise it opens the dialer with the number. Contact matching uses device contacts only and never asks for contacts permission.</string>
+
+    <string name="slingshot_search_action_contacts_off_title">Contacts permission is off</string>
+    <string name="slingshot_search_action_contacts_off_desc">Contact matching uses device contacts only. Slingshot does not have contacts permission and will not ask for it.</string>
+    <string name="slingshot_search_action_no_contact_title">No contact matches \"%1$s\"</string>
+    <string name="slingshot_search_action_no_contact_desc">Showing app, web and other results.</string>
+    <string name="slingshot_search_action_no_number_title">No phone number for %1$s</string>
+    <string name="slingshot_search_action_no_number_desc">This device contact has no phone number.</string>
+    <string name="slingshot_search_action_no_message_app_title">No messaging app found</string>
+    <string name="slingshot_search_action_no_message_app_desc">No app on this device accepts a new message.</string>
+    <string name="slingshot_search_action_message_title">Message %1$s</string>
+    <string name="slingshot_search_action_message_desc">Opens the message app for %1$s</string>
+    <string name="slingshot_search_action_no_phone_app_title">No phone app found</string>
+    <string name="slingshot_search_action_no_phone_app_desc">No app on this device opens a call.</string>
+    <string name="slingshot_search_action_call_result_title">Call %1$s</string>
+    <string name="slingshot_search_action_call_result_desc">Starts a call to %1$s</string>
+    <string name="slingshot_search_action_dial_title">Call %1$s</string>
+    <string name="slingshot_search_action_dial_desc">Opens the dialer with the number for %1$s. The call starts from the dialer.</string>
+    <string name="slingshot_search_action_play_title">Play \"%1$s\"</string>
+    <string name="slingshot_search_action_play_desc">Opens the music app with this search. Playback depends on the app.</string>
+    <string name="slingshot_search_action_no_music_app_title">No music app found</string>
+    <string name="slingshot_search_action_no_music_app_desc">No installed app accepts a play search. Playback depends on the music app.</string>
+</resources>

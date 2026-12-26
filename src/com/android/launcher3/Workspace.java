@@ -56,6 +56,7 @@ import android.graphics.Bitmap;
 import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Parcelable;
@@ -139,6 +140,11 @@ import com.android.launcher3.widget.util.WidgetSizes;
 import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverlayCallbacks;
 import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverlayTouchProxy;
 
+import app.lawnchair.slingshot.home.FreePlacementGeometry;
+import app.lawnchair.slingshot.home.FreePlacementGuidesView;
+import app.lawnchair.slingshot.home.FreePlacementPrefs;
+import app.lawnchair.slingshot.home.FreeSnapResult;
+
 import com.google.android.msdl.data.model.MSDLToken;
 
 import java.util.ArrayList;
@@ -221,6 +227,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      */
     @Thunk
     int[] mTargetCell = new int[2];
+    @Nullable
+    private FreePlacementGuidesView mFreeGuidesView;
     private int mDragOverX = -1;
     private int mDragOverY = -1;
 
@@ -616,6 +624,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
         // LC-Note: For tilt to pan feature
         mPanToMoveController.onDragEnded();
+        clearFreeGuides();
         mDragInfo = null;
         mDragSourceInternal = null;
     }
@@ -2151,9 +2160,16 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
 
             int[] resultSpan = new int[2];
-            mTargetCell = dropTargetLayout.performReorder((int) mDragViewVisualCenter[0],
-                    (int) mDragViewVisualCenter[1], minSpanX, minSpanY, spanX, spanY,
-                    null, mTargetCell, resultSpan, CellLayout.MODE_ACCEPT_DROP);
+            if (FreePlacementPrefs.isEnabled(mLauncher)
+                    && !mLauncher.isHotseatLayout(dropTargetLayout)) {
+                mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
+                        (int) mDragViewVisualCenter[1], spanX, spanY, dropTargetLayout,
+                        mTargetCell);
+            } else {
+                mTargetCell = dropTargetLayout.performReorder((int) mDragViewVisualCenter[0],
+                        (int) mDragViewVisualCenter[1], minSpanX, minSpanY, spanX, spanY,
+                        null, mTargetCell, resultSpan, CellLayout.MODE_ACCEPT_DROP);
+            }
             boolean foundCell = mTargetCell[0] >= 0 && mTargetCell[1] >= 0;
 
             // Don't accept the drop if there's no room for the item
@@ -2432,6 +2448,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             mapPointFromDropLayout(dropTargetLayout, mDragViewVisualCenter);
         }
 
+        clearFreeGuides();
+
         // Slingshot 2.0.14: a stack page dragged out becomes a normal widget on an empty cell.
         if (d.dragInfo instanceof StackPageDragInfo stackPage && dropTargetLayout != null) {
             WidgetStackView sourceStack = WidgetStackActions.INSTANCE.findStackView(
@@ -2526,8 +2544,18 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         && !droppedOnOriginalCellDuringTransition && !dropTargetLayout
                         .isRegionVacant(mTargetCell[0], mTargetCell[1], spanX, spanY);
                 int[] resultSpan = new int[2];
-                if (returnToOriginalCellToPreventShuffling) {
+                boolean freePlacement = container == CONTAINER_DESKTOP
+                        && FreePlacementPrefs.isEnabled(mLauncher);
+                if (returnToOriginalCellToPreventShuffling && !freePlacement) {
                     mTargetCell[0] = mTargetCell[1] = -1;
+                } else if (freePlacement) {
+                    // Free placement does not push other items around. The nearest cell is kept
+                    // only as a fallback for older versions and non-free actions.
+                    mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
+                            (int) mDragViewVisualCenter[1], spanX, spanY, dropTargetLayout,
+                            mTargetCell);
+                    resultSpan[0] = spanX;
+                    resultSpan[1] = spanY;
                 } else {
                     mTargetCell = dropTargetLayout.performReorder((int) mDragViewVisualCenter[0],
                             (int) mDragViewVisualCenter[1], minSpanX, minSpanY, spanX, spanY,
@@ -2589,13 +2617,21 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         onCompleteRunnable = getWidgetResizeFrameRunnable(options,
                                 (LauncherAppWidgetHostView) cell, dropTargetLayout, forceWidgetResize);
                     }
-                    // Slingshot: subgrid placement. A drop in the second half of the cell sets
-                    // the half-cell offset on the X and/or Y axis.
+                    // Slingshot free placement: save the page-relative rectangle from the drop
+                    // point. Otherwise fall back to half-cell placement.
                     if (container == CONTAINER_DESKTOP) {
-                        applySubgridOnDrop(dropTargetLayout, info, mTargetCell, item.spanX, item.spanY);
+                        if (applyFreePlacementOnDrop(dropTargetLayout, info, cell, mTargetCell,
+                                cell.getWidth(), cell.getHeight())) {
+                            info.subgridX = 0;
+                            info.subgridY = 0;
+                        } else {
+                            clearFreePlacement(info);
+                            applySubgridOnDrop(dropTargetLayout, info, mTargetCell, item.spanX, item.spanY);
+                        }
                     } else {
                         info.subgridX = 0;
                         info.subgridY = 0;
+                        clearFreePlacement(info);
                     }
                     mLauncher.getModelWriter().modifyItemInDatabase(info, container, screenId,
                             lp.getCellX(), lp.getCellY(), item.spanX, item.spanY);
@@ -2964,6 +3000,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             WidgetStackView dropStack = findStackUnderPoint(mDragTargetLayout,
                     mDragViewVisualCenter, item);
             if (dropStack != null) {
+                clearFreeGuides();
                 mSpringLoadedDragController.cancel();
                 mDragTargetLayout.revertTempState();
                 cleanupAddToFolder();
@@ -2977,6 +3014,19 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                             mLauncher.getString(R.string.slingshot_stack_drop_add));
                 }
                 return;
+            }
+
+            // Slingshot free placement: no cell pushing. Draw alignment guides and keep the
+            // nearest cell as fallback.
+            if (applyFreeDragGuides(mDragTargetLayout, d, item)) {
+                mSpringLoadedDragController.cancel();
+                mDragTargetLayout.revertTempState();
+                cleanupAddToFolder();
+                cleanupReorder(true);
+                setDragMode(DRAG_MODE_NONE);
+                return;
+            } else {
+                clearFreeGuides();
             }
 
             int minSpanX = item.spanX;
@@ -3313,6 +3363,133 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * target cell: the second half of the cell snaps to the half-cell offset. The offset is 0
      * when the setting is off, in the dock, or at the edge of the grid.
      */
+    @Nullable
+    private FreePlacementGuidesView getFreeGuidesView() {
+        if (mFreeGuidesView == null) {
+            mFreeGuidesView = new FreePlacementGuidesView(mLauncher);
+            mLauncher.getDragLayer().addView(mFreeGuidesView,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        return mFreeGuidesView;
+    }
+
+    private void clearFreeGuides() {
+        if (mFreeGuidesView != null) {
+            mFreeGuidesView.clear();
+        }
+    }
+
+    private void showFreeGuides(CellLayout layout, FreeSnapResult result) {
+        Rect page = new Rect();
+        mLauncher.getDragLayer().getDescendantRectRelativeToSelf(layout, page);
+        getFreeGuidesView().showResult(result, page.left, page.top,
+                layout.getWidth(), layout.getHeight());
+    }
+
+    private void clearFreePlacement(ItemInfo info) {
+        info.freeX = 0;
+        info.freeY = 0;
+        info.freeW = 0;
+        info.freeH = 0;
+    }
+
+    private float[] collectOtherFreeRects(CellLayout layout, View dragged) {
+        ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+        float[] values = new float[container.getChildCount() * 4];
+        int count = 0;
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (child == dragged || child.getVisibility() != View.VISIBLE
+                    || child.getWidth() <= 0 || child.getHeight() <= 0) {
+                continue;
+            }
+            if (!(child.getTag() instanceof ItemInfo)) continue;
+            values[count++] = child.getLeft();
+            values[count++] = child.getTop();
+            values[count++] = child.getRight();
+            values[count++] = child.getBottom();
+        }
+        if (count == values.length) return values;
+        float[] trimmed = new float[count];
+        System.arraycopy(values, 0, trimmed, 0, count);
+        return trimmed;
+    }
+
+    /** Computes the snapped free rectangle for the current drag point, in page pixels. */
+    @Nullable
+    private FreeSnapResult computeFreeRect(CellLayout layout, ItemInfo info, @Nullable View dragged,
+            int[] cell, int widthPx, int heightPx, boolean allowGuides) {
+        ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+        float pageW = container.getWidth();
+        float pageH = container.getHeight();
+        if (pageW <= 0f || pageH <= 0f) return null;
+        float width = widthPx;
+        float height = heightPx;
+        if (width <= 0f || height <= 0f) {
+            Rect cellRect = new Rect();
+            layout.cellToRect(cell[0], cell[1], Math.max(1, info.spanX), Math.max(1, info.spanY), cellRect);
+            width = cellRect.width();
+            height = cellRect.height();
+        }
+        if (width <= 0f || height <= 0f) return null;
+        float centerX = mDragViewVisualCenter[0];
+        float centerY = mDragViewVisualCenter[1];
+        float left = centerX - width / 2f;
+        float top = centerY - height / 2f;
+        // Keep the whole item on the page.
+        left = Math.max(0f, Math.min(left, pageW - width));
+        top = Math.max(0f, Math.min(top, pageH - height));
+        float tolerance = 8f * mLauncher.getResources().getDisplayMetrics().density;
+        float[] others = FreePlacementPrefs.guidesEnabled(mLauncher)
+                ? collectOtherFreeRects(layout, dragged) : new float[0];
+        return FreePlacementGeometry.snapRect(left, top, left + width, top + height,
+                others, pageW, pageH, allowGuides ? tolerance : 0f);
+    }
+
+    /** Draws guides while a free item is dragged over a home page. */
+    private boolean applyFreeDragGuides(CellLayout layout, DragObject d, ItemInfo info) {
+        if (!FreePlacementPrefs.isEnabled(mLauncher) || mLauncher.isHotseatLayout(layout)
+                || info instanceof StackPageDragInfo || !(d.dragInfo instanceof ItemInfo)) {
+            return false;
+        }
+        View dragged = (mDragInfo == null) ? null : mDragInfo.cell;
+        int[] cell = findNearestArea((int) mDragViewVisualCenter[0],
+                (int) mDragViewVisualCenter[1], Math.max(1, info.spanX), Math.max(1, info.spanY),
+                layout, new int[2]);
+        FreeSnapResult result = computeFreeRect(layout, info, dragged, cell,
+                dragged == null ? 0 : dragged.getWidth(),
+                dragged == null ? 0 : dragged.getHeight(), true);
+        if (result == null || !FreePlacementPrefs.guidesEnabled(mLauncher)) {
+            clearFreeGuides();
+        } else {
+            showFreeGuides(layout, result);
+        }
+        if (d.stateAnnouncer != null) {
+            d.stateAnnouncer.announce(mLauncher.getString(R.string.slingshot_free_drag_mode));
+        }
+        return true;
+    }
+
+    /** Saves the free rectangle on [info]. Returns false when free placement is off or docked. */
+    private boolean applyFreePlacementOnDrop(CellLayout layout, ItemInfo info, @Nullable View cell,
+            int[] targetCell, int widthPx, int heightPx) {
+        if (!FreePlacementPrefs.isEnabled(mLauncher) || mLauncher.isHotseatLayout(layout)) {
+            return false;
+        }
+        FreeSnapResult result = computeFreeRect(layout, info, cell, targetCell,
+                widthPx, heightPx, false);
+        if (result == null) return false;
+        ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+        float pageW = container.getWidth();
+        float pageH = container.getHeight();
+        info.freeX = FreePlacementGeometry.permilleOf(result.getLeft(), pageW);
+        info.freeY = FreePlacementGeometry.permilleOf(result.getTop(), pageH);
+        info.freeW = FreePlacementGeometry.permilleOf(result.getRight() - result.getLeft(), pageW);
+        info.freeH = FreePlacementGeometry.permilleOf(result.getBottom() - result.getTop(), pageH);
+        return true;
+    }
+
     private void applySubgridOnDrop(CellLayout layout, ItemInfo info, int[] cell, int spanX, int spanY) {
         if (layout == null || info == null || cell == null) return;
         if (mLauncher.isHotseatLayout(layout)
@@ -3397,10 +3574,19 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
 
             if (container == CONTAINER_DESKTOP) {
-                applySubgridOnDrop(cellLayout, item, mTargetCell, item.spanX, item.spanY);
+                if (applyFreePlacementOnDrop(cellLayout, item, null, mTargetCell,
+                        d.dragView == null ? 0 : d.dragView.getWidth(),
+                        d.dragView == null ? 0 : d.dragView.getHeight())) {
+                    item.subgridX = 0;
+                    item.subgridY = 0;
+                } else {
+                    clearFreePlacement(item);
+                    applySubgridOnDrop(cellLayout, item, mTargetCell, item.spanX, item.spanY);
+                }
             } else {
                 item.subgridX = 0;
                 item.subgridY = 0;
+                clearFreePlacement(item);
             }
 
             Runnable onAnimationCompleteRunnable = new Runnable() {
@@ -3470,12 +3656,20 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             } else {
                 cellLayout.findCellForSpan(mTargetCell, 1, 1);
             }
-            // Slingshot: subgrid placement for an item dropped from the drawer or widget tray.
+            // Slingshot free placement or subgrid for an item dropped from the drawer.
             if (container == CONTAINER_DESKTOP) {
-                applySubgridOnDrop(cellLayout, info, mTargetCell, info.spanX, info.spanY);
+                if (applyFreePlacementOnDrop(cellLayout, info, view, mTargetCell,
+                        view.getWidth(), view.getHeight())) {
+                    info.subgridX = 0;
+                    info.subgridY = 0;
+                } else {
+                    clearFreePlacement(info);
+                    applySubgridOnDrop(cellLayout, info, mTargetCell, info.spanX, info.spanY);
+                }
             } else {
                 info.subgridX = 0;
                 info.subgridY = 0;
+                clearFreePlacement(info);
             }
             // Add the item to DB before adding to screen ensures that the container and other
             // values of the info is properly updated.

@@ -320,9 +320,11 @@ class WidgetStackTest {
         assertTrue(WidgetStackDb.CREATE_SQL.contains("label"))
         assertTrue(WidgetStackDb.CREATE_SQL.contains("state"))
         assertTrue(WidgetStackDb.DROP_SQL.contains("DROP TABLE IF EXISTS widget_stack_pages"))
-        // 2.0.14 keeps the same table and bumps the launcher database to 38, compatible with 37.
+        // The stack table is unchanged. The launcher database is now 39 (free placement),
+        // compatible with 38, and the older 38-to-37 downgrade entry is kept.
         val schema = File("res/raw/downgrade_schema.json").readText()
-        assertTrue(schema.contains("\"version\" : 38"))
+        assertTrue(schema.contains("\"version\" : 39"))
+        assertTrue(schema.contains("\"downgrade_to_38\" : []"))
         assertTrue(schema.contains("\"downgrade_to_37\" : []"))
     }
 }

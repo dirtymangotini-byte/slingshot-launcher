@@ -11,6 +11,7 @@ import app.lawnchair.allapps.views.SearchResultView.Companion.FLAG_HIDE_SUBTITLE
 import app.lawnchair.font.FontManager
 import app.lawnchair.search.adapter.CALCULATOR
 import app.lawnchair.search.adapter.HISTORY
+import app.lawnchair.search.adapter.SEARCH_ACTION
 import app.lawnchair.search.adapter.SETTINGS
 import app.lawnchair.search.adapter.SearchTargetCompat
 import app.lawnchair.search.adapter.WEB_SUGGESTION
@@ -78,6 +79,24 @@ class SearchResultIconRow(context: Context, attrs: AttributeSet?) :
 
     override fun bind(target: SearchTargetCompat, shortcuts: List<SearchTargetCompat>) {
         flags = getFlags(target.extras)
+        alpha = if (target.packageName == SEARCH_ACTION &&
+            target.extras.getBoolean(SearchResultView.EXTRA_ACTION_DISABLED, false)
+        ) {
+            0.55f
+        } else {
+            1f
+        }
+        // A disabled action row is for reading only; a recycled row must not keep an old click.
+        if (target.packageName == SEARCH_ACTION && !shouldHandleClick(target)) {
+            setOnClickListener(null)
+            isClickable = false
+            icon.setOnClickListener(null)
+            icon.isClickable = false
+        } else if (target.packageName == SEARCH_ACTION) {
+            isClickable = true
+            icon.setOnClickListener(icon)
+            icon.isClickable = true
+        }
 
         icon.bind(target) {
             title.text = it.title

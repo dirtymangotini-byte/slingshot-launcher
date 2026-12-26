@@ -15,6 +15,9 @@
  */
 package app.lawnchair.slingshot.update
 
+import java.io.File
+import java.net.URI
+import java.security.MessageDigest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -30,12 +33,28 @@ data class ReleaseInfo(
     val apkName: String?,
     val body: String,
     val htmlUrl: String,
+    /** GitHub asset digest, for example `sha256:0123...`. Missing on old releases. */
+    val apkDigest: String? = null,
 )
 
 object ReleaseParser {
     const val REPO_OWNER = "dirtymangotini-byte"
     const val REPO_NAME = "slingshot-launcher"
     const val RELEASES_API = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
+
+    /** Largest update APK accepted, in bytes. */
+    const val MAX_APK_BYTES = 160L * 1024 * 1024
+
+    /** Most redirects followed while downloading one asset. */
+    const val MAX_REDIRECTS = 5
+
+    /** Hosts GitHub uses for release downloads and their redirects. */
+    val RELEASE_REDIRECT_HOSTS = setOf(
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "github-releases.githubusercontent.com",
+    )
 
     fun parseReleaseJson(json: String): ReleaseInfo? = runCatching {
         val obj = Json.parseToJsonElement(json).jsonObject
@@ -55,6 +74,7 @@ object ReleaseParser {
             apkName = apk?.get("name")?.jsonPrimitive?.content,
             body = body,
             htmlUrl = obj["html_url"]?.jsonPrimitive?.content ?: "",
+            apkDigest = apk?.get("digest")?.jsonPrimitive?.content,
         )
     }.getOrNull()
 
@@ -89,4 +109,90 @@ object ReleaseParser {
     }
 
     fun apkAssetName(version: String): String = "slingshot-$version-debug.apk"
+
+    /**
+     * Returns a plain reason when [url] is not an https asset link under this app's own GitHub
+     * releases path. Returns null when the URL is acceptable.
+     */
+    fun downloadUrlProblem(url: String?): String? {
+        if (url.isNullOrBlank()) return "Release has no APK asset"
+        val uri = runCatching { URI(url) }.getOrNull() ?: return "Release APK link is not a valid URL"
+        if (!"https".equals(uri.scheme, ignoreCase = true)) {
+            return "Release APK link is not https; download refused"
+        }
+        if (uri.userInfo != null) return "Release APK link has an unexpected user name; download refused"
+        if (uri.port != -1 && uri.port != 443) return "Release APK link has an unexpected port; download refused"
+        val host = uri.host?.lowercase() ?: return "Release APK link has no host; download refused"
+        if (host != "github.com") return "Release APK link is not on github.com; download refused"
+        val path = uri.rawPath ?: ""
+        val prefix = "/$REPO_OWNER/$REPO_NAME/releases/download/"
+        if (!path.startsWith(prefix)) {
+            return "Release APK link is not under this app's GitHub releases; download refused"
+        }
+        return null
+    }
+
+    /**
+     * Returns a plain reason when a redirect from [previousUrl] to [location] leaves https or
+     * the GitHub download hosts. Returns null when the redirect is acceptable.
+     */
+    fun redirectProblem(previousUrl: String, location: String?): String? {
+        if (location.isNullOrBlank()) return "Update download redirected without a target; download refused"
+        val base = runCatching { URI(previousUrl) }.getOrNull()
+            ?: return "Update download started from an invalid URL"
+        val next = runCatching { base.resolve(location) }.getOrNull()
+            ?: return "Update download redirected to an invalid URL; download refused"
+        if (!"https".equals(next.scheme, ignoreCase = true)) {
+            return "Update download redirected away from https; download refused"
+        }
+        if (next.userInfo != null) return "Update download redirected to an unexpected user name; download refused"
+        if (next.port != -1 && next.port != 443) return "Update download redirected to an unexpected port; download refused"
+        val host = next.host?.lowercase() ?: return "Update download redirected to a host without a name; download refused"
+        if (host !in RELEASE_REDIRECT_HOSTS) {
+            return "Update download redirected to an unexpected host ($host); download refused"
+        }
+        return null
+    }
+
+    /** Parses `sha256:<64 hex digits>` into the lower-case hex value, or returns null. */
+    fun parseSha256Digest(digest: String?): String? {
+        val match = Regex("^sha256:([0-9a-fA-F]{64})$").matchEntire(digest?.trim().orEmpty()) ?: return null
+        return match.groupValues[1].lowercase()
+    }
+
+    /** Returns a plain reason when [digest] is missing or not a SHA-256 value, or null when it is usable. */
+    fun digestProblem(digest: String?): String? {
+        if (digest.isNullOrBlank()) {
+            return "Release asset has no SHA-256 digest; download refused"
+        }
+        if (parseSha256Digest(digest) == null) {
+            return "Release asset digest is not a SHA-256 value; download refused"
+        }
+        return null
+    }
+
+    /** SHA-256 of a file as lower-case hex. */
+    fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                if (read > 0) digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Returns a plain reason when [file] does not match [digest], or null when it matches. */
+    fun fileDigestProblem(file: File, digest: String?): String? {
+        digestProblem(digest)?.let { return it }
+        val expected = parseSha256Digest(digest) ?: return "Release asset digest is not a SHA-256 value; download refused"
+        val actual = sha256Hex(file)
+        if (actual != expected) {
+            return "Update APK SHA-256 does not match the release asset digest; download refused"
+        }
+        return null
+    }
 }

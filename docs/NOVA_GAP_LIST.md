@@ -1,10 +1,33 @@
-# Nova Launcher feature gap list (updated 2026-12-26, Slingshot 2.0.14)
+# Nova Launcher feature gap list (updated 2026-12-26, Slingshot 2.0.14 + bundled part 1, unreleased)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
 See [NOVA_MENU_MAP.md](NOVA_MENU_MAP.md) for the Nova settings and interaction map.
 See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research across Nova 9, Smart Launcher 6.6, Lawnchair 16, Pixel Launcher, Niagara, Action Launcher and the open source launchers, with a source link for every claim and the ranked build list.
+See [FREE_PLACEMENT.md](FREE_PLACEMENT.md) for the free placement design, storage, backup and limits.
 
+
+## Built for the next release — part 1 of 2 (unreleased, no version bump)
+
+These changes are on `main` for the bundled release. The release (tag, APK, release notes,
+`android-latest`, CHANGELOG entry and version bump) comes in part 2.
+
+- **Free placement (optional home screen mode, off by default)**: Home screen -> Widgets -> **Free placement** and **Alignment guides**. Icons, folders, groups, widgets and stacks can sit at page-relative free positions and sizes. While dragging, guides snap to page and item edges, centres and equal gaps. A long-press **Resize icon** row (apps and shortcuts) and **Free size** in the icon group editor resize an icon or group when the mode is on. Stored as four `favorites` columns (`freeX`, `freeY`, `freeW`, `freeH`, permille of the page), schema **39** with `downgrade_to_38: []`, and in `.slingshotbackup` as `free_placement.json` plus the database rows. Limits and details are in [FREE_PLACEMENT.md](FREE_PLACEMENT.md): home pages only, widgets move but do not free-resize, overlaps are not resolved, and the mode was not viewed on a device.
+- **Drawer search actions**: typed queries can now act as well as open apps.
+  - `message <contact>` opens the SMS composer for a device contact. A missing contact says **No contact matches "..."** and still shows app results. Without contacts permission the row says so in plain words and never asks.
+  - `play <query>` sends `ACTION_MEDIA_PLAY_FROM_SEARCH`. It plays through whichever installed music app accepts it; if none does, the row says no music app was found.
+  - `call <contact>` uses `ACTION_CALL` only if the call permission is already held; otherwise it opens the dialer with the number and says so. No permission is requested.
+  - Web and contact results keep working.
+  - Dock search bar settings has a **Search actions** section with three switches (message, music, call), each with a plain description and its limit. Settings search has matching rows.
+  - Limits: contact matching uses device contacts only; message and call use only permissions already held, so on a fresh install they show the honest disabled reason until the user grants contacts (and call) elsewhere; music depends on the installed media app; `play` does not force a specific player. No new permissions.
+- **Security and data-safety fixes from [CODE_REVIEW.md](CODE_REVIEW.md)**:
+  - **H1 XXE**: `NovaPrefsParser` rejects DOCTYPE/entity declarations, disables DTDs, external entities, entity expansion and XInclude, accepts only the Nova `<map>` XML subset, rejects UTF-16/NUL input and caps input at 4 MB.
+  - **H2 updater**: download URL must be https on this app's own GitHub release path; redirects are followed only to https GitHub asset hosts; the local file name is fixed; download size is capped; the downloaded APK's SHA-256 is checked against the release asset `digest` before install; a mismatch is refused with a plain message and the partial file is deleted.
+  - **M1 Compose progress**: update progress is delivered on the main dispatcher; the update screen shows the exact download refusal reason.
+  - **M2 backup/import ZIP limits**: one shared `ZipSafety` helper caps entry count, per-entry size and total uncompressed size, and rejects absolute paths, `..`, drive paths, NUL bytes, encrypted entries and symlinks. Used by Slingshot backup restore, the readable-entry reader, Nova archive extraction and the file-descriptor fallback.
+  - Unit tests cover each fix: `SecurityFixesTest.kt`.
+- **Tests**: free placement, search actions and security suites are new; the full local unit suite has 324 tests, 0 failures (2.0.14 had 286 in this tree). The release build was not run in part 1.
+- **Not done / still open**: the other CODE_REVIEW findings (M5-M9 except schema M6, L1-L12; see the status line on each finding) were not in part 1's scope. Release tag, APK, release notes, `android-latest`, CHANGELOG and version bump are part 2.
 
 ## Done in Slingshot 2.0.14 (popup widgets and dragging into stacks)
 - **Popup widgets (Smart Launcher, Niagara)**: long-press a home screen or dock app icon and choose **Popup widget**. If the app has no widget, the row stays in the menu, disabled, and says **No widget for this app**. A live widget is bound with the launcher's existing widget host and `AppWidgetHostView`, shown at the widget's real size with scroll and taps going to the widget, and the host view and widget id are released when the popup closes. A widget already on a page is not touched. Limits: home and dock only, not the app drawer; when an app has several widgets the first one listed is shown; a widget that needs a setup screen is refused with a plain message and must be added from the widget picker; a provider that refuses to draw in a popup or throws while binding gets the normal cannot-show message. The popup lives in its own window, so a system dialog or keyboard opened by the widget closes or covers the popup. Nothing new is saved in backup because a popup is not an item.

@@ -1502,6 +1502,12 @@ public class Launcher extends StatefulActivity<LauncherState>
         launcherInfo.spanY = itemInfo.spanY;
         launcherInfo.minSpanX = itemInfo.minSpanX;
         launcherInfo.minSpanY = itemInfo.minSpanY;
+        launcherInfo.subgridX = itemInfo.subgridX;
+        launcherInfo.subgridY = itemInfo.subgridY;
+        launcherInfo.freeX = itemInfo.freeX;
+        launcherInfo.freeY = itemInfo.freeY;
+        launcherInfo.freeW = itemInfo.freeW;
+        launcherInfo.freeH = itemInfo.freeH;
         launcherInfo.user = appWidgetInfo.getProfile();
         CellPos presenterPos = getCellPosMapper().mapModelToPresenter(itemInfo);
         if (showPendingWidget) {

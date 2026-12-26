@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_free_placement">Free placement</string>
+    <string name="slingshot_free_placement_desc">Place icons, folders, groups, widgets and stacks at free positions on the home screen. Off keeps the normal grid.</string>
+    <string name="slingshot_free_guides">Alignment guides</string>
+    <string name="slingshot_free_guides_desc">Show edge, centre and even-spacing lines while you drag a free item.</string>
+    <string name="slingshot_free_resize_title">Resize icon</string>
+    <string name="slingshot_free_resize_value">%1$d%%</string>
+    <string name="slingshot_free_resize_apply">Apply</string>
+    <string name="slingshot_free_resize_action">Resize icon</string>
+    <string name="slingshot_free_resize_group">Free size</string>
+    <string name="slingshot_free_drag_mode">Free placement: drag to a free position</string>
+</resources>

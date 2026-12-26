@@ -15,10 +15,14 @@
  */
 package app.lawnchair.slingshot.nova
 
+import app.lawnchair.slingshot.backup.ZipBudget
+import app.lawnchair.slingshot.backup.ZipEntryInfo
+import app.lawnchair.slingshot.backup.ZipLimits
+import app.lawnchair.slingshot.backup.ZipSafety
+import app.lawnchair.slingshot.backup.ZipSafetyException
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
-import java.util.zip.ZipEntry
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
 
@@ -39,6 +43,7 @@ data class NovaArchiveEntry(
     val method: String,
     val encrypted: Boolean,
     val directory: Boolean,
+    val symlink: Boolean = false,
 )
 
 /** Result of choosing the database and preferences entries from a Nova archive. */
@@ -81,6 +86,12 @@ object NovaBackupArchive {
     private val DB_SUFFIXES = listOf(".db", ".sqlite", ".sqlite3")
     private val NON_DB_ENDINGS = listOf("-journal", "-wal", "-shm")
 
+    private val ZIP_LIMITS = ZipLimits(
+        maxEntries = ZipSafety.MAX_ENTRIES,
+        maxEntryBytes = ZipSafety.MAX_PAYLOAD_BYTES,
+        maxTotalBytes = ZipSafety.MAX_PAYLOAD_BYTES,
+    )
+
     fun readFirstBytes(file: File, count: Int = 16): ByteArray {
         val buffer = ByteArray(count)
         val read = file.inputStream().use { it.read(buffer) }
@@ -122,19 +133,20 @@ object NovaBackupArchive {
 
     /**
      * Lists the entries of a ZIP archive. The central directory is read directly so that the
-     * compression method and the encryption flag are known as well. Falls back to [ZipFile] when
-     * the central directory cannot be parsed.
+     * compression method, encryption flag and Unix symlink mode are known as well. Falls back to
+     * [ZipFile] when the central directory cannot be parsed.
+     *
+     * Throws [ZipSafetyException] when the archive has an unsafe path, a symlink, too many
+     * entries or an oversized unpacked total.
      */
     fun listEntries(file: File): List<NovaArchiveEntry> {
-        val parsed = runCatching { readCentralDirectory(file) }.getOrNull()
-        if (!parsed.isNullOrEmpty()) return parsed
-        val entries = ArrayList<NovaArchiveEntry>()
-        ZipFile(file).use { zip ->
+        val entries = readCentralDirectory(file) ?: ZipFile(file).use { zip ->
             val all = zip.entries()
+            val out = ArrayList<NovaArchiveEntry>()
             while (all.hasMoreElements()) {
                 val entry = all.nextElement()
                 val isDir = entry.isDirectory || entry.name.endsWith("/")
-                entries += NovaArchiveEntry(
+                out += NovaArchiveEntry(
                     name = entry.name,
                     size = if (entry.size < 0) 0 else entry.size,
                     compressedSize = if (entry.compressedSize < 0) 0 else entry.compressedSize,
@@ -143,7 +155,23 @@ object NovaBackupArchive {
                     directory = isDir,
                 )
             }
+            out
         }
+        // An empty list can be a real empty ZIP or a failed parse. Validate either way: an empty
+        // archive passes and entry selection later reports the missing database.
+        ZipSafety.validateEntries(
+            entries.map {
+                ZipEntryInfo(
+                    name = it.name,
+                    size = it.size,
+                    compressedSize = it.compressedSize,
+                    directory = it.directory,
+                    symlink = it.symlink,
+                    encrypted = it.encrypted,
+                )
+            },
+            ZIP_LIMITS,
+        )
         return entries
     }
 
@@ -193,20 +221,40 @@ object NovaBackupArchive {
 
     /**
      * Extracts one entry into [destDir] under a safe flat name. Throws [ZipException] when the
-     * entry cannot be read (encrypted or damaged). The caller logs the exception.
+     * entry cannot be read (encrypted or damaged), and [ZipSafetyException] for an unsafe archive
+     * or an entry that unpacks past the size limit. The caller logs the exception.
      */
-    fun extract(file: File, entryName: String, destDir: File): File {
+    fun extract(
+        file: File,
+        entryName: String,
+        destDir: File,
+        budget: ZipBudget = ZipBudget(ZipSafety.MAX_PAYLOAD_BYTES),
+    ): File {
+        if (!ZipSafety.isSafeEntryName(entryName)) {
+            throw ZipSafetyException("Backup archive contains an unsafe path: $entryName")
+        }
+        val entries = listEntries(file)
+        val meta = entries.firstOrNull { it.name == entryName }
+            ?: throw IOException("Entry not found in archive: $entryName")
+        if (meta.symlink) throw ZipSafetyException("Backup archive contains a symbolic link: $entryName")
         val safeName = safeFileName(entryName)
         val dest = File(destDir, safeName)
         val destCanonical = destDir.canonicalPath
         require(dest.canonicalPath.startsWith(destCanonical + File.separator)) {
             "Entry path outside target directory: $entryName"
         }
-        ZipFile(file).use { zip ->
-            val entry = zip.getEntry(entryName) ?: throw IOException("Entry not found in archive: $entryName")
-            zip.getInputStream(entry).use { input ->
-                dest.outputStream().use { output -> input.copyTo(output) }
+        try {
+            ZipFile(file).use { zip ->
+                val entry = zip.getEntry(entryName) ?: throw IOException("Entry not found in archive: $entryName")
+                zip.getInputStream(entry).use { input ->
+                    dest.outputStream().use { output ->
+                        ZipSafety.copyLimited(input, output, ZipSafety.MAX_PAYLOAD_BYTES, budget)
+                    }
+                }
             }
+        } catch (t: Throwable) {
+            dest.delete()
+            throw t
         }
         return dest
     }
@@ -219,7 +267,7 @@ object NovaBackupArchive {
         return cleaned.ifBlank { "entry" }
     }
 
-    private fun readCentralDirectory(file: File): List<NovaArchiveEntry> {
+    private fun readCentralDirectory(file: File): List<NovaArchiveEntry>? {
         RandomAccessFile(file, "r").use { raf ->
             val length = raf.length()
             if (length < 22) return emptyList()
@@ -234,11 +282,17 @@ object NovaBackupArchive {
                     break
                 }
             }
-            if (eocd < 0) return emptyList()
+            if (eocd < 0) return null
             val count = u16(tail, eocd + 10)
             val cdSize = u32(tail, eocd + 12)
             val cdOffset = u32(tail, eocd + 16)
-            if (cdOffset + cdSize > length) return emptyList()
+            if (count == 0xFFFF || cdSize == 0xFFFFFFFFL || cdOffset == 0xFFFFFFFFL) {
+                throw ZipSafetyException("Backup archive uses ZIP64 or has too many entries")
+            }
+            if (count > ZIP_LIMITS.maxEntries) {
+                throw ZipSafetyException("Backup archive has too many entries (limit ${ZIP_LIMITS.maxEntries})")
+            }
+            if (cdOffset + cdSize > length) return null
             val cd = ByteArray(cdSize.toInt())
             raf.seek(cdOffset)
             raf.readFully(cd)
@@ -246,6 +300,7 @@ object NovaBackupArchive {
             var p = 0
             repeat(count) {
                 if (p + 46 > cd.size || u32(cd, p) != 0x02014B50L) return entries
+                val versionMadeBy = u16(cd, p + 4)
                 val flags = u16(cd, p + 8)
                 val method = u16(cd, p + 10)
                 val compressedSize = u32(cd, p + 20)
@@ -253,8 +308,12 @@ object NovaBackupArchive {
                 val nameLen = u16(cd, p + 28)
                 val extraLen = u16(cd, p + 30)
                 val commentLen = u16(cd, p + 32)
+                val externalAttrs = u32(cd, p + 38)
                 if (p + 46 + nameLen > cd.size) return entries
                 val name = String(cd, p + 46, nameLen, Charsets.UTF_8)
+                val unixMode = ((externalAttrs ushr 16) and 0xFFFFL).toInt()
+                val madeOnUnix = (versionMadeBy ushr 8) == 3
+                val symlink = (unixMode and 0xF000) == 0xA000 && (madeOnUnix || unixMode != 0)
                 entries += NovaArchiveEntry(
                     name = name,
                     size = size,
@@ -262,6 +321,7 @@ object NovaBackupArchive {
                     method = methodName(method),
                     encrypted = (flags and 1) != 0,
                     directory = name.endsWith("/"),
+                    symlink = symlink,
                 )
                 p += 46 + nameLen + extraLen + commentLen
             }

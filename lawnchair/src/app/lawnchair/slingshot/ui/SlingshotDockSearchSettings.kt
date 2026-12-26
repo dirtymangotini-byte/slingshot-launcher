@@ -51,6 +51,7 @@ import app.lawnchair.search.algorithms.engine.provider.web.DuckDuckGoWebSearchPr
 import app.lawnchair.search.algorithms.engine.provider.web.GoogleWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.PlayStoreWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.WebSearchProvider
+import app.lawnchair.slingshot.search.SearchActionProvider
 import app.lawnchair.slingshot.search.SlingshotSearchSettings
 import app.lawnchair.slingshot.search.SlingshotWebEngine
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -134,6 +135,9 @@ fun SlingshotDockSearchPreference(modifier: Modifier = Modifier) {
     val currentProvider = webProviderAdapter.state.value
     val currentEngine = SlingshotWebEngine.fromId(currentProvider.id)
     val legacyGoogle = remember(version) { SlingshotSearchSettings.legacyGoogle(context) }
+    val actionProviders = remember(version) {
+        SearchActionProvider.entries.associateWith { SlingshotSearchSettings.actionEnabled(context, it) }
+    }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_dock_search_title),
@@ -192,6 +196,31 @@ fun SlingshotDockSearchPreference(modifier: Modifier = Modifier) {
                 adapter = prefs.searchResultCalculator.getAdapter(),
                 label = stringResource(R.string.slingshot_dock_search_calculator),
             )
+        }
+
+        PreferenceGroup(
+            heading = stringResource(R.string.slingshot_search_actions_group),
+            description = stringResource(R.string.slingshot_search_actions_group_desc),
+        ) {
+            SearchActionProvider.entries.forEach { provider ->
+                val (titleRes, descRes) = when (provider) {
+                    SearchActionProvider.MESSAGES ->
+                        R.string.slingshot_search_action_messages_title to R.string.slingshot_search_action_messages_desc
+                    SearchActionProvider.MUSIC ->
+                        R.string.slingshot_search_action_music_title to R.string.slingshot_search_action_music_desc
+                    SearchActionProvider.CALL ->
+                        R.string.slingshot_search_action_call_title to R.string.slingshot_search_action_call_desc
+                }
+                SwitchPreference(
+                    checked = actionProviders[provider] == true,
+                    onCheckedChange = { checked ->
+                        SlingshotSearchSettings.setActionEnabled(context, provider, checked)
+                        version++
+                    },
+                    label = stringResource(titleRes),
+                    description = stringResource(descRes),
+                )
+            }
         }
 
         PreferenceGroup(heading = stringResource(R.string.slingshot_dock_search_web_group)) {

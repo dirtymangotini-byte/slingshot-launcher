@@ -141,4 +141,12 @@ object SlingshotSearchSettings {
     fun setLegacyGoogle(context: Context, legacy: Boolean) {
         prefs(context).edit().putBoolean(KEY_LEGACY_GOOGLE, legacy).apply()
     }
+
+    /** True when a typed search action provider is on. All three are on until switched off. */
+    fun actionEnabled(context: Context, provider: SearchActionProvider): Boolean =
+        prefs(context).getBoolean(provider.prefsKey, true)
+
+    fun setActionEnabled(context: Context, provider: SearchActionProvider, enabled: Boolean) {
+        prefs(context).edit().putBoolean(provider.prefsKey, enabled).apply()
+    }
 }

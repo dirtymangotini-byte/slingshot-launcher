@@ -168,6 +168,12 @@ public class ItemInfo {
     /** Slingshot: home screen half-cell offset (0 or 1) on the Y axis. */
     public int subgridY = 0;
 
+    /** Slingshot: free placement position and size (permille of page width/height, 0 = grid). */
+    public int freeX = 0;
+    public int freeY = 0;
+    public int freeW = 0;
+    public int freeH = 0;
+
     /**
      * Title of the item
      */
@@ -218,6 +224,10 @@ public class ItemInfo {
         cellY = info.cellY;
         subgridX = info.subgridX;
         subgridY = info.subgridY;
+        freeX = info.freeX;
+        freeY = info.freeY;
+        freeW = info.freeW;
+        freeH = info.freeH;
         spanX = info.spanX;
         spanY = info.spanY;
         minSpanX = info.minSpanX;
@@ -276,6 +286,10 @@ public class ItemInfo {
                 .put(LauncherSettings.Favorites.SPANY, spanY)
                 .put(LauncherSettings.Favorites.SUBGRID_X, subgridX)
                 .put(LauncherSettings.Favorites.SUBGRID_Y, subgridY)
+                .put(LauncherSettings.Favorites.FREE_X, freeX)
+                .put(LauncherSettings.Favorites.FREE_Y, freeY)
+                .put(LauncherSettings.Favorites.FREE_W, freeW)
+                .put(LauncherSettings.Favorites.FREE_H, freeH)
                 .put(LauncherSettings.Favorites.RANK, rank);
     }
 
@@ -291,6 +305,14 @@ public class ItemInfo {
         Integer subY = values.getAsInteger(LauncherSettings.Favorites.SUBGRID_Y);
         subgridX = subX == null ? 0 : subX;
         subgridY = subY == null ? 0 : subY;
+        Integer freeXValue = values.getAsInteger(LauncherSettings.Favorites.FREE_X);
+        Integer freeYValue = values.getAsInteger(LauncherSettings.Favorites.FREE_Y);
+        Integer freeWValue = values.getAsInteger(LauncherSettings.Favorites.FREE_W);
+        Integer freeHValue = values.getAsInteger(LauncherSettings.Favorites.FREE_H);
+        freeX = freeXValue == null ? 0 : freeXValue;
+        freeY = freeYValue == null ? 0 : freeYValue;
+        freeW = freeWValue == null ? 0 : freeWValue;
+        freeH = freeHValue == null ? 0 : freeHValue;
         rank = values.getAsInteger(LauncherSettings.Favorites.RANK);
     }
 
