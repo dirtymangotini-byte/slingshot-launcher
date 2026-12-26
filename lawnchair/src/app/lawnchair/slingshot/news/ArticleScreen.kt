@@ -119,18 +119,25 @@ fun ArticleScreen(
         state = ArticleStates.loading(state)
         readerMessage = null
         val cached = NewsStore.savedArticleText(context, item.link)
+        // Full story content from the feed is a native fallback that needs no page scripts.
+        val feedArticle = withContext(Dispatchers.Default) {
+            ArticleReader.extractFeedContent(item.contentHtml, item.link)
+        }
         try {
             val page = withContext(Dispatchers.IO) { NewsStore.downloadPage(item.link) }
             val extracted = withContext(Dispatchers.Default) { ArticleReader.extract(page, item.link) }
             html = page
-            article = extracted
-            needsJavaScript = extracted == null && ArticleReader.pageHasLittleText(page)
-            if (extracted != null) {
-                NewsStore.saveArticleText(context, item.link, extracted)
-                onExtract(extracted)
-                if (cached == null || cached != extracted) {
+            val chosen = extracted ?: feedArticle
+            article = chosen
+            needsJavaScript = chosen == null && ArticleReader.pageHasLittleText(page)
+            if (chosen != null) {
+                // Show the extracted article text first: it needs no page scripts.
+                readerMode = true
+                NewsStore.saveArticleText(context, item.link, chosen)
+                onExtract(chosen)
+                if (cached == null || cached != chosen) {
                     // A fresh good extract replaces the old saved copy for saved stories.
-                    NewsStore.saveArticleText(context, item.link, extracted)
+                    NewsStore.saveArticleText(context, item.link, chosen)
                 }
             } else {
                 readerMode = false
@@ -138,11 +145,13 @@ fun ArticleScreen(
             state = ArticleStates.loaded(state.retryCount)
         } catch (t: Throwable) {
             val reason = pageErrorReason(t)
-            if (cached != null) {
-                article = cached
+            val offline = cached ?: feedArticle
+            if (offline != null) {
+                article = offline
                 readerMode = true
                 state = ArticleStates.failed(reason, state.retryCount, fromSavedCopy = true)
             } else {
+                article = null
                 state = ArticleStates.failed(reason, state.retryCount)
             }
         }
@@ -176,24 +185,16 @@ fun ArticleScreen(
                 )
             }
 
-            // Reader toggle and font size, shown when there is a page to read or a saved copy.
-            val canShowControls = (state.status == ArticleLoadStatus.LOADED && !(article == null && needsJavaScript)) ||
-                (state.status == ArticleLoadStatus.FAILED && article != null)
+            // Reader toggle and font size, shown when there is article text to read.
+            val canShowControls = article != null
             if (canShowControls) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = {
-                        if (readerMode) {
-                            readerMode = false
-                            readerMessage = null
-                        } else if (article == null) {
-                            readerMessage = NewsReading.readerUnavailableMessage(false, needsJavaScript)
-                        } else {
-                            readerMode = true
-                            readerMessage = null
-                        }
+                        readerMode = !readerMode
+                        readerMessage = null
                     }) {
                         Text(
                             stringResource(
@@ -257,10 +258,9 @@ fun ArticleScreen(
                             onBrowser = { openBrowser(context, item.link) },
                         )
                     }
-                    state.status == ArticleLoadStatus.LOADED && article == null && needsJavaScript -> {
+                    state.status == ArticleLoadStatus.LOADED && article == null -> {
                         ArticleMessage(
-                            message = NewsReading.readerUnavailableMessage(false, true)
-                                ?: stringResource(R.string.slingshot_news_reader_unavailable),
+                            message = stringResource(R.string.slingshot_news_full_text_unavailable),
                             onRetry = { retryToken++ },
                             onBrowser = { openBrowser(context, item.link) },
                         )
@@ -284,7 +284,7 @@ fun ArticleScreen(
                             )
                         }
                     }
-                    state.status == ArticleLoadStatus.LOADED && html != null -> {
+                    state.status == ArticleLoadStatus.LOADED && article != null && !readerMode && html != null -> {
                         NormalArticleWebView(
                             link = item.link,
                             loading = webLoading,
@@ -436,6 +436,16 @@ private fun ReaderArticleView(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
+        // The story image, from the on-phone cache, with a placeholder when there is none.
+        NewsImage(
+            url = item.imageUrl,
+            contentDescription = item.title,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 120.dp, max = 220.dp),
+        )
+        Spacer(Modifier.height(14.dp))
         Text(
             text = item.title.ifBlank { article.title },
             fontSize = fontSize.titleSp.sp,
@@ -471,14 +481,13 @@ private fun ReaderArticleView(
                 }
                 ReaderBlock.IMAGE -> {
                     Spacer(Modifier.height(10.dp))
-                    AsyncImage(
-                        model = block.url,
+                    NewsImage(
+                        url = block.url,
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 120.dp, max = 320.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)),
+                            .heightIn(min = 120.dp, max = 320.dp),
                     )
                 }
                 else -> {

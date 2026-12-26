@@ -1282,6 +1282,11 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
     }
 
+    /** Slingshot: true when a point inside this workspace is on an icon or folder. */
+    public boolean isTouchOnAnyIcon(float x, float y) {
+        return findIconAtPosition(x, y) != null;
+    }
+
     // Lawnchair: Icon swipe gesture feature
     public boolean isTouchOnIconWithSwipeGesture(float x, float y, boolean vertical) {
         View touchedIcon = findIconAtPosition(x, y);

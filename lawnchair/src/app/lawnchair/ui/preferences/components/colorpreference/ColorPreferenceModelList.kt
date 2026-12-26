@@ -69,7 +69,7 @@ class ColorPreferenceModelList @Inject constructor(
         registerModel(
             ColorPreferenceModel(
                 prefObject = prefs.folderColor,
-                labelRes = R.string.folder_preview_bg_color_label,
+                labelRes = R.string.slingshot_folder_background_color,
                 dynamicEntries = dynamicColorsWithDefault,
             ),
         )

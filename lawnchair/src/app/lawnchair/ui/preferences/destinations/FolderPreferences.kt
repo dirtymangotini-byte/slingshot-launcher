@@ -85,17 +85,20 @@ fun FolderPreferences(
                 label = stringResource(R.string.slingshot_folder_swipe_title),
                 description = stringResource(R.string.slingshot_folder_swipe_desc),
             )
+            // Folder background on the home screen: follows the app theme by default (dark in
+            // the dark theme), or a custom colour and opacity. Long press a folder and choose
+            // Customize for a per-folder override; "Use folder setting" keeps this default.
             ColorPreference(preference = prefs2.folderColor)
             SliderPreference(
-                label = stringResource(id = R.string.folder_preview_bg_opacity_label),
-                adapter = prefs2.folderPreviewBackgroundOpacity.getAdapter(),
+                label = stringResource(id = R.string.folder_bg_opacity_label),
+                adapter = prefs2.folderBackgroundOpacity.getAdapter(),
                 step = 0.1F,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
             SliderPreference(
-                label = stringResource(id = R.string.folder_bg_opacity_label),
-                adapter = prefs2.folderBackgroundOpacity.getAdapter(),
+                label = stringResource(id = R.string.folder_preview_bg_opacity_label),
+                adapter = prefs2.folderPreviewBackgroundOpacity.getAdapter(),
                 step = 0.1F,
                 valueRange = 0F..1F,
                 showAsPercentage = true,

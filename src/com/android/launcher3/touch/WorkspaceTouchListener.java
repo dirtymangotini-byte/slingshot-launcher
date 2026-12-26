@@ -55,6 +55,7 @@ import com.android.launcher3.testing.shared.TestProtocol;
 import com.android.launcher3.util.TouchUtil;
 
 import app.lawnchair.LawnchairLauncher;
+import app.lawnchair.slingshot.news.SlingshotNewsGestures;
 
 /**
  * Helper class to handle touch on empty space in workspace and show options popup on long press
@@ -247,6 +248,12 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                 mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                         HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 mLauncher.getStatsLogManager().logger().log(LAUNCHER_WORKSPACE_LONGPRESS);
+                // Slingshot: the user chose long press on an empty home area to open the news panel.
+                if (SlingshotNewsGestures.shouldOpenOnLongPress(mLauncher)) {
+                    cancelLongPress();
+                    SlingshotNewsGestures.open(mLauncher);
+                    return;
+                }
                 mLauncher.showDefaultOptions(mTouchDownPoint.x, mTouchDownPoint.y);
                 if (mLauncher.isSplitSelectionActive()) {
                     mLauncher.dismissSplitSelection(LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED);
@@ -262,6 +269,11 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
         mDoubleTapPending = true;
         Context context = mWorkspace.getContext();
         LawnchairLauncher launcher = Launcher.fromContext(context);
+        // Slingshot: the user chose double tap on an empty home area to open the news panel.
+        if (SlingshotNewsGestures.shouldOpenOnDoubleTap(launcher)) {
+            SlingshotNewsGestures.open(launcher);
+            return true;
+        }
         launcher.getGestureController().onDoubleTap();
         return true;
     }

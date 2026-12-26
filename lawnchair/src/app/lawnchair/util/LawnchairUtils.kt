@@ -216,17 +216,47 @@ fun getCustomFolderColor(context: Context): Int {
     return if (Utilities.isDarkTheme(context)) entry.darkColor(context) else lightColor
 }
 
-/** Light/dark mode that follows the selected Slingshot theme, not the view context theme. */
+/**
+ * Light/dark mode that follows the selected Slingshot theme (manual choice, system dark theme
+ * or the dark schedule), not just the view context theme. This keeps the folder default dark
+ * when Slingshot is in its dark theme.
+ */
+private fun folderIsDark(context: Context): Boolean {
+    val themeChoice = PreferenceManager.getInstance(context).launcherTheme.get()
+    val configuration = context.resources.configuration
+    val systemDark = (configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    val values = app.lawnchair.slingshot.settings.SmallWinsSettings.values(context)
+    val nowMinute = if (values.darkScheduleEnabled) {
+        app.lawnchair.slingshot.settings.DarkSchedule.nowMinute()
+    } else {
+        0
+    }
+    return app.lawnchair.slingshot.settings.FolderBackground.effectiveDark(
+        themeChoice,
+        systemDark,
+        values,
+        nowMinute,
+    )
+}
+
 private fun folderColorMode(context: Context): UiColorMode =
-    if (Utilities.isDarkTheme(context)) UiColorMode.Dark else UiColorMode.Light
+    if (folderIsDark(context)) UiColorMode.Dark else UiColorMode.Light
 
 /** Closed-folder preview circle color (includes preview opacity). */
 fun resolveFolderPreviewColor(context: Context): Int {
     val custom = getCustomFolderColor(context)
+    val pureBlack = app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(context)
     val base = if (custom != 0) {
         custom
     } else {
-        ColorTokens.FolderPreviewColor.resolveColor(context, folderColorMode(context))
+        val theme = ColorTokens.FolderPreviewColor.resolveColor(context, folderColorMode(context))
+        app.lawnchair.slingshot.settings.FolderBackground.resolvedColor(
+            0,
+            folderIsDark(context),
+            pureBlack,
+            theme,
+        )
     }
     return ColorUtils.setAlphaComponent(base, getFolderPreviewAlpha(context))
 }
@@ -237,13 +267,19 @@ fun resolveFolderPreviewColor(context: Context): Int {
  */
 fun resolveFolderBackgroundColor(context: Context): Int {
     val custom = getCustomFolderColor(context)
-    return if (custom != 0) {
+    val pureBlack = app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(context)
+    val dark = folderIsDark(context)
+    val theme = if (custom != 0) {
         custom
-    } else if (app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(context)) {
-        android.graphics.Color.BLACK
     } else {
         ColorTokens.FolderBackgroundColor.resolveColor(context, folderColorMode(context))
     }
+    return app.lawnchair.slingshot.settings.FolderBackground.resolvedColor(
+        custom,
+        dark,
+        pureBlack,
+        theme,
+    )
 }
 
 private const val FOLDER_FOREGROUND_DARK = 0xFF1F1F1F.toInt()

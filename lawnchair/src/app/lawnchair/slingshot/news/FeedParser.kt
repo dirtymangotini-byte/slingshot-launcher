@@ -36,6 +36,7 @@ class BrokenFeedException(message: String) : Exception(message)
 object FeedParser {
 
     private const val MAX_SUMMARY = 280
+    private const val MAX_CONTENT = 40_000
 
     fun parse(xml: String, fallbackSource: String = ""): List<NewsItem> {
         if (xml.isBlank()) throw BrokenFeedException("Empty feed")
@@ -136,6 +137,7 @@ object FeedParser {
             publishedAt = publishedAt,
             imageUrl = imageUrl,
             summary = summary,
+            contentHtml = contentRaw.trim().take(MAX_CONTENT),
         )
     }
 

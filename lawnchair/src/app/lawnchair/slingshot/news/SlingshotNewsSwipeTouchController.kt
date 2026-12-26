@@ -16,6 +16,7 @@
 package app.lawnchair.slingshot.news
 
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import app.lawnchair.LawnchairLauncher
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherState
@@ -24,69 +25,120 @@ import kotlin.math.abs
 
 /**
  * Swiping the last home page to the left opens the news panel, like turning to the page on
- * the right of the home screen. Touches that start at the screen edge belong to the edge swipe
- * gesture, so they are left alone here.
+ * the right of the home screen.
+ *
+ * 2.0.16 fixes:
+ *  - It takes the touch as soon as a left swipe passes the touch slop, before the workspace
+ *    starts paging, so it triggers on the first try.
+ *  - It works when the swipe starts part-way in from the screen edge (the old edge exclusion
+ *    is gone; the edge gesture has its own controller and setting).
+ *  - The threshold is lower and the vertical check is less strict.
  */
 class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher) : TouchController {
 
     private var tracking = false
+    private var claimed = false
+    private var triggered = false
     private var downX = 0f
     private var downY = 0f
-    private var triggered = false
 
-    private fun thresholdPx(): Float = THRESHOLD_DP * launcher.resources.displayMetrics.density
-    private fun edgePx(): Float = EDGE_DP * launcher.resources.displayMetrics.density
+    private fun touchSlopPx(): Float = ViewConfiguration.get(launcher).scaledTouchSlop.toFloat()
+
+    private fun triggerPx(): Float = TRIGGER_DP * launcher.resources.displayMetrics.density
+
+    private fun gestureEnabled(): Boolean =
+        NewsStore.isEnabled(launcher) &&
+            NewsStore.openGesture(launcher) == NewsOpenGesture.LAST_PAGE_SWIPE
+
+    private fun canStart(): Boolean = launcher.isInState(LauncherState.NORMAL) &&
+        AbstractFloatingView.getTopOpenView(launcher) == null
+
+    private fun onLastPage(): Boolean {
+        val workspace = launcher.workspace ?: return false
+        val lastPage = workspace.pageCount - 1
+        return lastPage >= 0 && workspace.currentPage == lastPage
+    }
+
+    private fun isHorizontalLeft(dx: Float, dy: Float): Boolean =
+        dx < 0f && abs(dx) > abs(dy) * 1.15f
+
+    private fun maybeTrigger(ev: MotionEvent) {
+        if (triggered) return
+        val dx = ev.x - downX
+        val dy = ev.y - downY
+        if (dx <= -triggerPx() && isHorizontalLeft(dx, dy)) {
+            triggered = true
+            SlingshotNewsActivity.open(launcher)
+        }
+    }
 
     override fun onControllerInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 triggered = false
-                tracking = NewsStore.isEnabled(launcher)
+                claimed = false
+                tracking = gestureEnabled() && canStart()
                 if (tracking) {
                     downX = ev.x
                     downY = ev.y
-                    val width = launcher.resources.displayMetrics.widthPixels
-                    if (ev.x < edgePx() || ev.x > width - edgePx()) tracking = false
                 }
             }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                tracking = false
+            }
             MotionEvent.ACTION_MOVE -> {
-                if (!tracking) return false
-                if (!launcher.isInState(LauncherState.NORMAL) ||
-                    AbstractFloatingView.getTopOpenView(launcher) != null
-                ) {
+                if (!tracking) return claimed
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                if (abs(dx) > abs(dy) && dx > 0f) {
+                    // A right swipe is not the news gesture; leave it to the workspace.
                     tracking = false
                     return false
                 }
-                val dx = ev.x - downX
-                val dy = ev.y - downY
-                if (dx < -thresholdPx() && abs(dx) > abs(dy) * 1.5f) {
-                    val workspace = launcher.workspace
-                    val lastPage = workspace.pageCount - 1
-                    if (lastPage >= 0 && workspace.currentPage == lastPage) {
-                        tracking = false
-                        triggered = true
-                        SlingshotNewsActivity.open(launcher)
-                        return true
-                    }
+                if (abs(dy) > abs(dx) && abs(dy) > touchSlopPx()) {
                     tracking = false
+                    return false
                 }
+                if (!canStart() || !onLastPage()) {
+                    if (abs(dx) > abs(dy) || abs(dy) > touchSlopPx()) tracking = false
+                    return false
+                }
+                if (!isHorizontalLeft(dx, dy) || abs(dx) <= touchSlopPx()) return false
+                // Claim the touch before the workspace starts paging, then trigger at the
+                // shorter distance (or on the next move).
+                claimed = true
+                maybeTrigger(ev)
+                return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> tracking = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val wasTriggered = triggered
+                tracking = false
+                claimed = false
+                triggered = false
+                return wasTriggered
+            }
         }
-        return false
+        return claimed
     }
 
     override fun onControllerTouchEvent(ev: MotionEvent): Boolean {
+        if (!claimed) return false
         when (ev.actionMasked) {
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> triggered = false
+            MotionEvent.ACTION_MOVE -> maybeTrigger(ev)
+            MotionEvent.ACTION_POINTER_DOWN -> tracking = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                maybeTrigger(ev)
+                claimed = false
+                tracking = false
+                triggered = false
+            }
         }
-        return triggered
+        return true
     }
 
     override fun onTouchControllerDestroyed() = Unit
 
     private companion object {
-        const val THRESHOLD_DP = 72f
-        const val EDGE_DP = 24f
+        const val TRIGGER_DP = 44f
     }
 }

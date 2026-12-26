@@ -83,7 +83,8 @@ class EdgeSwipeTouchController(
                 }
                 val inward = inwardDistance(current, ev)
                 val vertical = abs(ev.y - downY)
-                if (vertical > interceptSlop && vertical > inward) {
+                // More forgiving: only give up on a clearly vertical drag.
+                if (vertical > interceptSlop * 2f && vertical > inward * 1.5f) {
                     // Mostly vertical: leave it to the other gestures.
                     edge = null
                     return false
@@ -124,12 +125,18 @@ class EdgeSwipeTouchController(
         AbstractFloatingView.getTopOpenView(launcher) == null &&
         !launcher.dragController.isDragging
 
+    private fun newsLeftEdgeEnabled(): Boolean =
+        app.lawnchair.slingshot.news.NewsStore.isEnabled(launcher) &&
+            app.lawnchair.slingshot.news.NewsStore.openGesture(launcher) ==
+            app.lawnchair.slingshot.news.NewsOpenGesture.LEFT_EDGE_SWIPE
+
     private fun edgeAt(ev: MotionEvent): Edge? {
         if ((ev.edgeFlags and Utilities.EDGE_NAV_BAR) != 0 || !canTrigger()) return null
         val dragLayer = launcher.dragLayer
         val insets = dragLayer.insets
+        val leftHasAction = leftAction !is GestureHandlerConfig.NoOp || newsLeftEdgeEnabled()
         return when {
-            ev.x <= insets.left + edgeWidth && leftAction !is GestureHandlerConfig.NoOp -> Edge.LEFT
+            ev.x <= insets.left + edgeWidth && leftHasAction -> Edge.LEFT
             ev.x >= dragLayer.width - insets.right - edgeWidth && rightAction !is GestureHandlerConfig.NoOp -> Edge.RIGHT
             else -> null
         }
@@ -140,11 +147,9 @@ class EdgeSwipeTouchController(
     private fun trigger(edge: Edge) {
         MSDLPlayerWrapper.INSTANCE.get(launcher).playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR)
         var action = if (edge == Edge.LEFT) leftAction else rightAction
-        // Left-edge swipe is a second way into the news panel when it is on and no other
-        // left-edge action was chosen.
-        if (edge == Edge.LEFT && action is GestureHandlerConfig.NoOp &&
-            app.lawnchair.slingshot.news.NewsStore.isEnabled(launcher)
-        ) {
+        // The left edge opens the news panel when that opening gesture is chosen and no other
+        // left-edge action was set.
+        if (edge == Edge.LEFT && action is GestureHandlerConfig.NoOp && newsLeftEdgeEnabled()) {
             action = GestureHandlerConfig.OpenNewsPanel
         }
         if (action is GestureHandlerConfig.OpenSideDrawer) {
@@ -156,7 +161,8 @@ class EdgeSwipeTouchController(
     }
 
     companion object {
-        private const val EDGE_WIDTH_DP = 24f
-        private const val TRIGGER_DISTANCE_DP = 48f
+        // 2.0.16: wider start zone and shorter swipe so the edge gesture works on the first try.
+        private const val EDGE_WIDTH_DP = 40f
+        private const val TRIGGER_DISTANCE_DP = 36f
     }
 }

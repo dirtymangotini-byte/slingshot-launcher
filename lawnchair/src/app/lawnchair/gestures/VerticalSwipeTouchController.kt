@@ -7,6 +7,9 @@ import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.slingshot.news.NewsOpenGesture
+import app.lawnchair.slingshot.news.NewsStore
+import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherState
 import com.android.launcher3.Utilities
@@ -45,6 +48,8 @@ class VerticalSwipeTouchController(
     private var downOnPagedDock = false
     private var downX = 0f
     private var downY = 0f
+    private var newsGesture: NewsOpenGesture? = null
+    private var newsVerticalAllowed = false
 
     init {
         launcher.lifecycleScope.launch {
@@ -74,12 +79,18 @@ class VerticalSwipeTouchController(
             downX = ev.x
             downY = ev.y
             maxPointerCount = 1
+            newsGesture = if (NewsStore.isEnabled(launcher)) NewsStore.openGesture(launcher) else null
+            newsVerticalAllowed = NewsOpenGesture.isHomeSwipe(newsGesture) && isTouchOnEmptyHome(ev)
         } else if (downOnPagedDock && !noIntercept &&
             HorizontalSwipeFilter.isHorizontalSwipe(ev.x - downX, ev.y - downY, touchSlop / 2f)
         ) {
             noIntercept = true
         }
         if (noIntercept) {
+            return false
+        }
+        // The chosen news gesture applies to empty home space only, not on icons or the dock.
+        if (NewsOpenGesture.isHomeSwipe(newsGesture) && !newsVerticalAllowed) {
             return false
         }
         pointerCount = ev.pointerCount
@@ -100,6 +111,16 @@ class VerticalSwipeTouchController(
     private fun isOnPagedDock(ev: MotionEvent): Boolean {
         val hotseat = launcher.hotseat ?: return false
         return hotseat.pagedView.isPagingEnabled && launcher.dragLayer.isEventOverView(hotseat, ev)
+    }
+
+    /** True when the touch point is on the home page background, not on an icon, folder or dock. */
+    private fun isTouchOnEmptyHome(ev: MotionEvent): Boolean {
+        val hotseat = launcher.hotseat
+        if (hotseat != null && launcher.dragLayer.isEventOverView(hotseat, ev)) return false
+        val workspace = launcher.workspace ?: return false
+        val coord = floatArrayOf(ev.x, ev.y)
+        launcher.dragLayer.mapCoordInSelfToDescendant(workspace, coord)
+        return !workspace.isTouchOnAnyIcon(coord[0], coord[1])
     }
 
     private fun canInterceptTouch(ev: MotionEvent): Boolean {
@@ -130,13 +151,21 @@ class VerticalSwipeTouchController(
             triggered = true
             val effectivePointerCount = if (maxPointerCount >= 2) 2 else pointerCount
             if (velocity < 0) {
-                if (effectivePointerCount == 1 && overrideSwipeUp) {
+                if (effectivePointerCount == 1 && newsVerticalAllowed &&
+                    newsGesture == NewsOpenGesture.SWIPE_UP_HOME
+                ) {
+                    SlingshotNewsActivity.open(launcher)
+                } else if (effectivePointerCount == 1 && overrideSwipeUp) {
                     gestureController.onSwipeUp()
                 } else if (effectivePointerCount == 2 && overrideTwoFingerSwipeUp) {
                     gestureController.onTwoFingerSwipeUp()
                 }
             } else {
-                if (effectivePointerCount == 1 && overrideSwipeDown) {
+                if (effectivePointerCount == 1 && newsVerticalAllowed &&
+                    newsGesture == NewsOpenGesture.SWIPE_DOWN_HOME
+                ) {
+                    SlingshotNewsActivity.open(launcher)
+                } else if (effectivePointerCount == 1 && overrideSwipeDown) {
                     gestureController.onSwipeDown()
                 } else if (effectivePointerCount == 2 && overrideTwoFingerSwipeDown) {
                     gestureController.onTwoFingerSwipeDown()
@@ -155,10 +184,10 @@ class VerticalSwipeTouchController(
         var directions = 0
         when (pointerCount) {
             1 -> {
-                if (overrideSwipeUp) {
+                if (overrideSwipeUp || (newsVerticalAllowed && newsGesture == NewsOpenGesture.SWIPE_UP_HOME)) {
                     directions = directions or BothAxesSwipeDetector.DIRECTION_UP
                 }
-                if (overrideSwipeDown) {
+                if (overrideSwipeDown || (newsVerticalAllowed && newsGesture == NewsOpenGesture.SWIPE_DOWN_HOME)) {
                     directions = directions or BothAxesSwipeDetector.DIRECTION_DOWN
                 }
             }

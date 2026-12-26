@@ -127,9 +127,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Slingshot settings menu. The list order and the wording follow Nova's own settings list:
- * Home screen, App drawer, Folders, Dock, Icon style, Gestures and inputs, Page effects,
- * Backup and restore (Backup, Import from Nova), About. Each row opens the matching screen.
+ * Slingshot settings menu in its stable 2.0.16 order: Icon style, Home screen and Page effects
+ * first, then Dock, App drawer, Folders, Gestures and inputs, News, Integrations, Backup and
+ * your data, Help, Simple mode / Performance, and About last. Each row opens its screen.
  */
 @Composable
 fun SlingshotSettingsPreference(modifier: Modifier = Modifier) {
@@ -215,21 +215,35 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         return
     }
 
-    PreferenceGroup(heading = stringResource(R.string.slingshot_simple_mode_group)) {
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_simple_mode),
-            subtitle = stringResource(R.string.slingshot_simple_mode_desc),
-            iconResource = R.drawable.ic_settings_background,
-            destination = SlingshotSimpleMode,
-        )
-        PerfModePreference()
-    }
+    // 2.0.16 order: appearance and home screen first, then dock and drawer, folders,
+    // gestures and inputs, news, Integrations, backup and your data, advanced and about.
     PreferenceGroup {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_icon_style),
+            subtitle = stringResource(R.string.slingshot_icon_style_desc),
+            iconResource = R.drawable.ic_palette,
+            destination = SlingshotIconStyle,
+        )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_home_screen),
             subtitle = stringResource(R.string.slingshot_home_screen_desc),
             iconResource = R.drawable.ic_home_screen,
             destination = HomeScreen,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_page_effects),
+            subtitle = stringResource(
+                R.string.slingshot_effect_current_short,
+                SlingshotEffects.homeEffectName(homeEffect),
+            ),
+            iconResource = R.drawable.ic_view_carousel,
+            destination = SlingshotPageEffects,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_dock),
+            subtitle = stringResource(R.string.slingshot_dock_desc),
+            iconResource = R.drawable.ic_dock,
+            destination = Dock,
         )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_app_drawer),
@@ -244,31 +258,10 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             destination = Folders,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_dock),
-            subtitle = stringResource(R.string.slingshot_dock_desc),
-            iconResource = R.drawable.ic_dock,
-            destination = Dock,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_icon_style),
-            subtitle = stringResource(R.string.slingshot_icon_style_desc),
-            iconResource = R.drawable.ic_palette,
-            destination = SlingshotIconStyle,
-        )
-        NavigationActionPreference(
             label = stringResource(R.string.slingshot_gestures),
             subtitle = stringResource(R.string.slingshot_gestures_desc),
             iconResource = R.drawable.ic_gestures,
             destination = Gestures,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_page_effects),
-            subtitle = stringResource(
-                R.string.slingshot_effect_current_short,
-                SlingshotEffects.homeEffectName(homeEffect),
-            ),
-            iconResource = R.drawable.ic_view_carousel,
-            destination = SlingshotPageEffects,
         )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_news),
@@ -286,12 +279,6 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         )
     }
     PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
-        ClickablePreference(
-            label = stringResource(R.string.slingshot_reset_layout),
-            subtitle = stringResource(R.string.slingshot_reset_layout_desc),
-            iconResource = R.drawable.ic_undo,
-            onClick = { showResetDialog = true },
-        )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_backup),
             subtitle = stringResource(R.string.slingshot_backup_desc),
@@ -303,6 +290,18 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             subtitle = stringResource(R.string.slingshot_import_nova_desc),
             iconResource = R.drawable.ic_upload,
             onClick = novaImport,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_your_data),
+            subtitle = stringResource(R.string.slingshot_your_data_desc),
+            iconResource = R.drawable.ic_about,
+            destination = SlingshotYourData,
+        )
+        ClickablePreference(
+            label = stringResource(R.string.slingshot_reset_layout),
+            subtitle = stringResource(R.string.slingshot_reset_layout_desc),
+            iconResource = R.drawable.ic_undo,
+            onClick = { showResetDialog = true },
         )
     }
     PreferenceGroup(heading = stringResource(R.string.slingshot_help_group)) {
@@ -318,12 +317,15 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             iconResource = R.drawable.ic_gestures,
             destination = SlingshotOemGestures,
         )
+    }
+    PreferenceGroup(heading = stringResource(R.string.slingshot_simple_mode_group)) {
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_your_data),
-            subtitle = stringResource(R.string.slingshot_your_data_desc),
-            iconResource = R.drawable.ic_about,
-            destination = SlingshotYourData,
+            label = stringResource(R.string.slingshot_simple_mode),
+            subtitle = stringResource(R.string.slingshot_simple_mode_desc),
+            iconResource = R.drawable.ic_settings_background,
+            destination = SlingshotSimpleMode,
         )
+        PerfModePreference()
     }
     PreferenceGroup {
         NavigationActionPreference(
