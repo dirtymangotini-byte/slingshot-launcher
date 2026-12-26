@@ -2,7 +2,9 @@
   // Note: Comments are not supported in JSON schema, but android parser is lenient.
 
   // Maximum DB version supported by this schema
-  "version" : 37,
+  "version" : 38,
+  // Slingshot 2.0.14: stack drag needs no new table or column; 38 is compatible with 37.
+  "downgrade_to_37" : [],
   // Slingshot 2.0.11: prediction rules table.
   "downgrade_to_36" : [
     "DROP TABLE IF EXISTS prediction_rules;"

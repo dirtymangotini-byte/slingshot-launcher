@@ -166,8 +166,10 @@ the missing parts.
   instead of placing it on the home screen ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
   [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions)).
   Rivals: Smart Launcher (Pro), Niagara (pop-up widgets, Pro:
-  [Play](https://play.google.com/store/apps/details?id=bitpit.launcher)). Slingshot has no
-  popup widgets in the code. Size: **medium**.
+  [Play](https://play.google.com/store/apps/details?id=bitpit.launcher)). Slingshot **built
+  popup widgets in 2.0.14**: long-press a home screen app icon and choose **Popup widget**.
+  The popup uses the real widget size and the launcher's own widget host. Limits are in the
+  2.0.14 section below. Size: **done in 2.0.14**.
 - **Search for contacts, common actions, shortcuts and custom providers.** Smart Search finds
   apps and contacts, runs calculations and starts common actions from the search bar
   ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)); 6.6 lets you add
@@ -277,6 +279,36 @@ the missing parts.
   (`doubleTapGestureHandler` defaults to `Sleep`, with root, accessibility and device-admin
   methods in `SleepGestureHandler.kt`). The lay-down automatic off is missing. Size: **small**.
 
+### Slingshot 2.0.14 check (2026-12-26)
+
+Three widget and stack items from the list below were built in 2.0.14. Code was read and unit
+tested; nothing here was tested on a physical phone.
+
+- **Popup widgets (built).** Long-press an app icon on the home screen or dock and choose
+  **Popup widget**. If the app has no widget the same row stays in the menu, disabled, and says
+  **No widget for this app**. A live widget is bound with the launcher's existing
+  `LauncherWidgetHolder` and `AppWidgetHostView`, shown at the widget's real size, and the host
+  view and widget id are released when the popup closes. A widget that is already on a page
+  is not touched. Limits: home screen and dock only, not the app drawer; when an app has more
+  than one widget, the first one in the widget picker is shown; a widget that needs a setup
+  screen is refused with a plain message and must be added from the widget picker; providers
+  that refuse to draw in a popup window or throw while binding show the launcher's normal
+  cannot-show message instead of a blank popup. The widget host is the launcher's host, so a
+  badly written provider can still crash its own view; the launcher releases the view and id
+  on every close path it controls.
+- **Drag a widget into or out of a widget stack (built).** Long-press a widget on a page and
+  drag it onto a stack: the existing cell drop outline is shown over the stack, and on drop the
+  widget id moves into a new stack page. A stack page can be taken out from the stack editor
+  with **Drag out current page**, then long-press the stack and drag the page to an empty home
+  cell; it becomes a normal widget again. A drop on an occupied cell, or a cancelled drag,
+  leaves the stack unchanged. Limits: a one-page stack cannot lose its last page; a page that
+  still needs setup cannot be dragged out until it is set up; only widget pages can be dragged
+  out, not icon group pages. Existing drag of stacks, icon groups and icons is unchanged.
+- **Drag an icon group into a widget stack (built).** In edit mode, drag an icon group onto a
+  stack: it is added as a group page and reuses its `icon_groups` row, like the existing icon
+  group pages. A normal long press on a group still opens the group editor. Limits: the drop
+  is offered on the home screen, not in folders or the dock.
+
 ### Where Slingshot can win
 
 - **Open source, free, no ads.** Slingshot is Apache 2.0, free, with no ads, no paid tier and
@@ -319,8 +351,10 @@ the missing parts.
   home-screen icon groups plus Widget Stacks that hold them are done in 2.0.7. Slingshot
   is still behind on the flower/honeycomb/arch container looks of icon groups, free-form
   placement with alignment, built-in notes/photo widgets and standalone responsive widgets,
-  popup widgets, app shortcuts and custom search providers, reading mode, stickers, share home
-  screen, an active-notifications view and Liquid Glass. It also lacks an alphabetical index on
+  app shortcuts and custom search providers, stickers, share home screen, an
+  active-notifications view, Liquid Glass and the flower/honeycomb/arch group looks. Popup
+  widgets, widget and icon group drag into stacks and reading mode are built (2.0.14 and
+  2.0.12). It also lacks an alphabetical index on
   the drawer scroll bar (AOSP letter-list code exists but `letter_fast_scroller` is off:
   `FeatureFlagsImpl.letterFastScroller()` returns `false`, with no override found), a scheduled
   light/dark theme (`ThemePreference.kt` has only Light, Dark and System), tablet/foldable/
@@ -361,7 +395,7 @@ and news topics, sources and bookmarks.
 | Missing item | Rival | Size |
 |---|---|---|
 | Built-in widgets: notes and photo cards, standalone responsive widgets | Smart Launcher | Medium |
-| Popup widgets | Smart Launcher, Niagara | Medium |
+| Popup widgets | Smart Launcher, Niagara | Done in 2.0.14 (home only, first widget, setup widgets refused) |
 | Search: app shortcuts/common actions and custom search providers | Smart Launcher, Nova | Medium |
 | AMOLED black mode | Smart Launcher | Small |
 | Liquid Glass theme | Smart Launcher, Total Launcher | Large |
@@ -762,12 +796,14 @@ the old numbering from the previous revision. Done items stay for history.
    notes or photo card and no separate widget for each type
    (`lawnchair/src/app/lawnchair/slingshot/combo/`). Plan: add notes and photo cards first,
    then split the cards into standalone responsive widgets where they earn their place. Medium.
-6. **Popup widgets (new).** Rival: Smart Launcher Pro shows a chosen widget in a popup window
-   on a double tap of an icon ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
+6. **Popup widgets (done in 2.0.14).** Rival: Smart Launcher Pro shows a chosen widget in a
+   popup window on a double tap of an icon
+   ([Glossary](https://docs.smartlauncher.net/products/faq/personalization/glossary),
    [Free vs Pro](https://docs.smartlauncher.net/faq/start-here/differences-between-versions));
    Niagara Pro has pop-up widgets ([Play](https://play.google.com/store/apps/details?id=bitpit.launcher)).
-   Slingshot: none. Plan: bind a widget in an overlay window from the icon long-press menu,
-   reuse the widget host and release it when closed. Medium.
+   Slingshot 2.0.14 adds **Popup widget** to the home icon long-press menu, binds a live widget
+   in a popup at its real size and releases the host view and widget id on close. Limits are in
+   the 2.0.14 section above.
 7. **Reading mode and in-panel article view for the news panel (was item 7).** Rival: Smart Launcher 6.6
    "reading mode" in Your Feed
    ([changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Plan: open the

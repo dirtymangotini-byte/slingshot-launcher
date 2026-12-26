@@ -25,10 +25,12 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.override.CustomizeAppDialog
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.slingshot.widget.PopupWidgetController
 import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
 import app.lawnchair.views.ComposeBottomSheet
 import com.android.launcher3.AbstractFloatingView
+import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_TASK
 import com.android.launcher3.R
@@ -95,6 +97,26 @@ class LawnchairShortcut {
                     null
                 } else {
                     getAppInfo(activity, itemInfo)?.let { Customize(activity, it, itemInfo, originalView) }
+                }
+            }
+
+        val POPUP_WIDGET =
+            SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, originalView: View ->
+                val type = itemInfo.itemType
+                if (type != ITEM_TYPE_APPLICATION && type != Favorites.ITEM_TYPE_DEEP_SHORTCUT) {
+                    return@Factory null
+                }
+                // Home screen and dock only. The app drawer keeps its normal menu.
+                if (itemInfo.container != Favorites.CONTAINER_DESKTOP &&
+                    itemInfo.container != Favorites.CONTAINER_HOTSEAT
+                ) {
+                    return@Factory null
+                }
+                val launcher = activity.asContext() as? LawnchairLauncher ?: return@Factory null
+                if (PopupWidgetController.hasWidget(launcher, itemInfo)) {
+                    PopupWidget(launcher, itemInfo, originalView)
+                } else {
+                    NoPopupWidget(launcher, itemInfo, originalView)
                 }
             }
 
@@ -339,6 +361,40 @@ class LawnchairShortcut {
             }
             AbstractFloatingView.closeAllOpenViews(target)
         }
+    }
+
+    class PopupWidget(
+        target: LawnchairLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<LawnchairLauncher>(
+        R.drawable.ic_widget,
+        R.string.slingshot_popup_widget,
+        target,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(mTarget)
+            PopupWidgetController.show(mTarget, mItemInfo)
+        }
+    }
+
+    /** Shown disabled when the app has no widget, with a label that says so. */
+    class NoPopupWidget(
+        target: LawnchairLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<LawnchairLauncher>(
+        R.drawable.ic_widget,
+        R.string.slingshot_popup_widget_none,
+        target,
+        itemInfo,
+        originalView,
+    ) {
+        override fun isEnabled(): Boolean = false
+
+        override fun onClick(v: View) = Unit
     }
 
     class AddToIconGroup(

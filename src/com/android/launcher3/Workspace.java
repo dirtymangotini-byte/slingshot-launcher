@@ -109,8 +109,10 @@ import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent;
 import com.android.launcher3.model.data.AppPairInfo;
 import com.android.launcher3.model.data.FolderInfo;
+import com.android.launcher3.model.data.IconGroupInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+import com.android.launcher3.model.data.WidgetStackInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.pageindicators.PageIndicator;
 import com.android.launcher3.statemanager.StateManager;
@@ -152,6 +154,9 @@ import app.lawnchair.LawnchairAppKt;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.slingshot.stack.StackPageDragInfo;
+import app.lawnchair.slingshot.stack.WidgetStackActions;
+import app.lawnchair.slingshot.stack.WidgetStackView;
 import app.lawnchair.smartspace.SmartspaceAppWidgetProvider;
 import app.lawnchair.smartspace.model.LawnchairSmartspace;
 import app.lawnchair.smartspace.model.SmartspaceMode;
@@ -2085,8 +2090,21 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      */
     @Override
     public boolean acceptDrop(DragObject d) {
-        // If it's an external drop (e.g. from All Apps), check if it should be accepted
         CellLayout dropTargetLayout = mDropToLayout;
+        // Slingshot 2.0.14: a stack page may only drop on an empty home cell.
+        if (d.dragInfo instanceof StackPageDragInfo stackPage && dropTargetLayout != null) {
+            if (!transitionStateShouldAllowDrop()) return false;
+            WidgetStackView stackView = WidgetStackActions.INSTANCE.findStackView(
+                    mLauncher, stackPage.getStackId());
+            if (stackView == null || stackView.pageCount() <= 1) return false;
+            mDragViewVisualCenter = d.getVisualCenter(mDragViewVisualCenter);
+            mapPointFromDropLayout(dropTargetLayout, mDragViewVisualCenter);
+            mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
+                    (int) mDragViewVisualCenter[1], 1, 1, dropTargetLayout, mTargetCell);
+            if (mTargetCell[0] < 0 || mTargetCell[1] < 0) return false;
+            return !dropTargetLayout.isOccupied(mTargetCell[0], mTargetCell[1]);
+        }
+        // If it's an external drop (e.g. from All Apps), check if it should be accepted
         if (d.dragSource != this) {
             // Don't accept the drop if we're not over a valid drop target at time of drop
             if (dropTargetLayout == null) {
@@ -2361,6 +2379,43 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         return false;
     }
 
+    /** Finds a visible widget stack under the drag centre that can take the dragged item. */
+    @Nullable
+    private WidgetStackView findStackUnderPoint(CellLayout layout, float[] point, ItemInfo dragged) {
+        if (layout == null || mLauncher.isHotseatLayout(layout) || dragged == null) return null;
+        boolean canDrop = (dragged instanceof LauncherAppWidgetInfo
+                && !(dragged instanceof StackPageDragInfo)) || dragged instanceof IconGroupInfo;
+        if (!canDrop) return null;
+        ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+        if (container == null) return null;
+        for (int i = container.getChildCount() - 1; i >= 0; i--) {
+            View child = container.getChildAt(i);
+            if (!(child instanceof WidgetStackView) || child.getVisibility() != VISIBLE) continue;
+            if (point[0] >= child.getLeft() && point[0] <= child.getRight()
+                    && point[1] >= child.getTop() && point[1] <= child.getBottom()) {
+                return (WidgetStackView) child;
+            }
+        }
+        return null;
+    }
+
+    /** Adds the dragged widget page or icon group as a new page of [stackView]. */
+    private boolean handleStackDrop(DragObject d, WidgetStackView stackView) {
+        if (mDragInfo == null || mDragInfo.cell == null) return false;
+        View cell = mDragInfo.cell;
+        ItemInfo item = d.dragInfo;
+        if (item instanceof LauncherAppWidgetInfo widget
+                && !(item instanceof StackPageDragInfo)) {
+            return WidgetStackActions.INSTANCE.dropWidgetIntoStack(
+                    mLauncher, stackView, cell, widget);
+        }
+        if (item instanceof IconGroupInfo group) {
+            return WidgetStackActions.INSTANCE.dropGroupIntoStack(
+                    mLauncher, stackView, cell, group);
+        }
+        return false;
+    }
+
     @Override
     public void prepareAccessibilityDrop() {}
 
@@ -2375,6 +2430,34 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         // We want the point to be mapped to the dragTarget.
         if (dropTargetLayout != null) {
             mapPointFromDropLayout(dropTargetLayout, mDragViewVisualCenter);
+        }
+
+        // Slingshot 2.0.14: a stack page dragged out becomes a normal widget on an empty cell.
+        if (d.dragInfo instanceof StackPageDragInfo stackPage && dropTargetLayout != null) {
+            WidgetStackView sourceStack = WidgetStackActions.INSTANCE.findStackView(
+                    mLauncher, stackPage.getStackId());
+            if (sourceStack != null && sourceStack.pageCount() > 1) {
+                mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
+                        (int) mDragViewVisualCenter[1], 1, 1, dropTargetLayout, mTargetCell);
+                if (mTargetCell[0] >= 0 && mTargetCell[1] >= 0) {
+                    WidgetStackActions.INSTANCE.ejectPageToCell(mLauncher, stackPage, dropTargetLayout,
+                            mTargetCell[0], mTargetCell[1], getCellLayoutId(dropTargetLayout));
+                }
+            }
+            d.deferDragViewCleanupPostAnimation = false;
+            TestEventEmitter.sendEvent(TestEvent.WORKSPACE_ON_DROP);
+            return;
+        }
+
+        // Slingshot 2.0.14: dropping a widget or icon group on a stack adds a page to it.
+        if (dropTargetLayout != null) {
+            WidgetStackView dropStack = findStackUnderPoint(dropTargetLayout,
+                    mDragViewVisualCenter, d.dragInfo);
+            if (dropStack != null && handleStackDrop(d, dropStack)) {
+                d.deferDragViewCleanupPostAnimation = false;
+                TestEventEmitter.sendEvent(TestEvent.WORKSPACE_ON_DROP);
+                return;
+            }
         }
 
         boolean droppedOnOriginalCell = false;
@@ -2876,6 +2959,25 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mDragTargetLayout != null) {
             // We want the point to be mapped to the dragTarget.
             mapPointFromDropLayout(mDragTargetLayout, mDragViewVisualCenter);
+
+            // Slingshot 2.0.14: show the normal drop outline over a stack that can take this item.
+            WidgetStackView dropStack = findStackUnderPoint(mDragTargetLayout,
+                    mDragViewVisualCenter, item);
+            if (dropStack != null) {
+                mSpringLoadedDragController.cancel();
+                mDragTargetLayout.revertTempState();
+                cleanupAddToFolder();
+                cleanupReorder(true);
+                setDragMode(DRAG_MODE_NONE);
+                CellLayoutLayoutParams stackLp = (CellLayoutLayoutParams) dropStack.getLayoutParams();
+                mDragTargetLayout.visualizeDropLocation(stackLp.getCellX(), stackLp.getCellY(),
+                        stackLp.cellHSpan, stackLp.cellVSpan, d);
+                if (d.stateAnnouncer != null) {
+                    d.stateAnnouncer.announce(
+                            mLauncher.getString(R.string.slingshot_stack_drop_add));
+                }
+                return;
+            }
 
             int minSpanX = item.spanX;
             int minSpanY = item.spanY;

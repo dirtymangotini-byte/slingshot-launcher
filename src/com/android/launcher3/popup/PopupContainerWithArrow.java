@@ -575,7 +575,18 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
             view.setTooltipText(view.getContentDescription());
         }
         view.setTag(info);
-        view.setOnClickListener(info);
+        if (!info.isEnabled()) {
+            // Slingshot: a disabled row stays in place and says why it cannot be used.
+            view.setEnabled(false);
+            view.setAlpha(0.45f);
+            if (view instanceof DeepShortcutView) {
+                ((DeepShortcutView) view).getIconView().setAlpha(0.45f);
+                ((DeepShortcutView) view).getBubbleText().setAlpha(0.45f);
+            }
+            view.setOnClickListener(null);
+        } else {
+            view.setOnClickListener(info);
+        }
         return view;
     }
 

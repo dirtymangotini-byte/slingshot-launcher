@@ -24,6 +24,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.Launcher
@@ -135,6 +136,29 @@ object WidgetStackEditor {
             }
         }
         content.addView(addGroup)
+
+        // Slingshot 2.0.14: drag the current page out onto an empty home cell.
+        val current = view.pageAt(view.currentPage)
+        val canDragOut = count > 1 && current != null && !current.isIconGroup &&
+            current.state == StackPageState.READY && current.appWidgetId > 0
+        val dragOutReason = when {
+            count <= 1 -> R.string.slingshot_stack_drag_out_single
+            current?.isIconGroup == true -> R.string.slingshot_stack_drag_out_not_widget
+            current == null || current.state != StackPageState.READY || current.appWidgetId <= 0 ->
+                R.string.slingshot_stack_drag_out_needs_setup
+            else -> R.string.slingshot_stack_drag_out
+        }
+        val dragOut = Button(context).apply {
+            text = context.getString(dragOutReason)
+            isEnabled = canDragOut
+            alpha = if (canDragOut) 1f else 0.5f
+            setOnClickListener {
+                dialog?.dismiss()
+                view.armPageDragOut()
+                Toast.makeText(launcher, R.string.slingshot_stack_drag_out_hint, Toast.LENGTH_LONG).show()
+            }
+        }
+        content.addView(dragOut)
 
         // Size row
         val sizeRow = LinearLayout(context)

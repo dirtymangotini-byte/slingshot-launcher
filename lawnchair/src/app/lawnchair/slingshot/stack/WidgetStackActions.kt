@@ -31,6 +31,7 @@ import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.R
 import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.dragndrop.DragOptions
+import com.android.launcher3.graphics.DragPreviewProvider
 import com.android.launcher3.model.WidgetItem
 import com.android.launcher3.model.data.LauncherAppWidgetInfo
 import com.android.launcher3.model.data.WidgetStackInfo
@@ -40,6 +41,14 @@ import com.android.launcher3.widget.PendingAppWidgetHostView
 import com.android.launcher3.widget.WidgetManagerHelper
 import com.android.launcher3.widget.util.WidgetSizes
 import java.util.Collections
+
+/** A widget stack page that is being dragged out to become a normal home screen widget. */
+class StackPageDragInfo(
+    val stackId: Int,
+    val pageIndex: Int,
+    appWidgetId: Int,
+    provider: ComponentName,
+) : LauncherAppWidgetInfo(appWidgetId, provider)
 
 /** Creates, edits, refreshes and removes widget stacks. */
 object WidgetStackActions {
@@ -54,6 +63,124 @@ object WidgetStackActions {
     )
 
     fun hasStacks(context: Context): Boolean = WidgetStackDb.hasStacks(context)
+
+    /** Long-press drag of the current stack page. The page becomes a normal widget on drop. */
+    fun beginPageDrag(launcher: Launcher, view: WidgetStackView, index: Int) {
+        if (view.pageCount() <= 1) {
+            Toast.makeText(launcher, R.string.slingshot_stack_drag_out_single, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val page = view.pageAt(index) ?: return
+        if (page.isIconGroup) {
+            Toast.makeText(launcher, R.string.slingshot_stack_drag_out_not_widget, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val component = page.provider.takeIf { it.isNotBlank() }?.let { ComponentName.unflattenFromString(it) }
+        if (component == null || page.appWidgetId <= 0 || page.state != StackPageState.READY) {
+            Toast.makeText(launcher, R.string.slingshot_stack_drag_out_needs_setup, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val dragInfo = StackPageDragInfo(view.stackInfo.id, index, page.appWidgetId, component)
+        dragInfo.title = page.label
+        dragInfo.spanX = view.stackInfo.spanX.coerceAtLeast(1)
+        dragInfo.spanY = view.stackInfo.spanY.coerceAtLeast(1)
+        val previewView = view.currentPageView() ?: view
+        val workspace = launcher.workspace
+        workspace.beginDragShared(
+            view,
+            null,
+            workspace,
+            dragInfo,
+            DragPreviewProvider(previewView),
+            DragOptions(),
+        )
+    }
+
+    /** Drops a widget dragged from a page onto a stack. The widget id moves with the page. */
+    fun dropWidgetIntoStack(
+        launcher: Launcher,
+        stackView: WidgetStackView,
+        widgetView: View,
+        info: LauncherAppWidgetInfo,
+    ): Boolean {
+        val provider = info.providerName ?: return false
+        if (!info.isWidgetIdAllocated() || info.appWidgetId <= 0 || widgetView is PendingAppWidgetHostView) {
+            return false
+        }
+        val label = widgetTitle(launcher, info).ifBlank {
+            launcher.getString(R.string.slingshot_stack_widget_default)
+        }
+        val page = WidgetStackRules.pageForWidget(
+            appWidgetId = info.appWidgetId,
+            provider = provider.flattenToString(),
+            label = label,
+        ) ?: return false
+        stackView.addPage(page)
+        // Remove the old home row but keep the widget id; the stack page now owns it.
+        launcher.modelWriter.deleteItemsFromDatabase(Collections.singletonList(info), "moved to stack")
+        launcher.workspace.removeWorkspaceItem(widgetView)
+        Toast.makeText(launcher, R.string.slingshot_stack_drop_widget_added, Toast.LENGTH_SHORT).show()
+        return true
+    }
+
+    /** Drops a standalone icon group onto a stack. Its group row becomes the stack page. */
+    fun dropGroupIntoStack(
+        launcher: Launcher,
+        stackView: WidgetStackView,
+        groupView: View,
+        info: com.android.launcher3.model.data.IconGroupInfo,
+    ): Boolean {
+        val label = info.title?.toString()?.takeIf { it.isNotBlank() }
+            ?: launcher.getString(R.string.slingshot_icon_group_title)
+        val page = WidgetStackRules.pageForGroup(info.id, label) ?: return false
+        stackView.addPage(page)
+        // Keep the icon_groups row; only the standalone home row goes away.
+        launcher.modelWriter.deleteItemsFromDatabase(Collections.singletonList(info), "moved to stack")
+        launcher.workspace.removeWorkspaceItem(groupView)
+        Toast.makeText(launcher, R.string.slingshot_stack_drop_group_added, Toast.LENGTH_SHORT).show()
+        return true
+    }
+
+    /** Turns an ejected widget page into a normal home screen widget at [cellX], [cellY]. */
+    fun ejectPageToCell(
+        launcher: Launcher,
+        dragInfo: StackPageDragInfo,
+        cellLayout: com.android.launcher3.CellLayout,
+        cellX: Int,
+        cellY: Int,
+        screenId: Int,
+    ): Boolean {
+        val stackView = findStackView(launcher, dragInfo.stackId) ?: return false
+        val page = stackView.pageAt(dragInfo.pageIndex) ?: return false
+        if (page.isIconGroup || page.appWidgetId != dragInfo.appWidgetId) return false
+        val component = page.provider.takeIf { it.isNotBlank() }?.let { ComponentName.unflattenFromString(it) }
+            ?: return false
+        if (cellLayout.getChildAt(cellX, cellY) != null) {
+            Toast.makeText(launcher, R.string.slingshot_stack_drop_empty_only, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        val spanX = stackView.stackInfo.spanX.coerceAtLeast(1)
+        val spanY = stackView.stackInfo.spanY.coerceAtLeast(1)
+        val removed = stackView.removePageForEject(dragInfo.pageIndex) ?: return false
+        val info = LauncherAppWidgetInfo(removed.appWidgetId, component)
+        info.title = removed.label
+        info.spanX = spanX
+        info.spanY = spanY
+        info.container = Favorites.CONTAINER_DESKTOP
+        launcher.modelWriter.addItemToDatabase(info, Favorites.CONTAINER_DESKTOP, screenId, cellX, cellY)
+        launcher.inflateAndBindItemWithAnimation(info)
+        Toast.makeText(launcher, R.string.slingshot_stack_ejected, Toast.LENGTH_SHORT).show()
+        return true
+    }
+
+    private fun widgetTitle(launcher: Launcher, info: LauncherAppWidgetInfo): String {
+        info.title?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
+        val component = info.providerName ?: return ""
+        val provider = runCatching {
+            WidgetManagerHelper(launcher).findProvider(component, Process.myUserHandle())
+        }.getOrNull() ?: return ""
+        return runCatching { provider.loadLabel(launcher.packageManager)?.toString() }.getOrNull().orEmpty()
+    }
 
     fun onStackLongClick(v: View, launcher: Launcher): Boolean {
         val info = v.tag as? WidgetStackInfo ?: return false

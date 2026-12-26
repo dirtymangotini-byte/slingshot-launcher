@@ -109,6 +109,11 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
         mIsCollapsible = isCollapsible;
     }
 
+    /** Slingshot: a shortcut can be shown disabled, with a label that states the reason. */
+    public boolean isEnabled() {
+        return true;
+    }
+
     public void setIconAndLabelFor(View iconView, TextView labelView) {
         iconView.setBackgroundResource(mIconResId);
         labelView.setText(mLabelResId);
