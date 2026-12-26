@@ -73,6 +73,8 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Predictions
+import app.lawnchair.ui.preferences.navigation.SlingshotPredictionData
+import app.lawnchair.ui.preferences.navigation.SlingshotPredictionRules
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.lifecycleState
@@ -251,6 +253,16 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.slingshot_reset_usage),
                 subtitle = stringResource(id = R.string.slingshot_reset_usage_desc),
                 onClick = { UsageStore.getInstance(context).reset() },
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.slingshot_prediction_data_title),
+                subtitle = stringResource(id = R.string.slingshot_prediction_data_desc),
+                destination = SlingshotPredictionData,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.slingshot_app_rules_title),
+                subtitle = stringResource(id = R.string.slingshot_app_rules_desc),
+                destination = SlingshotPredictionRules,
             )
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {

@@ -63,6 +63,8 @@ import app.lawnchair.slingshot.ui.SlingshotBackupPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
+import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
+import app.lawnchair.slingshot.ui.SlingshotPredictionRulesPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
 import app.lawnchair.slingshot.ui.SlingshotDockSearchPreference
 import app.lawnchair.slingshot.ui.SlingshotPageEffectsPreference
@@ -228,6 +230,12 @@ fun PreferenceNavigation(
         composable<SlingshotNews> { SlingshotNewsPreference() }
         composable<SlingshotIntegrations> { SlingshotIntegrationsPreference() }
         composable<SlingshotCategories> { SlingshotCategoriesPreference() }
+        composable<SlingshotPredictionData>(
+            deepLinks = getDeepLink(SlingshotPredictionData),
+        ) { SlingshotPredictionDataPreference() }
+        composable<SlingshotPredictionRules>(
+            deepLinks = getDeepLink(SlingshotPredictionRules),
+        ) { SlingshotPredictionRulesPreference() }
         composable<SlingshotDockSearch> { SlingshotDockSearchPreference() }
         composable<SlingshotBackup> { SlingshotBackupPreference() }
 

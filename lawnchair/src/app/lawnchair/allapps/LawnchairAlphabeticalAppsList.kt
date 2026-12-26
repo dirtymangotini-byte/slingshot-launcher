@@ -378,18 +378,22 @@ class LawnchairAlphabeticalAppsList<T>(
             } else {
                 null
             }
-            val keys = usageStore.getPredicted(
+            val items = usageStore.getPredictedItems(
                 visibleKeys = visibleKeys,
                 limit = limit,
                 nowMillis = System.currentTimeMillis(),
                 location = location,
             )
-            val apps = keys.mapNotNull { keyToApp[it] }
+            val shown = items.mapNotNull { item -> keyToApp[item.key]?.let { item to it } }
+            val apps = shown.map { it.second }
             if (apps.isNotEmpty()) {
                 mAdapterItems.add(
                     SlingshotAllAppsAdapter.SlingshotRowAdapterItem(
-                        context.getString(R.string.slingshot_drawer_predicted),
-                        apps,
+                        rowTitle = context.getString(R.string.slingshot_drawer_predicted),
+                        apps = apps,
+                        reasons = shown.map { it.first.reason },
+                        actionLabel = context.getString(R.string.slingshot_prediction_data_link),
+                        onAction = { SlingshotAllAppsAdapter.openPredictionData(context) },
                     ),
                 )
                 position++

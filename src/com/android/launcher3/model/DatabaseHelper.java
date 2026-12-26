@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 36;
+    public static final int SCHEMA_VERSION = 37;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -113,6 +113,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
         addTableToDb(db, getDefaultUserSerial(), false /* optional */);
         app.lawnchair.slingshot.stack.WidgetStackDb.INSTANCE.createTable(db);
         app.lawnchair.slingshot.home.IconGroupDb.INSTANCE.createTables(db);
+        app.lawnchair.usage.PredictionRuleDb.INSTANCE.createTable(db);
 
         // Fresh and clean launcher DB.
         mMaxItemId.set(initializeMaxItemId(db));
@@ -313,6 +314,12 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 36: {
+                // Slingshot 2.0.11: user prediction rules (always show, never suggest, place,
+                // time window). One table, keyed by app.
+                app.lawnchair.usage.PredictionRuleDb.INSTANCE.createTable(db);
+            }
+            // Fall through
+            case 37: {
                 // DB Upgraded successfully
                 return;
             }
@@ -345,6 +352,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             dropTable(db, app.lawnchair.slingshot.stack.WidgetStackDb.TABLE);
             dropTable(db, app.lawnchair.slingshot.home.IconGroupDb.TABLE_APPS);
             dropTable(db, app.lawnchair.slingshot.home.IconGroupDb.TABLE_GROUPS);
+            dropTable(db, app.lawnchair.usage.PredictionRuleDb.TABLE);
             onCreate(db);
             t.commit();
         }

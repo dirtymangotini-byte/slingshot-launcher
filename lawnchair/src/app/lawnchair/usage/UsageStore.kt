@@ -39,7 +39,8 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 class UsageStore private constructor(context: Context) {
 
-    private val prefs = context.applicationContext
+    private val context = context.applicationContext
+    private val prefs = this.context
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
@@ -69,7 +70,7 @@ class UsageStore private constructor(context: Context) {
         notifyListeners()
     }
 
-    /** Clear launch counts, recent launches and learned places. */
+    /** Clear launch counts, recent launches and learned places. Rules stay. */
     fun reset() {
         synchronized(lock) {
             counts.clear()
@@ -78,6 +79,32 @@ class UsageStore private constructor(context: Context) {
             save()
         }
         notifyListeners()
+    }
+
+    /** Delete one app's launch counts, last launch time and events. Rules stay. */
+    fun deleteApp(key: String) {
+        synchronized(lock) {
+            val before = UsageSnapshot(HashMap(counts), HashMap(lastLaunch), ArrayList(events))
+            val after = UsageEdits.deleteApp(before, key)
+            counts.clear()
+            counts.putAll(after.counts)
+            lastLaunch.clear()
+            lastLaunch.putAll(after.lastLaunch)
+            events.clear()
+            events.addAll(after.events)
+            save()
+        }
+        notifyListeners()
+    }
+
+    /** Reset predictions to empty: delete all learned data and all user rules. */
+    fun resetPredictions(context: Context) {
+        reset()
+        PredictionRuleStore.getInstance(context).deleteAll()
+    }
+
+    fun snapshot(): UsageSnapshot = synchronized(lock) {
+        UsageSnapshot(HashMap(counts), HashMap(lastLaunch), ArrayList(events))
     }
 
     /** Drop saved coordinates when location is turned off. Counts and times stay. */
@@ -102,22 +129,38 @@ class UsageStore private constructor(context: Context) {
 
     fun getEvents(): List<LaunchEvent> = synchronized(lock) { ArrayList(events) }
 
-    fun getMostUsed(visibleKeys: Set<String>, limit: Int): List<String> =
-        SlingshotUsage.mostUsed(getCounts(), getLastLaunch(), visibleKeys, limit)
+    fun getMostUsed(visibleKeys: Set<String>, limit: Int): List<String> {
+        val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
+        val allowed = visibleKeys - PredictionRules.suppressedFromMostUsed(rules, visibleKeys)
+        return SlingshotUsage.mostUsed(getCounts(), getLastLaunch(), allowed, limit)
+    }
+
+    /** Predicted row items with the one-line reason for each app. User rules beat learning. */
+    fun getPredictedItems(
+        visibleKeys: Set<String>,
+        limit: Int,
+        nowMillis: Long,
+        location: GeoPoint?,
+    ): List<PredictedItem> {
+        val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
+        return PredictionRules.predict(
+            events = getEvents(),
+            visibleKeys = visibleKeys,
+            nowMillis = nowMillis,
+            zone = ZoneId.systemDefault(),
+            currentLocation = location,
+            rules = rules,
+            limit = limit,
+            placeSignalOn = location != null,
+        )
+    }
 
     fun getPredicted(
         visibleKeys: Set<String>,
         limit: Int,
         nowMillis: Long,
         location: GeoPoint?,
-    ): List<String> = SlingshotUsage.rankPredicted(
-        events = getEvents(),
-        visibleKeys = visibleKeys,
-        nowMillis = nowMillis,
-        zone = ZoneId.systemDefault(),
-        currentLocation = location,
-        limit = limit,
-    )
+    ): List<String> = getPredictedItems(visibleKeys, limit, nowMillis, location).map { it.key }
 
     fun addListener(listener: () -> Unit) {
         listeners.add(listener)

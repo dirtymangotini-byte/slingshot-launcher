@@ -24,6 +24,8 @@ import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
 import app.lawnchair.slingshot.home.IconGroupBackupExporter
 import app.lawnchair.slingshot.home.IconGroupCodec
+import app.lawnchair.usage.PredictionRuleBackupExporter
+import app.lawnchair.usage.PredictionRuleCodec
 import com.android.launcher3.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
@@ -48,7 +50,11 @@ import kotlinx.serialization.json.longOrNull
  *  - `manifest.json` – format name, format version, app version, build number, time and contents
  *  - `widget_stacks.json` – readable copy of widget stack pages (2.0.6); optional on restore
  *  - `icon_groups.json` – readable copy of icon groups and their ordered apps (2.0.7); optional
+ *  - `prediction_rules.json` – readable copy of app prediction rules (2.0.11); optional
  *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
+ *
+ * Learned prediction data (launch counts, launch times, learned places) stays in a private
+ * preferences file on the phone and is NOT part of a backup.
  *
  * The layout and settings payload reuses Lawnchair's well-tested staged restore, so a restore
  * is applied on the next launcher start and is all or nothing.
@@ -124,6 +130,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(IconGroupCodec.ENTRY))
                     zip.write(IconGroupBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(PredictionRuleCodec.ENTRY))
+                    zip.write(PredictionRuleBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -148,6 +157,7 @@ object SlingshotBackup {
             var manifest: Manifest? = null
             var stacksJson: String? = null
             var groupsJson: String? = null
+            var rulesJson: String? = null
             context.contentResolver.openInputStream(uri)?.use { input ->
                 ZipInputStream(input.buffered()).use { zip ->
                     var entry = zip.nextEntry
@@ -162,6 +172,9 @@ object SlingshotBackup {
                             }
                             IconGroupCodec.ENTRY -> {
                                 groupsJson = zip.readBytes().toString(Charsets.UTF_8)
+                            }
+                            PredictionRuleCodec.ENTRY -> {
+                                rulesJson = zip.readBytes().toString(Charsets.UTF_8)
                             }
                             PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
                         }
@@ -193,6 +206,14 @@ object SlingshotBackup {
                     }
                     Log.d(TAG, "Backup has ${groups.size} icon group(s), $missing missing app(s)")
                 }
+            }
+            // 2.0.11 and newer: validate the readable prediction rules entry when present.
+            // Older backups without it restore as before and simply have no rules.
+            val rules = PredictionRuleCodec.decodeBackupEntry(rulesJson)
+            if (rules == null) {
+                Log.w(TAG, "Ignoring unreadable prediction_rules.json; restoring launcher.db only")
+            } else {
+                Log.d(TAG, "Backup has ${rules.size} prediction rule(s)")
             }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)
             backup.readInfoAndPreview()

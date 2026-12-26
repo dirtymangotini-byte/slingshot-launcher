@@ -116,6 +116,30 @@ class SettingsSearchTest {
         assertTrue(entries.any { it.destination == SettingDestination.NOVA_IMPORT })
     }
 
+    @Test
+    fun `prediction data and app rule rows are in settings search`() {
+        val rows = SlingshotSearchRegistry.entries.map { entry ->
+            Triple(
+                entry.title,
+                entry.description,
+                entry.destination,
+            )
+        }
+        val requiredTitles = listOf(
+            com.android.launcher3.R.string.slingshot_prediction_data_title to "Prediction data",
+            com.android.launcher3.R.string.slingshot_prediction_predictions_search to "Predictions",
+            com.android.launcher3.R.string.slingshot_app_rules_title to "App rules",
+            com.android.launcher3.R.string.slingshot_app_rule_never_suggest to "Never suggest app",
+            com.android.launcher3.R.string.slingshot_app_rule_always_show to "Always show app",
+        )
+        requiredTitles.forEach { (id, name) ->
+            val row = rows.firstOrNull { it.first == id }
+            assertNotNull("$name is missing from settings search", row)
+            assertEquals(SettingDestination.APP_DRAWER, row?.third)
+            assertNotNull("$name must have a plain description", row?.second)
+        }
+    }
+
     private val stringFields: Map<String, Int> by lazy {
         val clazz = Class.forName("com.android.launcher3.R\$string")
         clazz.declaredFields
