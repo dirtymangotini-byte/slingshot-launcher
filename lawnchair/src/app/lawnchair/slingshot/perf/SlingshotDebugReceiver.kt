@@ -196,8 +196,16 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
             if (item.title.isNullOrBlank()) item.title = app.title
             folder.addFolderContent(item)
         }
-        folder.animateOpen()
-        Log.i(TAG, "SlingshotSmoke: open_folder shown")
+        // Let the new folder icon get its first layout pass before it animates open.
+        // animateOpen() reads the icon size and divides by it; a zero size crashes.
+        folderIcon.postDelayed({
+            try {
+                folder.animateOpen()
+                Log.i(TAG, "SlingshotSmoke: open_folder shown")
+            } catch (t: Throwable) {
+                Log.e(TAG, "SlingshotSmoke: open_folder failed: ${t.javaClass.simpleName}: ${t.message}", t)
+            }
+        }, 400)
     }
 
     private fun findFolderIcon(layout: CellLayout): FolderIcon? {
