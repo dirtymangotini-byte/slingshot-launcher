@@ -812,8 +812,8 @@
     <string name="slingshot_bug_float_enable">Turn on the floating bug button</string>
     <string name="slingshot_bug_float_on">On. The BUG button sits above every app. Tap it in Android accessibility settings to turn it off.</string>
     <string name="slingshot_bug_float_off">Off. Open Android accessibility settings, then turn on Slingshot debug bug button.</string>
-    <string name="slingshot_bug_upload_on">A GitHub token is built in. Captures go to the bug report repo as issues. Failed uploads stay on this phone.</string>
-    <string name="slingshot_bug_upload_off">No GitHub token is built in. Captures stay on this phone and are written to a Downloads file.</string>
+    <string name="slingshot_bug_upload_on">GitHub upload is built in. Captures go to the bug report repo as issues with the screenshot. Failed uploads stay on this phone and are written to Downloads/slingshot-bug-report.txt.</string>
+    <string name="slingshot_bug_upload_off">No GitHub upload is built in. Captures stay on this phone and are written to Downloads/slingshot-bug-report.txt.</string>
     <string name="slingshot_bug_sheet_title">New bug capture</string>
     <string name="slingshot_bug_sheet_time">Screenshot taken %1$s</string>
     <string name="slingshot_bug_sheet_note_label">Short note</string>

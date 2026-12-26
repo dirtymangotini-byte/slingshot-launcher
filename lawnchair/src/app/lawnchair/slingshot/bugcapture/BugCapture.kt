@@ -34,16 +34,32 @@ data class BugCaptureItem(
 
 /** Pure rules for the debug-only floating bug button. No Android classes. */
 object BugCapturePolicy {
-    const val DEFAULT_REPO = "dirtymangotini-byte/slingshot-launcher"
+    const val BUG_REPORT_REPO = "dirtymangotini-byte/slingshot-bug-reports"
     const val TITLE_PREFIX = "[Bug capture] "
     const val MAX_NOTE_LENGTH = 280
     const val MAX_TITLE_LENGTH = 90
-    const val DOWNLOADS_FILE_NAME = "slingshot-bug-captures.txt"
+    const val DOWNLOADS_FILE_NAME = "slingshot-bug-report.txt"
+    const val SCREENSHOT_MIME_TYPE = "image/png"
+    const val USER_ASSET_UPLOAD_URL = "https://uploads.github.com/user-attachments/assets"
 
     /** The button and everything behind it exists only for a debug build. */
     fun available(debugBuild: Boolean): Boolean = debugBuild
 
     fun hasUploadToken(token: String?): Boolean = !token.isNullOrBlank()
+
+    /** Upload needs both values. Repo must be in owner/name form. */
+    fun hasUploadRepo(repo: String?): Boolean {
+        if (repo.isNullOrBlank()) return false
+        val parts = repo.trim().split("/")
+        return parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()
+    }
+
+    fun canUpload(debugBuild: Boolean, token: String?, repo: String?): Boolean =
+        debugBuild && hasUploadToken(token) && hasUploadRepo(repo)
+
+    /** Query for the GitHub user-attachments upload endpoint used by gh --attach. */
+    fun attachmentUploadQuery(fileName: String, repoId: Long): String =
+        "name=" + fileName + "&content_type=image%2Fpng&repository_id=" + repoId
 
     fun note(value: String): String = value.replace(Regex("\\s+"), " ").trim().take(MAX_NOTE_LENGTH)
 
@@ -59,10 +75,17 @@ object BugCapturePolicy {
     fun dateLabel(timeMillis: Long): String =
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(timeMillis))
 
-    /** Issue body for the private bug report repo. Screenshot stays on the phone. */
-    fun issueBody(item: BugCaptureItem): String = buildString {
+    /**
+     * Issue body for the private bug report repo. When screenshotUrl is set, the screenshot
+     * is shown inline in the issue. If upload failed, the body keeps the on-phone path.
+     */
+    fun issueBody(item: BugCaptureItem, screenshotUrl: String = ""): String = buildString {
         appendLine("Captured from the Slingshot debug floating bug button.")
         appendLine()
+        if (screenshotUrl.isNotBlank()) {
+            appendLine("![Screenshot](" + screenshotUrl + ")")
+            appendLine()
+        }
         appendLine("Note: " + item.note.ifBlank { "(no note)" })
         appendLine("Time: " + dateLabel(item.timeMillis))
         appendLine("Phone: " + item.device)

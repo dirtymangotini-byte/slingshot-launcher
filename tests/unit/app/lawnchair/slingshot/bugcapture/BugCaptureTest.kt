@@ -16,6 +16,7 @@
 package app.lawnchair.slingshot.bugcapture
 
 import app.lawnchair.backup.BackupPreview
+import com.android.launcher3.BuildConfig
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +30,7 @@ class BugCaptureTest {
         timeMillis = 1_790_000_000_000L,
         note = "Drawer froze on swipe",
         device = "Google Pixel 8 (Android API 35)",
-        appVersion = "Slingshot 2.0.23 (37)",
+        appVersion = "Slingshot 2.0.24 (38)",
         screenshotPath = "/data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-100.png",
     )
 
@@ -40,6 +41,20 @@ class BugCaptureTest {
         assertTrue(BugCapturePolicy.hasUploadToken("ghp_example"))
         assertFalse(BugCapturePolicy.hasUploadToken(""))
         assertFalse(BugCapturePolicy.hasUploadToken(null))
+        assertTrue(BugCapturePolicy.hasUploadRepo("dirtymangotini-byte/slingshot-bug-reports"))
+        assertFalse(BugCapturePolicy.hasUploadRepo(""))
+        assertFalse(BugCapturePolicy.hasUploadRepo("dirtymangotini-byte"))
+        assertFalse(BugCapturePolicy.hasUploadRepo("dirtymangotini-byte/"))
+        assertTrue(BugCapturePolicy.canUpload(true, "token", "owner/repo"))
+        assertFalse(BugCapturePolicy.canUpload(false, "token", "owner/repo"))
+        assertFalse(BugCapturePolicy.canUpload(true, "", "owner/repo"))
+        assertFalse(BugCapturePolicy.canUpload(true, "token", ""))
+        assertEquals("slingshot-bug-report.txt", BugCapturePolicy.DOWNLOADS_FILE_NAME)
+        assertEquals("slingshot-bug-reports", BugCapturePolicy.BUG_REPORT_REPO.substringAfter("/"))
+        assertEquals(
+            "name=slingshot-bug-1.png&content_type=image%2Fpng&repository_id=42",
+            BugCapturePolicy.attachmentUploadQuery("slingshot-bug-1.png", 42L),
+        )
         assertEquals(280, BugCapturePolicy.note("x".repeat(500)).length)
         assertEquals("Drawer froze", BugCapturePolicy.note("  Drawer\n froze  "))
     }
@@ -55,8 +70,10 @@ class BugCaptureTest {
         assertTrue(body.contains("Note: Drawer froze on swipe"))
         assertTrue(body.contains("Time: "))
         assertTrue(body.contains("Phone: Google Pixel 8 (Android API 35)"))
-        assertTrue(body.contains("App: Slingshot 2.0.23 (37)"))
+        assertTrue(body.contains("App: Slingshot 2.0.24 (38)"))
         assertTrue(body.contains(item.screenshotPath))
+        val attached = BugCapturePolicy.issueBody(item, "https://github.com/user-attachments/assets/abc")
+        assertTrue(attached.contains("![Screenshot](https://github.com/user-attachments/assets/abc)"))
         assertEquals("slingshot-bug-100.png", BugCapturePolicy.screenshotFileName(100))
     }
 
@@ -90,6 +107,10 @@ class BugCaptureTest {
         assertTrue(store.contains("if (!BuildConfig.DEBUG) return emptyList()"))
         assertTrue(store.contains("if (!canUpload()) return null"))
         assertTrue(store.contains("https://api.github.com/repos/\$repo/issues"))
+        assertTrue(store.contains("BugCapturePolicy.USER_ASSET_UPLOAD_URL"))
+        assertTrue(store.contains("uploadAttachment("))
+        assertTrue(store.contains("uploadToRepoContents("))
+        assertTrue(store.contains("BugCapturePolicy.issueBody(item, screenshotUrl)"))
         assertTrue(store.contains("BugCaptureFile.saveDownloads(app, BugCapturePolicy.exportText(BugCaptureStore.items(app)))"))
         assertTrue(store.contains("TYPE_ACCESSIBILITY_OVERLAY").not())
         val settings = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/SlingshotBugCaptureSettings.kt").readText()
@@ -102,12 +123,34 @@ class BugCaptureTest {
         val gradle = File("build.gradle").readText()
         assertTrue(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT_TOKEN\""))
         assertTrue(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT_REPO\""))
+        assertTrue(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT_TOKEN\")"))
+        assertTrue(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT_REPO\")"))
+        assertTrue(gradle.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG"))
+        assertTrue(gradle.contains("throw new GradleException"))
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
         assertTrue(workflow.contains("SLINGSHOT_BUG_REPORT_TOKEN: \${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}"))
         assertTrue(workflow.contains("SLINGSHOT_BUG_REPORT_REPO: \${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}"))
+        assertTrue(workflow.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG: \"true\""))
+        assertTrue(workflow.contains("bash scripts/ci-bug-upload-check.sh"))
+        assertTrue(workflow.contains("Confirm bug report secrets reached debug BuildConfig"))
+        assertTrue(File("scripts/ci-bug-upload-check.sh").readText().contains("uploads.github.com/user-attachments/assets"))
         assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_captures.xml"))
         val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
         assertTrue(areas.contains("BugCapturePolicy.available(BuildConfig.DEBUG)"))
         assertTrue(areas.contains("destination = SlingshotBugCaptures"))
+    }
+
+    @Test
+    fun `CI debug build config carries the bug report token and repo`() {
+        if (System.getenv("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG") != "true") return
+        val token = System.getenv("SLINGSHOT_BUG_REPORT_TOKEN").orEmpty()
+        val repo = System.getenv("SLINGSHOT_BUG_REPORT_REPO").orEmpty()
+        assertTrue("debug build type must be used", BuildConfig.DEBUG)
+        assertTrue("token env must be set", token.length >= 20)
+        assertTrue("repo env must be set", BugCapturePolicy.hasUploadRepo(repo))
+        assertEquals("BuildConfig token must match the CI secret", token, BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN)
+        assertEquals("BuildConfig repo must match the CI secret", repo, BuildConfig.SLINGSHOT_BUG_REPORT_REPO)
+        assertTrue("upload must be enabled in the shipped debug build", DebugBugUploader.canUpload())
+        assertEquals("slingshot-bug-reports", BuildConfig.SLINGSHOT_BUG_REPORT_REPO.trim().substringAfter("/"))
     }
 }
