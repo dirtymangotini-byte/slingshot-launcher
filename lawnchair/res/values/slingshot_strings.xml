@@ -169,7 +169,7 @@
     <string name="slingshot_news_close">Close</string>
     <string name="slingshot_news_loading">Loading headlines…</string>
     <string name="slingshot_news_empty">No headlines in this feed.</string>
-    <string name="slingshot_news_no_source">No sources are on. Turn one on in Slingshot settings → News panel.</string>
+    <string name="slingshot_news_no_source">No sources are on. Tap + Add source to pick some.</string>
     <string name="slingshot_news_err_no_network">No internet connection.</string>
     <string name="slingshot_news_err_slow">The feed took too long to answer.</string>
     <string name="slingshot_news_err_broken">This feed could not be read.</string>
@@ -185,7 +185,7 @@
 
     <!-- News settings -->
     <string name="slingshot_news_show">Show the news panel</string>
-    <string name="slingshot_news_show_desc">Choose the opening gesture below, or use the Open news panel gesture</string>
+    <string name="slingshot_news_show_desc">Choose the opening gesture below, or use the Open news panel gesture. The first open shows Add news source.</string>
     <string name="slingshot_news_open_gesture">Opening gesture</string>
     <string name="slingshot_news_open_gesture_desc">How the panel opens from the home screen</string>
     <string name="slingshot_news_gesture_last_page">Swipe left on the last home page</string>
@@ -197,9 +197,30 @@
     <string name="slingshot_news_no_image">No image</string>
     <string name="slingshot_news_full_text_unavailable">Slingshot could not fetch the full text of this story. Open it in your browser.</string>
     <string name="slingshot_news_sources">Sources</string>
-    <string name="slingshot_news_sources_desc">Turn feeds on or off. Google News uses the UK edition.</string>
-    <string name="slingshot_news_add_source">Add a source by URL</string>
-    <string name="slingshot_news_add_source_desc">Any RSS or Atom feed address</string>
+    <string name="slingshot_news_sources_desc">Sources shown in the panel. Add or remove sources with Add news source.</string>
+    <string name="slingshot_news_add_source">Add news source</string>
+    <string name="slingshot_news_add_source_desc">Pick sources by topic or search. Works offline from the bundled list.</string>
+    <string name="slingshot_news_add_custom_source">Add a source by URL</string>
+    <string name="slingshot_news_add_custom_source_desc">Any RSS or Atom feed address</string>
+    <string name="slingshot_news_add_source_title">Add news source</string>
+    <string name="slingshot_news_add_source_chip">+ Add source</string>
+    <string name="slingshot_news_search_sources_hint">Search sources</string>
+    <string name="slingshot_news_most_popular">Most popular</string>
+    <string name="slingshot_news_done">Done</string>
+    <string name="slingshot_news_language">Language</string>
+    <string name="slingshot_news_source_add">Add source</string>
+    <string name="slingshot_news_source_remove">Remove source</string>
+    <string name="slingshot_news_source_added">Added. Tap to remove.</string>
+    <string name="slingshot_news_no_source_results">No sources match your search.</string>
+    <string name="slingshot_news_added_empty">No sources on yet. Tap Add news source to pick some.</string>
+    <string name="slingshot_news_topic_news">News</string>
+    <string name="slingshot_news_topic_technology">Technology</string>
+    <string name="slingshot_news_topic_games">Games</string>
+    <string name="slingshot_news_topic_entertainment">Entertainment</string>
+    <string name="slingshot_news_topic_sports">Sports</string>
+    <string name="slingshot_news_topic_science">Science</string>
+    <string name="slingshot_news_topic_business">Business</string>
+    <string name="slingshot_news_topic_health">Health</string>
     <string name="slingshot_news_add_name">Name (optional)</string>
     <string name="slingshot_news_add_url">Feed URL (https://…)</string>
     <string name="slingshot_news_add">Add</string>

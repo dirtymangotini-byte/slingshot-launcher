@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dirtymangotini-byte/slingshot-launcher/docs/slingshot-extra-settings.schema.json",
-  "title": "Slingshot extra settings (2.0.16)",
-  "description": "Keys added in 2.0.15 and 2.0.16. They live in SharedPreferences slingshot_help.xml, slingshot_perf.xml and slingshot_news.xml on the phone and are copied inside .slingshotbackup / .lawnchairbackup as files. No database schema change is needed; launcher database schema stays 39. Older builds ignore unknown keys; older backups without a key use its default.",
+  "title": "Slingshot extra settings (2.0.17)",
+  "description": "Keys added in 2.0.15, 2.0.16 and 2.0.17. They live in SharedPreferences slingshot_help.xml, slingshot_perf.xml and slingshot_news.xml on the phone and are copied inside .slingshotbackup / .lawnchairbackup as files. No database schema change is needed; launcher database schema stays 39 and the backup format stays 1. Older builds ignore unknown keys; older backups without a key use its default. The 2.0.16 NewsSource cache entry also gains optional topic, mark and color fields with defaults, so old and new cache files load in both directions.",
   "type": "object",
   "properties": {
     "slingshot_help.simple_mode": {
@@ -32,6 +32,28 @@
       ],
       "default": "last_page_swipe",
       "description": "How the news panel opens from the home screen (2.0.16). Unknown or missing values fall back to last_page_swipe."
+    },
+    "slingshot_news.news_added_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Built-in news source ids added in the Add news source page (2.0.17). Google News and the four older sites stay on unless in news_disabled_sources; all other built-in sources are off until their id is in this set. Older builds ignore this key, so an older backup restored into 2.0.17 starts with only the starter sources on; a 2.0.17 backup restored into 2.0.16 keeps that build's older behaviour and ignores the key."
+    },
+    "slingshot_news.news_source_picker_seen": {
+      "type": "boolean",
+      "default": false,
+      "description": "True after the first Add news source page is finished or closed (2.0.17). Missing or false shows the page on the first news panel open."
+    },
+    "slingshot_news.news_language": {
+      "type": "string",
+      "enum": [
+        "EN-GB",
+        "EN-US"
+      ],
+      "default": "EN-GB",
+      "description": "Language and edition picked in Add news source (2.0.17). It sets the Google News edition for news searches and the Most popular order. Unknown or missing values fall back to EN-GB."
     }
   }
 }

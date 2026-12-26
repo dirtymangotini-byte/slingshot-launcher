@@ -237,6 +237,7 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_news_open_gesture, R.string.slingshot_news_open_gesture_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_sources, R.string.slingshot_news_sources_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_add_source, R.string.slingshot_news_add_source_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_add_custom_source, R.string.slingshot_news_add_custom_source_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_refresh_interval, R.string.slingshot_news_refresh_interval_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_clear_cache, null, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_reading_mode, R.string.slingshot_news_reading_mode_desc, NEWS, SettingDestination.NEWS),

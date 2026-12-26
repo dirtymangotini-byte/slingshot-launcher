@@ -34,14 +34,18 @@ import com.android.launcher3.R
 class SlingshotNewsActivity : ComponentActivity() {
 
     companion object {
+        private const val EXTRA_ADD_SOURCE = "slingshot_add_news_source"
+
         /** Opens the panel when the news setting is on. Returns true when it opened. */
         @JvmStatic
-        fun open(context: Context): Boolean {
+        @JvmOverloads
+        fun open(context: Context, addSource: Boolean = false): Boolean {
             if (!NewsStore.isEnabled(context)) {
                 Toast.makeText(context, context.getString(R.string.slingshot_news_off), Toast.LENGTH_SHORT).show()
                 return false
             }
             val intent = Intent(context, SlingshotNewsActivity::class.java)
+            intent.putExtra(EXTRA_ADD_SOURCE, addSource)
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
             return true
@@ -51,10 +55,15 @@ class SlingshotNewsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val addSource = intent.getBooleanExtra(EXTRA_ADD_SOURCE, false)
         setContent {
             LawnchairTheme {
                 EdgeToEdge()
-                NewsPanel(onClose = { finish() })
+                NewsPanel(
+                    onClose = { finish() },
+                    startWithSourcePicker = addSource,
+                    finishOnPickerDone = addSource,
+                )
             }
         }
     }

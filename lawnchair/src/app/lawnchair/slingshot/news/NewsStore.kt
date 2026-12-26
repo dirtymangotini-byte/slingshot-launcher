@@ -24,8 +24,10 @@ import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
+import java.io.ByteArrayInputStream
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -41,6 +43,9 @@ object NewsStore {
     const val KEY_ENABLED = "news_enabled"
     const val KEY_REFRESH_MINUTES = "news_refresh_minutes"
     const val KEY_DISABLED_SOURCES = "news_disabled_sources"
+    const val KEY_ADDED_SOURCES = "news_added_sources"
+    const val KEY_SOURCE_PICKER_SEEN = "news_source_picker_seen"
+    const val KEY_LANGUAGE = "news_language"
     const val KEY_USER_SOURCES = "news_user_sources"
     const val KEY_LAST_HEADLINE = "news_last_headline"
     const val KEY_LAST_HEADLINE_SOURCE = "news_last_headline_source"
@@ -144,15 +149,62 @@ object NewsStore {
     fun userSources(context: Context): List<NewsSource> =
         NewsSources.parseUserSources(prefs(context).getString(KEY_USER_SOURCES, "") ?: "")
 
+    /**
+     * True when a source shows in the panel. Starter sources (Google News and the older four
+     * sites) and user sources are on unless switched off; other built-in sources are off until
+     * added in Add news source. Older settings files without the added set keep the old
+     * starter behaviour, so they upgrade cleanly and older builds ignore the new key.
+     */
     fun isSourceEnabled(context: Context, id: String): Boolean {
-        val disabled = prefs(context).getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()
-        return id !in disabled
+        val p = prefs(context)
+        val disabled = p.getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()
+        if (id in disabled) return false
+        if (NewsSources.isStarter(id) || id.startsWith("user:")) return true
+        val added = p.getStringSet(KEY_ADDED_SOURCES, emptySet()) ?: emptySet()
+        return id in added
     }
 
     fun setSourceEnabled(context: Context, id: String, enabled: Boolean) {
-        val disabled = (prefs(context).getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()).toMutableSet()
-        if (enabled) disabled.remove(id) else disabled.add(id)
-        prefs(context).edit().putStringSet(KEY_DISABLED_SOURCES, disabled).apply()
+        val p = prefs(context)
+        val editor = p.edit()
+        if (NewsSources.isStarter(id) || id.startsWith("user:")) {
+            val disabled = (p.getStringSet(KEY_DISABLED_SOURCES, emptySet()) ?: emptySet()).toMutableSet()
+            if (enabled) disabled.remove(id) else disabled.add(id)
+            editor.putStringSet(KEY_DISABLED_SOURCES, disabled)
+        } else {
+            val added = (p.getStringSet(KEY_ADDED_SOURCES, emptySet()) ?: emptySet()).toMutableSet()
+            if (enabled) added.add(id) else added.remove(id)
+            editor.putStringSet(KEY_ADDED_SOURCES, added)
+        }
+        editor.apply()
+    }
+
+    /** Adds a built-in source if it is off, or removes it if it is on. User URLs are removed. */
+    fun toggleSourceInPicker(context: Context, source: NewsSource) {
+        if (source.userAdded) {
+            if (isSourceEnabled(context, source.id)) {
+                removeUserSource(context, source.id)
+            } else {
+                setSourceEnabled(context, source.id, true)
+            }
+        } else {
+            setSourceEnabled(context, source.id, !isSourceEnabled(context, source.id))
+        }
+    }
+
+    /** True after the first Add news source page is finished or closed. */
+    fun hasSeenSourcePicker(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SOURCE_PICKER_SEEN, false)
+
+    fun setSourcePickerSeen(context: Context) {
+        prefs(context).edit().putBoolean(KEY_SOURCE_PICKER_SEEN, true).apply()
+    }
+
+    fun language(context: Context): NewsLanguage =
+        NewsLanguage.fromKey(prefs(context).getString(KEY_LANGUAGE, NewsLanguage.DEFAULT.key))
+
+    fun setLanguage(context: Context, language: NewsLanguage) {
+        prefs(context).edit().putString(KEY_LANGUAGE, language.key).apply()
     }
 
     /**
@@ -347,6 +399,23 @@ object NewsStore {
         return httpGet(url)
     }
 
+    /** Decompresses a gzip or deflate feed body. Some sites (for example The Independent) always send gzip. */
+    internal fun decodeBody(body: ByteArray, contentEncoding: String?): String {
+        val encoding = contentEncoding.orEmpty().lowercase()
+        val bytes = when {
+            body.size >= 2 && body[0] == 0x1f.toByte() && body[1] == 0x8b.toByte() ->
+                GZIPInputStream(ByteArrayInputStream(body)).use { it.readBytes() }
+            encoding.contains("gzip") ->
+                GZIPInputStream(ByteArrayInputStream(body)).use { it.readBytes() }
+            encoding.contains("deflate") -> {
+                val inflater = java.util.zip.InflaterInputStream(ByteArrayInputStream(body))
+                inflater.use { it.readBytes() }
+            }
+            else -> body
+        }
+        return bytes.toString(Charsets.UTF_8)
+    }
+
     private fun httpGet(url: String): String {
         var current = url
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
@@ -371,7 +440,8 @@ object NewsStore {
                     current = URL(URL(current), location).toString()
                 } else {
                     if (code !in 200..299) throw BrokenFeedException("HTTP $code")
-                    return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    val bytes = conn.inputStream.use { it.readBytes() }
+                    return decodeBody(bytes, conn.contentEncoding)
                 }
             } finally {
                 conn.disconnect()
