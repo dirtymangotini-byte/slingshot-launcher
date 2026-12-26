@@ -59,7 +59,14 @@ import app.lawnchair.ui.preferences.destinations.SmartspacePreferences
 import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
+import app.lawnchair.slingshot.ui.SlingshotAboutAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotAdvancedAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotAppearanceAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotBackupAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotBackupPreference
+import app.lawnchair.slingshot.ui.SlingshotDockDrawerAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotIntegrationsAreaPreference
+import app.lawnchair.slingshot.ui.SlingshotWidgetsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
@@ -272,6 +279,27 @@ fun PreferenceNavigation(
         composable<SlingshotBackup>(
             deepLinks = getDeepLink(SlingshotBackup),
         ) { SlingshotBackupPreference() }
+        composable<SlingshotAppearanceArea>(
+            deepLinks = getDeepLink(SlingshotAppearanceArea),
+        ) { SlingshotAppearanceAreaPreference() }
+        composable<SlingshotDockDrawerArea>(
+            deepLinks = getDeepLink(SlingshotDockDrawerArea),
+        ) { SlingshotDockDrawerAreaPreference() }
+        composable<SlingshotWidgetsArea>(
+            deepLinks = getDeepLink(SlingshotWidgetsArea),
+        ) { SlingshotWidgetsAreaPreference() }
+        composable<SlingshotIntegrationsArea>(
+            deepLinks = getDeepLink(SlingshotIntegrationsArea),
+        ) { SlingshotIntegrationsAreaPreference() }
+        composable<SlingshotBackupArea>(
+            deepLinks = getDeepLink(SlingshotBackupArea),
+        ) { SlingshotBackupAreaPreference() }
+        composable<SlingshotAdvancedArea>(
+            deepLinks = getDeepLink(SlingshotAdvancedArea),
+        ) { SlingshotAdvancedAreaPreference() }
+        composable<SlingshotAboutArea>(
+            deepLinks = getDeepLink(SlingshotAboutArea),
+        ) { SlingshotAboutAreaPreference() }
 
         composable<About>(
             deepLinks = getDeepLink(About),

@@ -23,6 +23,9 @@ enum class NewsOpenGesture(val key: String) {
     /** Swipe left on the last home page (the original way, fixed in 2.0.16). */
     LAST_PAGE_SWIPE("last_page_swipe"),
 
+    /** Swipe right on the first home page (the mirror of the last-page swipe, 2.0.18). */
+    FIRST_PAGE_SWIPE("first_page_swipe"),
+
     /** Swipe in from the left screen edge. */
     LEFT_EDGE_SWIPE("left_edge_swipe"),
 

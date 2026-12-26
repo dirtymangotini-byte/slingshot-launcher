@@ -154,6 +154,16 @@ class IconGroupView(
         }
     }
 
+    /**
+     * A tile inside the group never calls the long-click method on the tile itself: that would
+     * fire this same listener again in an endless loop (StackOverflowError). Ask the group view
+     * to run its own workspace long-click action once instead (group editor or drag flow).
+     */
+    private fun handleTileLongClick(): Boolean {
+        this@IconGroupView.performLongClick()
+        return true
+    }
+
     private fun createAppTile(app: IconGroupApp): View {
         val installed = isInstalled(app)
         val status = IconGroupRules.appStatus(app, installed)
@@ -167,10 +177,7 @@ class IconGroupView(
             setOnClickListener { launchApp(app) }
             if (editable) {
                 isLongClickable = true
-                setOnLongClickListener {
-                    performLongClick()
-                    true
-                }
+                setOnLongClickListener { handleTileLongClick() }
             }
         }
         loadIcon(app, icon)
@@ -198,10 +205,7 @@ class IconGroupView(
             }
             if (editable) {
                 isLongClickable = true
-                setOnLongClickListener {
-                    performLongClick()
-                    true
-                }
+                setOnLongClickListener { handleTileLongClick() }
             }
         }
         val mark = TextView(context).apply {
@@ -252,10 +256,7 @@ class IconGroupView(
             setOnClickListener { showMoreList() }
             if (editable) {
                 isLongClickable = true
-                setOnLongClickListener {
-                    performLongClick()
-                    true
-                }
+                setOnLongClickListener { handleTileLongClick() }
             }
         }
     }

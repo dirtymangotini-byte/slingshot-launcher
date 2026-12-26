@@ -66,6 +66,8 @@ import app.lawnchair.slingshot.backup.SlingshotBackupRestoreDialog
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.slingshot.effects.SlingshotEffects
 import app.lawnchair.slingshot.help.SimpleMode
+import app.lawnchair.slingshot.news.NewsOpenGesture
+import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.slingshot.perf.PerfModePreference
 import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
 import app.lawnchair.slingshot.settings.SmallWinsSettings
@@ -105,11 +107,17 @@ import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
 import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotAboutArea
+import app.lawnchair.ui.preferences.navigation.SlingshotAdvancedArea
+import app.lawnchair.ui.preferences.navigation.SlingshotAppearanceArea
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotBackupArea
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
+import app.lawnchair.ui.preferences.navigation.SlingshotDockDrawerArea
 import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotIntegrationsArea
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNovaHelp
 import app.lawnchair.ui.preferences.navigation.SlingshotOemGestures
@@ -118,8 +126,10 @@ import app.lawnchair.ui.preferences.navigation.SlingshotSettings as SlingshotSet
 import app.lawnchair.ui.preferences.navigation.SlingshotSimpleMode
 import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
 import app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew
+import app.lawnchair.ui.preferences.navigation.SlingshotWidgetsArea
 import app.lawnchair.ui.preferences.navigation.SlingshotYourData
 import app.lawnchair.util.restartLauncher
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import kotlinx.coroutines.Dispatchers
@@ -215,179 +225,82 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         return
     }
 
-    // 2.0.16 order: appearance and home screen first, then dock and drawer, folders,
-    // gestures and inputs, news, Integrations, backup and your data, advanced and about.
+    // 2.0.18: one short row per settings area. Each row opens a small sub-screen, while the
+    // area order keeps the old top-level order. Search still finds every setting.
+    val openGesture = NewsStore.openGesture(context)
+    val newsOn = NewsStore.isEnabled(context)
+    val stateOn = stringResource(R.string.slingshot_state_on)
+    val stateOff = stringResource(R.string.slingshot_state_off)
     PreferenceGroup {
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_icon_style),
-            subtitle = stringResource(R.string.slingshot_icon_style_desc),
-            iconResource = R.drawable.ic_palette,
-            destination = SlingshotIconStyle,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_home_screen),
-            subtitle = stringResource(R.string.slingshot_home_screen_desc),
-            iconResource = R.drawable.ic_home_screen,
-            destination = HomeScreen,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_page_effects),
+            label = stringResource(R.string.slingshot_area_appearance),
             subtitle = stringResource(
-                R.string.slingshot_effect_current_short,
+                R.string.slingshot_area_appearance_summary,
                 SlingshotEffects.homeEffectName(homeEffect),
-            ),
-            iconResource = R.drawable.ic_view_carousel,
-            destination = SlingshotPageEffects,
+            ) + " · " + stringResource(R.string.slingshot_area_appearance_desc),
+            iconResource = R.drawable.ic_palette,
+            destination = SlingshotAppearanceArea,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_dock),
-            subtitle = stringResource(R.string.slingshot_dock_desc),
+            label = stringResource(R.string.slingshot_area_dock_drawer),
+            subtitle = stringResource(R.string.slingshot_area_dock_drawer_desc),
             iconResource = R.drawable.ic_dock,
-            destination = Dock,
+            destination = SlingshotDockDrawerArea,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_app_drawer),
-            subtitle = stringResource(R.string.slingshot_app_drawer_desc),
-            iconResource = R.drawable.ic_apps,
-            destination = AppDrawer,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_folders),
-            subtitle = stringResource(R.string.slingshot_folders_desc),
+            label = stringResource(R.string.slingshot_area_folders),
+            subtitle = stringResource(R.string.slingshot_area_folders_desc),
             iconResource = R.drawable.ic_folder,
             destination = Folders,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_gestures),
-            subtitle = stringResource(R.string.slingshot_gestures_desc),
+            label = stringResource(R.string.slingshot_area_widgets),
+            subtitle = stringResource(R.string.slingshot_area_widgets_desc),
+            iconResource = R.drawable.ic_home_screen,
+            destination = SlingshotWidgetsArea,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_area_gestures),
+            subtitle = stringResource(R.string.slingshot_area_gestures_summary, stringResource(newsGestureLabel(openGesture))) +
+                " · " + stringResource(R.string.slingshot_area_gestures_desc),
             iconResource = R.drawable.ic_gestures,
             destination = Gestures,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_news),
-            subtitle = stringResource(R.string.slingshot_news_desc),
+            label = stringResource(R.string.slingshot_area_news),
+            subtitle = stringResource(R.string.slingshot_area_news_summary, if (newsOn) stateOn else stateOff) +
+                " · " + stringResource(R.string.slingshot_area_news_desc),
             iconResource = R.drawable.ic_new_releases,
             destination = SlingshotNewsRoute,
         )
-    }
-    PreferenceGroup(heading = stringResource(R.string.slingshot_integrations)) {
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_integrations),
-            subtitle = stringResource(R.string.slingshot_integrations_desc),
+            label = stringResource(R.string.slingshot_area_integrations),
+            subtitle = stringResource(R.string.slingshot_area_integrations_desc),
             iconResource = R.drawable.ic_settings_background,
-            destination = SlingshotIntegrationsRoute,
+            destination = SlingshotIntegrationsArea,
         )
-    }
-    PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_backup),
-            subtitle = stringResource(R.string.slingshot_backup_desc),
+            label = stringResource(R.string.slingshot_area_backup),
+            subtitle = stringResource(R.string.slingshot_area_backup_desc),
             iconResource = R.drawable.backup_restore,
-            destination = SlingshotBackupRoute,
-        )
-        ClickablePreference(
-            label = stringResource(R.string.slingshot_import_nova),
-            subtitle = stringResource(R.string.slingshot_import_nova_desc),
-            iconResource = R.drawable.ic_upload,
-            onClick = novaImport,
+            destination = SlingshotBackupArea,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_your_data),
-            subtitle = stringResource(R.string.slingshot_your_data_desc),
-            iconResource = R.drawable.ic_about,
-            destination = SlingshotYourData,
-        )
-        ClickablePreference(
-            label = stringResource(R.string.slingshot_reset_layout),
-            subtitle = stringResource(R.string.slingshot_reset_layout_desc),
-            iconResource = R.drawable.ic_undo,
-            onClick = { showResetDialog = true },
-        )
-    }
-    PreferenceGroup(heading = stringResource(R.string.slingshot_help_group)) {
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_switching_nova),
-            subtitle = stringResource(R.string.slingshot_switching_nova_desc),
-            iconResource = R.drawable.ic_about,
-            destination = SlingshotNovaHelp,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_oem_gestures),
-            subtitle = stringResource(R.string.slingshot_oem_gestures_desc),
-            iconResource = R.drawable.ic_gestures,
-            destination = SlingshotOemGestures,
-        )
-    }
-    PreferenceGroup(heading = stringResource(R.string.slingshot_simple_mode_group)) {
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_simple_mode),
-            subtitle = stringResource(R.string.slingshot_simple_mode_desc),
+            label = stringResource(R.string.slingshot_area_advanced),
+            subtitle = stringResource(R.string.slingshot_area_advanced_summary, if (simpleMode) stateOn else stateOff) +
+                " · " + stringResource(R.string.slingshot_area_advanced_desc),
             iconResource = R.drawable.ic_settings_background,
-            destination = SlingshotSimpleMode,
-        )
-        PerfModePreference()
-    }
-    PreferenceGroup {
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_whats_new),
-            subtitle = stringResource(R.string.slingshot_whats_new_desc),
-            iconResource = R.drawable.ic_new_releases,
-            destination = SlingshotWhatsNew,
+            destination = SlingshotAdvancedArea,
         )
         NavigationActionPreference(
-            label = stringResource(R.string.slingshot_check_updates),
-            subtitle = stringResource(R.string.slingshot_check_updates_desc),
-            iconResource = R.drawable.ic_download,
-            destination = SlingshotUpdate,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_about_entry),
-            subtitle = stringResource(R.string.slingshot_about_desc),
+            label = stringResource(R.string.slingshot_area_about),
+            subtitle = stringResource(
+                R.string.slingshot_area_about_summary,
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE,
+            ) + " · " + stringResource(R.string.slingshot_area_about_desc),
             iconResource = R.drawable.ic_about,
-            destination = About,
-        )
-    }
-
-    SlingshotPerfDebugRow()
-
-    if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(stringResource(R.string.slingshot_reset_layout_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.slingshot_reset_layout_removed))
-                    Text(
-                        text = stringResource(R.string.slingshot_reset_layout_kept),
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showResetDialog = false
-                        scope.launch {
-                            val ok = withContext(Dispatchers.IO) {
-                                runCatching { SlingshotResetLayout.reset(context) }.isSuccess
-                            }
-                            Toast.makeText(
-                                context,
-                                if (ok) R.string.slingshot_reset_layout_done else R.string.slingshot_reset_layout_failed,
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                            if (ok) restartLauncher(context)
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.slingshot_reset_layout_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(stringResource(R.string.slingshot_reset_layout_cancel))
-                }
-            },
+            destination = SlingshotAboutArea,
         )
     }
 }

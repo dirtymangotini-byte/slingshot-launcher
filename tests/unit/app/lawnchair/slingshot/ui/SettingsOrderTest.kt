@@ -16,6 +16,7 @@
 package app.lawnchair.slingshot.ui
 
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,18 +31,71 @@ class SettingsOrderTest {
     }
 
     @Test
-    fun `settings rows follow the stable 2_0_16 order`() {
+    fun `main settings page has one short row per area in the stable order`() {
         val body = settingsListBody()
+        val order = listOf(
+            "slingshot_area_appearance",
+            "slingshot_area_dock_drawer",
+            "slingshot_area_folders",
+            "slingshot_area_widgets",
+            "slingshot_area_gestures",
+            "slingshot_area_news",
+            "slingshot_area_integrations",
+            "slingshot_area_backup",
+            "slingshot_area_advanced",
+            "slingshot_area_about",
+        )
+        var lastIndex = -1
+        order.forEach { key ->
+            val needle = "label = stringResource(R.string.$key"
+            val index = body.indexOf(needle)
+            assertTrue("Area row $key not found in SlingshotSettingsList", index >= 0)
+            assertTrue("Area row $key is out of order", index > lastIndex)
+            lastIndex = index
+        }
+        // The old long list rows must not be on the main page any more.
+        listOf(
+            "slingshot_icon_style",
+            "slingshot_home_screen",
+            "slingshot_dock",
+            "slingshot_app_drawer",
+            "slingshot_integrations",
+            "slingshot_backup",
+            "slingshot_import_nova",
+            "slingshot_your_data",
+            "slingshot_reset_layout",
+            "slingshot_switching_nova",
+            "slingshot_simple_mode",
+            "slingshot_whats_new",
+            "slingshot_check_updates",
+            "slingshot_about_entry",
+        ).forEach { key ->
+            assertTrue("Old long row $key is still on the main page", !body.contains("label = stringResource(R.string.$key"))
+        }
+        // Search and dynamic summaries stay on the main page.
+        assertTrue(body.contains("SlingshotSettingsSearchResults"))
+        assertTrue(body.contains("slingshot_area_appearance_summary"))
+        assertTrue(body.contains("slingshot_area_gestures_summary"))
+        assertTrue(body.contains("slingshot_area_news_summary"))
+        assertTrue(body.contains("slingshot_area_advanced_summary"))
+        assertTrue(body.contains("slingshot_area_about_summary"))
+    }
+
+    @Test
+    fun `area sub-screens keep all old rows in the old order and hide debug in release`() {
+        val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
         val order = listOf(
             "slingshot_icon_style",
             "slingshot_home_screen",
             "slingshot_page_effects",
             "slingshot_dock",
             "slingshot_app_drawer",
-            "slingshot_folders",
-            "slingshot_gestures",
-            "slingshot_news",
+            "slingshot_dock_search_title",
+            "slingshot_categories_heading",
+            "slingshot_area_widgets_options",
             "slingshot_integrations",
+            "slingshot_prediction_data_link",
+            "slingshot_app_rules_title",
             "slingshot_backup",
             "slingshot_import_nova",
             "slingshot_your_data",
@@ -49,40 +103,55 @@ class SettingsOrderTest {
             "slingshot_switching_nova",
             "slingshot_oem_gestures",
             "slingshot_simple_mode",
+            "PerfModePreference()",
+            "slingshot_about_entry",
             "slingshot_whats_new",
             "slingshot_check_updates",
-            "slingshot_about_entry",
         )
         var lastIndex = -1
         order.forEach { key ->
-            // Search only inside a label = stringResource(R.string.<key>) row.
-            val needle = "label = stringResource(R.string.$key"
-            val index = body.indexOf(needle)
-            assertTrue("Row $key not found in SlingshotSettingsList", index >= 0)
-            assertTrue("Row $key is out of order", index > lastIndex)
+            val needle = if (key == "PerfModePreference()") key else "R.string.$key"
+            val index = areas.indexOf(needle)
+            assertTrue("Area row $key not found", index >= 0)
+            assertTrue("Area row $key is out of order", index > lastIndex)
             lastIndex = index
         }
-        // Groups are kept: Simple mode group, Integrations, Backup, Help and the main group.
+        // Groups remain, and the debug section only exists inside BuildConfig.DEBUG.
         listOf(
-            "slingshot_simple_mode_group",
-            "slingshot_integrations",
-            "slingshot_backup_restore_heading",
             "slingshot_help_group",
-        ).forEach { group -> assertTrue("Missing group $group", body.contains("heading = stringResource(R.string.$group)")) }
-        // PerfModePreference stays in the Simple mode group after Simple mode.
-        val simple = body.indexOf("R.string.slingshot_simple_mode)")
-        val perf = body.indexOf("PerfModePreference()")
-        assertTrue(simple >= 0 && perf > simple)
+            "slingshot_simple_mode_group",
+            "slingshot_debug_section",
+        ).forEach { group -> assertTrue("Missing group $group", areas.contains("heading = stringResource(R.string.$group)")) }
+        val debugIndex = areas.indexOf("if (BuildConfig.DEBUG)")
+        val debugPrefIndex = areas.indexOf("DebugCrashUploadPreference()")
+        assertTrue("Debug UI is not guarded by BuildConfig.DEBUG", debugIndex >= 0 && debugPrefIndex > debugIndex)
+        assertTrue(areas.contains("DebugCrashUploadPreference()"))
+        assertTrue(areas.contains("SlingshotPerfDebugRow()"))
+
+        val routes = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceRoutes.kt").readText()
+        listOf(
+            "SlingshotAppearanceArea",
+            "SlingshotDockDrawerArea",
+            "SlingshotWidgetsArea",
+            "SlingshotIntegrationsArea",
+            "SlingshotBackupArea",
+            "SlingshotAdvancedArea",
+            "SlingshotAboutArea",
+        ).forEach { route ->
+            assertTrue("Missing area route $route", routes.contains("data object $route"))
+        }
     }
 
     @Test
-    fun `simple mode filtering and settings search still include the new rows`() {
+    fun `simple mode filtering and settings search still include all rows`() {
         val search = File("lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt").readText()
         assertTrue(search.contains("R.string.slingshot_news_open_gesture"))
         assertTrue(search.contains("R.string.slingshot_folder_background_color"))
+        assertTrue(search.contains("R.string.slingshot_your_data"))
         val settings = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettings.kt").readText()
         assertTrue(settings.contains("SimpleMode.filterSearchEntries"))
         assertTrue(settings.contains("SimpleMode.isEnabled"))
         assertTrue(settings.contains("SlingshotSettingsSearchResults"))
+        assertEquals(10, Regex("label = stringResource\\(R\\.string\\.slingshot_area_").findAll(settingsListBody()).count())
     }
 }

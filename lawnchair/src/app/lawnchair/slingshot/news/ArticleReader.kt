@@ -110,6 +110,26 @@ object ArticleReader {
         }.firstOrNull { it.isNotBlank() }
     }
 
+    /** Open Graph description, Twitter description or the normal meta description. */
+    private fun metaDescription(html: String): String? =
+        metaContent(html, "og:description")
+            ?: metaContent(html, "twitter:description")
+            ?: metaContent(html, "description")
+
+    /** Description field in JSON-LD data, if the page has no meta description. */
+    private fun jsonLdDescription(html: String): String? {
+        val scripts = Regex(
+            "(?is)<script\\b[^>]*type\\s*=\\s*[\"']application/ld\\+json[\"'][^>]*>(.*?)</script\\s*>",
+        ).findAll(html).map { it.groupValues[1] }
+        val descriptionPattern = Regex("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+        for (script in scripts) {
+            val match = descriptionPattern.find(script) ?: continue
+            val text = cleanText(unescapeJson(match.groupValues[1]))
+            if (text.length >= 20) return text
+        }
+        return null
+    }
+
     private fun titleOf(html: String): String {
         metaContent(html, "og:title")?.let { return decodeEntities(it).replace(Regex("\\s+"), " ").trim() }
         Regex("(?is)<title\\b[^>]*>(.*?)</title>").find(html)?.let { match ->
@@ -163,6 +183,10 @@ object ArticleReader {
             .findAll(html).forEach { candidates.add(it.groupValues[1]) }
         Regex(
             "(?is)<(?:div|section)\\b[^>]*(?:class|id)\\s*=\\s*[\"'][^\"']*(?:article[-_]?body|article[-_]?content|story[-_]?body|story[-_]?content|post[-_]?content|entry[-_]?content|content[-_]?body|rich[-_]?text)[^\"']*[\"'][^>]*>(.*?)</(?:div|section)\\s*>",
+        ).findAll(html).forEach { candidates.add(it.groupValues[1]) }
+        // The Guardian story body wrapper and other modern data-attribute wrappers.
+        Regex(
+            "(?is)<(?:div|section)\\b[^>]*(?:data-gu-name|data-testid|data-component)\\s*=\\s*[\"'][^\"']*(?:body|article[-_]?body|text-block)[^\"']*[\"'][^>]*>(.*?)</(?:div|section)\\s*>",
         ).findAll(html).forEach { candidates.add(it.groupValues[1]) }
         Regex("(?is)<main\\b[^>]*>(.*?)</main\\s*>").findAll(html)
             .forEach { candidates.add(it.groupValues[1]) }
@@ -292,7 +316,17 @@ object ArticleReader {
                 }
             }
         }
-        if (article.textLength < minTextLength) return null
+        // Open Graph description as a stand-in when the page body has no readable story text.
+        val standIn = metaDescription(html) ?: jsonLdDescription(html)
+        if (article.textLength < minTextLength && !standIn.isNullOrBlank()) {
+            val text = cleanText(standIn)
+            if (text.length >= 20 && article.blocks.none { it.kind == ReaderBlock.PARAGRAPH && it.text == text }) {
+                article = article.copy(blocks = article.blocks + ReaderBlock(kind = ReaderBlock.PARAGRAPH, text = text))
+            }
+        }
+        val hasStandIn = !standIn.isNullOrBlank() &&
+            article.blocks.any { it.kind == ReaderBlock.PARAGRAPH && it.text.length >= 20 }
+        if (article.textLength < minTextLength && !(hasStandIn && article.textLength >= 40)) return null
         return article
     }
 

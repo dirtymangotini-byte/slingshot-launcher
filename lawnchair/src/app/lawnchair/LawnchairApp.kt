@@ -45,6 +45,7 @@ import androidx.core.content.FileProvider
 import androidx.profileinstaller.ProfileInstaller
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.bugreport.LawnchairBugReporter
+import app.lawnchair.slingshot.crash.DebugCrashUploader
 import app.lawnchair.slingshot.crash.SlingshotCrashCapture
 import app.lawnchair.slingshot.perf.SlingshotPerf
 import app.lawnchair.flowerpot.Flowerpot
@@ -107,7 +108,11 @@ class LawnchairApp : LauncherApplication() {
         // Framework crash workaround on Android 15 and below, see DecorReattachGuard.
         DecorReattachGuard.install(this)
         scheduleBaselineProfileInstall()
-        if (isMainProcess) LawnchairBackup.finishPendingRestore(this)
+        if (isMainProcess) {
+            LawnchairBackup.finishPendingRestore(this)
+            // Debug builds only; the uploader checks BuildConfig.DEBUG itself.
+            DebugCrashUploader.uploadOnStart(this)
+        }
     }
 
     private fun isMainProcess(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
