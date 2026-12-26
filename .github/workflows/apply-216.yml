@@ -16,8 +16,8 @@ jobs:
       - name: Apply Slingshot 2.0.16 patch
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/jmqwrdgf.patch"
-          echo "90485dcd3436cc90f48aeaa0804d5aff331efd2a8c7bd8bf37e1f9c1cf47b905  /tmp/patch.bin" | sha256sum -c -
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/27tkuogz.patch"
+          echo "b27064e830efc48d85e78463910a4fa1bc5360be45d6bc568ffe38d3fd9832ca  /tmp/patch.bin" | sha256sum -c -
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git apply --index --binary /tmp/patch.bin
