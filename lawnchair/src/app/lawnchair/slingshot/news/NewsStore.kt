@@ -328,6 +328,7 @@ object NewsStore {
             force = force,
             now = now,
             intervalMinutes = refreshMinutes(context),
+            resolveLink = { link -> runCatching { resolveArticleLink(link) }.getOrNull() },
             loadPage = { link -> runCatching { downloadPage(link) }.getOrNull() },
         ) { httpGet(source.url) }
         if (result.error == null && !result.fromCache) save(context, result.feed)
@@ -356,17 +357,24 @@ object NewsStore {
         force: Boolean,
         now: Long,
         intervalMinutes: Int,
+        resolveLink: ((String) -> String?)? = null,
         loadPage: ((String) -> String?)? = null,
         load: () -> String,
     ): NewsFetch {
-        if (!force && cached != null && !NewsCache.isStale(cached.fetchedAt, now, intervalMinutes)) {
+        if (!force && cached != null && cached.imagesChecked &&
+            !NewsCache.isStale(cached.fetchedAt, now, intervalMinutes)
+        ) {
             return NewsFetch(feed = cached, error = null, fromCache = true)
         }
         return try {
             val parsed = FeedParser.parse(load(), fallbackSource = source.name)
-            val items = if (loadPage == null) parsed else enrichImages(parsed, loadPage = loadPage)
+            val items = if (loadPage == null) parsed else enrichImages(
+                items = parsed,
+                resolveLink = { link -> if (resolveLink == null) link else resolveLink(link) },
+                loadPage = loadPage,
+            )
             NewsFetch(
-                feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items),
+                feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items, imagesChecked = true),
                 error = null,
                 fromCache = false,
             )
@@ -386,10 +394,13 @@ object NewsStore {
     /**
      * Fills a missing story image from the story page: og:image, twitter:image, then JSON-LD.
      * A failed page fetch or a page without an image leaves the item cleanly without one.
+     * [resolveLink] turns a Google News article link into the publisher article URL first; a
+     * null result from it skips that story instead of using the Google News page image.
      */
     internal fun enrichImages(
         items: List<NewsItem>,
         maxFetches: Int = 12,
+        resolveLink: (String) -> String? = { it },
         loadPage: (String) -> String?,
     ): List<NewsItem> {
         var fetched = 0
@@ -399,12 +410,30 @@ object NewsStore {
             } else {
                 fetched++
                 val image = runCatching {
-                    val html = loadPage(item.link)
-                    if (html.isNullOrBlank()) null else PageImageParser.extract(html, item.link)
+                    val target = resolveLink(item.link)
+                    if (target.isNullOrBlank()) {
+                        null
+                    } else {
+                        val html = loadPage(target)
+                        if (html.isNullOrBlank()) null else PageImageParser.extract(html, target)
+                    }
                 }.getOrNull()
                 if (image.isNullOrBlank()) item else item.copy(imageUrl = image)
             }
         }
+    }
+
+    /**
+     * Returns the publisher article URL for a Google News RSS link, or the same URL for any
+     * other link. Google News links point at a Google News page; that page carries the article
+     * parameters and the batchexecute endpoint returns the real publisher URL.
+     */
+    internal fun resolveArticleLink(link: String): String? {
+        if (!GoogleNews.isArticleLink(link)) return link
+        val html = downloadPage(link)
+        val params = GoogleNews.parseParams(html) ?: return null
+        val body = httpPostForm(GoogleNews.BATCHEXECUTE_URL, GoogleNews.batchRequestBody(params))
+        return GoogleNews.parseBatchResponse(body)
     }
 
     private fun fallback(
@@ -468,6 +497,29 @@ object NewsStore {
             else -> body
         }
         return bytes.toString(Charsets.UTF_8)
+    }
+
+    private fun httpPostForm(url: String, formBody: String): String {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", BROWSER_USER_AGENT)
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8")
+            setRequestProperty("Accept", "*/*")
+            setRequestProperty("Accept-Language", "en-GB,en;q=0.9")
+        }
+        try {
+            conn.outputStream.use { it.write(formBody.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            if (code !in 200..299) throw BrokenFeedException("HTTP $code")
+            val bytes = conn.inputStream.use { it.readBytes() }
+            return decodeBody(bytes, conn.contentEncoding)
+        } finally {
+            conn.disconnect()
+        }
     }
 
     private fun httpGet(

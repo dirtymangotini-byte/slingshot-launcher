@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.slingshot.crash.DebugCrashUploadPreference
+import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.slingshot.bugcapture.BugCapturePolicy
 import app.lawnchair.slingshot.perf.PerfModePreference
 import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
@@ -160,12 +161,23 @@ fun SlingshotWidgetsAreaPreference(modifier: Modifier = Modifier) {
 /** Integrations and predictions area. */
 @Composable
 fun SlingshotIntegrationsAreaPreference(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val newsOn = NewsStore.isEnabled(context)
     PreferenceLayout(
         label = stringResource(R.string.slingshot_area_integrations),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_area_news),
+                subtitle = stringResource(
+                    R.string.slingshot_area_news_summary,
+                    stringResource(if (newsOn) R.string.slingshot_state_on else R.string.slingshot_state_off),
+                ) + " · " + stringResource(R.string.slingshot_area_news_desc),
+                iconResource = R.drawable.ic_new_releases,
+                destination = SlingshotNewsRoute,
+            )
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_integrations),
                 subtitle = stringResource(R.string.slingshot_integrations_desc),

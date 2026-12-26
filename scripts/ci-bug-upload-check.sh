@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.26: CI check of the bug upload path against the real bug report repo.
+# Slingshot 2.0.27: CI check of the bug upload path against the real bug report repo.
 # This check uses the repository secret values from CI only. They never reach the APK.
 # It uploads a tiny PNG, creates an issue with the screenshot in the body, checks the body,
 # then closes the issue. It never prints the token.

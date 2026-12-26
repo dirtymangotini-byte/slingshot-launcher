@@ -126,12 +126,13 @@ object FeedParser {
         }
 
         // Exact order: media:content, media:thumbnail, enclosure, item image, then HTML img.
-        val imageUrl = imageFromMediaContent(entry)
+        val rawImageUrl = imageFromMediaContent(entry)
             ?: imageFromMediaThumbnail(entry)
             ?: imageFromEnclosure(entry, isAtom)
             ?: imageFromItemImage(entry)
             ?: imageFromHtml(contentRaw)
             ?: imageFromHtml(descriptionRaw)
+        val imageUrl = normalizeImageUrl(rawImageUrl, link)
 
         return NewsItem(
             title = title,
@@ -171,7 +172,7 @@ object FeedParser {
         for (el in childElements(entry)) {
             if (localName(el) != "content") continue
             val url = el.getAttribute("url").trim()
-            if (url.isBlank() || !isHttpUrl(url)) continue
+            if (url.isBlank() || !isImageUrlCandidate(url)) continue
             val medium = el.getAttribute("medium").trim().lowercase(Locale.US)
             val type = el.getAttribute("type").trim().lowercase(Locale.US)
             val isMedia = el.prefix == "media" || el.nodeName.startsWith("media:")
@@ -186,7 +187,7 @@ object FeedParser {
         for (el in childElements(entry)) {
             if (localName(el) != "thumbnail") continue
             val url = el.getAttribute("url").trim()
-            if (url.isNotBlank() && isHttpUrl(url)) return url
+            if (url.isNotBlank() && isImageUrlCandidate(url)) return url
         }
         return null
     }
@@ -195,11 +196,11 @@ object FeedParser {
         for (el in childElements(entry)) {
             if (localName(el) != "image") continue
             val direct = el.getAttribute("url").trim().ifBlank { el.getAttribute("href").trim() }
-            if (direct.isNotBlank() && isHttpUrl(direct)) return direct
+            if (direct.isNotBlank() && isImageUrlCandidate(direct)) return direct
             val nested = child(el, "url")?.textContent?.trim().orEmpty()
-            if (nested.isNotBlank() && isHttpUrl(nested)) return nested
+            if (nested.isNotBlank() && isImageUrlCandidate(nested)) return nested
             val text = el.textContent?.trim().orEmpty()
-            if (text.isNotBlank() && isHttpUrl(text)) return text
+            if (text.isNotBlank() && isImageUrlCandidate(text)) return text
         }
         return null
     }
@@ -218,7 +219,7 @@ object FeedParser {
             } else {
                 continue
             }
-            if (url.isNotBlank() && isHttpUrl(url) && type.startsWith("image/")) return url
+            if (url.isNotBlank() && isImageUrlCandidate(url) && type.startsWith("image/")) return url
         }
         return null
     }
@@ -228,7 +229,7 @@ object FeedParser {
     private fun imageFromHtml(html: String): String? {
         val match = imgSrc.find(html) ?: return null
         val url = match.groupValues[1].trim()
-        return if (isHttpUrl(url)) url else null
+        return if (isImageUrlCandidate(url)) url else null
     }
 
     private fun parseDate(raw: String): Long {
@@ -297,6 +298,31 @@ object FeedParser {
 
     private fun codePoint(value: Int): String =
         if (value > 0 && value <= Character.MAX_CODE_POINT) String(Character.toChars(value)) else ""
+
+    /**
+     * Makes a feed image URL usable: absolute http(s) stays, a protocol-relative address gets
+     * https, and a relative address is resolved against the story link. Anything else is null.
+     */
+    private fun normalizeImageUrl(raw: String?, baseUrl: String): String? {
+        val text = raw?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        val lower = text.lowercase(Locale.US)
+        if (lower.startsWith("http://") || lower.startsWith("https://")) return text
+        if (text.startsWith("//")) return "https:$text"
+        if (baseUrl.isBlank()) return null
+        return try {
+            val resolved = java.net.URI(baseUrl).resolve(text.replace(" ", "%20")).toString()
+            if (isHttpUrl(resolved)) resolved else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Absolute http(s) or a site-relative address, resolved later against the story link. */
+    private fun isImageUrlCandidate(url: String): Boolean {
+        val text = url.trim()
+        return isHttpUrl(text) || text.startsWith("//") || text.startsWith("/")
+    }
 
     private fun isHttpUrl(url: String): Boolean {
         val lower = url.trim().lowercase(Locale.US)

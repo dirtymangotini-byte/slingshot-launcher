@@ -6,8 +6,6 @@ import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import app.lawnchair.FeedBridge
 import app.lawnchair.LawnchairLauncher
-import app.lawnchair.preferences2.PreferenceManager2
-import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherPrefs
 import com.android.systemui.plugins.shared.LauncherOverlayManager
@@ -37,22 +35,16 @@ class OverlayCallbackImpl(private val mLauncher: LawnchairLauncher) :
     private var mFlags = 0
 
     init {
-        val prefs = PreferenceManager2.getInstance(mLauncher)
-        val enableFeed = prefs.enableFeed.firstCached()
+        // The old feed (-1 screen) is no longer shown: News is its own panel page.
         mClient = LauncherClient(
             mLauncher,
             this,
-            StaticInteger((if (enableFeed) 1 else 0) or 2 or 4 or 8),
+            StaticInteger(2 or 4 or 8),
         )
     }
 
     fun reconnect() {
         mClient.reconnect()
-    }
-
-    fun setEnableFeed(enable: Boolean) {
-        mClient.setEnableFeed(enable)
-        reconnect()
     }
 
     override fun onDeviceProvideChanged() {

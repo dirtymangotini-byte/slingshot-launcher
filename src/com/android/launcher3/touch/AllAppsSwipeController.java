@@ -148,6 +148,10 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
             // If we are already animating from a previous state, we can intercept.
             return true;
         }
+        // Slingshot: the News and Messages home pages scroll their own lists.
+        if (app.lawnchair.slingshot.home.SlingshotHomePages.isOverlayPageTouch(mLauncher, ev)) {
+            return false;
+        }
         if (AbstractFloatingView.getTopOpenView(mLauncher) != null) {
             return false;
         }

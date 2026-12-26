@@ -63,7 +63,7 @@ class NewsFetchTest {
 
     @Test
     fun freshCacheIsShownWithoutALoad() {
-        val fresh = saved.copy(fetchedAt = now - 60_000L)
+        val fresh = saved.copy(fetchedAt = now - 60_000L, imagesChecked = true)
         var loads = 0
         val result = NewsStore.fetchOutcome(source, fresh, force = false, now = now, intervalMinutes = 15) {
             loads++
@@ -76,8 +76,32 @@ class NewsFetchTest {
     }
 
     @Test
+    fun freshCacheFromAnOldVersionWithoutImageCheckIsFetchedAgain() {
+        // 2.0.27: cache files from older versions have imagesChecked = false and no story images.
+        val old = saved.copy(fetchedAt = now - 60_000L, imagesChecked = false)
+        var loads = 0
+        val result = NewsStore.fetchOutcome(source, old, force = false, now = now, intervalMinutes = 15) {
+            loads++
+            rss
+        }
+        assertEquals(1, loads)
+        assertFalse(result.fromCache)
+        assertTrue(result.feed.imagesChecked)
+    }
+
+    @Test
+    fun checkedImagesInANewCacheAreSaved() {
+        val checked = saved.copy(fetchedAt = now - 60 * 60_000L, imagesChecked = true)
+        val result = NewsStore.fetchOutcome(source, checked, force = true, now = now, intervalMinutes = 15) {
+            """<rss version="2.0"><channel><title>T</title><item><title>A</title><link>https://example.org/a</link></item></channel></rss>"""
+        }
+        assertNull(result.error)
+        assertTrue(result.feed.imagesChecked)
+    }
+
+    @Test
     fun forceSkipsAFreshCache() {
-        val fresh = saved.copy(fetchedAt = now - 60_000L)
+        val fresh = saved.copy(fetchedAt = now - 60_000L, imagesChecked = true)
         val result = NewsStore.fetchOutcome(source, fresh, force = true, now = now, intervalMinutes = 15) { rss }
         assertFalse(result.fromCache)
         assertNull(result.error)

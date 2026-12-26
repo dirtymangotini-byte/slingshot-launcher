@@ -27,8 +27,15 @@ class HomePagesAndDockTest {
     @Test
     fun `news and message centre are installed as normal workspace pager pages`() {
         val pages = text("lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt")
-        assertTrue(pages.contains("workspace.addSlingshotPage(MESSAGES_SCREEN_ID, 0)"))
+        assertTrue(pages.contains("workspace.addSlingshotPage(MESSAGES_SCREEN_ID, insert)"))
         assertTrue(pages.contains("workspace.addSlingshotPage(NEWS_SCREEN_ID, insert)"))
+        // 2.0.27: News and Messages have a left or right side setting and share the side UI.
+        assertTrue(pages.contains("fun newsSide("))
+        assertTrue(pages.contains("fun messagesSide("))
+        assertTrue(pages.contains("fun setNewsSide("))
+        assertTrue(pages.contains("fun setMessagesSide("))
+        assertTrue(pages.contains("SIDE_LEFT"))
+        assertTrue(pages.contains("SIDE_RIGHT"))
         assertTrue(pages.contains("NewsPanel("))
         assertTrue(pages.contains("MessageCentreScreen("))
         assertTrue(pages.contains("ViewCompositionStrategy.DisposeOnDetachedFromWindow"))
@@ -42,9 +49,51 @@ class HomePagesAndDockTest {
         assertTrue(text("lawnchair/src/app/lawnchair/slingshot/news/SlingshotNewsActivity.kt").contains("SlingshotHomePages.openNews(context)"))
         assertTrue(text("lawnchair/src/app/lawnchair/slingshot/integrations/messages/SlingshotMessagesActivity.kt").contains("SlingshotHomePages.openMessages(context)"))
         assertTrue(text("lawnchair/src/app/lawnchair/slingshot/home/MessageCentreShortcut.kt").contains("SlingshotHomePages.openMessages(context)"))
-        // Both pages can be hidden and shown from their settings.
-        assertTrue(text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotNewsSettings.kt").contains("SlingshotHomePages.setVisible(context, news = checked"))
-        assertTrue(text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotMessageCentreSettings.kt").contains("SlingshotHomePages.setVisible(context, news = null, messages = checked)"))
+        // Both pages can be hidden, shown and placed from their settings with the same rows.
+        val newsSettings = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotNewsSettings.kt")
+        val messagesSettings = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotMessageCentreSettings.kt")
+        assertTrue(newsSettings.contains("SlingshotHomePages.setVisible(context, news = checked"))
+        assertTrue(messagesSettings.contains("SlingshotHomePages.setVisible(context, news = null, messages = checked)"))
+        assertTrue(newsSettings.contains("HomePageSidePreference("))
+        assertTrue(messagesSettings.contains("HomePageSidePreference("))
+        val side = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotHomePageSide.kt")
+        assertTrue(side.contains("R.string.slingshot_page_side"))
+        assertTrue(side.contains("R.string.slingshot_page_side_left"))
+        assertTrue(side.contains("R.string.slingshot_page_side_right"))
+        val strings = text("lawnchair/res/values/slingshot_strings.xml")
+        assertTrue(strings.contains("name=\"slingshot_page_show_news\">Show News on the home screen"))
+        assertTrue(strings.contains("name=\"slingshot_page_show_messages\">Show Messages on the home screen"))
+    }
+
+    @Test
+    fun `the news and messages pages scroll themselves instead of the launcher gesture`() {
+        val pages = text("lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt")
+        assertTrue(pages.contains("fun isOverlayPageTouch("))
+        val vertical = text("lawnchair/src/app/lawnchair/gestures/VerticalSwipeTouchController.kt")
+        assertTrue(vertical.contains("SlingshotHomePages.isOverlayPageTouch(launcher, ev)"))
+        val allApps = text("src/com/android/launcher3/touch/AllAppsSwipeController.java")
+        assertTrue(allApps.contains("SlingshotHomePages.isOverlayPageTouch(mLauncher, ev)"))
+        // The opening gesture on normal home pages still works.
+        assertTrue(vertical.contains("NewsOpenGesture.isHomeSwipe"))
+        assertTrue(text("lawnchair/src/app/lawnchair/slingshot/news/SlingshotNewsSwipeTouchController.kt").contains("NewsOpenGesture.LAST_PAGE_SWIPE"))
+    }
+
+    @Test
+    fun `the old feed switch is gone and nothing reads the feed setting`() {
+        val home = text("lawnchair/src/app/lawnchair/ui/preferences/destinations/HomeScreenPreferences.kt")
+        assertFalse(home.contains("minus_one_enable"))
+        assertFalse(home.contains("FeedPreference()"))
+        assertFalse(home.contains("enableFeed"))
+        val launcher = text("lawnchair/src/app/lawnchair/LawnchairLauncher.kt")
+        assertFalse(launcher.contains("enableFeed"))
+        val overlay = text("lawnchair/src/app/lawnchair/nexuslauncher/OverlayCallbackImpl.kt")
+        assertFalse(overlay.contains("enableFeed"))
+        val handler = text("lawnchair/src/app/lawnchair/gestures/handlers/OpenFeedGestureHandler.kt")
+        assertFalse(handler.contains("enableFeed"))
+        val search = text("lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt")
+        assertFalse(search.contains("R.string.minus_one_enable"))
+        val strings = text("lawnchair/res/values/slingshot_strings.xml")
+        assertTrue(strings.contains("name=\"slingshot_area_integrations_desc\">News, Messages"))
     }
 
     @Test

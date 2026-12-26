@@ -29,7 +29,7 @@ class BugCaptureTest {
         timeMillis = 1_790_000_000_000L,
         note = "Drawer froze on swipe",
         device = "Google Pixel 8 (Android API 35)",
-        appVersion = "Slingshot 2.0.26 (40)",
+        appVersion = "Slingshot 2.0.27 (41)",
         screenshotPath = "/data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-100.png",
     )
 
@@ -71,7 +71,7 @@ class BugCaptureTest {
         assertTrue(body.contains("Note: Drawer froze on swipe"))
         assertTrue(body.contains("Time: "))
         assertTrue(body.contains("Phone: Google Pixel 8 (Android API 35)"))
-        assertTrue(body.contains("App: Slingshot 2.0.26 (40)"))
+        assertTrue(body.contains("App: Slingshot 2.0.27 (41)"))
         assertTrue(body.contains(item.screenshotPath))
         val attached = BugCapturePolicy.issueBody(item, "https://github.com/user-attachments/assets/abc")
         assertTrue(attached.contains("![Screenshot](https://github.com/user-attachments/assets/abc)"))
@@ -162,8 +162,8 @@ class BugCaptureTest {
     @Test
     fun `release workflow keeps APKs out of git and android-latest text only`() {
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
-        assertTrue(workflow.contains("VERSION: 2.0.26"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 40"))
+        assertTrue(workflow.contains("VERSION: 2.0.27"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 41"))
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("git rev-list --all --objects"))
         assertTrue(workflow.contains("apkUrl=%s"))
@@ -187,8 +187,8 @@ class BugCaptureTest {
         val gradle = File("build.gradle").readText()
         assertFalse(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT"))
         assertFalse(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT"))
-        assertTrue(gradle.contains("version = \"2.0.26\""))
-        assertTrue(gradle.contains("versionCode 40"))
+        assertTrue(gradle.contains("version = \"2.0.27\""))
+        assertTrue(gradle.contains("versionCode 41"))
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))

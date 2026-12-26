@@ -110,6 +110,7 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
     // null = no dialog. first = old text for edit (null for a new reply), second = text in the box.
     var replyDialog by remember { mutableStateOf<Pair<String?, String>?>(null) }
     var showHomePage by remember { mutableStateOf(SlingshotHomePages.messagesVisible(context)) }
+    var messagesSide by remember { mutableStateOf(SlingshotHomePages.messagesSide(context)) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_mc_settings_title),
@@ -125,7 +126,13 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
                     showHomePage = checked
                     SlingshotHomePages.setVisible(context, news = null, messages = checked)
                 },
-                status = if (showHomePage) stringResource(R.string.slingshot_state_on) else stringResource(R.string.slingshot_state_off),
+            )
+            HomePageSidePreference(
+                side = messagesSide,
+                onSideChange = { side ->
+                    SlingshotHomePages.setMessagesSide(context, side)
+                    messagesSide = side
+                },
             )
             SettingsSwitchRow(
                 title = stringResource(R.string.slingshot_mc_settings_switch),

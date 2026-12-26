@@ -39,6 +39,11 @@ data class CachedFeed(
     val sourceId: String,
     val fetchedAt: Long,
     val items: List<NewsItem> = emptyList(),
+    /**
+     * True after a fetch tried to fill missing story images from the article pages. Old cache
+     * files do not have this field and load as false, so the next open refreshes their images.
+     */
+    val imagesChecked: Boolean = false,
 )
 
 /**

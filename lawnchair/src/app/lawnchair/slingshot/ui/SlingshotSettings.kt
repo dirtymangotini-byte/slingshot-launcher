@@ -230,7 +230,6 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
     // 2.0.18: one short row per settings area. Each row opens a small sub-screen, while the
     // area order keeps the old top-level order. Search still finds every setting.
     val openGesture = NewsStore.openGesture(context)
-    val newsOn = NewsStore.isEnabled(context)
     val stateOn = stringResource(R.string.slingshot_state_on)
     val stateOff = stringResource(R.string.slingshot_state_off)
     PreferenceGroup {
@@ -267,13 +266,6 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                 " · " + stringResource(R.string.slingshot_area_gestures_desc),
             iconResource = R.drawable.ic_gestures,
             destination = Gestures,
-        )
-        NavigationActionPreference(
-            label = stringResource(R.string.slingshot_area_news),
-            subtitle = stringResource(R.string.slingshot_area_news_summary, if (newsOn) stateOn else stateOff) +
-                " · " + stringResource(R.string.slingshot_area_news_desc),
-            iconResource = R.drawable.ic_new_releases,
-            destination = SlingshotNewsRoute,
         )
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_area_integrations),

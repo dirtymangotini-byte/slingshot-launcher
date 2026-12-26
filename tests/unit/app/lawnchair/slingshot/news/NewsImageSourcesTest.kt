@@ -126,6 +126,75 @@ class NewsImageSourcesTest {
     }
 
     @Test
+    fun `protocol relative and relative feed image addresses are made usable`() {
+        assertEquals(
+            "https://cdn.example/story.jpg",
+            feed("""<media:thumbnail url="//cdn.example/story.jpg"/>""").single().imageUrl,
+        )
+        assertEquals(
+            "https://example.org/img/story.jpg",
+            feed("""<enclosure url="/img/story.jpg" type="image/jpeg"/>""").single().imageUrl,
+        )
+        assertNull(feed("""<enclosure url="javascript:alert(1)" type="image/jpeg"/>""").single().imageUrl)
+    }
+
+    @Test
+    fun `Google News links are detected and their article parameters are read`() {
+        assertTrue(GoogleNews.isArticleLink("https://news.google.com/rss/articles/CBMiaXN0b3J5?oc=5"))
+        assertTrue(GoogleNews.isArticleLink("https://news.google.com/articles/CBMiaXN0b3J5?hl=en-GB"))
+        assertTrue(!GoogleNews.isArticleLink("https://www.bbc.com/news/articles/cm7886yxy2qpo"))
+        assertTrue(!GoogleNews.isArticleLink("not a url"))
+
+        val html = """<html><body><c-wiz data-n-a-sg="AcrgZTBHKnKJXTIDu-mogGRkZ16F" data-n-a-ts="1798318248" data-n-a-id="CBMiaXN0b3J5NzR"></c-wiz></body></html>"""
+        val params = GoogleNews.parseParams(html)
+        assertNotNull(params)
+        assertEquals("CBMiaXN0b3J5NzR", params!!.id)
+        assertEquals("AcrgZTBHKnKJXTIDu-mogGRkZ16F", params.signature)
+        assertEquals("1798318248", params.timestamp)
+        assertNull(GoogleNews.parseParams("<html><body>No parameters</body></html>"))
+        assertNull(GoogleNews.parseParams("""<c-wiz data-n-a-id="x" data-n-a-sg="y" data-n-a-ts="not-a-number"></c-wiz>"""))
+    }
+
+    @Test
+    fun `Google News batchexecute request and response give the publisher link`() {
+        val params = GoogleNews.ArticleParams("CBMiaXN0b3J5NzR", "AcrgZTBHKnKJXTIDu-mogGRkZ16F", "1798318248")
+        val body = GoogleNews.batchRequestBody(params)
+        assertTrue(body.startsWith("f.req="))
+        val decoded = java.net.URLDecoder.decode(body.removePrefix("f.req="), "UTF-8")
+        assertTrue(decoded.contains("Fbv4je"))
+        assertTrue(decoded.contains("garturlreq"))
+        assertTrue(decoded.contains(params.id))
+        assertTrue(decoded.contains(params.signature))
+        assertTrue(decoded.contains(params.timestamp))
+
+        val response = """[["wrb.fr","Fbv4je","[\"garturlres\",\"https://www.bbc.com/sport/football/articles/cm7886yxy2qpo\",1]",null,null,null,"generic"],["di",20],["af.httprm",20]]]"""
+        assertEquals("https://www.bbc.com/sport/football/articles/cm7886yxy2qpo", GoogleNews.parseBatchResponse(response))
+        assertNull(GoogleNews.parseBatchResponse("[[\"di\",20]]"))
+        assertNull(GoogleNews.parseBatchResponse("""["garturlres","https://news.google.com/rss/articles/X",1]"""))
+    }
+
+    @Test
+    fun `Google News stories resolve to the publisher page before the image is read`() {
+        val items = listOf(
+            NewsItem(title = "Google story", link = "https://news.google.com/rss/articles/CBMiaXN0b3J5", source = "Top stories"),
+            NewsItem(title = "Unresolved story", link = "https://news.google.com/rss/articles/CBMiYmFk", source = "Top stories"),
+        )
+        val visited = mutableListOf<String>()
+        val result = NewsStore.enrichImages(
+            items = items,
+            resolveLink = { link ->
+                if (link.endsWith("CBMiaXN0b3J5")) "https://www.bbc.com/news/articles/cm7886yxy2qpo" else null
+            },
+        ) { link ->
+            visited.add(link)
+            """<html><head><meta property="og:image" content="https://ichef.bbci.co.uk/news/1024/branded.jpg"></head></html>"""
+        }
+        assertEquals(listOf("https://www.bbc.com/news/articles/cm7886yxy2qpo"), visited)
+        assertEquals("https://ichef.bbci.co.uk/news/1024/branded.jpg", result[0].imageUrl)
+        assertNull(result[1].imageUrl)
+    }
+
+    @Test
     fun `missing images are enriched from the story page and failures keep the story`() {
         val items = listOf(
             NewsItem(title = "Has image", link = "https://example.org/a", source = "A", imageUrl = "https://cdn.example/a.jpg"),

@@ -102,7 +102,6 @@ object SlingshotSearchRegistry {
         entry(R.string.infinite_scrolling_label, R.string.infinite_scrolling_description, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.pan_to_move_icon_label, R.string.pan_to_move_icon_description, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.pan_to_move_sensitivity_label, null, HOME, SettingDestination.HOME_SCREEN),
-        entry(R.string.minus_one_enable, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.app_closing_animation, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.wallpaper_scrolling_label, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.wallpaper_depth_effect_label, R.string.wallpaper_depth_effect_description, HOME, SettingDestination.HOME_SCREEN),
