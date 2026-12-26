@@ -30,7 +30,7 @@ class BugCaptureTest {
         timeMillis = 1_790_000_000_000L,
         note = "Drawer froze on swipe",
         device = "Google Pixel 8 (Android API 35)",
-        appVersion = "Slingshot 2.0.24 (38)",
+        appVersion = "Slingshot 2.0.25 (39)",
         screenshotPath = "/data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-100.png",
     )
 
@@ -70,7 +70,7 @@ class BugCaptureTest {
         assertTrue(body.contains("Note: Drawer froze on swipe"))
         assertTrue(body.contains("Time: "))
         assertTrue(body.contains("Phone: Google Pixel 8 (Android API 35)"))
-        assertTrue(body.contains("App: Slingshot 2.0.24 (38)"))
+        assertTrue(body.contains("App: Slingshot 2.0.25 (39)"))
         assertTrue(body.contains(item.screenshotPath))
         val attached = BugCapturePolicy.issueBody(item, "https://github.com/user-attachments/assets/abc")
         assertTrue(attached.contains("![Screenshot](https://github.com/user-attachments/assets/abc)"))
@@ -138,6 +138,25 @@ class BugCaptureTest {
         val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
         assertTrue(areas.contains("BugCapturePolicy.available(BuildConfig.DEBUG)"))
         assertTrue(areas.contains("destination = SlingshotBugCaptures"))
+    }
+
+    @Test
+    fun `release workflow keeps APKs out of git and android-latest text only`() {
+        val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
+        assertTrue(workflow.contains("VERSION: 2.0.25"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 39"))
+        assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
+        assertTrue(workflow.contains("git rev-list --all --objects"))
+        assertTrue(workflow.contains("apkUrl=%s"))
+        assertTrue(workflow.contains("releases/download/v\${VERSION}/\${APP_NAME}-\${VERSION}-\${BUILD_TYPE}.apk"))
+        assertTrue(workflow.contains("git add version.txt"))
+        assertTrue(workflow.contains("APK found in the android-latest work tree; refusing to commit"))
+        assertTrue(workflow.contains("APK staged for android-latest; refusing to commit"))
+        assertFalse(workflow.contains("cp \"\$GITHUB_WORKSPACE/"))
+        assertFalse(workflow.contains("slingshot-latest-"))
+        val updater = File("lawnchair/src/app/lawnchair/slingshot/update/UpdateParser.kt").readText()
+        assertTrue(updater.contains("releases/latest"))
+        assertTrue(updater.contains("releases/download/"))
     }
 
     @Test

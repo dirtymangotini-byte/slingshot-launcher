@@ -151,7 +151,7 @@ final def quoteBuildConfig = { String value ->
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n") + "\""
 }
 
-final def version = "2.0.24"
+final def version = "2.0.25"
 final def versionDisplayName = version
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
@@ -165,13 +165,13 @@ android {
          * Lawnchair Launcher 16.0 Beta 1.0
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
          */
-        versionCode 38
+        versionCode 39
         versionName "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
         buildConfigField "String", "COMMIT_HASH", "\"${buildCommit}\""
         buildConfigField "boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false"
-        // 2.0.24: debug bug capture upload. Empty in release builds; the debug build gets CI secrets.
+        // 2.0.25: debug bug capture upload. Empty in release builds; the debug build gets CI secrets.
         buildConfigField "String", "SLINGSHOT_BUG_REPORT_TOKEN", '""'
         buildConfigField "String", "SLINGSHOT_BUG_REPORT_REPO", '""'
 

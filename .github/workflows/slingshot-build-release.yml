@@ -16,10 +16,10 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.24
-  BUILD_NUMBER: 38
+  VERSION: 2.0.25
+  BUILD_NUMBER: 39
   BUILD_TYPE: debug
-  # 2.0.24: debug-only bug capture upload. Both secrets must exist; the build fails without them.
+  # 2.0.25: debug-only bug capture upload. Both secrets must exist; the build fails without them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
   SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
   SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG: "true"
@@ -35,6 +35,14 @@ jobs:
           ref: main
           submodules: recursive
           fetch-depth: 0
+
+      - name: Confirm no Slingshot APK is committed to git history
+        run: |
+          if git rev-list --all --objects | grep -E ' slingshot-.*\.apk$'; then
+            echo "::error::A Slingshot APK is committed to git history. Release APKs must stay as GitHub Release assets only."
+            exit 1
+          fi
+          echo "No Slingshot APK is in git history."
 
       - name: Check bug report secrets are set
         run: |
@@ -123,7 +131,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.24-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.25-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |
@@ -157,7 +165,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK="out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           TEMP=$(mktemp -d)
@@ -165,9 +172,20 @@ jobs:
           cd "$TEMP/latest"
           git checkout --orphan android-latest
           git rm -rf --quiet . || true
-          cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-latest-${BUILD_TYPE}.apk"
-          cp "$GITHUB_WORKSPACE/$APK" "./${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" > version.txt
-          git add -A
+          # android-latest holds text files only. The debug APK contains the bug-report token,
+          # so it stays only as a GitHub Release asset and is never committed to git.
+          if find . -path ./.git -prune -o -name '*.apk' -print | grep -q .; then
+            echo "::error::APK found in the android-latest work tree; refusing to commit"
+            exit 1
+          fi
+          RELEASE_APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
+          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\napkUrl=%s\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" "$RELEASE_APK_URL" > version.txt
+          git add version.txt
+          if git diff --cached --name-only | grep -qE '\.apk$'; then
+            echo "::error::APK staged for android-latest; refusing to commit"
+            exit 1
+          fi
           git commit --quiet -m "Update android-latest to ${VERSION} (build ${BUILD_NUMBER})"
+          git show --stat --oneline HEAD
+          git ls-tree -r --name-only HEAD
           git push --force --quiet origin android-latest
