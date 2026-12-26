@@ -172,8 +172,15 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
 
         val existing = findFolderIcon(layout)
         if (existing != null) {
-            existing.folder.animateOpen()
-            Log.i(TAG, "SlingshotSmoke: open_folder shown")
+            // Wait for the folder icon layout pass before animating; a zero size crashes.
+            existing.postDelayed({
+                try {
+                    existing.folder.animateOpen()
+                    Log.i(TAG, "SlingshotSmoke: open_folder shown")
+                } catch (t: Throwable) {
+                    Log.e(TAG, "SlingshotSmoke: open_folder failed: ${t.javaClass.simpleName}: ${t.message}", t)
+                }
+            }, 400)
             return
         }
 
