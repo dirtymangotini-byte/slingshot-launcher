@@ -1,0 +1,33 @@
+name: Slingshot 2.0.11 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.11
+
+permissions:
+  contents: write
+
+jobs:
+  apply_patch:
+    if: "contains(github.event.head_commit.message, 'trigger carrier')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.11
+          fetch-depth: 0
+
+      - name: Download, verify and apply the Slingshot 2.0.11 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_2_0_11.patch.gz "https://pomf2.lain.la/f/0f9au01z.gz"
+          gzip -dc /tmp/slingshot_2_0_11.patch.gz > /tmp/slingshot_2_0_11.patch
+          echo "1f05f50e26ec761b8b30ce7577dc51a224f8fd3c3083919ed16196ac4c0b3694  /tmp/slingshot_2_0_11.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_2_0_11.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.11: prediction data and app rules"
+          git push origin HEAD:slingshot-2.0.11
