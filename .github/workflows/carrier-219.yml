@@ -20,10 +20,9 @@ jobs:
       - name: Apply Slingshot 2.0.19 patch
         run: |
           set -e
-          curl -fsSL "https://pomf2.lain.la/f/aednrras.patch" -o /tmp/p.patch
-          echo "dbe6a61b6ada457149a51c538e840232c0b4e94fbe695d12bdf43c4546471db8  /tmp/p.patch" | sha256sum -c -
+          curl -fsSL "https://pomf2.lain.la/f/szudm4mp.patch" -o /tmp/p.patch
+          echo "295d51b07d6c82443fe55b1b91ab71c0c19af8324fb6496bf00b0444cf43093b  /tmp/p.patch" | sha256sum -c -
           git apply --binary /tmp/p.patch
-          rm -f .github/workflows/carrier-219.yml
           git config user.name "Slingshot Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
