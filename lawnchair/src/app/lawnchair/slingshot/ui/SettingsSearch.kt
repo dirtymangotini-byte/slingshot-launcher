@@ -160,6 +160,7 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_folder_style, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.slingshot_folder_swipe_title, R.string.slingshot_folder_swipe_desc, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_shape_label, null, FOLDERS, SettingDestination.FOLDERS),
+        entry(R.string.slingshot_folder_background_color, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_preview_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.folder_bg_opacity_label, null, FOLDERS, SettingDestination.FOLDERS),
         entry(R.string.max_folder_columns, null, FOLDERS, SettingDestination.FOLDERS),
@@ -233,6 +234,7 @@ object SlingshotSearchRegistry {
         // News panel
         entry(R.string.slingshot_news_open, R.string.slingshot_news_open_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_show, R.string.slingshot_news_show_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_open_gesture, R.string.slingshot_news_open_gesture_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_sources, R.string.slingshot_news_sources_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_add_source, R.string.slingshot_news_add_source_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_refresh_interval, R.string.slingshot_news_refresh_interval_desc, NEWS, SettingDestination.NEWS),

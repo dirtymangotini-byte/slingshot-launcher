@@ -47,7 +47,8 @@
     <string name="slingshot_search_bar_bottom">Above the dock</string>
     <string name="gesture_rotate">Rotate with two fingers</string>
     <string name="slingshot_folder_colour">Folder colour</string>
-    <string name="slingshot_folder_default_colour">Default</string>
+    <string name="slingshot_folder_background_color">Folder background colour</string>
+    <string name="slingshot_folder_default_colour">Use folder setting</string>
     <string name="slingshot_folder_sort">Sort apps</string>
     <string name="slingshot_folder_sort_manual">Manual</string>
     <string name="slingshot_folder_sort_name_asc">Name A–Z</string>
@@ -184,7 +185,17 @@
 
     <!-- News settings -->
     <string name="slingshot_news_show">Show the news panel</string>
-    <string name="slingshot_news_show_desc">Swipe the last home page left, swipe in from the left edge, or use the Open news panel gesture</string>
+    <string name="slingshot_news_show_desc">Choose the opening gesture below, or use the Open news panel gesture</string>
+    <string name="slingshot_news_open_gesture">Opening gesture</string>
+    <string name="slingshot_news_open_gesture_desc">How the panel opens from the home screen</string>
+    <string name="slingshot_news_gesture_last_page">Swipe left on the last home page</string>
+    <string name="slingshot_news_gesture_left_edge">Swipe in from the left edge</string>
+    <string name="slingshot_news_gesture_swipe_up">Swipe up on an empty home area</string>
+    <string name="slingshot_news_gesture_swipe_down">Swipe down on an empty home area</string>
+    <string name="slingshot_news_gesture_double_tap">Double tap on an empty home area</string>
+    <string name="slingshot_news_gesture_long_press">Long press on an empty home area</string>
+    <string name="slingshot_news_no_image">No image</string>
+    <string name="slingshot_news_full_text_unavailable">Slingshot could not fetch the full text of this story. Open it in your browser.</string>
     <string name="slingshot_news_sources">Sources</string>
     <string name="slingshot_news_sources_desc">Turn feeds on or off. Google News uses the UK edition.</string>
     <string name="slingshot_news_add_source">Add a source by URL</string>

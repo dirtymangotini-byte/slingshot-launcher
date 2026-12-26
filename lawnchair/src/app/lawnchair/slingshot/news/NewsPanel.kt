@@ -427,17 +427,14 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        if (!item.imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = item.imageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-            )
-            Spacer(Modifier.width(12.dp))
-        }
+        // Every story row has an image slot: the cached story image or a plain placeholder.
+        NewsImage(
+            url = item.imageUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(76.dp),
+        )
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,

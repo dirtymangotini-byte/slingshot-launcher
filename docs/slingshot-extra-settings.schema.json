@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dirtymangotini-byte/slingshot-launcher/docs/slingshot-extra-settings.schema.json",
-  "title": "Slingshot extra settings (2.0.15)",
-  "description": "Keys added in 2.0.15. They live in SharedPreferences slingshot_help.xml and slingshot_perf.xml on the phone and are copied inside .slingshotbackup / .lawnchairbackup as files. No database schema change is needed; launcher database schema stays 39.",
+  "title": "Slingshot extra settings (2.0.16)",
+  "description": "Keys added in 2.0.15 and 2.0.16. They live in SharedPreferences slingshot_help.xml, slingshot_perf.xml and slingshot_news.xml on the phone and are copied inside .slingshotbackup / .lawnchairbackup as files. No database schema change is needed; launcher database schema stays 39. Older builds ignore unknown keys; older backups without a key use its default.",
   "type": "object",
   "properties": {
     "slingshot_help.simple_mode": {
@@ -19,6 +19,19 @@
       "type": "boolean",
       "default": false,
       "description": "Debug builds only: the CI smoke test flag for the 320 synthetic drawer apps. Ignored in release builds."
+    },
+    "slingshot_news.news_open_gesture": {
+      "type": "string",
+      "enum": [
+        "last_page_swipe",
+        "left_edge_swipe",
+        "swipe_up_home",
+        "swipe_down_home",
+        "double_tap_home",
+        "long_press_home"
+      ],
+      "default": "last_page_swipe",
+      "description": "How the news panel opens from the home screen (2.0.16). Unknown or missing values fall back to last_page_swipe."
     }
   }
 }

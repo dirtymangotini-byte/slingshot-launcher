@@ -47,6 +47,7 @@ object NewsStore {
     const val KEY_SAVED = "news_saved_stories"
     const val KEY_OPEN_STORIES_IN_SLINGSHOT = "news_open_stories_in_slingshot"
     const val KEY_READER_FONT_SIZE = "news_reader_font_size"
+    const val KEY_OPEN_GESTURE = "news_open_gesture"
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
@@ -96,6 +97,14 @@ object NewsStore {
 
     fun setReaderFontSize(context: Context, size: ReaderFontSize) {
         prefs(context).edit().putString(KEY_READER_FONT_SIZE, size.key).apply()
+    }
+
+    /** How the news panel opens. Older settings files without the key use the default. */
+    fun openGesture(context: Context): NewsOpenGesture =
+        NewsOpenGesture.fromKey(prefs(context).getString(KEY_OPEN_GESTURE, NewsOpenGesture.DEFAULT.key))
+
+    fun setOpenGesture(context: Context, gesture: NewsOpenGesture) {
+        prefs(context).edit().putString(KEY_OPEN_GESTURE, gesture.key).apply()
     }
 
     /** Saves the reader extract only when the story is in the saved list. */
@@ -232,6 +241,7 @@ object NewsStore {
     fun clearCache(context: Context) {
         val dir = cacheDir(context)
         dir.listFiles()?.forEach { runCatching { it.delete() } }
+        NewsImageStore.clear(context)
         prefs(context).edit().remove(KEY_LAST_HEADLINE).remove(KEY_LAST_HEADLINE_SOURCE).apply()
         app.lawnchair.slingshot.combo.SlingshotComboWidgetProvider.notifyWidgets(context)
     }

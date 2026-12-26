@@ -155,20 +155,72 @@ object ArticleReader {
     }
 
     private fun chooseBody(html: String): String {
-        val articles = Regex("(?is)<article\\b[^>]*>(.*?)</article\\s*>").findAll(html)
-            .map { it.groupValues[1] }
-            .toList()
-        if (articles.isNotEmpty()) {
-            return articles.maxByOrNull { cleanText(it).length } ?: articles.first()
+        val candidates = ArrayList<String>()
+        Regex("(?is)<article\\b[^>]*>(.*?)</article\\s*>").findAll(html)
+            .forEach { candidates.add(it.groupValues[1]) }
+        // Sites that render the story inside a div with a known article class or itemprop.
+        Regex("(?is)<[a-z]+\\b[^>]*itemprop\\s*=\\s*[\"']articleBody[\"'][^>]*>(.*?)</[a-z]+\\s*>")
+            .findAll(html).forEach { candidates.add(it.groupValues[1]) }
+        Regex(
+            "(?is)<(?:div|section)\\b[^>]*(?:class|id)\\s*=\\s*[\"'][^\"']*(?:article[-_]?body|article[-_]?content|story[-_]?body|story[-_]?content|post[-_]?content|entry[-_]?content|content[-_]?body|rich[-_]?text)[^\"']*[\"'][^>]*>(.*?)</(?:div|section)\\s*>",
+        ).findAll(html).forEach { candidates.add(it.groupValues[1]) }
+        Regex("(?is)<main\\b[^>]*>(.*?)</main\\s*>").findAll(html)
+            .forEach { candidates.add(it.groupValues[1]) }
+        val best = candidates.maxByOrNull { cleanText(it).length }
+        return if (best != null && cleanText(best).length >= MIN_TEXT_LENGTH / 2) best else html
+    }
+
+    /** Text of the articleBody field in JSON-LD data, if the page has structured article data. */
+    private fun jsonLdArticleBody(html: String): String? {
+        val scripts = Regex(
+            "(?is)<script\\b[^>]*type\\s*=\\s*[\"']application/ld\\+json[\"'][^>]*>(.*?)</script\\s*>",
+        ).findAll(html).map { it.groupValues[1] }
+        val bodyPattern = Regex("\"articleBody\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+        for (script in scripts) {
+            val match = bodyPattern.find(script) ?: continue
+            val text = unescapeJson(match.groupValues[1])
+                .replace(Regex("\\r\\n|\\r"), "\n")
+                .trim()
+            if (text.length >= MIN_TEXT_LENGTH / 2) return text
         }
-        return html
+        return null
+    }
+
+    private fun unescapeJson(raw: String): String {
+        val out = StringBuilder(raw.length)
+        var i = 0
+        while (i < raw.length) {
+            val c = raw[i]
+            if (c == '\\' && i + 1 < raw.length) {
+                val next = raw[i + 1]
+                when (next) {
+                    'n', 'r', 't' -> { out.append(' '); i += 2 }
+                    'b', 'f' -> { out.append(' '); i += 2 }
+                    'u' -> {
+                        val hex = raw.substring(i + 2, minOf(raw.length, i + 6))
+                        val code = hex.toIntOrNull(16)
+                        if (code != null && hex.length == 4) {
+                            out.append(Character.toChars(code))
+                            i += 6
+                        } else {
+                            out.append(next); i += 2
+                        }
+                    }
+                    else -> { out.append(next); i += 2 }
+                }
+            } else {
+                out.append(c)
+                i++
+            }
+        }
+        return out.toString()
     }
 
     /**
      * Extracts a readable article from [html]. Returns null when the page has no readable
      * article text (for example a script-only page or a page with only menus).
      */
-    fun extract(html: String, baseUrl: String = ""): ReaderArticle? {
+    fun extract(html: String, baseUrl: String = "", minTextLength: Int = MIN_TEXT_LENGTH): ReaderArticle? {
         if (html.isBlank()) return null
         val title = titleOf(html)
         val byline = bylineOf(html)
@@ -198,6 +250,12 @@ object ArticleReader {
             }
         }
         figureImages.forEach { addImage(it) }
+        if (blocks.none { it.kind == ReaderBlock.IMAGE }) {
+            metaContent(html, "og:image")?.let { resolveImage(baseUrl, it) }?.let { url ->
+                blocks.add(ReaderBlock(kind = ReaderBlock.IMAGE, url = url))
+                imageCount++
+            }
+        }
 
         val token = Regex("(?is)<(p|h2|h3)\\b[^>]*>(.*?)</\\1\\s*>|<img\\b[^>]*>")
         token.findAll(body).forEach { match ->
@@ -219,9 +277,40 @@ object ArticleReader {
             }
         }
 
-        val article = ReaderArticle(title = title, byline = byline, date = date, blocks = blocks)
-        if (article.textLength < MIN_TEXT_LENGTH) return null
+        var article = ReaderArticle(title = title, byline = byline, date = date, blocks = blocks)
+        if (article.textLength < minTextLength) {
+            // Many news sites put the full story text in JSON-LD data (for example when the page
+            // body is built by scripts). Read that data without running any page scripts.
+            val structured = jsonLdArticleBody(html)
+            if (structured != null) {
+                val paragraphs = structured.split(Regex("\\n+"))
+                    .map { cleanText(it) }
+                    .filter { it.length >= 20 }
+                if (paragraphs.isNotEmpty()) {
+                    val extra = paragraphs.map { ReaderBlock(kind = ReaderBlock.PARAGRAPH, text = it) }
+                    article = article.copy(blocks = article.blocks + extra)
+                }
+            }
+        }
+        if (article.textLength < minTextLength) return null
         return article
+    }
+
+    /**
+     * Reader text from a feed's full story content. Feeds often include the whole story HTML,
+     * which lets the story open even when the site page needs scripts or there is no network.
+     */
+    fun extractFeedContent(contentHtml: String, baseUrl: String = ""): ReaderArticle? {
+        if (contentHtml.isBlank()) return null
+        val html = if (contentHtml.contains('<')) {
+            contentHtml
+        } else {
+            contentHtml.replace(Regex("&(?![A-Za-z]+;|#[0-9]+;|#x[0-9a-fA-F]+;)"), "&amp;")
+                .split(Regex("\\n\\s*\\n+"))
+                .filter { it.isNotBlank() }
+                .joinToString("") { "<p>" + it.replace("<", "&lt;") + "</p>" }
+        }
+        return extract(html, baseUrl, minTextLength = 80)
     }
 
     /** True when the page has almost no visible text after scripts and styles are removed. */

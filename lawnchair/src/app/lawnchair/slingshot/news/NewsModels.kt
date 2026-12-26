@@ -26,6 +26,11 @@ data class NewsItem(
     val publishedAt: Long = 0L,
     val imageUrl: String? = null,
     val summary: String = "",
+    /**
+     * Full story content from the feed when the feed provides it (2.0.16). Empty when the feed
+     * has only a short summary. Older cache files and backups without this field load with "".
+     */
+    val contentHtml: String = "",
 )
 
 /** A saved copy of one feed, kept in the app's files folder. */

@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.slingshot.news.NewsCache
+import app.lawnchair.slingshot.news.NewsOpenGesture
 import app.lawnchair.slingshot.news.NewsSources
 import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.slingshot.news.ReaderFontSize
@@ -69,10 +70,12 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     val openInSlingshot = remember(version) { NewsStore.openStoriesInSlingshot(context) }
     val readerFont = remember(version) { NewsStore.readerFontSize(context) }
     val savedArticleCount = remember(version) { NewsStore.savedArticleCount(context) }
+    val openGesture = remember(version) { NewsStore.openGesture(context) }
 
     var showAdd by remember { mutableStateOf(false) }
     var pickRefresh by remember { mutableStateOf(false) }
     var pickFont by remember { mutableStateOf(false) }
+    var pickGesture by remember { mutableStateOf(false) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_news),
@@ -108,6 +111,12 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 },
                 label = stringResource(R.string.slingshot_news_open_stories_in_slingshot),
                 description = stringResource(R.string.slingshot_news_open_stories_in_slingshot_desc),
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_open_gesture),
+                subtitle = stringResource(newsGestureLabel(openGesture)) + " · " +
+                    stringResource(R.string.slingshot_news_open_gesture_desc),
+                onClick = { pickGesture = true },
             )
         }
 
@@ -256,6 +265,41 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
         )
     }
 
+    if (pickGesture) {
+        AlertDialog(
+            onDismissRequest = { pickGesture = false },
+            title = { Text(stringResource(R.string.slingshot_news_open_gesture)) },
+            text = {
+                Column {
+                    NewsOpenGesture.entries.forEach { gesture ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    NewsStore.setOpenGesture(context, gesture)
+                                    version++
+                                    pickGesture = false
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = gesture == openGesture, onClick = null)
+                            Text(
+                                text = stringResource(newsGestureLabel(gesture)),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { pickGesture = false }) {
+                    Text(stringResource(R.string.slingshot_news_cancel))
+                }
+            },
+        )
+    }
+
     if (pickRefresh) {
         AlertDialog(
             onDismissRequest = { pickRefresh = false },
@@ -290,6 +334,15 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
             },
         )
     }
+}
+
+private fun newsGestureLabel(gesture: NewsOpenGesture): Int = when (gesture) {
+    NewsOpenGesture.LAST_PAGE_SWIPE -> R.string.slingshot_news_gesture_last_page
+    NewsOpenGesture.LEFT_EDGE_SWIPE -> R.string.slingshot_news_gesture_left_edge
+    NewsOpenGesture.SWIPE_UP_HOME -> R.string.slingshot_news_gesture_swipe_up
+    NewsOpenGesture.SWIPE_DOWN_HOME -> R.string.slingshot_news_gesture_swipe_down
+    NewsOpenGesture.DOUBLE_TAP_HOME -> R.string.slingshot_news_gesture_double_tap
+    NewsOpenGesture.LONG_PRESS_HOME -> R.string.slingshot_news_gesture_long_press
 }
 
 private enum class AddResult { OK, INVALID, EXISTS }
