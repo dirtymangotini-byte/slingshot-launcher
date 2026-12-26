@@ -1,3 +1,20 @@
+## [2.0.22] - 2026-12-26
+
+Slingshot 2.0.22 is one bundled release with four parts: news images are fixed at the source, the dock search bar is back as a universal search bar, News and the Message Centre are normal home pages, and News, Messages and Settings have a new UI. Launcher database schema is still 39. The slingshot backup format is still 1. The dock search bar show switch and width are kept in the launcher preferences, so they survive backup and restore. News and Message Centre page show switches are kept in `slingshot_home_pages.xml`, and both pages default to shown.
+
+### Fixed
+- **News images**: the real cause was the default Google News feed. It has no feed image fields, so every story had no image. Feed parsing now uses this exact order: `media:content`, `media:thumbnail`, `enclosure`, then the item `image` field. A missing image is then read from the story page: `og:image`, then `twitter:image`, then a JSON-LD image. BBC (`media:thumbnail` and `og:image`) and The Guardian (`media:content` and `og:image`) now give images for their stories. A story with no image keeps a real placeholder tile.
+- **Dock search bar**: it was hidden because the old code tied it to the workspace search bar position, which is off by default. The dock bar now has its own switch, on by default, and its own width setting (60% to 100%). It keeps the dock layout and works in light and dark themes. Tap opens universal search for apps, contacts, settings, web suggestions and the message centre.
+
+### New
+- **Extra home pages**: News and the Message Centre are full pages in the normal home pager. Swipe left past the last home page for News; swipe right before the first home page for messages. Page dots include them, edit mode can move them with the other pages, and each can be hidden or shown in its settings. Gestures and shortcuts jump straight to the page. Each page keeps its own scroll position and state.
+- **News UI**: header with topic and source, a large lead card with a wide image, then cards with a fixed-aspect image, a two-line headline, source and age. One type scale and rounded corners.
+- **Message centre UI**: rows grouped by app with a small app header, avatar or initial, sender, one-line preview, time on the right, unread dot and a light divider. The app filter strip has icons. Quick reply opens in a rounded sheet with clear buttons and canned replies.
+- **Settings UI**: every row now gets an icon from the shared vector set, with a title, a helpful subtitle and its current value. Order, search and Simple mode stay the same.
+
+### Tests
+- Added unit tests for real BBC and saved BBC/Guardian samples, the feed image field order, page Open Graph, Twitter and JSON-LD images, page image enrichment failures, the extra home pages, dock search bar settings and settings icons.
+
 ## [2.0.21] - 2026-12-26
 
 Slingshot 2.0.21 is one bundled release with an in-app feedback screen, built like the error logging system. It uses the same on-device crash file and the same debug-only direct upload path as crash reports. Launcher database schema is still 39 (no change). The slingshot backup format is still 1; feedback history and the debug switch are on-phone data in `slingshot_feedback.xml`, which is not part of launcher backups. There is no account and no server. Nothing is sent until you press Send, and the only network use is the send action.

@@ -47,6 +47,8 @@ object MessageCentreShortcut {
         }
 
     fun open(context: Context) {
+        // 2.0.22: jump to the message centre home page when it is shown.
+        if (SlingshotHomePages.openMessages(context)) return
         val intent = createIntent(context)
         if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }

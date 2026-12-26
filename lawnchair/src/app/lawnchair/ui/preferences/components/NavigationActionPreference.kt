@@ -33,6 +33,7 @@ import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
@@ -52,10 +53,9 @@ fun NavigationActionPreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = subtitle?.let { { Text(text = it) } },
-        startWidget = iconResource?.let { iconRes ->
-            {
-                PreferenceIcon(iconRes)
-            }
+        // 2.0.22: every settings row has an icon. Use the shared fallback when none is set.
+        startWidget = {
+            PreferenceIcon(iconResource ?: R.drawable.ic_about)
         },
         endWidget = endWidget,
         onClick = if (destination != null) {

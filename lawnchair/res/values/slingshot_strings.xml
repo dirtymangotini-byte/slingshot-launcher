@@ -377,6 +377,16 @@
     <string name="slingshot_dock_search_legacy">Keep the old direct Google search</string>
     <string name="slingshot_dock_search_legacy_desc">Off: the dock search bar opens Slingshot search. On: it opens the search app directly as before.</string>
     <string name="slingshot_dock_search_permission_denied">Permission not granted. The source stays off.</string>
+    <string name="slingshot_dock_search_bar_group">Dock search bar</string>
+    <string name="slingshot_dock_search_show">Show in dock</string>
+    <string name="slingshot_dock_search_show_desc">Show the universal search bar in the dock on every home page.</string>
+    <string name="slingshot_dock_search_width">Search bar width</string>
+    <string name="slingshot_dock_search_message_centre_title">Message centre</string>
+    <string name="slingshot_dock_search_message_centre_desc">Open recent messages and quick replies</string>
+    <string name="slingshot_page_show_news">Show News as a home page</string>
+    <string name="slingshot_page_show_news_desc">Swipe left past the last home page to reach News. It appears in the page dots.</string>
+    <string name="slingshot_page_show_messages">Show Message Centre as a home page</string>
+    <string name="slingshot_page_show_messages_desc">Swipe right before the first home page to reach messages. It appears in the page dots.</string>
     <string name="all_apps_search_result_play_store">Play Store</string>
 
     <!-- Crash capture (2.0.2) -->
@@ -679,6 +689,8 @@
     <string name="slingshot_mc_open_failed">Could not open the conversation</string>
     <string name="slingshot_mc_snooze">Snooze</string>
     <string name="slingshot_mc_mute">Mute</string>
+    <string name="slingshot_mc_disabled">The Message Centre is off in settings.</string>
+    <string name="slingshot_mc_reply">Quick reply</string>
     <string name="slingshot_mc_reply_hint">Quick reply</string>
     <string name="slingshot_mc_send">Send</string>
     <string name="slingshot_mc_reply_sent">Reply sent</string>

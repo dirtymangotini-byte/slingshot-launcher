@@ -328,6 +328,7 @@ object NewsStore {
             force = force,
             now = now,
             intervalMinutes = refreshMinutes(context),
+            loadPage = { link -> runCatching { downloadPage(link) }.getOrNull() },
         ) { httpGet(source.url) }
         if (result.error == null && !result.fromCache) save(context, result.feed)
         if (result.error != null) {
@@ -355,13 +356,15 @@ object NewsStore {
         force: Boolean,
         now: Long,
         intervalMinutes: Int,
+        loadPage: ((String) -> String?)? = null,
         load: () -> String,
     ): NewsFetch {
         if (!force && cached != null && !NewsCache.isStale(cached.fetchedAt, now, intervalMinutes)) {
             return NewsFetch(feed = cached, error = null, fromCache = true)
         }
         return try {
-            val items = FeedParser.parse(load(), fallbackSource = source.name)
+            val parsed = FeedParser.parse(load(), fallbackSource = source.name)
+            val items = if (loadPage == null) parsed else enrichImages(parsed, loadPage = loadPage)
             NewsFetch(
                 feed = CachedFeed(sourceId = source.id, fetchedAt = now, items = items),
                 error = null,
@@ -377,6 +380,30 @@ object NewsStore {
             }
             val detail = (e.message ?: e.javaClass.simpleName).trim().takeIf { it.isNotBlank() }
             fallback(cached, reason, detail, source)
+        }
+    }
+
+    /**
+     * Fills a missing story image from the story page: og:image, twitter:image, then JSON-LD.
+     * A failed page fetch or a page without an image leaves the item cleanly without one.
+     */
+    internal fun enrichImages(
+        items: List<NewsItem>,
+        maxFetches: Int = 12,
+        loadPage: (String) -> String?,
+    ): List<NewsItem> {
+        var fetched = 0
+        return items.map { item ->
+            if (!item.imageUrl.isNullOrBlank() || fetched >= maxFetches) {
+                item
+            } else {
+                fetched++
+                val image = runCatching {
+                    val html = loadPage(item.link)
+                    if (html.isNullOrBlank()) null else PageImageParser.extract(html, item.link)
+                }.getOrNull()
+                if (image.isNullOrBlank()) item else item.copy(imageUrl = image)
+            }
         }
     }
 

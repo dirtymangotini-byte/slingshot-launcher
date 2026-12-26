@@ -2391,6 +2391,10 @@ public class Launcher extends StatefulActivity<LauncherState>
      * Implementation of the method from LauncherModel.Callbacks.
      */
     public void finishBindingItems(IntSet pagesBoundFirst) {
+        // Slingshot 2.0.22: News and Message Centre are normal pages in the home pager.
+        if (mWorkspace != null) {
+            app.lawnchair.slingshot.home.SlingshotHomePages.install(mWorkspace, this);
+        }
         TestEventEmitter.sendEvent(TestEvent.WORKSPACE_FINISH_LOADING);
     }
 

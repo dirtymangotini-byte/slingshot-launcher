@@ -27,7 +27,12 @@ import java.net.URL
 import java.net.UnknownHostException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +97,7 @@ object NewsImageCache {
 object NewsImageStore {
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
-    private const val USER_AGENT = "Slingshot/2.0.16 (Android; news panel)"
+    private const val USER_AGENT = "Slingshot/2.0.22 (Android; news panel)"
 
     private fun cacheDir(context: Context): File =
         File(context.applicationContext.filesDir, NewsImageCache.DIR_NAME).apply { mkdirs() }
@@ -187,7 +192,9 @@ fun NewsImage(
 ) {
     val context = LocalContext.current
     var file by remember(url) { mutableStateOf<File?>(null) }
+    var failed by remember(url) { mutableStateOf(false) }
     LaunchedEffect(url) {
+        failed = false
         file = if (url.isNullOrBlank()) {
             null
         } else {
@@ -201,20 +208,29 @@ fun NewsImage(
         contentAlignment = Alignment.Center,
     ) {
         val image = file
-        if (image != null) {
+        if (image != null && !failed) {
             AsyncImage(
                 model = image,
                 contentDescription = contentDescription,
                 contentScale = contentScale,
+                onError = { failed = true },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Text(
-                text = stringResource(R.string.slingshot_news_no_image),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = Icons.Rounded.Image,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = stringResource(R.string.slingshot_news_no_image),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

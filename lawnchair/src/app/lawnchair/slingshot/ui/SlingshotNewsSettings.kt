@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import app.lawnchair.slingshot.news.NewsCache
 import app.lawnchair.slingshot.news.NewsOpenGesture
 import app.lawnchair.slingshot.news.NewsSources
@@ -76,6 +77,7 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     var pickRefresh by remember { mutableStateOf(false) }
     var pickFont by remember { mutableStateOf(false) }
     var pickGesture by remember { mutableStateOf(false) }
+    var showHomePage by remember { mutableStateOf(SlingshotHomePages.newsVisible(context)) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_news),
@@ -102,6 +104,15 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 },
                 label = stringResource(R.string.slingshot_news_show),
                 description = stringResource(R.string.slingshot_news_show_desc),
+            )
+            SwitchPreference(
+                checked = showHomePage,
+                onCheckedChange = { checked ->
+                    showHomePage = checked
+                    SlingshotHomePages.setVisible(context, news = checked, messages = null)
+                },
+                label = stringResource(R.string.slingshot_page_show_news),
+                description = stringResource(R.string.slingshot_page_show_news_desc),
             )
             SwitchPreference(
                 checked = openInSlingshot,

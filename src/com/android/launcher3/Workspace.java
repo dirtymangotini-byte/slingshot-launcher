@@ -778,6 +778,29 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         insertNewWorkspaceScreen(screenId, getChildCount());
     }
 
+    /** Slingshot 2.0.22: add a full-page home page (news or message centre). */
+    public CellLayout addSlingshotPage(int screenId, int insertIndex) {
+        CellLayout page = insertNewWorkspaceScreen(screenId, insertIndex);
+        if (mPageIndicator != null) {
+            mPageIndicator.setMarkersCount(getChildCount() / getPanelCount());
+        }
+        return page;
+    }
+
+    /** Slingshot 2.0.22: remove a full-page home page, for example when it is hidden. */
+    public void removeSlingshotPage(int screenId) {
+        CellLayout page = mWorkspaceScreens.removeReturnOld(screenId);
+        if (page == null) return;
+        mScreenOrder.removeValue(screenId);
+        removeView(page);
+        if (mPageIndicator != null) {
+            mPageIndicator.setMarkersCount(Math.max(1, getChildCount() / getPanelCount()));
+        }
+        updatePageScrollValues();
+        updateCellLayoutMeasures();
+        requestLayout();
+    }
+
     public CellLayout insertNewWorkspaceScreen(int screenId, int insertIndex) {
         if (mWorkspaceScreens.containsKey(screenId)) {
             Log.w(TAG, "Screen id " + screenId + " already exists, skipping insertion");

@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -90,6 +92,7 @@ fun NewsPanel(
     modifier: Modifier = Modifier,
     startWithSourcePicker: Boolean = false,
     finishOnPickerDone: Boolean = false,
+    showClose: Boolean = true,
 ) {
     val context = LocalContext.current
     var sourcesVersion by remember { mutableIntStateOf(0) }
@@ -206,8 +209,10 @@ fun NewsPanel(
                 }) {
                     Text(stringResource(R.string.slingshot_news_refresh))
                 }
-                TextButton(onClick = onClose) {
-                    Text(stringResource(R.string.slingshot_news_close))
+                if (showClose) {
+                    TextButton(onClick = onClose) {
+                        Text(stringResource(R.string.slingshot_news_close))
+                    }
                 }
             }
             Text(
@@ -347,20 +352,60 @@ fun NewsPanel(
                     }
                 }
                 else -> {
-                    LazyColumn(state = feedListState, modifier = Modifier.fillMaxSize()) {
-                        items(items, key = { it.link }) { item ->
-                            NewsRow(
-                                item = item,
-                                saved = SavedStories.isSaved(savedStories, item.link),
-                                onClick = {
-                                    if (NewsStore.storyOpenTarget(context) == StoryOpenTarget.SLINGSHOT) {
-                                        articleItem = item
-                                    } else {
-                                        openInBrowser(context, item.link)
-                                    }
-                                },
-                                onToggleSaved = { toggleSaved(item) },
-                            )
+                    val openStory: (NewsItem) -> Unit = { item ->
+                        if (NewsStore.storyOpenTarget(context) == StoryOpenTarget.SLINGSHOT) {
+                            articleItem = item
+                        } else {
+                            openInBrowser(context, item.link)
+                        }
+                    }
+                    LazyColumn(
+                        state = feedListState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                    ) {
+                        item(key = "topic_header") {
+                            val topic = if (savedMode) {
+                                stringResource(R.string.slingshot_news_saved)
+                            } else {
+                                (searchSource ?: active)?.name ?: stringResource(R.string.slingshot_news_title)
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    text = topic,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(R.string.slingshot_news_title),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                        itemsIndexed(items, key = { _, item -> item.link }) { index, item ->
+                            if (index == 0) {
+                                LeadStoryCard(
+                                    item = item,
+                                    saved = SavedStories.isSaved(savedStories, item.link),
+                                    onClick = { openStory(item) },
+                                    onToggleSaved = { toggleSaved(item) },
+                                )
+                            } else {
+                                NewsRow(
+                                    item = item,
+                                    saved = SavedStories.isSaved(savedStories, item.link),
+                                    onClick = { openStory(item) },
+                                    onToggleSaved = { toggleSaved(item) },
+                                )
+                            }
                         }
                     }
                 }
@@ -443,7 +488,7 @@ private fun ErrorBanner(
 }
 
 @Composable
-private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
+private fun storyMeta(item: NewsItem): String {
     val now = remember { System.currentTimeMillis() }
     val timeText = remember(item.publishedAt) {
         if (item.publishedAt > 0L) {
@@ -452,31 +497,103 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
             ""
         }
     }
-    val meta = listOf(item.source, timeText).filter { it.isNotBlank() }.joinToString(" · ")
-    Row(
+    return listOf(item.source, timeText).filter { it.isNotBlank() }.joinToString(" · ")
+}
+
+/** Large top-story card with a wide image, used at the top of the news page. */
+@Composable
+private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
+    val meta = storyMeta(item)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick = onClick),
     ) {
-        // Every story row has an image slot: the cached story image or a plain placeholder.
         NewsImage(
             url = item.imageUrl,
-            contentDescription = null,
+            contentDescription = item.title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(76.dp),
+            corner = 24.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f),
         )
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.padding(start = 18.dp, end = 8.dp, top = 14.dp, bottom = 14.dp)) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
             if (meta.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SaveButton(saved = saved, onToggleSaved = onToggleSaved)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveButton(saved: Boolean, onToggleSaved: () -> Unit) {
+    IconButton(onClick = onToggleSaved) {
+        Icon(
+            imageVector = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
+            contentDescription = stringResource(
+                if (saved) R.string.slingshot_news_unsave else R.string.slingshot_news_save,
+            ),
+            tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
+    val meta = storyMeta(item)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Every story row has a fixed-shape image slot: the cached image or a placeholder tile.
+        NewsImage(
+            url = item.imageUrl,
+            contentDescription = item.title,
+            contentScale = ContentScale.Crop,
+            corner = 16.dp,
+            modifier = Modifier
+                .width(112.dp)
+                .aspectRatio(4f / 3f),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (meta.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = meta,
                     style = MaterialTheme.typography.bodySmall,
@@ -486,15 +603,7 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
                 )
             }
         }
-        IconButton(onClick = onToggleSaved) {
-            Icon(
-                imageVector = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkAdd,
-                contentDescription = stringResource(
-                    if (saved) R.string.slingshot_news_unsave else R.string.slingshot_news_save,
-                ),
-                tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        SaveButton(saved = saved, onToggleSaved = onToggleSaved)
     }
 }
 

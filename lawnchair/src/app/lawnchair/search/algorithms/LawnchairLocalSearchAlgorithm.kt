@@ -97,7 +97,7 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
                         .firstOrNull()
 
                     val allResults = appResults + shortcutResults + (calcResult ?: emptyList()) +
-                        actionResults + nonAppResults + generateActionResults(query)
+                        actionResults + messageCentreResults(query) + nonAppResults + generateActionResults(query)
 
                     val searchTargets = translateToSearchTargets(allResults)
                     setFirstItemQuickLaunch(searchTargets)
@@ -150,6 +150,27 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
     override fun cancel(interruptActiveRequests: Boolean) {
         modelRetryJob?.cancel()
         currentJob?.cancel()
+    }
+
+    /** Universal search: a plain query also finds the Slingshot message centre. */
+    private fun messageCentreResults(query: String): List<SearchResult.Action.ActionCommand> {
+        val q = query.trim().lowercase(java.util.Locale.US)
+        val match = q.isNotEmpty() && (q.contains("message") || q.contains("text") || q.contains("inbox") || q.contains("sms") || q.contains("chat"))
+        if (!match) return emptyList()
+        return listOf(
+            SearchResult.Action.ActionCommand(
+                id = "action:message-centre",
+                titleRes = R.string.slingshot_dock_search_message_centre_title,
+                subtitleRes = R.string.slingshot_dock_search_message_centre_desc,
+                intent = app.lawnchair.slingshot.search.ActionIntentSpec(
+                    action = android.content.Intent.ACTION_VIEW,
+                    dataScheme = "slingshot",
+                    dataPart = "message-centre",
+                ),
+                enabled = true,
+                iconRes = R.drawable.ic_message,
+            ),
+        )
     }
 
     private fun generateActionResults(query: String): List<SearchResult.Action> {

@@ -123,6 +123,12 @@ class PreferenceManager @Inject constructor(
     val dockSideMargin = IntPref("pref_dockSideMargin", 0, reloadGrid)
     val pageIndicatorStyle = StringPref("pref_pageIndicatorStyle", "dots")
     val homeSearchBar = StringPref("pref_homeSearchBar", "off")
+
+    /** 2.0.22: the dock search bar has its own show switch, independent of the workspace bar. */
+    val dockSearchBar = BoolPref("pref_dockSearchBar", true, recreate)
+
+    /** Width of the dock search bar as a percent of the dock width (60..100). */
+    val dockSearchBarWidth = IntPref("pref_dockSearchBarWidth", 100, recreate)
     val folderWindowStyle = StringPref("pref_folderWindowStyle", "window")
     val drawerGridRows = IntPref("pref_drawerGridRows", 5, reloadGrid)
     val flowerGrid = BoolPref("pref_flowerGrid", false, reloadGrid)
