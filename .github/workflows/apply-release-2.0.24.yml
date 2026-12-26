@@ -22,8 +22,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          base64 -d r24.part00 > /tmp/r24.b64
-          base64 -d r24.part01 >> /tmp/r24.b64
+          python3 - <<'PY'
+          p0 = open('r24.part00').read().replace('\n', '')
+          # Restore four base64 characters lost when the payload was first uploaded.
+          p0 = p0[:2973] + '36rs' + p0[2973:]
+          p1 = open('r24.part01').read().replace('\n', '')
+          open('/tmp/r24.b64', 'w').write(p0 + p1)
+          PY
           gzip -dc /tmp/r24.b64 > /tmp/release.patch
           git apply --whitespace=nowarn /tmp/release.patch
           git config user.name "github-actions[bot]"
