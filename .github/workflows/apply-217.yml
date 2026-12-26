@@ -1,0 +1,26 @@
+name: Apply Slingshot 2.0.17 patch
+on:
+  push:
+    branches: [slingshot-2.0.17]
+    paths:
+      - '.github/workflows/apply-217.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.17
+      - name: Apply Slingshot 2.0.17 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/q70o1smo.patch"
+          echo "a3788207e49f9bf2ff8ee10e47a7c65588c0322b907aac8539a7e8af75f9596c  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git rm .github/workflows/apply-217.yml
+          git commit -m "Slingshot 2.0.17: more news sources and Add news source page"
+          git push origin HEAD:slingshot-2.0.17
