@@ -364,12 +364,19 @@ slingshot-nova-help|Switching from Nova
 slingshot-your-data|Your data
 slingshot-oem-gestures|Samsung
 "
-while IFS='|' read -r slug expected; do
-    [ -z "$slug" ] && continue
+# Run each screen with stdin from /dev/null. Otherwise adb (a child process) reads the rest of
+# the here-string and the loop stops after the first screen.
+open_and_verify_settings() {
+    local slug="$1"
+    local expected="$2"
     echo "-- settings/$slug (expect '$expected')"
     open_settings_slug "$slug"
     sleep 2
     verify_settings_screen "settings/$slug" "$expected" 1
+}
+while IFS='|' read -r slug expected; do
+    [ -z "$slug" ] && continue
+    open_and_verify_settings "$slug" "$expected" </dev/null
 done <<< "$SETTINGS_SCREENS"
 
 echo "== 4b. Test the Slingshot settings search"
@@ -389,37 +396,54 @@ import xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
 except Exception:
-    sys.exit(1)
+    sys.exit(0)
+
+def center(node):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
+    if not m:
+        return None
+    x1, y1, x2, y2 = map(int, m.groups())
+    return x1, y1, x2, y2
+
+# 1. Prefer a field that exposes its class or label.
 for node in root.iter("node"):
     cls = node.get("class") or ""
     label = ((node.get("content-desc") or "") + " " + (node.get("text") or "")).lower()
     if "EditText" in cls or "search settings" in label:
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
-        if m:
-            x1, y1, x2, y2 = map(int, m.groups())
+        b = center(node)
+        if b:
+            x1, y1, x2, y2 = b
             print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
             sys.exit(0)
-sys.exit(1)
+
+# 2. Compose can merge the field semantics into a plain View node. Pick the wide field
+#    near the top of the screen (below the toolbar, above the list).
+for node in root.iter("node"):
+    b = center(node)
+    if not b:
+        continue
+    x1, y1, x2, y2 = b
+    w, h = x2 - x1, y2 - y1
+    if w >= 700 and 80 <= h <= 260 and 150 <= y1 <= 520:
+        print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+        sys.exit(0)
+print("540 300")
 PY
 )" || true
-if [ -n "$SEARCH_BOUNDS" ]; then
-    pass "settings search: found the search field at $SEARCH_BOUNDS"
-    # shellcheck disable=SC2086
-    adb shell input tap $SEARCH_BOUNDS
-    sleep 1
-    adb shell input text backup
-    sleep 2
-    if wait_for_ui "settings search results" "Backup" 12 0; then
-        pass "settings search: query 'backup' shows a Backup result"
-    else
-        fail "settings search: query 'backup' did not show a Backup result"
-        show_ui_head
-    fi
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+[ -z "$SEARCH_BOUNDS" ] && SEARCH_BOUNDS="540 300"
+pass "settings search: tapping the search field at $SEARCH_BOUNDS"
+# shellcheck disable=SC2086
+adb shell input tap $SEARCH_BOUNDS
+sleep 1
+adb shell input text nova
+sleep 2
+if wait_for_ui "settings search results" "Switching from Nova" 12 0; then
+    pass "settings search: query 'nova' shows the Switching from Nova result"
 else
-    fail "settings search: could not find the EditText search field"
+    fail "settings search: query 'nova' did not show the Switching from Nova result"
     show_ui_head
 fi
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 check_process_alive "settings search"
 check_no_fatal "settings search"
 check_foreground "settings search" "$SETTINGS_COMPONENT"

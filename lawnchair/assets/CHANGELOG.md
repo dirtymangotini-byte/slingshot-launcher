@@ -13,6 +13,9 @@ Slingshot 2.0.15 is a bundled release with free placement, search actions, secur
 - **Smoke test**: the emulator CI test now opens every Slingshot settings screen, settings search, the news panel, an open folder, the icon group dialog and the icon group app picker, and fails on a crash or an empty screen. It first turns on a 320-app synthetic drawer fixture. Checklist: `docs/CI_LAUNCH_TEST.md`.
 - **Tests and docs**: the local unit suite has 336 tests with 0 failures. `docs/NOVA_GAP_LIST.md`, `docs/LAUNCHER_RESEARCH.md`, `docs/CODE_REVIEW.md`, `docs/CI_LAUNCH_TEST.md` and the new extra settings schema document this release. Honest limit: the emulator smoke test runs on API 35; Android 17-specific behaviour and gesture limits still need Mango's Galaxy S23 Ultra check.
 
+### Fixed
+- **Icon group dialog and picker crashes**: the icon group editor added its scroll view twice and crashed with `The specified child already has a parent`; the duplicate add is removed. The view-based Slingshot dialogs now use the platform `AlertDialog.Builder` with the launcher's platform Material theme. The earlier AppCompat theme wrapper still resolved zero dialog attributes on the API 35 emulator and crashed the icon group picker. The smoke script also now runs every settings screen (the loop had stopped after the first one) and types a search query that returns a result only from search.
+
 ## [2.0.14] - 2026-12-26
 
 Slingshot 2.0.14 adds three widget and stack actions: **popup widgets**, **drag widgets into and out of a stack**, and **drag an icon group into a stack**. Local only: no account, no ads, no analytics, no new permissions.

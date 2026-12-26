@@ -25,7 +25,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import app.lawnchair.slingshot.SlingshotDialogs
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
