@@ -72,6 +72,7 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     val readerFont = remember(version) { NewsStore.readerFontSize(context) }
     val savedArticleCount = remember(version) { NewsStore.savedArticleCount(context) }
     val openGesture = remember(version) { NewsStore.openGesture(context) }
+    val newsSide = remember(version) { SlingshotHomePages.newsSide(context) }
 
     var showAdd by remember { mutableStateOf(false) }
     var pickRefresh by remember { mutableStateOf(false) }
@@ -113,6 +114,13 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 },
                 label = stringResource(R.string.slingshot_page_show_news),
                 description = stringResource(R.string.slingshot_page_show_news_desc),
+            )
+            HomePageSidePreference(
+                side = newsSide,
+                onSideChange = { side ->
+                    SlingshotHomePages.setNewsSide(context, side)
+                    version++
+                },
             )
             SwitchPreference(
                 checked = openInSlingshot,

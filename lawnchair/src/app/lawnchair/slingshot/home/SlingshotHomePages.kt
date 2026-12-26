@@ -16,6 +16,8 @@
 package app.lawnchair.slingshot.home
 
 import android.content.Context
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedDispatcher
@@ -45,6 +47,10 @@ import com.android.launcher3.Workspace
  * They sit in the Workspace screen order, so the page dots include them, normal swipes reach
  * them and edit mode can move them with the other pages. Each page keeps one Compose view for
  * its whole life, so scroll position and feed state survive moving between pages.
+ *
+ * Slingshot 2.0.27: News and Messages each have a side setting (left or right of the home
+ * pages). Both can sit on the same side or on opposite sides. The default stays Messages on
+ * the left and News on the right.
  */
 object SlingshotHomePages {
 
@@ -54,6 +60,12 @@ object SlingshotHomePages {
     private const val KEY_MESSAGES_SHIFTED = "page_messages_shifted"
     private const val KEY_NEWS_ID = "page_news_id"
     private const val KEY_MESSAGES_ID = "page_messages_id"
+    private const val KEY_NEWS_SIDE = "page_news_side"
+    private const val KEY_MESSAGES_SIDE = "page_messages_side"
+    private const val KEY_LEFT_COUNT = "page_left_count"
+
+    const val SIDE_LEFT = "left"
+    const val SIDE_RIGHT = "right"
 
     const val NEWS_SCREEN_ID = -701
     const val MESSAGES_SCREEN_ID = -702
@@ -67,6 +79,27 @@ object SlingshotHomePages {
 
     fun messagesVisible(context: Context): Boolean = prefs(context).getBoolean(KEY_MESSAGES, true)
 
+    /** Side of the home pages for the News panel: left or right. Default is right. */
+    fun newsSide(context: Context): String =
+        normalizeSide(prefs(context).getString(KEY_NEWS_SIDE, null), SIDE_RIGHT)
+
+    /** Side of the home pages for the Messages panel: left or right. Default is left. */
+    fun messagesSide(context: Context): String =
+        normalizeSide(prefs(context).getString(KEY_MESSAGES_SIDE, null), SIDE_LEFT)
+
+    private fun normalizeSide(raw: String?, fallback: String): String =
+        if (raw == SIDE_LEFT || raw == SIDE_RIGHT) raw else fallback
+
+    fun setNewsSide(context: Context, side: String) {
+        prefs(context).edit().putString(KEY_NEWS_SIDE, normalizeSide(side, SIDE_RIGHT)).apply()
+        reinstall(context)
+    }
+
+    fun setMessagesSide(context: Context, side: String) {
+        prefs(context).edit().putString(KEY_MESSAGES_SIDE, normalizeSide(side, SIDE_LEFT)).apply()
+        reinstall(context)
+    }
+
     fun setVisible(context: Context, news: Boolean?, messages: Boolean?, launcher: Launcher? = null) {
         val p = prefs(context)
         if (news != null) p.edit().putBoolean(KEY_NEWS, news).apply()
@@ -75,49 +108,113 @@ object SlingshotHomePages {
         if (target != null) install(target.workspace, target, force = true)
     }
 
-    /** Adds or removes the two pages after the model finishes binding and after a setting change. */
+    private fun reinstall(context: Context) {
+        val target = LawnchairLauncher.instance ?: return
+        install(target.workspace, target, force = true)
+    }
+
+    /** Adds, removes or moves the two pages after the model finishes binding and after a setting change. */
     @JvmStatic
     @JvmOverloads
     fun install(workspace: Workspace<*>?, launcher: Launcher, force: Boolean = false) {
         workspace ?: return
-        val context = launcher
+        val context: Context = launcher
+        val p = prefs(context)
         val showMessages = messagesVisible(context)
         val showNews = newsVisible(context)
-        val p = prefs(context)
+        val newsSide = newsSide(context)
+        val messagesSide = messagesSide(context)
+
+        // Pages on the left shift the stored default home page index. Keep the default on the
+        // same home page when pages are added, removed or moved.
+        val oldLeft = if (p.contains(KEY_LEFT_COUNT)) {
+            p.getInt(KEY_LEFT_COUNT, 0)
+        } else if (p.getBoolean(KEY_MESSAGES_SHIFTED, false)) {
+            1
+        } else {
+            0
+        }
+        val homeDefault = (workspace.defaultPage - oldLeft).coerceAtLeast(0)
 
         if (force) {
-            if (!showMessages) workspace.removeSlingshotPage(MESSAGES_SCREEN_ID)
-            if (!showNews) workspace.removeSlingshotPage(NEWS_SCREEN_ID)
+            if (workspace.containsScreenId(MESSAGES_SCREEN_ID)) workspace.removeSlingshotPage(MESSAGES_SCREEN_ID)
+            if (workspace.containsScreenId(NEWS_SCREEN_ID)) workspace.removeSlingshotPage(NEWS_SCREEN_ID)
         }
 
-        if (showMessages && !workspace.containsScreenId(MESSAGES_SCREEN_ID)) {
-            val shifted = p.getBoolean(KEY_MESSAGES_SHIFTED, false)
-            val oldDefault = workspace.defaultPage
-            val page = workspace.addSlingshotPage(MESSAGES_SCREEN_ID, 0)
-            addComposePage(page, MESSAGES_TAG) {
-                MessageCentreScreen(onClose = null, showPrivacy = false)
-            }
-            if (!shifted) {
-                workspace.setDefaultPage(oldDefault + 1)
-                p.edit().putBoolean(KEY_MESSAGES_SHIFTED, true).apply()
-            }
+        var baseCount = 0
+        val order = workspace.screenOrder
+        for (i in 0 until order.size()) {
+            val id = order.get(i)
+            if (id == NEWS_SCREEN_ID || id == MESSAGES_SCREEN_ID) continue
+            if (id == Workspace.EXTRA_EMPTY_SCREEN_ID || id == Workspace.EXTRA_EMPTY_SCREEN_SECOND_ID) continue
+            baseCount++
         }
 
-        if (showNews && !workspace.containsScreenId(NEWS_SCREEN_ID)) {
-            val order = workspace.screenOrder
-            var insert = order.size()
-            while (insert > 0 && (order[insert - 1] == Workspace.EXTRA_EMPTY_SCREEN_ID ||
-                    order[insert - 1] == Workspace.EXTRA_EMPTY_SCREEN_SECOND_ID)) {
-                insert--
-            }
-            val page = workspace.addSlingshotPage(NEWS_SCREEN_ID, insert)
-            addComposePage(page, NEWS_TAG) {
-                NewsPanel(onClose = {}, showClose = false, modifier = Modifier.fillMaxSize())
-            }
+        var leftCount = 0
+        if (showMessages && messagesSide == SIDE_LEFT) {
+            if (addMessagesPage(workspace, leftCount)) leftCount++
+        }
+        if (showNews && newsSide == SIDE_LEFT) {
+            if (addNewsPage(workspace, leftCount)) leftCount++
+        }
+        var rightIndex = leftCount + baseCount
+        if (showMessages && messagesSide == SIDE_RIGHT) {
+            if (addMessagesPage(workspace, rightIndex)) rightIndex++
+        }
+        if (showNews && newsSide == SIDE_RIGHT) {
+            if (addNewsPage(workspace, rightIndex)) rightIndex++
+        }
+
+        p.edit().putInt(KEY_LEFT_COUNT, leftCount).apply()
+        val maxPage = (workspace.pageCount - 1).coerceAtLeast(0)
+        val targetDefault = (homeDefault + leftCount).coerceAtMost(maxPage)
+        if (workspace.defaultPage != targetDefault) {
+            workspace.setDefaultPage(targetDefault)
+        }
+        if (force) {
+            workspace.setCurrentPage(targetDefault)
         }
 
         // Keep the page indicator in step when pages are added or removed at run time.
         workspace.requestLayout()
+    }
+
+    private fun addMessagesPage(workspace: Workspace<*>, index: Int): Boolean {
+        if (workspace.containsScreenId(MESSAGES_SCREEN_ID)) return false
+        val insert = index.coerceIn(0, workspace.screenOrder.size())
+        val page = workspace.addSlingshotPage(MESSAGES_SCREEN_ID, insert)
+        addComposePage(page, MESSAGES_TAG) {
+            MessageCentreScreen(onClose = null, showPrivacy = false)
+        }
+        return true
+    }
+
+    private fun addNewsPage(workspace: Workspace<*>, index: Int): Boolean {
+        if (workspace.containsScreenId(NEWS_SCREEN_ID)) return false
+        val insert = index.coerceIn(0, workspace.screenOrder.size())
+        val page = workspace.addSlingshotPage(NEWS_SCREEN_ID, insert)
+        addComposePage(page, NEWS_TAG) {
+            NewsPanel(onClose = {}, showClose = false, modifier = Modifier.fillMaxSize())
+        }
+        return true
+    }
+
+    /**
+     * True when a touch is on the News or Messages page of the home pager (not on the dock).
+     * The launcher must not use vertical swipes on these pages: the page scrolls its own list.
+     */
+    @JvmStatic
+    fun isOverlayPageTouch(launcher: Launcher?, ev: MotionEvent?): Boolean {
+        launcher ?: return false
+        ev ?: return false
+        val workspace = launcher.workspace ?: return false
+        val page = workspace.getPageAt(workspace.currentPage) as? CellLayout ?: return false
+        val hasOverlay = page.findViewWithTag<View>(NEWS_TAG) != null ||
+            page.findViewWithTag<View>(MESSAGES_TAG) != null
+        if (!hasOverlay) return false
+        val hotseat = launcher.hotseat
+        if (hotseat != null && launcher.dragLayer.isEventOverView(hotseat, ev)) return false
+        return launcher.dragLayer.isEventOverView(page, ev)
     }
 
     private object PageLifecycle : Lifecycle() {

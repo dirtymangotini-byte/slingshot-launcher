@@ -1,3 +1,27 @@
+## [2.0.27] - 2026-12-26
+
+Slingshot 2.0.27 is one bundled release built on 2.0.26. It fixes the three issues Mango filed from his Samsung SM-S918B phone test (issues #6, #7 and #8 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.
+
+### Home screen settings
+- **Show feed removed**: the Feed section, the Show feed switch and the feed provider row are gone from Home screen settings. Nothing reads the old `enable_feed` setting any more. The old feed overlay is off, and the Open feed gesture action does nothing.
+- **Feed search entry removed**: Slingshot settings search no longer offers the old Show feed entry.
+
+### Integrations and predictions
+- **News moved**: the News row is no longer its own row on the main Slingshot settings list. It now sits at the top of Integrations and predictions, with the same "News panel is on/off · News panel, sources, opening gesture and reader" line. The main Integrations and predictions description now lists News first: "News, Messages, Smart home, Live cards, predictions and app rules".
+- **Same side options for News and Messages**: both settings pages have the same "Show News on the home screen" / "Show Messages on the home screen" switch and the same "Side of the home screen" row with Left and Right choices. News and Messages can sit on opposite sides (the default: Messages left, News right) or both on the left or both on the right. The default home page stays on the same page when a panel moves, and the current page moves to the new panel position. The opening gesture setting still works and the gesture rows stay.
+
+### News panel
+- **Scroll fix**: vertical swipes on the News and Messages home pages no longer open the app drawer or trigger a home swipe. The launcher's vertical swipe controllers skip touches on those pages, so the news list scrolls to the last story with the dock in place. Horizontal page swipes and the news opening gesture on normal home pages stay the same.
+- **Images fix**: Google News RSS items have no image field, and their links go to a Google News page whose og:image is only the Google News logo, so every Top stories card showed "No image". The news panel now resolves each Google News link to the publisher article first (the public article parameters on the Google News page plus the public batchexecute endpoint, no JavaScript and no account), then reads og:image, twitter:image and JSON-LD from the publisher page. Other feeds still use the feed image field and fall back to the article og:image when the field has no usable URL.
+- **Image URL and download fixes**: protocol-relative (`//`) and relative feed image addresses are made absolute. Image downloads use a browser user agent and follow redirects by hand up to 4 hops. Old cache files are refreshed once to fill their missing images. If a source still has no image after this (for example a story whose page has no og:image, blocks page fetches, or a login wall), the card keeps "No image".
+
+### Tests
+- Updated unit tests for the moved News row, the removed feed setting, the shared side options and wording, and the overlay page touch check.
+- Added tests for Google News link detection, article parameter parsing, the batchexecute request and response, image enrichment through the resolver, protocol-relative and relative feed image URLs, and the one-time refresh of old cache files without checked images.
+
+versionCode: 41
+build: 41
+
 ## [2.0.26] - 2026-12-26
 
 Slingshot 2.0.26 is one bundled release built on 2.0.25. The bug-capture token is no longer built into the APK. The debug settings now have a token field. Paste the token there once on the phone. The debug APK holds no token, and the CI upload check still uses the repository secret in CI only. Launcher database schema is still 39. The slingshot backup format is still 1.

@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.ui
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,7 +40,6 @@ class SettingsOrderTest {
             "slingshot_area_folders",
             "slingshot_area_widgets",
             "slingshot_area_gestures",
-            "slingshot_area_news",
             "slingshot_area_integrations",
             "slingshot_area_backup",
             "slingshot_area_advanced",
@@ -72,11 +72,17 @@ class SettingsOrderTest {
         ).forEach { key ->
             assertTrue("Old long row $key is still on the main page", !body.contains("label = stringResource(R.string.$key"))
         }
+        // 2.0.27: News is no longer its own row on the main page. Its row and summary line
+        // now live inside the Integrations and predictions area.
+        assertFalse("Old News row is still on the main page", body.contains("label = stringResource(R.string.slingshot_area_news"))
+        val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
+        assertTrue(areas.contains("R.string.slingshot_area_news_summary"))
+        assertTrue(areas.contains("destination = SlingshotNewsRoute"))
+        assertTrue(areas.contains("SlingshotNews as SlingshotNewsRoute"))
         // Search and dynamic summaries stay on the main page.
         assertTrue(body.contains("SlingshotSettingsSearchResults"))
         assertTrue(body.contains("slingshot_area_appearance_summary"))
         assertTrue(body.contains("slingshot_area_gestures_summary"))
-        assertTrue(body.contains("slingshot_area_news_summary"))
         assertTrue(body.contains("slingshot_area_advanced_summary"))
         assertTrue(body.contains("slingshot_area_about_summary"))
     }
@@ -93,7 +99,9 @@ class SettingsOrderTest {
             "slingshot_dock_search_title",
             "slingshot_categories_heading",
             "slingshot_area_widgets_options",
+            "slingshot_area_news",
             "slingshot_integrations",
+            "slingshot_message_centre",
             "slingshot_prediction_data_link",
             "slingshot_app_rules_title",
             "slingshot_backup",
@@ -152,6 +160,6 @@ class SettingsOrderTest {
         assertTrue(settings.contains("SimpleMode.filterSearchEntries"))
         assertTrue(settings.contains("SimpleMode.isEnabled"))
         assertTrue(settings.contains("SlingshotSettingsSearchResults"))
-        assertEquals(10, Regex("label = stringResource\\(R\\.string\\.slingshot_area_").findAll(settingsListBody()).count())
+        assertEquals(9, Regex("label = stringResource\\(R\\.string\\.slingshot_area_").findAll(settingsListBody()).count())
     }
 }

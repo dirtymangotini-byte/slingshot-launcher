@@ -7,6 +7,7 @@ import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import app.lawnchair.slingshot.news.NewsOpenGesture
 import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.slingshot.news.SlingshotNewsActivity
@@ -125,6 +126,10 @@ class VerticalSwipeTouchController(
 
     private fun canInterceptTouch(ev: MotionEvent): Boolean {
         if ((ev.edgeFlags and Utilities.EDGE_NAV_BAR) != 0) {
+            return false
+        }
+        // The News and Messages pages scroll their own lists. Do not steal vertical swipes there.
+        if (SlingshotHomePages.isOverlayPageTouch(launcher, ev)) {
             return false
         }
         // LC: Icon Swipe Gestures (For vertical gestures)

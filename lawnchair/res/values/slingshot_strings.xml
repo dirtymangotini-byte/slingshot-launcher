@@ -47,7 +47,7 @@
     <string name="slingshot_area_news_desc">News panel, sources, opening gesture and reader</string>
     <string name="slingshot_area_news_summary">News panel is %1$s</string>
     <string name="slingshot_area_integrations">Integrations and predictions</string>
-    <string name="slingshot_area_integrations_desc">Messages, Smart home, Live cards, predictions and app rules</string>
+    <string name="slingshot_area_integrations_desc">News, Messages, Smart home, Live cards, predictions and app rules</string>
     <string name="slingshot_area_backup">Backup and your data</string>
     <string name="slingshot_area_backup_desc">Backup, Nova import, your data and reset layout</string>
     <string name="slingshot_area_advanced">Advanced</string>
@@ -383,10 +383,14 @@
     <string name="slingshot_dock_search_width">Search bar width</string>
     <string name="slingshot_dock_search_message_centre_title">Message centre</string>
     <string name="slingshot_dock_search_message_centre_desc">Open recent messages and quick replies</string>
-    <string name="slingshot_page_show_news">Show News as a home page</string>
-    <string name="slingshot_page_show_news_desc">Swipe left past the last home page to reach News. It appears in the page dots.</string>
-    <string name="slingshot_page_show_messages">Show Message Centre as a home page</string>
-    <string name="slingshot_page_show_messages_desc">Swipe right before the first home page to reach messages. It appears in the page dots.</string>
+    <string name="slingshot_page_show_news">Show News on the home screen</string>
+    <string name="slingshot_page_show_news_desc">Adds the News panel as a page in your home screen pages. It appears in the page dots.</string>
+    <string name="slingshot_page_show_messages">Show Messages on the home screen</string>
+    <string name="slingshot_page_show_messages_desc">Adds the Messages panel as a page in your home screen pages. It appears in the page dots.</string>
+    <string name="slingshot_page_side">Side of the home screen</string>
+    <string name="slingshot_page_side_desc">Put this panel on the left or right of your home pages. News and Messages can sit on the same side or on opposite sides.</string>
+    <string name="slingshot_page_side_left">Left</string>
+    <string name="slingshot_page_side_right">Right</string>
     <string name="all_apps_search_result_play_store">Play Store</string>
 
     <!-- Crash capture (2.0.2) -->

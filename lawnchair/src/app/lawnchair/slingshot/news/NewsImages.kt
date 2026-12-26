@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.news
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.util.Log
 import com.android.launcher3.R
 import java.io.File
 import java.net.ConnectException
@@ -97,7 +98,13 @@ object NewsImageCache {
 object NewsImageStore {
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
-    private const val USER_AGENT = "Slingshot/2.0.22 (Android; news panel)"
+    private const val MAX_REDIRECTS = 4
+    private const val TAG = "SlingshotNews"
+    // A normal phone browser identity. Some image CDNs (BBC, Guardian) send a block page to
+    // an unknown app user agent.
+    private const val BROWSER_USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 17; SM-S918B) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
     private fun cacheDir(context: Context): File =
         File(context.applicationContext.filesDir, NewsImageCache.DIR_NAME).apply { mkdirs() }
@@ -128,38 +135,70 @@ object NewsImageStore {
     }
 
     private fun downloadBytes(url: String): ByteArray? {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "image/*,*/*;q=0.8")
-        }
-        try {
-            conn.connect()
-            if (conn.responseCode !in 200..299) return null
-            val type = conn.contentType.orEmpty().lowercase()
-            if (type.startsWith("text/") || type.contains("html") || type.contains("json")) return null
-            val input = conn.inputStream
-            val out = java.io.ByteArrayOutputStream()
-            input.use { stream ->
-                val buffer = ByteArray(16 * 1024)
-                var total = 0
-                while (true) {
-                    val read = stream.read(buffer)
-                    if (read <= 0) break
-                    total += read
-                    if (total > NewsImageCache.MAX_BYTES) return null
-                    out.write(buffer, 0, read)
-                }
+        var current = url
+        var hop = 0
+        while (hop <= MAX_REDIRECTS) {
+            val conn = (URL(current).openConnection() as HttpURLConnection).apply {
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                // Follow redirects by hand so 307/308 and cross-host redirects work too.
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", BROWSER_USER_AGENT)
+                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                setRequestProperty("Accept-Language", "en-GB,en;q=0.9")
             }
-            val bytes = out.toByteArray()
-            if (bytes.isEmpty()) return null
-            if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) == null) return null
-            return bytes
-        } finally {
-            conn.disconnect()
+            try {
+                conn.connect()
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val location = conn.getHeaderField("Location")
+                    if (location.isNullOrBlank() || hop == MAX_REDIRECTS) {
+                        Log.w(TAG, "Image redirect failed ($code) for $current")
+                        return null
+                    }
+                    current = URL(URL(current), location).toString()
+                    hop++
+                    continue
+                }
+                if (code !in 200..299) {
+                    Log.w(TAG, "Image HTTP $code for $current")
+                    return null
+                }
+                val type = conn.contentType.orEmpty().lowercase()
+                if (type.startsWith("text/") || type.contains("html") || type.contains("json")) {
+                    Log.w(TAG, "Image address returned $type for $current")
+                    return null
+                }
+                val out = java.io.ByteArrayOutputStream()
+                conn.inputStream.use { stream ->
+                    val buffer = ByteArray(16 * 1024)
+                    var total = 0
+                    while (true) {
+                        val read = stream.read(buffer)
+                        if (read <= 0) break
+                        total += read
+                        if (total > NewsImageCache.MAX_BYTES) {
+                            Log.w(TAG, "Image larger than ${NewsImageCache.MAX_BYTES} bytes for $current")
+                            return null
+                        }
+                        out.write(buffer, 0, read)
+                    }
+                }
+                val bytes = out.toByteArray()
+                if (bytes.isEmpty()) return null
+                if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) == null) {
+                    Log.w(TAG, "Image could not be decoded for $current")
+                    return null
+                }
+                return bytes
+            } catch (e: Exception) {
+                Log.w(TAG, "Image failed (${e.javaClass.simpleName}) for $current")
+                return null
+            } finally {
+                conn.disconnect()
+            }
         }
+        return null
     }
 
     fun clear(context: Context) {
