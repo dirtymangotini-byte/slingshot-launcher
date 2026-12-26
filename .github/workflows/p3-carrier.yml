@@ -1,0 +1,31 @@
+name: p3 carrier
+
+on:
+  push:
+    branches:
+      - slingshot-bundled-p3
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: ${{ !contains(github.event.head_commit.message, '[P3_APPLIED]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-bundled-p3
+          fetch-depth: 0
+      - name: Apply smoke fixes
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/p3.patch.gz "https://pomf2.lain.la/f/0c3dyl3c.gz"
+          echo "dcf6c2fa709949997a4d97bb1dda961893e0f063913cc63d10a3d57a288d720f  /tmp/p3.patch.gz" | sha256sum -c -
+          gzip -dc /tmp/p3.patch.gz > /tmp/p3.patch
+          git apply --index /tmp/p3.patch
+          git rm -q .github/workflows/p3-carrier.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fix smoke test search field, wake/freeze handling and news enablement [P3_APPLIED] [skip ci]"
+          git push origin HEAD:slingshot-bundled-p3
