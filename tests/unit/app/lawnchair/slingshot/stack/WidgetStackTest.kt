@@ -15,6 +15,7 @@
  */
 package app.lawnchair.slingshot.stack
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -241,6 +242,75 @@ class WidgetStackTest {
     }
 
     @Test
+    fun `drag a widget page into a stack keeps the order and the widget id`() {
+        val pages = listOf(page(1), page(2))
+        val inserted = WidgetStackRules.pageForWidget(55, "com.example.clock/.ClockWidget", "Clock")
+        assertNotNull(inserted)
+        assertEquals(55, inserted!!.appWidgetId)
+        assertEquals(StackPageKind.WIDGET, inserted.kind)
+        assertEquals(-1, inserted.groupId)
+        val added = WidgetStackRules.addPage(pages, inserted)
+        assertEquals(listOf(1, 2, 55), added.map { it.appWidgetId })
+        // A bad widget id or blank provider never makes a page.
+        assertNull(WidgetStackRules.pageForWidget(0, "com.example/.W", "Bad"))
+        assertNull(WidgetStackRules.pageForWidget(9, "", "Bad"))
+    }
+
+    @Test
+    fun `drag a widget page out removes only that page and keeps its widget id`() {
+        val pages = listOf(page(1), page(55, "Clock"), page(2))
+        val ejected = WidgetStackRules.ejectPage(pages, 1)
+        assertNotNull(ejected)
+        assertEquals(55, ejected!!.page.appWidgetId)
+        assertEquals("Clock", ejected.page.label)
+        assertEquals(listOf(1, 2), ejected.remaining.map { it.appWidgetId })
+        // The page still owns its widget id, so it can become a normal widget again.
+        assertTrue(ejected.page.appWidgetId > 0)
+        assertNull(WidgetStackRules.ejectPage(pages, -1))
+        assertNull(WidgetStackRules.ejectPage(pages, 3))
+        // Moving the remaining pages still works after an eject.
+        assertEquals(listOf(2, 1), WidgetStackRules.movePage(ejected.remaining, 0, 1).map { it.appWidgetId })
+    }
+
+    @Test
+    fun `drag an icon group into a stack makes a group page with its group id`() {
+        val pages = listOf(page(1), page(2))
+        val groupPage = WidgetStackRules.pageForGroup(77, "Icon group")
+        assertNotNull(groupPage)
+        assertEquals(StackPageKind.ICON_GROUP, groupPage!!.kind)
+        assertTrue(groupPage.isIconGroup)
+        assertEquals(77, groupPage.groupId)
+        assertEquals(-1, groupPage.appWidgetId)
+        val added = WidgetStackRules.addPage(pages, groupPage)
+        assertEquals(3, added.size)
+        assertEquals(77, added[2].groupId)
+        assertNull(WidgetStackRules.pageForGroup(0, "Bad"))
+    }
+
+    @Test
+    fun `backup version 2 round trips a stack with a dragged widget and a group page`() {
+        assertEquals(2, WidgetStackCodec.VERSION)
+        val group = StackPage(
+            appWidgetId = -1,
+            provider = "",
+            label = "Icon group",
+            state = StackPageState.READY,
+            kind = StackPageKind.ICON_GROUP,
+            groupId = 77,
+        )
+        val stacks = listOf(StackBackup(9, 2, listOf(page(11, "Clock"), page(12, "Weather"), group)))
+        val json = WidgetStackCodec.encode(stacks)
+        assertTrue(json.contains("\"version\":2"))
+        val decoded = WidgetStackCodec.decode(json)
+        assertEquals(stacks, decoded)
+        assertEquals(StackPageKind.ICON_GROUP, decoded!![0].pages[2].kind)
+        assertEquals(77, decoded[0].pages[2].groupId)
+        // Older version 1 backups still load.
+        val old = """{"version":1,"stacks":[{"stackId":5,"pages":[{"appWidgetId":3,"provider":"p","label":"Old"}]}]}"""
+        assertEquals(1, WidgetStackCodec.decode(old)!!.size)
+    }
+
+    @Test
     fun `database schema statements cover the stack table`() {
         assertTrue(WidgetStackDb.CREATE_SQL.contains("CREATE TABLE IF NOT EXISTS widget_stack_pages"))
         assertTrue(WidgetStackDb.CREATE_SQL.contains("stackId"))
@@ -250,5 +320,9 @@ class WidgetStackTest {
         assertTrue(WidgetStackDb.CREATE_SQL.contains("label"))
         assertTrue(WidgetStackDb.CREATE_SQL.contains("state"))
         assertTrue(WidgetStackDb.DROP_SQL.contains("DROP TABLE IF EXISTS widget_stack_pages"))
+        // 2.0.14 keeps the same table and bumps the launcher database to 38, compatible with 37.
+        val schema = File("res/raw/downgrade_schema.json").readText()
+        assertTrue(schema.contains("\"version\" : 38"))
+        assertTrue(schema.contains("\"downgrade_to_37\" : []"))
     }
 }

@@ -87,14 +87,9 @@ public class ItemLongClickListener {
                     .onGroupLongClick(v, launcher);
         }
 
-        // Slingshot: a single widget offers "Add to stack" when a stack is on the home screen.
-        if (v instanceof LauncherAppWidgetHostView && launcher.isInState(NORMAL)
-                && app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE.hasStacks(launcher)) {
-            launcher.setWaitingForResult(null);
-            app.lawnchair.slingshot.stack.WidgetStackActions.INSTANCE
-                    .showWidgetLongPressMenu(v, launcher, (ItemInfo) v.getTag());
-            return true;
-        }
+        // Slingshot 2.0.14: a widget on a page is picked up with the normal long press, so it
+        // can be dragged onto a widget stack. Dropping it on its own or an empty cell still
+        // moves or resizes it as before.
 
         launcher.setWaitingForResult(null);
         beginDrag(v, launcher, (ItemInfo) v.getTag(), new DragOptions());

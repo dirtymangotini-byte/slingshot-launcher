@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 37;
+    public static final int SCHEMA_VERSION = 38;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -320,6 +320,11 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 37: {
+                // Slingshot 2.0.14: widget and icon group pages can be dragged into and out of a
+                // stack. widget_stack_pages already has kind and groupId, so no table change.
+            }
+            // Fall through
+            case 38: {
                 // DB Upgraded successfully
                 return;
             }

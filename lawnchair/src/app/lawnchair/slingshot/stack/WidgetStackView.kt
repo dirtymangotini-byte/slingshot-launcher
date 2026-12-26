@@ -76,6 +76,9 @@ class WidgetStackView(
     private var configuringIndex = -1
     private var animating = false
 
+    /** Set from the stack editor: the next long press drags the current page out of the stack. */
+    private var pageDragArmed = false
+
     // Touch tracking
     private var tracking = false
     private var intercepting = false
@@ -90,7 +93,12 @@ class WidgetStackView(
     private val longPressRunnable = Runnable {
         if (!tracking || ignoreGesture || intercepting || animating) return@Runnable
         tracking = false
-        performLongClick()
+        if (pageDragArmed) {
+            pageDragArmed = false
+            WidgetStackActions.beginPageDrag(launcher, this, currentPage)
+        } else {
+            performLongClick()
+        }
     }
 
     init {
@@ -397,6 +405,31 @@ class WidgetStackView(
     fun pageAt(index: Int): StackPage? = pages.getOrNull(index)
 
     fun pagesSnapshot(): List<StackPage> = pages.toList()
+
+    /** The view of the page that is showing now. */
+    fun currentPageView(): View? = pageViews.getOrNull(currentPage)
+
+    /** Arms the next long press on the stack to drag the current page out. */
+    fun armPageDragOut() {
+        pageDragArmed = true
+    }
+
+    /**
+     * Removes page [index] for a drag out to the home screen. Unlike [removePage] this keeps the
+     * widget id and the icon group row, because the page becomes a normal home item. Returns
+     * the removed page, or null when this page cannot be taken out.
+     */
+    fun removePageForEject(index: Int): StackPage? {
+        if (pages.size <= 1 || index !in pages.indices) return null
+        val removed = pages[index]
+        pages = WidgetStackRules.removePage(pages, index).toMutableList()
+        stackInfo.pendingPages = pages
+        persistPages()
+        currentPage = WidgetStackRules.clampPage(currentPage, pages.size)
+        persistCurrentPage()
+        refreshPages()
+        return removed
+    }
 
     fun selectPage(index: Int) {
         if (index !in pages.indices) return
@@ -728,6 +761,7 @@ class WidgetStackView(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         cancelLongPressTimer()
+        pageDragArmed = false
         animating = false
     }
 }

@@ -1,3 +1,14 @@
+## [2.0.14] - 2026-12-26
+
+Slingshot 2.0.14 adds three widget and stack actions: **popup widgets**, **drag widgets into and out of a stack**, and **drag an icon group into a stack**. Local only: no account, no ads, no analytics, no new permissions.
+
+### New
+- **Popup widgets**: long-press an app icon on the home screen or dock and choose **Popup widget**. If the app has no widget, the row stays in the menu, disabled, and says **No widget for this app**. A live widget shows in a popup at its real size, with scrolling and taps going to the widget. The host view and widget id are released when the popup closes, and a widget already on a page is not touched. Search word: "popup widget". Limits: home and dock only; with several widgets the first one listed is shown; a widget that needs a setup screen is refused with a plain message and must be added from the widget picker.
+- **Drag a widget into and out of a widget stack**: long-press a widget on a page and drag it onto a stack. The same cell drop outline used for icon drags shows over the stack, and the widget becomes a new stack page. In the stack editor choose **Drag out current page**, then long-press the stack and drag the page to an empty home cell to make it a normal widget again. A drop on an occupied cell or a cancelled drag leaves the stack unchanged. Limits: a one-page stack keeps its last page, and pages that need setup or are icon groups cannot be dragged out. Search words: "widget", "stack".
+- **Drag an icon group into a widget stack**: in edit mode, drag an icon group onto a stack. It becomes a group page and reuses its group row, like the existing icon group pages. A normal long press on a group still opens the group editor. Search words: "icon group", "stack".
+- **Backup and schema**: a stack with a dragged widget or icon group page round-trips through `.slingshotbackup` (`launcher.db` plus readable `widget_stacks.json`, now version 2, which still reads version 1). Launcher database schema is 38 with a compatible `downgrade_to_37` entry; stack tables did not change.
+- **Docs and tests**: `docs/LAUNCHER_RESEARCH.md` and `docs/NOVA_GAP_LIST.md` mark all three built with their limits. Unit tests cover stack page insert, remove and move (widget in, widget out, group in), backup round trip, popup lifecycle (host view released and widget id deleted on close) and the menu and settings search strings.
+
 ## [2.0.13] - 2026-12-26
 
 Slingshot 2.0.13 is the "small wins" patch: six small, independent settings that other launchers already have. Local only: no account, no ads, no analytics, no new permissions. All six start off; turn on only what you want. Each is in settings search and in the backup.

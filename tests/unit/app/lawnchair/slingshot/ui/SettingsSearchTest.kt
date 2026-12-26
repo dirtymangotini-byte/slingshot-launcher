@@ -263,4 +263,24 @@ class SettingsSearchTest {
         )
         added.forEach { key -> assertTrue("Missing search row $key", versionSource.contains("R.string.$key") && ids.isNotEmpty()) }
     }
+
+    @Test
+    fun `2_0_14 popup widget and stack drag rows are in settings search`() {
+        val required = listOf(
+            com.android.launcher3.R.string.slingshot_popup_widget to "Popup widget",
+            com.android.launcher3.R.string.slingshot_stack_drag_widget_title to "Drag a widget into a stack",
+            com.android.launcher3.R.string.slingshot_stack_drag_group_title to "Drag an icon group into a stack",
+        )
+        required.forEach { (id, name) ->
+            val row = SlingshotSearchRegistry.entries.firstOrNull { it.title == id }
+            assertNotNull("$name is missing from settings search", row)
+            assertNotNull("$name must have a plain description", row?.description)
+        }
+        val versionSource = File("lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt").readText()
+        listOf(
+            "slingshot_popup_widget",
+            "slingshot_stack_drag_widget_title",
+            "slingshot_stack_drag_group_title",
+        ).forEach { key -> assertTrue("Missing search row $key", versionSource.contains("R.string.$key")) }
+    }
 }

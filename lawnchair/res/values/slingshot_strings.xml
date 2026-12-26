@@ -354,6 +354,29 @@
     <string name="slingshot_stack_haptics_desc">Tick when a swipe changes the widget stack page</string>
     <string name="slingshot_stack_add_icon_group">Add icon group</string>
 
+    <!-- 2.0.14: popup widgets and stack drag -->
+    <string name="slingshot_popup_widget">Popup widget</string>
+    <string name="slingshot_popup_widget_none">No widget for this app</string>
+    <string name="slingshot_popup_widget_none_desc">This app has no home screen widget to show in a popup</string>
+    <string name="slingshot_popup_widget_needs_setup">This widget needs setup. Add it from the widget picker instead.</string>
+    <string name="slingshot_popup_widget_cannot_show">Could not show this widget in a popup</string>
+    <string name="slingshot_popup_widget_title">Popup widget: %1$s</string>
+    <string name="slingshot_popup_widget_desc">Long-press a home screen app icon and choose Popup widget. If the app has no widget the row is disabled and says so. The popup uses the real widget size, and the widget is released when the popup closes.</string>
+    <string name="slingshot_stack_drag_widget_title">Drag a widget into a stack</string>
+    <string name="slingshot_stack_drag_widget_desc">Long-press a home screen widget and drag it onto a widget stack to add it as a page. Drag a stack page out onto an empty cell to make it a normal widget again.</string>
+    <string name="slingshot_stack_drag_group_title">Drag an icon group into a stack</string>
+    <string name="slingshot_stack_drag_group_desc">In edit mode, drag a home screen icon group onto a widget stack to add it as a stack page.</string>
+    <string name="slingshot_stack_drag_out">Drag out current page</string>
+    <string name="slingshot_stack_drag_out_hint">Long-press the stack and drag the page to an empty home cell.</string>
+    <string name="slingshot_stack_drag_out_single">Only one page: add another page before dragging one out</string>
+    <string name="slingshot_stack_drag_out_not_widget">Only widget pages can be dragged out</string>
+    <string name="slingshot_stack_drag_out_needs_setup">Set up this widget page before dragging it out</string>
+    <string name="slingshot_stack_drop_add">Drop to add this page to the stack</string>
+    <string name="slingshot_stack_drop_widget_added">Widget added to stack</string>
+    <string name="slingshot_stack_drop_group_added">Icon group added to stack</string>
+    <string name="slingshot_stack_ejected">Widget moved back to the home screen</string>
+    <string name="slingshot_stack_drop_empty_only">Drop on an empty cell</string>
+
     <!-- Icon groups (2.0.7) -->
     <string name="slingshot_icon_group_title">Icon group</string>
     <string name="slingshot_icon_group_pick_title">Choose apps for the icon group</string>

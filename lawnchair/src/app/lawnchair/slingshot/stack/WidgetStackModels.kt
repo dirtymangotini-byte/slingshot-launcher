@@ -50,6 +50,9 @@ data class StackPage(
     val isIconGroup: Boolean get() = kind == StackPageKind.ICON_GROUP
 }
 
+/** A page taken out of a stack, and the pages that remain. */
+data class StackEject(val page: StackPage, val remaining: List<StackPage>)
+
 /** What a page should show right now. */
 enum class StackPageStatus {
     READY,
@@ -94,6 +97,46 @@ object WidgetStackRules {
     fun advancePage(current: Int, count: Int, delta: Int): Int {
         if (count <= 0) return 0
         return ((clampPage(current, count) + delta) % count + count) % count
+    }
+
+    /** Makes a widget page for an existing, live app widget id. Returns null for a bad id or provider. */
+    fun pageForWidget(
+        appWidgetId: Int,
+        provider: String,
+        label: String,
+        state: Int = StackPageState.READY,
+    ): StackPage? {
+        if (appWidgetId <= 0 || provider.isBlank()) return null
+        return StackPage(
+            appWidgetId = appWidgetId,
+            provider = provider,
+            label = label,
+            state = state,
+            kind = StackPageKind.WIDGET,
+            groupId = -1,
+        )
+    }
+
+    /** Makes an icon group page that points at an existing `icon_groups` row. */
+    fun pageForGroup(groupId: Int, label: String): StackPage? {
+        if (groupId <= 0) return null
+        return StackPage(
+            appWidgetId = -1,
+            provider = "",
+            label = label,
+            state = StackPageState.READY,
+            kind = StackPageKind.ICON_GROUP,
+            groupId = groupId,
+        )
+    }
+
+    /**
+     * Takes the page at [index] out of a stack. The widget id and icon group row are kept so
+     * the page can become a normal home screen item. Returns null for a bad index.
+     */
+    fun ejectPage(pages: List<StackPage>, index: Int): StackEject? {
+        if (index !in pages.indices) return null
+        return StackEject(pages[index], removePage(pages, index))
     }
 
     fun addPage(pages: List<StackPage>, page: StackPage): List<StackPage> = pages + page

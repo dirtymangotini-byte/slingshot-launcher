@@ -40,7 +40,9 @@ data class StackBackup(
  */
 object WidgetStackCodec {
     const val ENTRY = "widget_stacks.json"
-    const val VERSION = 1
+
+    /** Version 2 (Slingshot 2.0.14): stacks can hold widget and icon group pages added by drag. */
+    const val VERSION = 2
 
     fun encode(stacks: List<StackBackup>): String {
         val root = buildJsonObject {
