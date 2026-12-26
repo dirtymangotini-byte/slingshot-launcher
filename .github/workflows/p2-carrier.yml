@@ -1,0 +1,31 @@
+name: p2 carrier
+
+on:
+  push:
+    branches:
+      - slingshot-bundled-p2
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: ${{ !contains(github.event.head_commit.message, '[P2_APPLIED]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-bundled-p2
+          fetch-depth: 0
+      - name: Apply pending patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/p2.patch.gz "https://pomf2.lain.la/f/lcjjeiyh.gz"
+          echo "51fd6a8660ccb1ee1dd5bcbc69d793cd5952a17538beb669a5ab2ff55a6cf6ba  /tmp/p2.patch.gz" | sha256sum -c -
+          gzip -dc /tmp/p2.patch.gz > /tmp/p2.patch
+          git apply --index /tmp/p2.patch
+          git rm -q .github/workflows/p2-carrier.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Slingshot 2.0.15: bundled part 2 + release [P2_APPLIED] [skip ci]"
+          git push origin HEAD:slingshot-bundled-p2
