@@ -327,6 +327,12 @@ public class LauncherSettings {
         /** Slingshot: home screen half-cell offset, 0 = cell edge, 1 = one half-cell down. */
         public static final String SUBGRID_Y = "subgridY";
 
+        /** Slingshot: free placement position and size, permille (0..10000) of page width/height. */
+        public static final String FREE_X = "freeX";
+        public static final String FREE_Y = "freeY";
+        public static final String FREE_W = "freeW";
+        public static final String FREE_H = "freeH";
+
         /**
          * Stores the source container that the widget was added from.
          * <p>Type: INTEGER</p>
@@ -369,6 +375,10 @@ public class LauncherSettings {
             columnsToTypes.put(FOLDER_SORT, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(SUBGRID_X, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(SUBGRID_Y, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FREE_X, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FREE_Y, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FREE_W, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(FREE_H, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(APPWIDGET_SOURCE, "INTEGER NOT NULL DEFAULT -1");
             return columnsToTypes;
         }

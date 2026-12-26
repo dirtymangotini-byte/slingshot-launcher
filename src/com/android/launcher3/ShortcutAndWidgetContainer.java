@@ -251,6 +251,41 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
 
         int childLeft = lp.x;
         int childTop = lp.y;
+        int childFreeWidth = 0;
+        int childFreeHeight = 0;
+        // Slingshot free placement: a home screen item with a saved free rectangle is laid out
+        // at its page-relative position instead of its grid cell. Zero size means grid layout.
+        if (mContainerType == CellLayout.WORKSPACE && child.getTag() instanceof ItemInfo) {
+            ItemInfo freeInfo = (ItemInfo) child.getTag();
+            if (freeInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                    && app.lawnchair.slingshot.home.FreePlacementPrefs.isEnabled((Context) mActivity)
+                    && app.lawnchair.slingshot.home.FreePlacementGeometry.isFree(
+                            freeInfo.freeX, freeInfo.freeY, freeInfo.freeW, freeInfo.freeH)) {
+                int pageW = getWidth();
+                int pageH = getHeight();
+                if (pageW > 0 && pageH > 0) {
+                    childLeft = Math.round(app.lawnchair.slingshot.home.FreePlacementGeometry.pixelsOf(
+                            freeInfo.freeX, pageW));
+                    childTop = Math.round(app.lawnchair.slingshot.home.FreePlacementGeometry.pixelsOf(
+                            freeInfo.freeY, pageH));
+                    // Per-icon resize applies to icons, groups and folders, not to widgets.
+                    if (!(child instanceof LauncherAppWidgetHostView)) {
+                        childFreeWidth = Math.max(1, Math.round(
+                                app.lawnchair.slingshot.home.FreePlacementGeometry.pixelsOf(
+                                        freeInfo.freeW, pageW)));
+                        childFreeHeight = Math.max(1, Math.round(
+                                app.lawnchair.slingshot.home.FreePlacementGeometry.pixelsOf(
+                                        freeInfo.freeH, pageH)));
+                        child.measure(
+                                MeasureSpec.makeMeasureSpec(childFreeWidth, MeasureSpec.EXACTLY),
+                                MeasureSpec.makeMeasureSpec(childFreeHeight, MeasureSpec.EXACTLY));
+                    } else {
+                        childFreeWidth = lp.width;
+                        childFreeHeight = lp.height;
+                    }
+                }
+            }
+        }
         // Slingshot: subgrid placement. A home screen item with a half-cell offset sits one
         // half-cell right or down from its cell. The offset is off unless the setting is on.
         if (mContainerType == CellLayout.WORKSPACE && child.getTag() instanceof ItemInfo) {
@@ -279,7 +314,9 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
             widgetView.getCellChildViewPreLayoutListener().notifyBoundChangeOnPreLayout(child,
                     childLeft, childTop, childLeft + lp.width, childTop + lp.height);
         }
-        child.layout(childLeft, childTop, childLeft + lp.width, childTop + lp.height);
+        int childWidth = childFreeWidth > 0 ? childFreeWidth : lp.width;
+        int childHeight = childFreeHeight > 0 ? childFreeHeight : lp.height;
+        child.layout(childLeft, childTop, childLeft + childWidth, childTop + childHeight);
         if (mTranslationProvider != null) {
             final float tx = mTranslationProvider.getTranslationX(lp.getCellX());
             if (child instanceof Reorderable) {

@@ -133,6 +133,10 @@ public class LoaderCursor extends CursorWrapper {
     private final int mAppWidgetSourceIndex;
     private final int mSubgridXIndex;
     private final int mSubgridYIndex;
+    private final int mFreeXIndex;
+    private final int mFreeYIndex;
+    private final int mFreeWIndex;
+    private final int mFreeHIndex;
 
     private final PackageManager mPM;
 
@@ -196,6 +200,10 @@ public class LoaderCursor extends CursorWrapper {
         mAppWidgetSourceIndex = getColumnIndexOrThrow(Favorites.APPWIDGET_SOURCE);
         mSubgridXIndex = getColumnIndexOrThrow(Favorites.SUBGRID_X);
         mSubgridYIndex = getColumnIndexOrThrow(Favorites.SUBGRID_Y);
+        mFreeXIndex = getColumnIndexOrThrow(Favorites.FREE_X);
+        mFreeYIndex = getColumnIndexOrThrow(Favorites.FREE_Y);
+        mFreeWIndex = getColumnIndexOrThrow(Favorites.FREE_W);
+        mFreeHIndex = getColumnIndexOrThrow(Favorites.FREE_H);
     }
 
     @Override
@@ -557,6 +565,10 @@ public class LoaderCursor extends CursorWrapper {
         info.cellY = getInt(mCellYIndex);
         info.subgridX = getInt(mSubgridXIndex);
         info.subgridY = getInt(mSubgridYIndex);
+        info.freeX = getInt(mFreeXIndex);
+        info.freeY = getInt(mFreeYIndex);
+        info.freeW = getInt(mFreeWIndex);
+        info.freeH = getInt(mFreeHIndex);
     }
 
     /**

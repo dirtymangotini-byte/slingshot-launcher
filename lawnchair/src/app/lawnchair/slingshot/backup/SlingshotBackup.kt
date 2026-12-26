@@ -22,6 +22,8 @@ import android.util.Log
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
+import app.lawnchair.slingshot.home.FreePlacementBackupExporter
+import app.lawnchair.slingshot.home.FreePlacementCodec
 import app.lawnchair.slingshot.home.IconGroupBackupExporter
 import app.lawnchair.slingshot.home.IconGroupCodec
 import app.lawnchair.slingshot.settings.SmallWinsSettings
@@ -29,11 +31,9 @@ import app.lawnchair.usage.PredictionRuleBackupExporter
 import app.lawnchair.usage.PredictionRuleCodec
 import com.android.launcher3.BuildConfig
 import java.io.File
-import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -139,6 +139,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(SmallWinsSettings.JSON_ENTRY))
                     zip.write(SmallWinsSettings.encodeJson(SmallWinsSettings.values(context)).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(FreePlacementCodec.ENTRY))
+                    zip.write(FreePlacementBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -158,41 +161,29 @@ object SlingshotBackup {
      * returns the parsed manifest. The caller restarts the launcher to apply the restore.
      */
     suspend fun restore(context: Context, uri: Uri): Result<Manifest> = withContext(Dispatchers.IO) {
+        val archive = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.archive")
         val payload = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.zip")
         try {
-            var manifest: Manifest? = null
-            var stacksJson: String? = null
-            var groupsJson: String? = null
-            var rulesJson: String? = null
-            var smallWinsJson: String? = null
+            // Stage the picked file first so the ZIP central directory (including Unix symlink
+            // modes) can be checked before any entry is unpacked. The copy itself is bounded.
             context.contentResolver.openInputStream(uri)?.use { input ->
-                ZipInputStream(input.buffered()).use { zip ->
-                    var entry = zip.nextEntry
-                    while (entry != null) {
-                        when (entry.name) {
-                            MANIFEST_ENTRY -> {
-                                val text = zip.readBytes().toString(Charsets.UTF_8)
-                                manifest = parseManifest(text)
-                            }
-                            WidgetStackCodec.ENTRY -> {
-                                stacksJson = zip.readBytes().toString(Charsets.UTF_8)
-                            }
-                            IconGroupCodec.ENTRY -> {
-                                groupsJson = zip.readBytes().toString(Charsets.UTF_8)
-                            }
-                            PredictionRuleCodec.ENTRY -> {
-                                rulesJson = zip.readBytes().toString(Charsets.UTF_8)
-                            }
-                            SmallWinsSettings.JSON_ENTRY -> {
-                                smallWinsJson = zip.readBytes().toString(Charsets.UTF_8)
-                            }
-                            PAYLOAD_ENTRY -> FileOutputStream(payload).use { out -> zip.copyTo(out) }
-                        }
-                        entry = zip.nextEntry
-                    }
+                archive.outputStream().use { out ->
+                    ZipSafety.copyLimited(
+                        input,
+                        out,
+                        ZipSafety.MAX_ARCHIVE_BYTES,
+                        ZipBudget(ZipSafety.MAX_ARCHIVE_BYTES),
+                    )
                 }
             } ?: error("Cannot open backup file")
-            val parsed = manifest ?: error("Missing or unsupported manifest")
+            val archiveContents = SlingshotArchiveReader.read(archive, payload)
+            val stacksJson = archiveContents.stacksJson
+            val groupsJson = archiveContents.groupsJson
+            val rulesJson = archiveContents.rulesJson
+            val smallWinsJson = archiveContents.smallWinsJson
+            val freePlacementJson = archiveContents.freePlacementJson
+            val parsed = archiveContents.manifestJson?.let { parseManifest(it) }
+                ?: error("Missing or unsupported manifest")
             check(payload.exists()) { "Missing backup payload" }
             // 2.0.6 and newer: validate the readable stack entry when present. The stack rows are
             // also restored with launcher.db by the staged restore below.
@@ -234,6 +225,16 @@ object SlingshotBackup {
                 SmallWinsSettings.setValues(context, smallWins)
                 Log.d(TAG, "Backup has the 2.0.13 small settings")
             }
+            // Free placement: the same values are in the favorites rows of launcher.db. This
+            // readable entry is validated here and ignored when unreadable, like the others.
+            freePlacementJson?.let { text ->
+                val free = FreePlacementCodec.decode(text)
+                if (free == null) {
+                    Log.w(TAG, "Ignoring unreadable free_placement.json; restoring launcher.db only")
+                } else {
+                    Log.d(TAG, "Backup has ${free.size} free-placed item(s)")
+                }
+            }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)
             backup.readInfoAndPreview()
             val contents = LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
@@ -244,6 +245,7 @@ object SlingshotBackup {
             Log.e(TAG, "Failed to restore Slingshot backup", t)
             Result.failure(t)
         } finally {
+            archive.delete()
             payload.delete()
         }
     }

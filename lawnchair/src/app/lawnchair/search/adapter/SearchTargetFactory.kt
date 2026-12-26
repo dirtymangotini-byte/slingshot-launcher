@@ -28,7 +28,9 @@ import app.lawnchair.search.algorithms.data.FolderInfo
 import app.lawnchair.search.algorithms.data.IFileInfo
 import app.lawnchair.search.algorithms.data.RecentKeyword
 import app.lawnchair.search.algorithms.data.SettingInfo
+import app.lawnchair.search.algorithms.engine.SearchResult
 import app.lawnchair.search.algorithms.engine.provider.web.WebSearchProvider
+import app.lawnchair.slingshot.search.toIntent
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.util.calculateInSampleSize
 import app.lawnchair.util.createFilePreviewFallbackBitmap
@@ -283,6 +285,31 @@ class SearchTargetFactory(
 
         // Assuming START_PAGE is a generic package key for this type
         return createSearchLinksTarget(id, action, START_PAGE, extras)
+    }
+
+    /** A typed action (message, play, call) row, or its disabled reason with no click. */
+    fun createActionCommandTarget(command: SearchResult.Action.ActionCommand): SearchTargetCompat {
+        val title = if (command.titleArgs.isEmpty()) {
+            context.getString(command.titleRes)
+        } else {
+            context.getString(command.titleRes, *command.titleArgs.toTypedArray())
+        }
+        val subtitle = if (command.subtitleArgs.isEmpty()) {
+            context.getString(command.subtitleRes)
+        } else {
+            context.getString(command.subtitleRes, *command.subtitleArgs.toTypedArray())
+        }
+        val intent = command.intent?.toIntent() ?: Intent()
+        val action = SearchActionCompat.Builder(command.id, title)
+            .setIcon(Icon.createWithResource(context, command.iconRes))
+            .setSubtitle(subtitle)
+            .setIntent(intent)
+            .build()
+        val extras = bundleOf(
+            SearchResultView.EXTRA_HIDE_SUBTITLE to false,
+            SearchResultView.EXTRA_ACTION_DISABLED to !command.enabled,
+        )
+        return createSearchLinksTarget(command.id, action, SEARCH_ACTION, extras)
     }
 
     fun createContactsTarget(info: ContactInfo): SearchTargetCompat {
@@ -588,3 +615,4 @@ const val HISTORY = "recent_keyword"
 const val CALCULATOR = "calculator"
 const val EMPTY_STATE = "empty_state"
 const val SEARCH_SETTINGS = "search_settings"
+const val SEARCH_ACTION = "search_action"

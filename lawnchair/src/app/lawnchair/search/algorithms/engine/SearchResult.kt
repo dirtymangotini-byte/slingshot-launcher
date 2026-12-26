@@ -37,6 +37,19 @@ sealed interface SearchResult {
             @StringRes val titleRes: Int,
             @StringRes val subtitleRes: Int,
         ) : Action
+
+        /** A typed action (message, play, call) or its plain disabled reason. */
+        data class ActionCommand(
+            val id: String,
+            @StringRes val titleRes: Int,
+            val titleArgs: List<String> = emptyList(),
+            @StringRes val subtitleRes: Int,
+            val subtitleArgs: List<String> = emptyList(),
+            val intent: app.lawnchair.slingshot.search.ActionIntentSpec?,
+            val enabled: Boolean,
+            @DrawableRes val iconRes: Int,
+        ) : Action
+
         data object SearchSettings : Action
     }
 }

@@ -181,6 +181,20 @@ object IconGroupEditor {
             }
         })
 
+        // Free placement: scale the group freely instead of changing the cell span.
+        if (FreePlacementPrefs.isEnabled(launcher) &&
+            info.container == com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
+        ) {
+            val freeSize = Button(context).apply {
+                text = context.getString(R.string.slingshot_free_resize_group)
+                setOnClickListener {
+                    dialog?.dismiss()
+                    FreePlacementActions.showResizeDialog(launcher, info, view)
+                }
+            }
+            content.addView(freeSize)
+        }
+
         // Ungroup
         val ungroup = Button(context).apply {
             text = context.getString(R.string.slingshot_icon_group_ungroup)

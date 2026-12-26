@@ -34,6 +34,8 @@ import app.lawnchair.gestures.type.GestureType
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.slingshot.backup.ZipBudget
+import app.lawnchair.slingshot.backup.ZipSafety
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.theme.color.ColorOption
 import com.android.launcher3.BuildConfig
@@ -346,10 +348,11 @@ class NovaBackupConverter(
                             "another .db entry.",
                     )
                 }
+                val archiveBudget = ZipBudget(MAX_BACKUP_BYTES)
                 val dbEntry = entries.first { it.name == selection.dbEntry }
                 checkEntry(dbEntry)
                 dbFile = try {
-                    NovaBackupArchive.extract(file, dbEntry.name, dir)
+                    NovaBackupArchive.extract(file, dbEntry.name, dir, archiveBudget)
                 } catch (t: Throwable) {
                     fail(
                         "Archive",
@@ -363,7 +366,7 @@ class NovaBackupConverter(
                     val prefsEntry = entries.first { it.name == prefsName }
                     checkEntry(prefsEntry)
                     prefsFile = try {
-                        NovaBackupArchive.extract(file, prefsEntry.name, dir)
+                        NovaBackupArchive.extract(file, prefsEntry.name, dir, archiveBudget)
                     } catch (t: Throwable) {
                         fail(
                             "Archive",
@@ -544,7 +547,9 @@ class NovaBackupConverter(
                     ?: error("openFileDescriptor returned null")
                 pfd.use { descriptor ->
                     FileInputStream(descriptor.fileDescriptor).use { input ->
-                        dest.outputStream().use { output -> input.copyTo(output) }
+                        dest.outputStream().use { output ->
+                            ZipSafety.copyLimited(input, output, MAX_BACKUP_BYTES, ZipBudget(MAX_BACKUP_BYTES))
+                        }
                     }
                 }
             } catch (t: Throwable) {

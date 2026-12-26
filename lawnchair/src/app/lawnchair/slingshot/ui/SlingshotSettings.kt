@@ -803,6 +803,7 @@ fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
     var failed by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<Int?>(null) }
     var downloaded by remember { mutableStateOf<java.io.File?>(null) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val result = SlingshotUpdater.check()
@@ -823,7 +824,7 @@ fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(16.dp),
                 )
                 failed -> Text(
-                    text = stringResource(R.string.slingshot_update_failed),
+                    text = downloadError ?: stringResource(R.string.slingshot_update_failed),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(16.dp),
                 )
@@ -881,13 +882,17 @@ fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
                             onClick = {
                                 scope.launch {
                                     progress = 0
+                                    downloadError = null
                                     val result = SlingshotUpdater.download(context, release) { progress = it }
                                     progress = null
                                     result.onSuccess { downloaded = it }.onFailure {
                                         failed = true
+                                        // Show the exact reason, for example a digest mismatch or
+                                        // a download link outside this app's GitHub releases.
+                                        downloadError = it.message ?: context.getString(R.string.slingshot_update_failed)
                                         Toast.makeText(
                                             context,
-                                            R.string.slingshot_update_failed,
+                                            downloadError,
                                             Toast.LENGTH_LONG,
                                         ).show()
                                     }

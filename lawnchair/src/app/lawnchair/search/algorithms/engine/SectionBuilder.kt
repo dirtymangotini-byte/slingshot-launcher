@@ -178,10 +178,12 @@ data object ActionsSectionBuilder : SectionBuilder {
         factory: SearchTargetFactory,
         results: List<SearchResult>,
     ): List<SearchTargetCompat> {
+        val actionCommands = results.filterIsInstance<SearchResult.Action.ActionCommand>()
         val marketSearch = results.filterIsInstance<SearchResult.Action.MarketSearch>()
         val webSearch = results.filterIsInstance<SearchResult.Action.WebSearch>()
 
         val targets = mutableListOf<SearchTargetCompat>()
+        targets.addAll(actionCommands.map { factory.createActionCommandTarget(it) })
 
         val webIsPlayStore = webSearch.firstOrNull()?.playStore == true
         if (marketSearch.isNotEmpty() && !webIsPlayStore) {

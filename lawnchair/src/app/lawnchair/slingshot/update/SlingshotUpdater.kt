@@ -23,13 +23,18 @@ import androidx.core.content.FileProvider
 import com.android.launcher3.BuildConfig
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
  * In-app update check for this app's own GitHub Releases.
  * Each release is tagged `v<version>` and holds one debug APK.
+ *
+ * Downloads must start under this app's own GitHub releases path, stay on https and GitHub hosts
+ * through redirects, fit the size cap, and match the SHA-256 asset digest published by GitHub.
  */
 object SlingshotUpdater {
 
@@ -64,35 +69,92 @@ object SlingshotUpdater {
         release: ReleaseInfo,
         onProgress: (Int) -> Unit,
     ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        // Always use our own fixed local name. The remote asset file name is never a path.
+        val target = File(dir, ReleaseParser.apkAssetName(release.version))
+        try {
             val url = release.apkUrl ?: error("Release has no APK asset")
-            val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-            val target = File(dir, release.apkName ?: ReleaseParser.apkAssetName(release.version))
-            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 20_000
-                readTimeout = 60_000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/octet-stream")
-            }
-            conn.connect()
-            if (conn.responseCode !in 200..299) error("Download failed: HTTP ${conn.responseCode}")
-            val total = conn.contentLengthLong
-            conn.inputStream.use { input ->
-                target.outputStream().use { out ->
-                    val buffer = ByteArray(64 * 1024)
-                    var copied = 0L
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read <= 0) break
-                        out.write(buffer, 0, read)
-                        copied += read
-                        if (total > 0) onProgress(((copied * 100) / total).toInt().coerceIn(0, 100))
+            ReleaseParser.downloadUrlProblem(url)?.let { error(it) }
+            ReleaseParser.digestProblem(release.apkDigest)?.let { error(it) }
+
+            target.delete()
+            val conn = openFollowingRedirects(url)
+            try {
+                if (conn.responseCode !in 200..299) error("Download failed: HTTP ${conn.responseCode}")
+                val total = conn.contentLengthLong
+                if (total > ReleaseParser.MAX_APK_BYTES) {
+                    error("Update APK is larger than ${ReleaseParser.MAX_APK_BYTES / (1024 * 1024)} MB; download refused")
+                }
+                var lastPercent = -1
+                conn.inputStream.use { input ->
+                    target.outputStream().use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        var copied = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            if (read == 0) continue
+                            if (copied + read > ReleaseParser.MAX_APK_BYTES) {
+                                error(
+                                    "Update APK is larger than ${ReleaseParser.MAX_APK_BYTES / (1024 * 1024)} MB; download refused",
+                                )
+                            }
+                            out.write(buffer, 0, read)
+                            copied += read
+                            val pct = UpdateProgress.percent(copied, total)
+                            if (pct != null && pct != lastPercent) {
+                                lastPercent = pct
+                                // Runs on the main dispatcher; Compose state stays on the main thread.
+                                UpdateProgress.deliver(onProgress, pct)
+                            }
+                        }
                     }
                 }
+            } finally {
+                conn.disconnect()
             }
-            conn.disconnect()
-            onProgress(100)
-            target
+
+            ReleaseParser.fileDigestProblem(target, release.apkDigest)?.let { error(it) }
+            UpdateProgress.deliver(onProgress, 100)
+            Result.success(target)
+        } catch (c: CancellationException) {
+            target.delete()
+            throw c
+        } catch (t: Throwable) {
+            target.delete()
+            Result.failure(t)
+        }
+    }
+
+    /**
+     * Opens [url] without automatic redirects, then follows each redirect only when it stays on
+     * https and a GitHub release download host.
+     */
+    private fun openFollowingRedirects(url: String): HttpURLConnection {
+        var current = url
+        var redirects = 0
+        while (true) {
+            val conn = (URL(current).openConnection() as? HttpURLConnection)
+                ?: error("Update download link is not an HTTP connection")
+            conn.connectTimeout = 20_000
+            conn.readTimeout = 60_000
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("Accept", "application/octet-stream")
+            conn.setRequestProperty("User-Agent", "Slingshot/${BuildConfig.VERSION_NAME}")
+            conn.connect()
+            val code = conn.responseCode
+            if (code in 300..399) {
+                val location = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (redirects >= ReleaseParser.MAX_REDIRECTS) {
+                    error("Too many redirects while downloading the update; download refused")
+                }
+                ReleaseParser.redirectProblem(current, location)?.let { error(it) }
+                current = URI(current).resolve(location!!).toString()
+                redirects++
+                continue
+            }
+            return conn
         }
     }
 

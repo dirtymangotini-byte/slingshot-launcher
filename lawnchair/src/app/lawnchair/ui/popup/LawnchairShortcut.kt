@@ -100,6 +100,22 @@ class LawnchairShortcut {
                 }
             }
 
+        val FREE_RESIZE =
+            SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, originalView: View ->
+                val context = activity.asContext()
+                val free = app.lawnchair.slingshot.home.FreePlacementPrefs.isEnabled(context)
+                if (!app.lawnchair.slingshot.home.FreePlacementActions.canResize(
+                        itemInfo,
+                        itemInfo.container,
+                        free,
+                    )
+                ) {
+                    return@Factory null
+                }
+                val launcher = context as? LawnchairLauncher ?: return@Factory null
+                FreeResize(launcher, itemInfo, originalView)
+            }
+
         val POPUP_WIDGET =
             SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, originalView: View ->
                 val type = itemInfo.itemType
@@ -360,6 +376,27 @@ class LawnchairShortcut {
                 return
             }
             AbstractFloatingView.closeAllOpenViews(target)
+        }
+    }
+
+    class FreeResize(
+        target: LawnchairLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<LawnchairLauncher>(
+        R.drawable.ic_settings_background,
+        R.string.slingshot_free_resize_action,
+        target,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(mTarget)
+            app.lawnchair.slingshot.home.FreePlacementActions.showResizeDialog(
+                mTarget,
+                mItemInfo,
+                mOriginalView,
+            )
         }
     }
 

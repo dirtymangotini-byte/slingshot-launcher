@@ -408,6 +408,7 @@ class LawnchairLauncher : QuickstepLauncher() {
                 LawnchairShortcut.PAUSE_APPS,
                 LawnchairShortcut.ADD_TO_ICON_GROUP,
                 LawnchairShortcut.POPUP_WIDGET,
+                LawnchairShortcut.FREE_RESIZE,
             )
         // Nova order for the app shortcut menu: App info, Edit, Uninstall, Remove.
         // Widgets are shown in their own row below by PopupContainerWithArrow.
@@ -416,6 +417,7 @@ class LawnchairLauncher : QuickstepLauncher() {
             LawnchairShortcut.CUSTOMIZE,
             LawnchairShortcut.ADD_TO_ICON_GROUP,
             LawnchairShortcut.POPUP_WIDGET,
+            LawnchairShortcut.FREE_RESIZE,
             LawnchairShortcut.UNINSTALL,
             SystemShortcut.REMOVE,
             LawnchairShortcut.PAUSE_APPS,

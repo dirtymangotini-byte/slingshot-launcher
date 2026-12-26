@@ -4,11 +4,13 @@ This review covers the Kotlin and Java that Slingshot added or changed against u
 plus the backup, import, update, crash and test code on main after 2.0.3. It was done by reading
 the source only. Nothing was run on a device or emulator. Line numbers are for the 2.0.3 tree.
 
-Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.5; the other findings are still open.
+Findings are ranked by severity. Each finding now starts with its status as of the unreleased bundled release part 1 (2026-12-26). M4 and M8 (card-mapping part) were fixed in 2.0.5. Part 1 fixed H1, H2, M1, M2, M3 and M6; the other items are still open unless the line says otherwise.
 
 ## High
 
 ### H1. XML external entities in Nova preferences import
+
+**Status: FIXED (part 1).** DOCTYPE and entity declarations are rejected, DTDs/external entities/entity expansion/XInclude are disabled, only the Nova `<map>` subset is accepted, UTF-16/NUL input is rejected, and input is capped at 4 MB. Tests: `SecurityFixesTest.kt` (`NovaPrefsSecurityTest`).
 - **Where:** `lawnchair/src/app/lawnchair/slingshot/nova/NovaPrefs.kt:45-46`
 - **Why it is wrong:** `DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(input)` uses
   default settings: DTDs and external entities are allowed. A crafted `.novabackup` `nova.xml` can
@@ -21,6 +23,8 @@ Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.
   add a JVM test with an XXE payload.
 
 ### H2. Update APK has no integrity check and uses a remote file name
+
+**Status: FIXED (part 1).** https and own-GitHub-release download path are required, redirects are host-checked, the local file name is fixed, the download is capped, SHA-256 is verified against the release asset `digest`, a mismatch is refused with a plain message, partial files are deleted, and `CancellationException` is rethrown. Tests: `SecurityFixesTest.kt` (`UpdateSecurityTest`).
 - **Where:** `lawnchair/src/app/lawnchair/slingshot/update/SlingshotUpdater.kt:68-95,110-116`
 - **Why it is wrong:** `release.apkName` from GitHub release JSON is used directly as the local
   file name (`:70`); the download URL is opened without requiring https or an expected host; there
@@ -36,6 +40,8 @@ Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.
 ## Medium
 
 ### M1. Compose state is written from an IO thread during update download
+
+**Status: FIXED (part 1).** Update progress is delivered on the main dispatcher through `UpdateProgress.deliver`; the update screen shows the exact refusal message. Tests: `SecurityFixesTest.kt` (`UpdateSecurityTest`).
 - **Where:** `slingshot/update/SlingshotUpdater.kt:89` and `slingshot/ui/SlingshotSettings.kt:811`
 - **Why it is wrong:** `onProgress` is invoked inside `withContext(Dispatchers.IO)`, and the UI
   callback assigns Compose snapshot state directly (`progress = it`). Snapshot state writes from
@@ -45,6 +51,8 @@ Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.
   `MutableStateFlow` collected on the main thread.
 
 ### M2. Unbounded ZIP entry extraction and copy paths in backup/import
+
+**Status: FIXED (part 1).** Shared `ZipSafety` caps entry count, entry size and total uncompressed size; Slingshot backup restore/reader, Nova extraction and the `openFileDescriptor` fallback all use bounded copies. Absolute paths, `..`, drive paths, NUL bytes, encrypted entries and symlinks are rejected. Tests: `SecurityFixesTest.kt` (`ZipSafetyTest`).
 - **Where:**
   - `slingshot/backup/SlingshotBackup.kt:143-146` (`manifest.json` with `readBytes()`,
     `backup.zip` with `copyTo`)
@@ -59,6 +67,8 @@ Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.
   size before extracting.
 
 ### M3. Newly added widgets lose the subgrid offset
+
+**Status: FIXED (part 1).** `Launcher.completeAddAppWidget` now copies `subgridX/subgridY` and the new free placement fields to `LauncherAppWidgetInfo`. Free placement also carries them through `ItemInfo`, `LoaderCursor`, `ModelWriter` and backup. No separate shortcut-result widget path was found; pending shortcut results become normal workspace items.
 - **Where:** `src/com/android/launcher3/Launcher.java:1490-1498`
 - **Why it is wrong:** the drop path stores `subgridX/subgridY` on the pending widget info
   (`Workspace.java:3139-3155,3223-3228`), but the new `LauncherAppWidgetInfo` created at bind
@@ -69,6 +79,8 @@ Findings are ranked by severity. M4 and M8 (card-mapping part) are fixed in 2.0.
   itemInfo.subgridY;` there, and check the shortcut result path too.
 
 ### M4. Duplicate LazyColumn keys can crash the news list
+
+**Status: FIXED in 2.0.5.** Feed items are de-duplicated by link and the list key uses the link.
 **Fixed in 2.0.5:** feed items and saved stories keep one story per link, and the list key is the
 link (see `CHANGELOG.md`).
 - **Where:** `slingshot/news/NewsPanel.kt:273` with `slingshot/news/FeedParser.kt:83`
@@ -79,6 +91,8 @@ link (see `CHANGELOG.md`).
   (`.distinctBy { it.link }`), or use a stable index-qualified key.
 
 ### M5. Backup omits the page-effect preferences file
+
+**Status: STILL OPEN.** `slingshot_prefs.xml` (page effects) and usage prefs are not yet in the backup list.
 - **Where:** `lawnchair/src/app/lawnchair/backup/LawnchairBackup.kt:186-192`
 - **Why it is wrong:** `SLINGSHOT_PREFS_FILES` lists categories, news, combo, subgrid and dock
   search, but not `slingshot_prefs.xml` (`slingshot/effects/SlingshotEffectPrefs.kt:27`), which
@@ -88,6 +102,8 @@ link (see `CHANGELOG.md`).
   up.
 
 ### M6. Stale downgrade schema wipes data on any downgrade and rewrites the file every open
+
+**Status: FIXED (2.0.14 and part 1).** The downgrade schema is current at version 39 with empty `downgrade_to_38`, `downgrade_to_37` and older entries; schema 39 adds only optional columns that older versions ignore. Tests check the schema file and stack backup.
 - **Where:** `res/raw/downgrade_schema.json:5` (`"version": 32`),
   `src/com/android/launcher3/model/DatabaseHelper.java:311-319`
 - **Why it is wrong:** the database is at schema 34. On every open, `updateSchemaFile` sees 32 <
@@ -98,6 +114,8 @@ link (see `CHANGELOG.md`).
   entries in the schema JSON.
 
 ### M7. "Keep the old direct Google search" does not always open Google
+
+**Status: STILL OPEN.** The legacy direct Google switch still falls through to the Slingshot or configured-provider path.
 - **Where:** `lawnchair/src/app/lawnchair/qsb/LawnQsbLayout.kt:113-122`
 - **Why it is wrong:** with the legacy toggle on, the code still opens Slingshot search when
   `matchHotseatQsbStyle` is true, and otherwise launches `searchProvider`, which is the configured
@@ -108,6 +126,8 @@ link (see `CHANGELOG.md`).
   action did.
 
 ### M8. Combo widget maps enabled-card index onto fixed children
+
+**Status: PARTLY FIXED — card mapping FIXED in 2.0.5; resize options STILL OPEN.** `onAppWidgetOptionsChanged` still ignores new resize options.
 **Fixed in 2.0.5 (card mapping):** the enabled-card position now maps to the fixed child of the
 selected card. The resize-options part below is still open.
 - **Where:** `slingshot/combo/ComboWidgetRenderer.kt:48-52`,
@@ -120,6 +140,8 @@ selected card. The resize-options part below is still open.
   card (or hide disabled children and build the enabled index list in that order).
 
 ### M9. Nova import rollback leaves new side effects behind on partial failure
+
+**Status: STILL OPEN.** Post-layout Nova import steps are still not individually guarded.
 - **Where:** `slingshot/nova/NovaBackupConverter.kt:235-258`
 - **Why it is wrong:** after `RestoreDbTask`, settings, swipe actions, drawer folders, hidden apps,
   effects and pinned shortcuts are applied. If any later step throws, the outer catch restores
@@ -131,6 +153,8 @@ selected card. The resize-options part below is still open.
 ## Low
 
 ### L1. No integrity check path for the crash file on Android 8/9
+
+**Status: STILL OPEN.** Downloads crash file is still Android 10+ only while the doc says otherwise.
 - **Where:** `slingshot/crash/SlingshotCrashCapture.kt:154-159`,
   `lawnchair/AndroidManifest.xml:24`, `docs/CRASH_LOG.md`
 - **Why it is wrong:** the public Downloads write on API 26-28 needs `WRITE_EXTERNAL_STORAGE`,
@@ -140,6 +164,8 @@ selected card. The resize-options part below is still open.
   Downloads is Android 10+ only.
 
 ### L2. Two notifications per crash and stale crash screen text
+
+**Status: STILL OPEN.** Two crash notifications and stale singleTop crash screen text are unchanged.
 - **Where:** `LawnchairApp.kt:78-95`, `bugreport/LawnchairBugReporter.kt:40-48`,
   `slingshot/crash/SlingshotCrashCapture.kt:221-258`,
   `slingshot/crash/SlingshotCrashActivity.kt:33-44`, `lawnchair/AndroidManifest.xml:225`
@@ -150,6 +176,8 @@ selected card. The resize-options part below is still open.
   `onNewIntent`/call `setIntent(intent)` and refresh the text, or drop `singleTop`.
 
 ### L3. Staged restore can be deleted on an early return
+
+**Status: STILL OPEN.** Staged restore can still be deleted on the early-return path.
 - **Where:** `lawnchair/src/app/lawnchair/backup/LawnchairBackup.kt:233-235,302-306`
 - **Why it is wrong:** the code returns when `clearFinishRecords` fails with a message that the
   restore will be retried, but the `finally` block still deletes `stagingDir`.
@@ -157,6 +185,8 @@ selected card. The resize-options part below is still open.
   or reject.
 
 ### L4. All news sources off still fetches Top stories
+
+**Status: STILL OPEN.** All news sources off still falls back to Top stories.
 - **Where:** `slingshot/news/NewsStore.kt:138-142`, `slingshot/news/NewsPanel.kt:100`
 - **Why it is wrong:** `defaultSource` falls back to top stories even when the user disabled every
   source, so the "all off" state still fetches and shows Top stories.
@@ -164,12 +194,16 @@ selected card. The resize-options part below is still open.
   empty.
 
 ### L5. Saved story links are opened without a scheme check
+
+**Status: STILL OPEN.** Saved story links are still opened without a scheme check.
 - **Where:** `slingshot/news/NewsPanel.kt:405-412`
 - **Why it is wrong:** new feed items are validated as http/https, but `slingshot_news.xml` can
   be restored from a backup with other schemes and is opened with `ACTION_VIEW` directly.
 - **Smallest fix:** reject links that are not `http` or `https` before `ACTION_VIEW`.
 
 ### L6. Drawer long-press runnable can fire on a detached view
+
+**Status: STILL OPEN.** Drawer long-press runnable is still not removed on detach.
 - **Where:** `slingshot/interactions/SlingshotDrawerTouch.kt:53-79,119-155`
 - **Why it is wrong:** the delayed `Runnable` holding the view/context is removed on UP/CANCEL/MOVE
   but not on view detach; it can open the drawer popup on a stale launcher.
@@ -177,6 +211,8 @@ selected card. The resize-options part below is still open.
   check the view/activity is still attached before showing the popup.
 
 ### L7. What's new drops numbered list items
+
+**Status: STILL OPEN.** What's new still skips numbered list items.
 - **Where:** `slingshot/whatsnew/WhatsNew.kt:44-47`
 - **Why it is wrong:** only `- `, `* ` and `### ` lines are kept. The `### Ranked next` numbered
   items in `CHANGELOG.md:40-41,59-60` disappear and leave a bare heading as an entry.
@@ -184,6 +220,8 @@ selected card. The resize-options part below is still open.
   when their items are not parsed.
 
 ### L8. Nova import summary double-counts shortcuts
+
+**Status: STILL OPEN.** Nova import summary still double-counts shortcuts.
 - **Where:** `slingshot/nova/NovaLayoutMapper.kt:144-149`,
   `tests/unit/app/lawnchair/slingshot/NovaImportTest.kt:350-353`
 - **Why it is wrong:** `ITEM_TYPE_SHORTCUT` rows are added to `appCount` and counted again in
@@ -191,6 +229,8 @@ selected card. The resize-options part below is still open.
 - **Smallest fix:** count only `ITEM_TYPE_APPLICATION` in `appCount` and update the test.
 
 ### L9. Dead duplicate Nova importer and duplicated view-type constants
+
+**Status: STILL OPEN.** Dead duplicate Nova importer and duplicated view-type constants remain.
 - **Where:** `lawnchair/src/app/lawnchair/backup/NovaBackupConverter.kt` (unused; the UI uses
   `slingshot/nova/NovaBackupConverter.kt`), and
   `slingshot/categories/SlingshotFlowerLayoutManager.kt:276-278` versus
@@ -201,6 +241,8 @@ selected card. The resize-options part below is still open.
   constants and use them from the layout manager.
 
 ### L10. Files permission switch state can diverge from actual search
+
+**Status: STILL OPEN.** Files permission switch state can still diverge from actual search.
 - **Where:** `slingshot/ui/SlingshotDockSearchSettings.kt:96-98,117-121,163-171`,
   `FileSearchProvider.kt:44-53`
 - **Why it is wrong:** `filesGranted` is true if any media permission is granted, and any grant
@@ -210,6 +252,8 @@ selected card. The resize-options part below is still open.
   the same flag the provider reads.
 
 ### L11. Dead preference: Flower grid rows
+
+**Status: STILL OPEN.** Flower grid rows preference is still unread.
 - **Where:** `preferences/PreferenceManager.kt:129`,
   `ui/preferences/destinations/AppDrawerPreferences.kt:162`
 - **Why it is wrong:** the setting exists and the UI lets the user change it, but no layout code
@@ -218,6 +262,8 @@ selected card. The resize-options part below is still open.
   row height/row count logic.
 
 ### L12. Tests that do not support their claims
+
+**Status: PARTLY FIXED — XML parser, update download/verification, zip limits, free-placement schema and backup codec now have JVM tests; the tautological column assertion, construction-order test and full long-trace test are STILL OPEN.**
 - **Where:** `tests/unit/app/lawnchair/slingshot/categories/FlowerColumnsTest.kt:37-44`,
   `tests/unit/app/lawnchair/slingshot/crash/CrashReportTest.kt:66-70`
 - **Why it is wrong:** `drawerColumnsDoNotAffectTheNormalGridCount` asserts `5 == 5` on a local

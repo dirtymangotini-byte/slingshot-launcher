@@ -10,6 +10,23 @@ Action Launcher, Octopi, Microsoft Launcher, Total Launcher, and the open source
 knowing: Kvaesitso, Olauncher, KISS Launcher, Trebuchet (LineageOS), Fugueti, Neo-Launcher and
 LaunchTime.
 
+## Slingshot next release check — part 1 (2026-12-26, unreleased)
+
+This is a build check, not a new rival survey. No rival claim is added here; the December 2026
+research above still stands.
+
+- **Free placement**: built as an optional home screen mode, off by default, with page-relative
+  positions and sizes, edge/centre/equal-gap guides, per-icon resize and schema 39. It is a
+  Slingshot feature, not a new claim about a rival. See [FREE_PLACEMENT.md](FREE_PLACEMENT.md).
+- **Search actions**: drawer search now also accepts `message <contact>`, `play <query>` and
+  `call <contact>`, with a plain provider switch list and no new permissions. Limits and
+  disabled reasons are listed in [NOVA_GAP_LIST.md](NOVA_GAP_LIST.md).
+- **Security and data-safety fixes**: the three high findings and M1-M3, M6 from
+  [CODE_REVIEW.md](CODE_REVIEW.md) are fixed in part 1; every other finding is marked still open
+  or partly fixed in that file.
+- **Release state**: nothing is tagged, published or bumped in part 1. Version stays 2.0.14
+  (28) until part 2.
+
 ## 1. Current versions on 2026-12-25
 
 | Launcher | Current version | Date | Other channel | Source | Read |

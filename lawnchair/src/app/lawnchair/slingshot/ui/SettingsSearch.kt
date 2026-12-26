@@ -85,6 +85,9 @@ object SlingshotSearchRegistry {
         // Home screen
         entry(R.string.slingshot_search_bar_position, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.slingshot_subgrid, R.string.slingshot_subgrid_desc, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_free_placement, R.string.slingshot_free_placement_desc, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_free_guides, R.string.slingshot_free_guides_desc, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_free_resize_action, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.auto_add_shortcuts_label, R.string.home_screen_locked, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.gesture_double_tap, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.infinite_scrolling_label, R.string.infinite_scrolling_description, HOME, SettingDestination.HOME_SCREEN),
@@ -179,6 +182,10 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_dock_search_sources, R.string.slingshot_dock_search_privacy, DOCK, SettingDestination.DOCK_SEARCH),
         entry(R.string.slingshot_dock_search_provider, null, DOCK, SettingDestination.DOCK_SEARCH),
         entry(R.string.slingshot_dock_search_legacy, R.string.slingshot_dock_search_legacy_desc, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_search_actions_group, R.string.slingshot_search_actions_group_desc, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_search_action_messages_title, R.string.slingshot_search_action_messages_desc, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_search_action_music_title, R.string.slingshot_search_action_music_desc, DOCK, SettingDestination.DOCK_SEARCH),
+        entry(R.string.slingshot_search_action_call_title, R.string.slingshot_search_action_call_desc, DOCK, SettingDestination.DOCK_SEARCH),
 
         // Icon style
         entry(R.string.color_style_label, null, ICONS, SettingDestination.ICON_STYLE),

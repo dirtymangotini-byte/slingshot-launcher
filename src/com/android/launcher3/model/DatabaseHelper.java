@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 38;
+    public static final int SCHEMA_VERSION = 39;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -325,6 +325,23 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 38: {
+                // Slingshot free placement: optional page-relative position and size for home
+                // screen items. Zero means the item still uses its grid cell.
+                if (!addIntegerColumn(db, Favorites.FREE_X, 0)) {
+                    break;
+                }
+                if (!addIntegerColumn(db, Favorites.FREE_Y, 0)) {
+                    break;
+                }
+                if (!addIntegerColumn(db, Favorites.FREE_W, 0)) {
+                    break;
+                }
+                if (!addIntegerColumn(db, Favorites.FREE_H, 0)) {
+                    break;
+                }
+            }
+            // Fall through
+            case 39: {
                 // DB Upgraded successfully
                 return;
             }
