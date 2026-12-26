@@ -37,7 +37,10 @@ object PredictionRuleCodec {
     const val ENTRY = "prediction_rules.json"
     const val VERSION = 1
 
-    fun encode(rules: List<PredictionRule>): String {
+    fun encode(
+        rules: List<PredictionRule>,
+        automationRules: List<AutomationRule> = emptyList(),
+    ): String {
         val root = buildJsonObject {
             put("version", VERSION)
             put(
@@ -61,9 +64,24 @@ object PredictionRuleCodec {
                     }
                 },
             )
+            // 2.0.19: custom builder rules. Older builds ignore this extra array.
+            put("automationRules", AutomationRuleCodec.encodeArray(automationRules))
         }
         return root.toString()
     }
+
+    /** Returns null when the text is not a valid rules file. Legacy rules only. */
+    fun decodeAutomation(text: String): List<AutomationRule>? = runCatching {
+        val root = Json.parseToJsonElement(text).jsonObject
+        val version = root["version"]?.jsonPrimitive?.intOrNull ?: return null
+        if (version < 1 || version > VERSION) return null
+        val array = root["automationRules"] as? JsonArray ?: return emptyList()
+        AutomationRuleCodec.decodeArray(array)
+    }.getOrNull()
+
+    /** Validates the optional custom rules in the backup entry. Older backups mean no custom rules. */
+    fun decodeAutomationBackupEntry(text: String?): List<AutomationRule>? =
+        if (text == null) emptyList() else decodeAutomation(text)
 
     /** Returns null when the text is not a valid rules file. Invalid single rules are skipped. */
     fun decode(text: String): List<PredictionRule>? = runCatching {

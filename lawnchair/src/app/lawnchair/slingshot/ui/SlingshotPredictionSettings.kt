@@ -55,12 +55,15 @@ import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.usage.AutomationRuleStore
+import app.lawnchair.usage.AutomationRules
 import app.lawnchair.usage.LocationSignal
 import app.lawnchair.usage.PredictionRule
 import app.lawnchair.usage.PredictionRuleStore
 import app.lawnchair.usage.PredictionRuleType
 import app.lawnchair.usage.PredictionRules
 import app.lawnchair.usage.PredictionSignalState
+import app.lawnchair.usage.RuleSignals
 import app.lawnchair.usage.PlaceLabel
 import app.lawnchair.usage.RuleConflictKind
 import app.lawnchair.usage.UsageStore
@@ -182,6 +185,20 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
             signals = signals,
         )
     }
+    val automationStore = remember { AutomationRuleStore.getInstance(context) }
+    val automationRules = remember(tick) { runCatching { automationStore.reload() }.getOrDefault(automationStore.rules) }
+    val firedRule = remember(tick, automationRules, snapshot) {
+        val now = System.currentTimeMillis()
+        val events = snapshot?.events.orEmpty()
+        val evalContext = RuleSignals.collect(
+            context = context,
+            rules = automationRules,
+            recentApps = snapshot?.lastLaunch.orEmpty(),
+            nowMillis = now,
+            place = RuleSignals.currentPlace(context, events, now),
+        )
+        AutomationRules.firstMatch(automationRules, evalContext)
+    }
     var confirmDeleteApp by remember { mutableStateOf<String?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     var confirmResetPredictions by remember { mutableStateOf(false) }
@@ -191,6 +208,21 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup(heading = "Rule matching now") {
+            val fired = firedRule.rule
+            if (firedRule.matched && fired != null) {
+                InfoRow(
+                    title = AutomationRules.describeRule(fired) { key -> predictionAppLabel(context, key) },
+                    body = firedRule.explanation(),
+                )
+            } else {
+                InfoRow(
+                    title = "No custom rule matches right now",
+                    body = "Learned data and older simple rules still apply. Add a rule, or test one, on the App rules screen.",
+                )
+            }
+        }
+
         PreferenceGroup(heading = stringResource(R.string.slingshot_prediction_signals_heading)) {
             InfoRow(
                 title = stringResource(R.string.slingshot_prediction_signal_usage),
@@ -369,6 +401,10 @@ private enum class RuleDialogStep { NONE, APP, TYPE, PLACE, TIME }
  */
 @Composable
 fun SlingshotPredictionRulesPreference(modifier: Modifier = Modifier) {
+    AutomationRulesPreference(modifier)
+    return
+
+    @Suppress("UNREACHABLE_CODE")
     val context = LocalContext.current
     val store = remember { PredictionRuleStore.getInstance(context) }
     var tick by remember { mutableIntStateOf(0) }

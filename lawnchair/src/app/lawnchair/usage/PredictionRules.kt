@@ -214,11 +214,13 @@ object PredictionRules {
         rules: List<PredictionRule>,
         limit: Int,
         placeSignalOn: Boolean = currentLocation != null,
+        hiddenKeys: Set<String> = emptySet(),
+        suggested: List<PredictedItem> = emptyList(),
     ): List<PredictedItem> {
         if (limit <= 0) return emptyList()
         val active = enabledFor(rules, visibleKeys)
         val never = active.filter { it.type == PredictionRuleType.NEVER_SUGGEST }.map { it.appKey }.toSet()
-        val allowed = visibleKeys - never
+        val allowed = visibleKeys - never - hiddenKeys
 
         val places = SlingshotUsage.learnPlaces(events, zone)
         val currentPlace = if (placeSignalOn && currentLocation != null) {
@@ -237,6 +239,13 @@ object PredictionRules {
             return true
         }
 
+        // 2.0.19: apps suggested by the first matching custom rule go to the top.
+        suggested.forEach { item ->
+            if (item.key in allowed && item.key !in seen && result.size < limit) {
+                result.add(item)
+                seen.add(item.key)
+            }
+        }
         active.filter { it.type == PredictionRuleType.ALWAYS_SHOW }.forEach { addLocked(it) }
         active.filter { it.type == PredictionRuleType.TIME_WINDOW }
             .filter { timeWindowMatches(it, nowMillis, zone) }

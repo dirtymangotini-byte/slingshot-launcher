@@ -48,6 +48,7 @@ import app.lawnchair.bugreport.LawnchairBugReporter
 import app.lawnchair.slingshot.crash.DebugCrashUploader
 import app.lawnchair.slingshot.crash.SlingshotCrashCapture
 import app.lawnchair.slingshot.perf.SlingshotPerf
+import app.lawnchair.usage.PredictionRuntime
 import app.lawnchair.flowerpot.Flowerpot
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.ModalBottomSheetContent
@@ -112,6 +113,8 @@ class LawnchairApp : LauncherApplication() {
             LawnchairBackup.finishPendingRestore(this)
             // Debug builds only; the uploader checks BuildConfig.DEBUG itself.
             DebugCrashUploader.uploadOnStart(this)
+            // 2.0.19: listen only when a rule or prediction widget needs it.
+            PredictionRuntime.sync(this)
         }
     }
 

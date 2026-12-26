@@ -89,6 +89,7 @@ data class BackupPreview(
             "slingshot_usage.xml",
             "slingshot_news_articles.xml",
             "slingshot_crash_notify.xml",
+            "slingshot_rule_signals.xml",
         )
 
         /** True when an archive entry name is one of Slingshot's settings files. */
@@ -113,13 +114,14 @@ data class BackupPreview(
             val stacks = stacksJson?.let { WidgetStackCodec.decode(it) }
             val groups = groupsJson?.let { IconGroupCodec.decode(it) }
             val rules = PredictionRuleCodec.decodeBackupEntry(rulesJson)
+            val customRules = PredictionRuleCodec.decodeAutomationBackupEntry(rulesJson)
             val free = freePlacementJson?.let { FreePlacementCodec.decode(it) }
             return BackupPreview(
                 iconGroups = groups?.size,
                 widgetStacks = stacks?.size,
                 stackPages = stacks?.sumOf { it.pages.size },
                 freePlaced = free?.size,
-                predictionRules = rules?.size,
+                predictionRules = if (rules == null) customRules?.size else (rules.size + (customRules?.size ?: 0)),
                 // small_wins is a setting file too, so it only tells us settings are present.
                 settingsFiles = if (smallWinsJson != null) 1 else null,
             )

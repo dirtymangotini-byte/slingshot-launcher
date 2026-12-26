@@ -22,6 +22,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Slingshot 2.0.18: debug-only crash upload checks the network; normal permission. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Slingshot 2.0.19: custom prediction rule signals; normal permissions, no scanning. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- Slingshot: crash text in the public Downloads folder on Android 9 and older only. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- Slingshot: calendar card of the combo widget, asked only when that card is added. -->
@@ -243,6 +248,45 @@
             android:launchMode="singleTop"
             android:taskAffinity=""
             android:theme="@style/SlingshotCrashTheme" />
+
+        <!-- Slingshot 2.0.19: custom prediction rule time edge alarm. -->
+        <receiver
+            android:name="app.lawnchair.usage.PredictionEventReceiver"
+            android:exported="false" />
+
+        <activity
+            android:name="app.lawnchair.slingshot.predictions.PredictionWidgetConfigureActivity"
+            android:exported="true"
+            android:label="@string/slingshot_prediction_widget_config_label"
+            android:theme="@style/Theme.Lawnchair">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="app.lawnchair.slingshot.predictions.MostUsedAppsWidgetProvider"
+            android:exported="false"
+            android:label="@string/slingshot_most_used_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slingshot_most_used_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.lawnchair.slingshot.predictions.PredictedAppsWidgetProvider"
+            android:exported="false"
+            android:label="@string/slingshot_predicted_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slingshot_predicted_widget_info" />
+        </receiver>
 
         <activity
             android:name="app.lawnchair.slingshot.combo.ComboWidgetConfigureActivity"

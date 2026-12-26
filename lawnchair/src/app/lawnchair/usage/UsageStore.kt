@@ -68,6 +68,7 @@ class UsageStore private constructor(context: Context) {
             save()
         }
         notifyListeners()
+        PredictionRuntime.onAppLaunched(context)
     }
 
     /** Clear launch counts, recent launches and learned places. Rules stay. */
@@ -131,8 +132,22 @@ class UsageStore private constructor(context: Context) {
 
     fun getMostUsed(visibleKeys: Set<String>, limit: Int): List<String> {
         val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
-        val allowed = visibleKeys - PredictionRules.suppressedFromMostUsed(rules, visibleKeys)
-        return SlingshotUsage.mostUsed(getCounts(), getLastLaunch(), allowed, limit)
+        val automation = runCatching { AutomationRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
+        val now = System.currentTimeMillis()
+        val contextNow = RuleSignals.collect(
+            context = context,
+            rules = automation,
+            recentApps = getLastLaunch(),
+            nowMillis = now,
+            place = if (AutomationRules.needsPlace(automation)) {
+                RuleSignals.currentPlace(context, getEvents(), now)
+            } else {
+                null
+            },
+        )
+        val hidden = PredictionRules.suppressedFromMostUsed(rules, visibleKeys) +
+            AutomationRules.hiddenApps(automation, contextNow)
+        return SlingshotUsage.mostUsed(getCounts(), getLastLaunch(), visibleKeys - hidden, limit)
     }
 
     /** Predicted row items with the one-line reason for each app. User rules beat learning. */
@@ -143,8 +158,29 @@ class UsageStore private constructor(context: Context) {
         location: GeoPoint?,
     ): List<PredictedItem> {
         val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
+        val automation = runCatching { AutomationRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
+        val events = getEvents()
+        val place = if (location != null) {
+            SlingshotUsage.nearestPlace(SlingshotUsage.learnPlaces(events, ZoneId.systemDefault()), location.latitude, location.longitude)?.label
+        } else if (AutomationRules.needsPlace(automation)) {
+            RuleSignals.currentPlace(context, events, nowMillis)
+        } else {
+            null
+        }
+        val contextNow = RuleSignals.collect(
+            context = context,
+            rules = automation,
+            recentApps = getLastLaunch(),
+            nowMillis = nowMillis,
+            place = place,
+        )
+        val hidden = AutomationRules.hiddenApps(automation, contextNow)
+        val suggested = AutomationRules.suggestedApps(automation, contextNow)?.let { (rule, apps) ->
+            val reason = "Rule: " + (rule.name.ifBlank { "your rule" })
+            apps.map { PredictedItem(it, reason, pinned = true, ruleId = rule.id) }
+        }.orEmpty()
         return PredictionRules.predict(
-            events = getEvents(),
+            events = events,
             visibleKeys = visibleKeys,
             nowMillis = nowMillis,
             zone = ZoneId.systemDefault(),
@@ -152,6 +188,8 @@ class UsageStore private constructor(context: Context) {
             rules = rules,
             limit = limit,
             placeSignalOn = location != null,
+            hiddenKeys = hidden,
+            suggested = suggested,
         )
     }
 
@@ -168,6 +206,11 @@ class UsageStore private constructor(context: Context) {
 
     fun removeListener(listener: () -> Unit) {
         listeners.remove(listener)
+    }
+
+    /** Redraws open rows after a prediction event, for example Wi-Fi connecting. */
+    fun notifyChanged() {
+        notifyListeners()
     }
 
     private fun notifyListeners() {
