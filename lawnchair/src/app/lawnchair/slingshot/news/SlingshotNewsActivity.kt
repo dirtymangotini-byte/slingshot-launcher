@@ -44,6 +44,10 @@ class SlingshotNewsActivity : ComponentActivity() {
                 Toast.makeText(context, context.getString(R.string.slingshot_news_off), Toast.LENGTH_SHORT).show()
                 return false
             }
+            // 2.0.22: when News is a home page, gestures and shortcuts jump straight to it.
+            if (!addSource && app.lawnchair.slingshot.home.SlingshotHomePages.openNews(context)) {
+                return true
+            }
             val intent = Intent(context, SlingshotNewsActivity::class.java)
             intent.putExtra(EXTRA_ADD_SOURCE, addSource)
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

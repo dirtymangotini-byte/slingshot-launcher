@@ -183,8 +183,9 @@ public class Hotseat extends FrameLayout implements Insettable {
         }
 
         addView(mQsb);
-        // Slingshot: the home search bar position decides if the dock search bar is shown.
-        if (!"bottom".equals(PreferenceManager.getInstance(context).getHomeSearchBar().get())) {
+        // Slingshot 2.0.22: the dock search bar has its own show switch. The workspace search
+        // bar position no longer hides it, so the dock bar is back by default.
+        if (!PreferenceManager.getInstance(context).getDockSearchBar().get()) {
             mQsb.setVisibility(GONE);
         }
 
@@ -453,9 +454,9 @@ public class Hotseat extends FrameLayout implements Insettable {
                 lp.width = grid.hotseatBarSizePx + insets.right;
             }
         } else {
-            mQsb.setVisibility("bottom".equals(
-                    PreferenceManager.getInstance(getContext()).getHomeSearchBar().get())
-                    ? View.VISIBLE : View.GONE);
+            mQsb.setVisibility(
+                    PreferenceManager.getInstance(getContext()).getDockSearchBar().get()
+                            ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = grid.hotseatBarSizePx;
@@ -579,7 +580,9 @@ public class Hotseat extends FrameLayout implements Insettable {
         if (dp.isQsbInline) {
             width = dp.hotseatQsbWidth;
         } else {
-            width = mPagedView.getMeasuredWidth();
+            int percent = PreferenceManager.getInstance(getContext()).getDockSearchBarWidth().get();
+            percent = Math.max(60, Math.min(100, percent));
+            width = Math.round(mPagedView.getMeasuredWidth() * (percent / 100f));
         }
 
         mQsb.measure(makeMeasureSpec(Math.max(0, width), MeasureSpec.EXACTLY),

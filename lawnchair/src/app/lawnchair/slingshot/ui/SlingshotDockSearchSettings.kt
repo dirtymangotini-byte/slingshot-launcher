@@ -56,6 +56,7 @@ import app.lawnchair.slingshot.search.SlingshotSearchSettings
 import app.lawnchair.slingshot.search.SlingshotWebEngine
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -144,6 +145,20 @@ fun SlingshotDockSearchPreference(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup(heading = stringResource(R.string.slingshot_dock_search_bar_group)) {
+            SwitchPreference(
+                adapter = prefs.dockSearchBar.getAdapter(),
+                label = stringResource(R.string.slingshot_dock_search_show),
+                description = stringResource(R.string.slingshot_dock_search_show_desc),
+            )
+            SliderPreference(
+                adapter = prefs.dockSearchBarWidth.getAdapter(),
+                label = stringResource(R.string.slingshot_dock_search_width),
+                valueRange = 60..100,
+                step = 5,
+                showUnit = "%",
+            )
+        }
         PreferenceGroup(
             heading = stringResource(R.string.slingshot_dock_search_sources),
             description = stringResource(R.string.slingshot_dock_search_privacy),

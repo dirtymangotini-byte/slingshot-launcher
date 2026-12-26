@@ -125,8 +125,11 @@ object FeedParser {
             if (text.length > MAX_SUMMARY) text.take(MAX_SUMMARY).trimEnd() + "…" else text
         }
 
-        val imageUrl = imageFromMedia(entry)
+        // Exact order: media:content, media:thumbnail, enclosure, item image, then HTML img.
+        val imageUrl = imageFromMediaContent(entry)
+            ?: imageFromMediaThumbnail(entry)
             ?: imageFromEnclosure(entry, isAtom)
+            ?: imageFromItemImage(entry)
             ?: imageFromHtml(contentRaw)
             ?: imageFromHtml(descriptionRaw)
 
@@ -164,22 +167,39 @@ object FeedParser {
         return alternate
     }
 
-    private fun imageFromMedia(entry: Element): String? {
+    private fun imageFromMediaContent(entry: Element): String? {
         for (el in childElements(entry)) {
-            val name = localName(el)
-            if (name == "thumbnail") {
-                val url = el.getAttribute("url").trim()
-                if (url.isNotBlank() && isHttpUrl(url)) return url
-            } else if (name == "content") {
-                val url = el.getAttribute("url").trim()
-                if (url.isBlank() || !isHttpUrl(url)) continue
-                val medium = el.getAttribute("medium").trim().lowercase(Locale.US)
-                val type = el.getAttribute("type").trim().lowercase(Locale.US)
-                val imageType = medium == "image" || type.startsWith("image/")
-                // media:content often has just a url; Atom <content> is text, not a picture.
-                val mediaWithoutKind = el.prefix == "media" && medium.isBlank() && type.isBlank()
-                if (imageType || mediaWithoutKind) return url
-            }
+            if (localName(el) != "content") continue
+            val url = el.getAttribute("url").trim()
+            if (url.isBlank() || !isHttpUrl(url)) continue
+            val medium = el.getAttribute("medium").trim().lowercase(Locale.US)
+            val type = el.getAttribute("type").trim().lowercase(Locale.US)
+            val isMedia = el.prefix == "media" || el.nodeName.startsWith("media:")
+            val imageType = medium == "image" || type.startsWith("image/")
+            // Atom <content> has no url, so reaching this line means a media element.
+            if (isMedia || imageType) return url
+        }
+        return null
+    }
+
+    private fun imageFromMediaThumbnail(entry: Element): String? {
+        for (el in childElements(entry)) {
+            if (localName(el) != "thumbnail") continue
+            val url = el.getAttribute("url").trim()
+            if (url.isNotBlank() && isHttpUrl(url)) return url
+        }
+        return null
+    }
+
+    private fun imageFromItemImage(entry: Element): String? {
+        for (el in childElements(entry)) {
+            if (localName(el) != "image") continue
+            val direct = el.getAttribute("url").trim().ifBlank { el.getAttribute("href").trim() }
+            if (direct.isNotBlank() && isHttpUrl(direct)) return direct
+            val nested = child(el, "url")?.textContent?.trim().orEmpty()
+            if (nested.isNotBlank() && isHttpUrl(nested)) return nested
+            val text = el.textContent?.trim().orEmpty()
+            if (text.isNotBlank() && isHttpUrl(text)) return text
         }
         return null
     }

@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -41,13 +42,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -58,6 +70,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -76,6 +89,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -92,12 +106,11 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * Message centre: one list of recent conversations from messaging apps, with app filters,
- * search on the phone, quick reply through the notification's own RemoteInput action, snooze,
- * mute and undo. The list is kept in memory only.
+ * Message centre: recent conversations from messaging apps, grouped by app, with an app icon
+ * filter strip, local search, quick reply in a rounded sheet, snooze, mute and undo.
+ * The list stays in memory only. Also used as a full home page.
  */
 class SlingshotMessagesActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -111,6 +124,8 @@ class SlingshotMessagesActivity : ComponentActivity() {
 
     companion object {
         fun open(context: Context) {
+            // 2.0.22: when the Message Centre is a home page, jump straight to it.
+            if (app.lawnchair.slingshot.home.SlingshotHomePages.openMessages(context)) return
             val intent = Intent(context, SlingshotMessagesActivity::class.java)
             if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { context.startActivity(intent) }
@@ -118,8 +133,13 @@ class SlingshotMessagesActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MessageCentreScreen(onClose: () -> Unit) {
+fun MessageCentreScreen(
+    onClose: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    showPrivacy: Boolean = true,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -129,6 +149,7 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
     var selectedApp by remember { mutableStateOf<String?>(null) }
     var snoozeTarget by remember { mutableStateOf<Conversation?>(null) }
     var muteTarget by remember { mutableStateOf<Conversation?>(null) }
+    var replyTarget by remember { mutableStateOf<ConversationRow?>(null) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -175,9 +196,7 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
     }
 
     fun openConversation(row: ConversationRow) {
-        val sent = row.contentIntent?.let { intent ->
-            runCatching { intent.send() }.isSuccess
-        } ?: false
+        val sent = row.contentIntent?.let { intent -> runCatching { intent.send() }.isSuccess } ?: false
         if (sent) return
         val launch = context.packageManager.getLaunchIntentForPackage(row.conversation.packageName)
         val opened = launch != null && runCatching {
@@ -190,11 +209,7 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
 
     fun applySnooze(conversation: Conversation, wholeApp: Boolean, until: Long) {
         val old = IntegrationPrefs.snoozeState(context)
-        val next = if (wholeApp) {
-            old.withApp(conversation.packageName, until)
-        } else {
-            old.withConversation(conversation.key, until)
-        }
+        val next = if (wholeApp) old.withApp(conversation.packageName, until) else old.withConversation(conversation.key, until)
         IntegrationPrefs.setSnoozeState(context, next)
         MessageStore.refresh(context)
         refresh()
@@ -250,99 +265,123 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
     }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 12.dp),
+                .then(if (showPrivacy) Modifier.statusBarsPadding() else Modifier)
+                .then(if (showPrivacy) Modifier.navigationBarsPadding() else Modifier)
+                .imePadding(),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 8.dp, top = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    text = stringResource(R.string.slingshot_mc_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { MessageCentreShortcut.openSettings(context) }) {
-                    Text(stringResource(R.string.slingshot_mc_settings))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.slingshot_mc_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (showPrivacy) {
+                        Text(
+                            text = stringResource(R.string.slingshot_mc_privacy_short),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                TextButton(onClick = onClose) {
-                    Text(stringResource(R.string.slingshot_mc_close))
+                IconButton(onClick = { MessageCentreShortcut.openSettings(context) }) {
+                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.slingshot_mc_settings))
+                }
+                if (onClose != null) {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.slingshot_mc_close))
+                    }
                 }
             }
-            Text(
-                text = stringResource(R.string.slingshot_mc_privacy_short),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+
             if (enabled && access && snoozedCount > 0) {
                 Text(
                     text = stringResource(R.string.slingshot_mc_snoozed_count, snoozedCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
 
             when {
                 !enabled -> {
-                    Spacer(Modifier.height(16.dp))
-                    Text(stringResource(R.string.slingshot_mc_off), style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(10.dp))
-                    Button(onClick = { MessageCentreShortcut.openSettings(context) }) {
-                        Text(stringResource(R.string.slingshot_mc_settings))
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = { MessageCentrePermissionActivity.open(context) }) {
-                        Text(stringResource(R.string.slingshot_mc_permission_page))
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(24.dp))
+                        Text(stringResource(R.string.slingshot_mc_disabled), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(10.dp))
+                        Button(onClick = { MessageCentreShortcut.openSettings(context) }) {
+                            Text(stringResource(R.string.slingshot_mc_settings))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = { MessageCentrePermissionActivity.open(context) }) {
+                            Text(stringResource(R.string.slingshot_mc_permission_page))
+                        }
                     }
                 }
                 !access -> {
-                    Spacer(Modifier.height(16.dp))
-                    Text(stringResource(R.string.slingshot_mc_needs_access), style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(10.dp))
-                    Button(onClick = { MessageCentrePermissionActivity.open(context) }) {
-                        Text(stringResource(R.string.slingshot_mc_open_permission_page))
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(24.dp))
+                        Text(stringResource(R.string.slingshot_mc_needs_access), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(10.dp))
+                        Button(onClick = { MessageCentrePermissionActivity.open(context) }) {
+                            Text(stringResource(R.string.slingshot_mc_open_permission_page))
+                        }
                     }
                 }
                 else -> {
-                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
                         singleLine = true,
+                        shape = RoundedCornerShape(20.dp),
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                         placeholder = { Text(stringResource(R.string.slingshot_mc_search_hint)) },
                     )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            .padding(horizontal = 20.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FilterChip(
+                        AppFilterPill(
+                            label = stringResource(R.string.slingshot_mc_filter_all),
                             selected = selectedApp == null,
+                            packageName = null,
                             onClick = { selectedApp = null },
-                            label = { Text(stringResource(R.string.slingshot_mc_filter_all)) },
                         )
                         appChoices.forEach { (packageName, label) ->
-                            FilterChip(
+                            AppFilterPill(
+                                label = label,
                                 selected = selectedApp == packageName,
+                                packageName = packageName,
                                 onClick = { selectedApp = packageName },
-                                label = { Text(label) },
                             )
                         }
                     }
+
                     if (filteredRows.isEmpty()) {
                         Text(
                             text = when {
@@ -352,28 +391,74 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
                                 else -> stringResource(R.string.slingshot_mc_empty_search)
                             },
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(top = 24.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
                         )
                     } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            items(filteredRows, key = { it.conversation.key }) { row ->
-                                ConversationCard(
-                                    row = row,
-                                    cannedReplies = cannedReplies,
-                                    onOpen = { openConversation(row) },
-                                    onSnooze = { snoozeTarget = row.conversation },
-                                    onMute = { muteTarget = row.conversation },
-                                    onReplySent = { refresh() },
-                                )
-                                Spacer(Modifier.height(2.dp))
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            filteredRows.groupBy { it.conversation.packageName }.forEach { (pkg, group) ->
+                                val label = group.first().conversation.appLabel
+                                item(key = "header:$pkg") {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        AppIcon(packageName = pkg, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
+                                group.forEach { row ->
+                                    item(key = row.conversation.key) {
+                                        ConversationRowCard(
+                                            row = row,
+                                            onOpen = { openConversation(row) },
+                                            onReply = { replyTarget = row },
+                                            onSnooze = { snoozeTarget = row.conversation },
+                                            onMute = { muteTarget = row.conversation },
+                                        )
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 20.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        )
+                                    }
+                                }
                             }
+                            item(key = "bottom_space") { Spacer(Modifier.height(24.dp)) }
                         }
                     }
                 }
             }
+        }
+    }
+
+    replyTarget?.let { row ->
+        val c = row.conversation
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { replyTarget = null },
+            sheetState = sheetState,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        ) {
+            QuickReplySheet(
+                row = row,
+                cannedReplies = cannedReplies,
+                onOpen = {
+                    replyTarget = null
+                    openConversation(row)
+                },
+                onSent = {
+                    replyTarget = null
+                    refresh()
+                },
+                onDismiss = { replyTarget = null },
+            )
         }
     }
 
@@ -395,22 +480,14 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
             title = { Text(stringResource(R.string.slingshot_mc_mute_title)) },
             text = {
                 Column {
-                    TextButton(
-                        onClick = {
-                            muteTarget = null
-                            applyMute(conversation, wholeApp = false)
-                        },
-                    ) {
-                        Text(stringResource(R.string.slingshot_mc_mute_thread))
-                    }
-                    TextButton(
-                        onClick = {
-                            muteTarget = null
-                            applyMute(conversation, wholeApp = true)
-                        },
-                    ) {
-                        Text(stringResource(R.string.slingshot_mc_mute_app, conversation.appLabel))
-                    }
+                    TextButton(onClick = {
+                        muteTarget = null
+                        applyMute(conversation, wholeApp = false)
+                    }) { Text(stringResource(R.string.slingshot_mc_mute_thread)) }
+                    TextButton(onClick = {
+                        muteTarget = null
+                        applyMute(conversation, wholeApp = true)
+                    }) { Text(stringResource(R.string.slingshot_mc_mute_app, conversation.appLabel)) }
                 }
             },
             confirmButton = {
@@ -419,6 +496,249 @@ private fun MessageCentreScreen(onClose: () -> Unit) {
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun AppFilterPill(
+    label: String,
+    selected: Boolean,
+    packageName: String?,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = bg,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (packageName != null) {
+                AppIcon(packageName = packageName, modifier = Modifier.size(18.dp))
+            }
+            Text(text = label, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ConversationRowCard(
+    row: ConversationRow,
+    onOpen: () -> Unit,
+    onReply: () -> Unit,
+    onSnooze: () -> Unit,
+    onMute: () -> Unit,
+) {
+    val c = row.conversation
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (row.photo != null) {
+                Image(
+                    bitmap = row.photo.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Text(
+                    text = c.initial,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 14.dp, end = 6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = c.conversationName.ifBlank { stringResource(R.string.slingshot_mc_unknown_sender) },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = messageTime(c.time),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = c.snippet,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (c.unreadCount == null || c.unreadCount > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                            .semantics { contentDescription = "Unread" },
+                    )
+                }
+            }
+        }
+        if (row.replyAction != null && row.replyTarget != null) {
+            IconButton(onClick = onReply) {
+                Icon(
+                    Icons.Outlined.ChatBubbleOutline,
+                    contentDescription = stringResource(R.string.slingshot_mc_reply),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        IconButton(onClick = onSnooze) {
+            Icon(Icons.Outlined.Bedtime, contentDescription = stringResource(R.string.slingshot_mc_snooze))
+        }
+        IconButton(onClick = onMute) {
+            Icon(Icons.Outlined.NotificationsOff, contentDescription = stringResource(R.string.slingshot_mc_mute))
+        }
+    }
+}
+
+@Composable
+private fun QuickReplySheet(
+    row: ConversationRow,
+    cannedReplies: List<String>,
+    onOpen: () -> Unit,
+    onSent: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val c = row.conversation
+    var reply by remember(c.key) { mutableStateOf("") }
+    val action = row.replyAction
+    val target = row.replyTarget
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 20.dp),
+    ) {
+        Text(
+            text = c.conversationName.ifBlank { stringResource(R.string.slingshot_mc_unknown_sender) },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (c.snippet.isNotBlank()) {
+            Text(
+                text = c.snippet,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+            )
+        }
+        if (action != null && target != null) {
+            OutlinedTextField(
+                value = reply,
+                onValueChange = { reply = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(18.dp),
+                placeholder = { Text(stringResource(R.string.slingshot_mc_reply_hint)) },
+            )
+            if (cannedReplies.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    cannedReplies.forEach { canned ->
+                        OutlinedButton(
+                            onClick = { reply = canned },
+                            shape = RoundedCornerShape(50),
+                        ) { Text(canned, maxLines = 1) }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.slingshot_mc_cancel))
+                }
+                Button(
+                    enabled = reply.isNotBlank(),
+                    shape = RoundedCornerShape(50),
+                    onClick = {
+                        val ok = MessageReplySender.sendReply(context, action, target, reply)
+                        if (ok) {
+                            val marked = MessageStore.markRead(context, c.latestId)
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    if (marked) R.string.slingshot_mc_reply_sent
+                                    else R.string.slingshot_mc_reply_mark_read_failed,
+                                ),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            onSent()
+                        } else {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.slingshot_mc_reply_failed),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.slingshot_mc_send))
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.slingshot_mc_no_reply),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(onClick = onOpen, shape = RoundedCornerShape(50)) {
+                    Text(stringResource(R.string.slingshot_mc_open_in_app))
+                }
+            }
+        }
     }
 }
 
@@ -432,8 +752,7 @@ private fun SnoozeDialog(
     val context = LocalContext.current
     var wholeApp by remember { mutableStateOf(false) }
     val choices = remember(defaultChoice) {
-        (listOf(defaultChoice) + SnoozePlanner.defaultChoices().filterNot { it == defaultChoice })
-            .distinct()
+        (listOf(defaultChoice) + SnoozePlanner.defaultChoices().filterNot { it == defaultChoice }).distinct()
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -446,54 +765,48 @@ private fun SnoozeDialog(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    FilterChip(
+                    AppFilterPill(
+                        label = stringResource(R.string.slingshot_mc_snooze_thread),
                         selected = !wholeApp,
+                        packageName = null,
                         onClick = { wholeApp = false },
-                        label = { Text(stringResource(R.string.slingshot_mc_snooze_thread)) },
                     )
-                    FilterChip(
+                    AppFilterPill(
+                        label = stringResource(R.string.slingshot_mc_snooze_app, conversation.appLabel),
                         selected = wholeApp,
+                        packageName = null,
                         onClick = { wholeApp = true },
-                        label = { Text(stringResource(R.string.slingshot_mc_snooze_app, conversation.appLabel)) },
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 choices.forEach { choice ->
-                    TextButton(
-                        onClick = {
-                            onPick(wholeApp, SnoozePlanner.until(choice, System.currentTimeMillis()))
+                    TextButton(onClick = {
+                        onPick(wholeApp, SnoozePlanner.until(choice, System.currentTimeMillis()))
+                    }) { Text(snoozeChoiceLabel(choice)) }
+                }
+                TextButton(onClick = {
+                    val now = Calendar.getInstance()
+                    TimePickerDialog(
+                        context,
+                        { _, hour, minute ->
+                            val picked = Calendar.getInstance().apply {
+                                set(Calendar.HOUR_OF_DAY, hour)
+                                set(Calendar.MINUTE, minute)
+                                set(Calendar.SECOND, 0)
+                                set(Calendar.MILLISECOND, 0)
+                            }
+                            val until = SnoozePlanner.until(
+                                SnoozeChoice.CUSTOM,
+                                System.currentTimeMillis(),
+                                customMillis = picked.timeInMillis,
+                            )
+                            onPick(wholeApp, until)
                         },
-                    ) {
-                        Text(snoozeChoiceLabel(choice))
-                    }
-                }
-                TextButton(
-                    onClick = {
-                        val now = Calendar.getInstance()
-                        TimePickerDialog(
-                            context,
-                            { _, hour, minute ->
-                                val picked = Calendar.getInstance().apply {
-                                    set(Calendar.HOUR_OF_DAY, hour)
-                                    set(Calendar.MINUTE, minute)
-                                    set(Calendar.SECOND, 0)
-                                    set(Calendar.MILLISECOND, 0)
-                                }
-                                val until = SnoozePlanner.until(
-                                    SnoozeChoice.CUSTOM,
-                                    System.currentTimeMillis(),
-                                    customMillis = picked.timeInMillis,
-                                )
-                                onPick(wholeApp, until)
-                            },
-                            now.get(Calendar.HOUR_OF_DAY),
-                            now.get(Calendar.MINUTE),
-                            true,
-                        ).show()
-                    },
-                ) {
-                    Text(stringResource(R.string.slingshot_mc_snooze_custom))
-                }
+                        now.get(Calendar.HOUR_OF_DAY),
+                        now.get(Calendar.MINUTE),
+                        true,
+                    ).show()
+                }) { Text(stringResource(R.string.slingshot_mc_snooze_custom)) }
             }
         },
         confirmButton = {
@@ -516,209 +829,13 @@ private fun snoozeChoiceLabel(choice: SnoozeChoice): String = stringResource(
 )
 
 @Composable
-private fun ConversationCard(
-    row: ConversationRow,
-    cannedReplies: List<String>,
-    onOpen: () -> Unit,
-    onSnooze: () -> Unit,
-    onMute: () -> Unit,
-    onReplySent: () -> Unit,
-) {
-    val context = LocalContext.current
-    val c = row.conversation
-    var reply by remember(c.key) { mutableStateOf("") }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        tonalElevation = 2.dp,
-    ) {
-        Column(Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpen),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (row.photo != null) {
-                        androidx.compose.foundation.Image(
-                            bitmap = row.photo.asImageBitmap(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape),
-                        )
-                    } else {
-                        Text(
-                            text = c.initial,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = c.conversationName.ifBlank {
-                                stringResource(R.string.slingshot_mc_unknown_sender)
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                                .semantics { contentDescription = "Unread" },
-                        )
-                        if (c.unreadCount != null && c.unreadCount > 1) {
-                            Text(
-                                text = c.unreadCount.toString(),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 4.dp),
-                            )
-                        }
-                    }
-                    if (c.snippet.isNotBlank()) {
-                        Text(
-                            text = c.snippet,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3,
-                        )
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 2.dp),
-                    ) {
-                        AppIcon(
-                            packageName = c.packageName,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clip(CircleShape),
-                        )
-                        Text(
-                            text = " " + c.appLabel + " · " + messageTime(c.time),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onSnooze) {
-                    Text(stringResource(R.string.slingshot_mc_snooze))
-                }
-                TextButton(onClick = onMute) {
-                    Text(stringResource(R.string.slingshot_mc_mute))
-                }
-            }
-
-            val action = row.replyAction
-            val target = row.replyTarget
-            if (action != null && target != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = reply,
-                        onValueChange = { reply = it },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        placeholder = { Text(stringResource(R.string.slingshot_mc_reply_hint)) },
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        enabled = reply.isNotBlank(),
-                        onClick = {
-                            val ok = MessageReplySender.sendReply(context, action, target, reply)
-                            if (ok) {
-                                reply = ""
-                                val marked = MessageStore.markRead(context, c.latestId)
-                                Toast.makeText(
-                                    context,
-                                    context.getString(
-                                        if (marked) R.string.slingshot_mc_reply_sent
-                                        else R.string.slingshot_mc_reply_mark_read_failed,
-                                    ),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                                onReplySent()
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.slingshot_mc_reply_failed),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.slingshot_mc_send))
-                    }
-                }
-                if (cannedReplies.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        cannedReplies.forEach { canned ->
-                            OutlinedButton(onClick = { reply = canned }) {
-                                Text(canned, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.slingshot_mc_no_reply),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedButton(onClick = onOpen) {
-                        Text(stringResource(R.string.slingshot_mc_open_in_app))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun AppIcon(packageName: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val drawable = remember(packageName) {
         runCatching { context.packageManager.getApplicationIcon(packageName) }.getOrNull()
     }
     if (drawable != null) {
-        androidx.compose.foundation.Image(
+        Image(
             painter = rememberDrawablePainter(drawable),
             contentDescription = null,
             modifier = modifier,
@@ -734,6 +851,6 @@ private fun messageTime(time: Long): String {
     return if (sameDay) {
         SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(time))
     } else {
-        SimpleDateFormat("d MMM HH:mm", Locale.getDefault()).format(Date(time))
+        SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(time))
     }
 }

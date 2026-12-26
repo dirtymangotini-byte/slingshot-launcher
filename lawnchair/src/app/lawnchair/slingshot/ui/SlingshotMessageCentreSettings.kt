@@ -21,6 +21,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -53,6 +54,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
 import app.lawnchair.slingshot.integrations.messages.CannedReplies
 import app.lawnchair.slingshot.integrations.messages.CentreAccessState
+import app.lawnchair.slingshot.home.SlingshotHomePages
 import app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity
 import app.lawnchair.slingshot.integrations.messages.MessagePermissionPlanner
 import app.lawnchair.slingshot.integrations.messages.MessageStore
@@ -104,6 +106,7 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
     var showAddApp by remember { mutableStateOf(false) }
     // null = no dialog. first = old text for edit (null for a new reply), second = text in the box.
     var replyDialog by remember { mutableStateOf<Pair<String?, String>?>(null) }
+    var showHomePage by remember { mutableStateOf(SlingshotHomePages.messagesVisible(context)) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_mc_settings_title),
@@ -111,6 +114,16 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         PreferenceGroup(heading = stringResource(R.string.slingshot_message_centre)) {
+            SettingsSwitchRow(
+                title = stringResource(R.string.slingshot_page_show_messages),
+                description = stringResource(R.string.slingshot_page_show_messages_desc),
+                checked = showHomePage,
+                onCheckedChange = { checked ->
+                    showHomePage = checked
+                    SlingshotHomePages.setVisible(context, news = null, messages = checked)
+                },
+                status = if (showHomePage) stringResource(R.string.slingshot_state_on) else stringResource(R.string.slingshot_state_off),
+            )
             SettingsSwitchRow(
                 title = stringResource(R.string.slingshot_mc_settings_switch),
                 description = stringResource(R.string.slingshot_mc_settings_switch_desc),
@@ -421,6 +434,8 @@ private fun SettingsSwitchRow(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        app.lawnchair.ui.preferences.components.PreferenceIcon(R.drawable.ic_message)
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(

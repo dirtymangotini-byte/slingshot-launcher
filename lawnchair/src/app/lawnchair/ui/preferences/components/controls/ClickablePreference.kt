@@ -37,6 +37,7 @@ import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.bottomSheetHandler
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
@@ -60,10 +61,9 @@ fun ClickablePreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = subtitle?.let { { Text(text = it) } },
-        startWidget = iconResource?.let { iconRes ->
-            {
-                PreferenceIcon(iconRes)
-            }
+        // 2.0.22: every settings row has an icon, never a missing slot.
+        startWidget = {
+            PreferenceIcon(iconResource ?: R.drawable.ic_edit)
         },
         onClick = {
             if (confirmationText != null) {

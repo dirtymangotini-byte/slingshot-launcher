@@ -333,10 +333,16 @@
 
         <activity
             android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/slingshot_mc_title"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Lawnchair" />
+            android:theme="@style/Theme.Lawnchair">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="slingshot" android:host="message-centre" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name="app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity"
