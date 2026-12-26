@@ -1,0 +1,31 @@
+name: Carrier 2.0.19
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.19
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.19
+          fetch-depth: 0
+      - name: Apply Slingshot 2.0.19 patch
+        run: |
+          set -e
+          curl -fsSL "https://pomf2.lain.la/f/aednrras.patch" -o /tmp/p.patch
+          echo "dbe6a61b6ada457149a51c538e840232c0b4e94fbe695d12bdf43c4546471db8  /tmp/p.patch" | sha256sum -c -
+          git apply --binary /tmp/p.patch
+          rm -f .github/workflows/carrier-219.yml
+          git config user.name "Slingshot Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.19: custom prediction rules, low power runtime, prediction widgets"
+          git push origin HEAD:slingshot-2.0.19
