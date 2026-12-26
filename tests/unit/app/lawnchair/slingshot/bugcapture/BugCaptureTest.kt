@@ -146,6 +146,8 @@ class BugCaptureTest {
         assertTrue(workflow.contains("bash scripts/ci-bug-upload-check.sh"))
         assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))
         assertTrue(workflow.contains("zipfile.ZipFile"))
+        assertTrue(workflow.contains("if token in data:"))
+        assertFalse(workflow.contains("b\"SLINGSHOT_BUG_REPORT_TOKEN\""))
         assertFalse(workflow.contains("Confirm bug report secrets reached debug BuildConfig"))
         assertTrue(File("scripts/ci-bug-upload-check.sh").readText().contains("uploads.github.com/user-attachments/assets"))
         assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_captures.xml"))

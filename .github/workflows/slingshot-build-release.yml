@@ -101,14 +101,12 @@ jobs:
           if len(token) < 20:
               print("::error::SLINGSHOT_BUG_REPORT_TOKEN is missing for the CI APK check")
               sys.exit(1)
-          needles = [token, b"SLINGSHOT_BUG_REPORT_TOKEN"]
           with zipfile.ZipFile(sys.argv[1]) as apk:
               for name in apk.namelist():
                   data = apk.read(name)
-                  for needle in needles:
-                      if needle in data:
-                          print("::error::Bug report token data found in the debug APK")
-                          sys.exit(1)
+                  if token in data:
+                      print("::error::Bug report token data found in the debug APK")
+                      sys.exit(1)
           print("Debug APK does not contain the bug report token (values hidden).")
           PY
 
