@@ -212,7 +212,7 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
     companion object {
         const val TAG = "SlingshotSmoke"
         const val ACTION = "app.lawnchair.slingshot.DEBUG"
-        const val FIXTURE_PACKAGE = "com.slingshot.perf.fixture"
+        const val FIXTURE_PACKAGE = "a.a.perf.fixture"
         const val FIXTURE_COUNT = 320
     }
 }

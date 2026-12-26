@@ -42,6 +42,6 @@ class SlingshotPerfTest {
     fun `fixture has more than three hundred apps and stable labels`() {
         assertEquals(320, SlingshotDebugReceiver.FIXTURE_COUNT)
         assertEquals(320, SlingshotDebugReceiver.FIXTURE_COUNT)
-        assertEquals("com.slingshot.perf.fixture", SlingshotDebugReceiver.FIXTURE_PACKAGE)
+        assertEquals("a.a.perf.fixture", SlingshotDebugReceiver.FIXTURE_PACKAGE)
     }
 }

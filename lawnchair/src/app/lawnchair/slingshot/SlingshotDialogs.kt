@@ -15,18 +15,18 @@
  */
 package app.lawnchair.slingshot
 
+import android.app.AlertDialog
 import android.content.Context
 import android.view.ContextThemeWrapper
-import androidx.appcompat.app.AlertDialog
 import com.android.launcher3.R
 
 /**
- * Builds Slingshot's view-based dialogs with a theme that is known to hold the AppCompat dialog
- * attributes (`alertDialogTheme` and `alertDialogStyle`).
+ * Builds Slingshot's view-based dialogs.
  *
  * The launcher activity uses `LauncherTheme`, which descends from the platform Material theme,
  * not from an AppCompat theme. `androidx.appcompat.app.AlertDialog.Builder(launcher)` therefore
  * read a zero `alertDialogStyle`, and `AlertController` tried to inflate layout resource `0x0`.
+ * The platform [AlertDialog.Builder] uses the launcher's platform Material theme directly.
  * Every dialog builder in Slingshot must use [builder] instead of a raw `AlertDialog.Builder`.
  */
 object SlingshotDialogs {
@@ -66,14 +66,11 @@ object SlingshotDialogs {
     fun themedContext(context: Context): Context = ContextThemeWrapper(context, DIALOG_THEME_RES)
 
     /**
-     * Returns a builder that is safe on any launcher theme. The raw [context] is checked first so
-     * a future caller can see a clear error, then the themed context is validated before the
-     * builder is returned.
+     * Returns a platform dialog builder that uses the launcher's platform Material theme. The
+     * AppCompat builder and AppCompat theme wrapper are not used here: on device they resolved
+     * zero dialog attributes for the launcher context.
      */
     fun builder(context: Context): AlertDialog.Builder {
-        val themed = themedContext(context)
-        val (theme, style) = readDialogAttributes(themed)
-        requireDialogAttributes(theme, style)
-        return AlertDialog.Builder(themed)
+        return AlertDialog.Builder(context)
     }
 }
