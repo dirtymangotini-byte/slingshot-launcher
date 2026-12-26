@@ -16,13 +16,12 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.25
-  BUILD_NUMBER: 39
+  VERSION: 2.0.26
+  BUILD_NUMBER: 40
   BUILD_TYPE: debug
-  # 2.0.25: debug-only bug capture upload. Both secrets must exist; the build fails without them.
+  # 2.0.26: the secrets are for the CI upload check and the APK scan only. Gradle does not read them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
   SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
-  SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG: "true"
 
 jobs:
   build-test-release:
@@ -47,11 +46,11 @@ jobs:
       - name: Check bug report secrets are set
         run: |
           if [ -z "${SLINGSHOT_BUG_REPORT_TOKEN:-}" ]; then
-            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing. The debug bug upload cannot be built."
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing. The CI bug upload check cannot run."
             exit 1
           fi
           if [ -z "${SLINGSHOT_BUG_REPORT_REPO:-}" ]; then
-            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing. The debug bug upload cannot be built."
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing. The CI bug upload check cannot run."
             exit 1
           fi
           echo "Bug report secrets are set (values hidden)."
@@ -84,25 +83,33 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleLawnWithQuickstepGithubDebug --no-daemon --stacktrace
 
-      - name: Confirm bug report secrets reached debug BuildConfig
+      - name: Confirm the bug report token is not in the debug APK
         run: |
-          BUILD_CONFIG=$(find build/generated -name BuildConfig.java | grep -E 'Github/debug|GithubDebug' | head -n 1)
-          if [ -z "$BUILD_CONFIG" ]; then
-            echo "::error::Could not find the debug BuildConfig.java"
+          APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::Could not find the debug APK"
             exit 1
           fi
-          python3 - "$BUILD_CONFIG" <<'PY'
-          import re, sys
-          text = open(sys.argv[1]).read()
-          token = re.search(r'SLINGSHOT_BUG_REPORT_TOKEN = "(.*)";', text)
-          repo = re.search(r'SLINGSHOT_BUG_REPORT_REPO = "(.*)";', text)
-          if not token or len(token.group(1)) < 20:
-              print("::error::SLINGSHOT_BUG_REPORT_TOKEN is empty in the debug BuildConfig")
+          BUILD_CONFIG=$(find build/generated -name BuildConfig.java | grep -E 'Github/debug|GithubDebug' | head -n 1)
+          if [ -n "$BUILD_CONFIG" ] && grep -q 'SLINGSHOT_BUG_REPORT_TOKEN' "$BUILD_CONFIG"; then
+            echo "::error::SLINGSHOT_BUG_REPORT_TOKEN is in the debug BuildConfig"
+            exit 1
+          fi
+          python3 - "$APK" <<'PY'
+          import os, sys, zipfile
+          token = os.environ.get("SLINGSHOT_BUG_REPORT_TOKEN", "").encode()
+          if len(token) < 20:
+              print("::error::SLINGSHOT_BUG_REPORT_TOKEN is missing for the CI APK check")
               sys.exit(1)
-          if not repo or "/" not in repo.group(1):
-              print("::error::SLINGSHOT_BUG_REPORT_REPO is empty in the debug BuildConfig")
-              sys.exit(1)
-          print("Debug BuildConfig has the bug report token and repo (values hidden).")
+          needles = [token, b"SLINGSHOT_BUG_REPORT_TOKEN"]
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              for name in apk.namelist():
+                  data = apk.read(name)
+                  for needle in needles:
+                      if needle in data:
+                          print("::error::Bug report token data found in the debug APK")
+                          sys.exit(1)
+          print("Debug APK does not contain the bug report token (values hidden).")
           PY
 
       - name: Collect APK
@@ -131,7 +138,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.25-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.26-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |

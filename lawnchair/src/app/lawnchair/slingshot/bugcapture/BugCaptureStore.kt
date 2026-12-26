@@ -80,24 +80,60 @@ object BugCaptureStore {
 }
 
 /**
- * Debug-only: sends a capture to the private bug report repo as a GitHub issue when the
- * build has both secrets. The screenshot is attached to the issue body. No token means no
- * upload; any failure is caught and the capture stays on the phone with the Downloads file.
+ * Debug-only token typed by hand in the debug settings. It lives only in private
+ * SharedPreferences on this phone, is excluded from backups and is never logged.
+ */
+object BugCaptureTokenStore {
+    const val PREFS_NAME = "slingshot_bug_token"
+    private const val KEY_TOKEN = "bug_report_token"
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun get(context: Context): String {
+        if (!BuildConfig.DEBUG) return ""
+        return runCatching { prefs(context).getString(KEY_TOKEN, "").orEmpty().trim() }
+            .getOrDefault("")
+    }
+
+    fun hasToken(context: Context): Boolean = BugCapturePolicy.hasUploadToken(get(context))
+
+    fun save(context: Context, token: String) {
+        if (!BuildConfig.DEBUG) return
+        val clean = token.trim()
+        if (clean.isEmpty()) {
+            clear(context)
+            return
+        }
+        prefs(context).edit().putString(KEY_TOKEN, clean).apply()
+    }
+
+    fun clear(context: Context) {
+        if (!BuildConfig.DEBUG) return
+        prefs(context).edit().remove(KEY_TOKEN).apply()
+    }
+}
+
+/**
+ * Debug-only: sends a capture to the private bug report repo as a GitHub issue when a
+ * token is saved in the debug settings. The screenshot is attached to the issue body. No
+ * token means no upload; any failure is caught and the capture stays on the phone with the
+ * Downloads file.
  */
 object DebugBugUploader {
     private const val TAG = "SlingshotBugUpload"
 
-    private fun repo(): String = BuildConfig.SLINGSHOT_BUG_REPORT_REPO.trim()
+    private fun repo(): String = BugCapturePolicy.BUG_REPORT_REPO
 
-    private fun token(): String = BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN.trim()
+    private fun token(context: Context): String = BugCaptureTokenStore.get(context)
 
-    fun canUpload(): Boolean =
-        BugCapturePolicy.canUpload(BuildConfig.DEBUG, token(), repo())
+    fun canUpload(context: Context): Boolean =
+        BugCapturePolicy.canUpload(BuildConfig.DEBUG, token(context), repo())
 
     /** Runs on a worker thread. Returns the new issue URL, or null on any failure. */
     fun upload(context: Context, item: BugCaptureItem): String? {
-        if (!canUpload()) return null
-        val auth = "Bearer " + token()
+        if (!canUpload(context)) return null
+        val auth = "Bearer " + token(context)
         val repo = repo()
         val screenshotFile = File(item.screenshotPath)
         return try {
@@ -244,7 +280,7 @@ object DebugBugUploader {
             screenshotPath = screenshotPath,
         )
         var saved = item
-        if (canUpload() && hasNetwork(app)) {
+        if (canUpload(app) && hasNetwork(app)) {
             val url = upload(app, item)
             if (url != null) {
                 saved = item.copy(uploaded = true, issueUrl = url)

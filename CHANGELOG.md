@@ -1,3 +1,19 @@
+## [2.0.26] - 2026-12-26
+
+Slingshot 2.0.26 is one bundled release built on 2.0.25. The bug-capture token is no longer built into the APK. The debug settings now have a token field. Paste the token there once on the phone. The debug APK holds no token, and the CI upload check still uses the repository secret in CI only. Launcher database schema is still 39. The slingshot backup format is still 1.
+
+### Security
+- **No token in the APK**: `build.gradle` no longer reads `SLINGSHOT_BUG_REPORT_TOKEN` or `SLINGSHOT_BUG_REPORT_REPO` and no longer puts either value in BuildConfig. No bug-report secret is read at build time. A CI step opens the built debug APK and fails the build if the token string or the token field name appears anywhere in the APK. The git history check stays.
+- **Token typed by hand in debug settings**: on a debug build only, Slingshot settings → Advanced → Debug → Floating bug button has a "Bug upload token" field. Paste the token and tap Save token. The token is kept in private SharedPreferences on this phone only. It is not in Slingshot backups, not in Android backups and not in logs. After saving, the field shows a masked value (••••••••) with a Clear token button. The real value is never shown again.
+- **No token still works**: with no saved token the BUG button still saves the capture. The app writes the capture to `Downloads/slingshot-bug-report.txt`, shows a plain message in the debug settings and in the note sheet that no token is set yet, and does not crash.
+- **Same upload path**: when a token is saved, upload still sends the screenshot to the GitHub attachment store, creates the issue in dirtymangotini-byte/slingshot-bug-reports with the screenshot inline, and falls back to the repo file link and then to Downloads. The CI bug-upload check still uses the repository secret values in CI; they never reach the APK. Feedback is unchanged.
+
+### Tests
+- Updated unit tests for the manual token store, the masked value, backup exclusion, the build with no token fields, the APK token scan step and the no-token fallback messages.
+
+versionCode: 40
+build: 40
+
 ## [2.0.25] - 2026-12-26
 
 Slingshot 2.0.25 is one bundled release built on 2.0.24. It fixes a security problem. The debug APK holds the bug-report token, and the 2.0.24 APK was committed to the `android-latest` branch. GitHub secret scanning found the token in that commit and revoked it. Version 2.0.25 removes all Slingshot APK files from git history, stops the release workflow from committing APKs, and builds with a new fine-grained bug-report token from the repository secrets. Launcher database schema is still 39. The slingshot backup format is still 1. Nothing changes in release builds: the BUG button, the accessibility service, the note sheet and the upload stay debug-only.

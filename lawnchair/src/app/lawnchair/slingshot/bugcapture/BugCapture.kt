@@ -57,6 +57,11 @@ object BugCapturePolicy {
     fun canUpload(debugBuild: Boolean, token: String?, repo: String?): Boolean =
         debugBuild && hasUploadToken(token) && hasUploadRepo(repo)
 
+    /** Saved tokens are shown as a fixed mask. The real value is never shown again. */
+    const val TOKEN_MASK = "••••••••"
+
+    fun maskedToken(saved: Boolean): String = if (saved) TOKEN_MASK else ""
+
     /** Query for the GitHub user-attachments upload endpoint used by gh --attach. */
     fun attachmentUploadQuery(fileName: String, repoId: Long): String =
         "name=" + fileName + "&content_type=image%2Fpng&repository_id=" + repoId

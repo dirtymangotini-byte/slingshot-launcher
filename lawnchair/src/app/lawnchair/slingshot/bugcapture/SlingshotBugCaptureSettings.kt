@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -65,13 +67,78 @@ fun SlingshotBugCapturesPreference(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("") }
     val enabled = remember(tick) { bugButtonEnabled(context) }
     val items = remember(tick) { BugCaptureStore.items(context) }
-    val canUpload = remember { DebugBugUploader.canUpload() }
+    var tokenSaved by remember { mutableStateOf(BugCaptureTokenStore.hasToken(context)) }
+    var tokenInput by remember { mutableStateOf("") }
+    val canUpload = remember(tokenSaved) { DebugBugUploader.canUpload(context) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_bug_title),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup(heading = stringResource(R.string.slingshot_bug_token_heading)) {
+            Text(
+                text = stringResource(R.string.slingshot_bug_token_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            if (tokenSaved) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.slingshot_bug_token_saved,
+                            BugCapturePolicy.maskedToken(true),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = {
+                        BugCaptureTokenStore.clear(context)
+                        tokenInput = ""
+                        tokenSaved = false
+                        status = context.getString(R.string.slingshot_bug_token_cleared)
+                    }) { Text(stringResource(R.string.slingshot_bug_token_clear)) }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.slingshot_bug_no_token),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it },
+                    label = { Text(stringResource(R.string.slingshot_bug_token_label)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = {
+                        if (tokenInput.isNotBlank()) {
+                            BugCaptureTokenStore.save(context, tokenInput)
+                            tokenInput = ""
+                            tokenSaved = true
+                            status = context.getString(R.string.slingshot_bug_token_save_status)
+                        }
+                    }) { Text(stringResource(R.string.slingshot_bug_token_save)) }
+                }
+            }
+        }
         PreferenceGroup(heading = stringResource(R.string.slingshot_bug_float_heading)) {
             ClickablePreference(
                 label = stringResource(R.string.slingshot_bug_float_enable),
