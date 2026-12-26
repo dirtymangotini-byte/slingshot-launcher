@@ -146,6 +146,42 @@ show_ui_head() {
     echo "--------------------------"
 }
 
+# The emulator's own Pixel Launcher can show an ANR dialog on first boot or after a role
+# change. Dismiss it so it does not cover the launcher under test.
+dismiss_anr_dialog() {
+    adb shell uiautomator dump "$UI_XML" >/dev/null 2>&1 || true
+    adb exec-out cat "$UI_XML" > "$UI_DUMP" 2>/dev/null || true
+    local tap_xy
+    tap_xy="$(python3 - "$UI_DUMP" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+text_all = " ".join((n.get("text") or "") + " " + (n.get("content-desc") or "") for n in root.iter("node"))
+if "isn't responding" not in text_all:
+    sys.exit(0)
+for wanted in ("Wait", "Close app"):
+    for node in root.iter("node"):
+        label = ((node.get("text") or "") + " " + (node.get("content-desc") or "")).strip()
+        if label != wanted:
+            continue
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+            sys.exit(0)
+PY
+)" || true
+    if [ -n "$tap_xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $tap_xy
+        sleep 1
+    fi
+}
+
 # Wait for a package screen, then check process, crash state and foreground.
 verify_launcher_screen() {
     local stage="$1"
@@ -263,13 +299,17 @@ adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 # Keep the emulator screen on for the whole test so the launcher process is never frozen.
 adb shell svc power stayon true >/dev/null 2>&1 || true
 adb shell settings put system screen_off_timeout 1800000 >/dev/null 2>&1 || true
+# Hide system crash/ANR dialogs so another launcher cannot cover the test.
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 
 # Clear logs so the checks below only look at this run.
 adb logcat -c >/dev/null 2>&1 || true
 
 echo "== 1. Cold start the launcher"
+wake_device
 adb shell am start -W -n "$LAUNCHER_COMPONENT" | tail -n 5
 sleep 8
+dismiss_anr_dialog
 verify_launcher_screen "cold start" "" 0 15
 
 echo "== 2. Send HOME and check the launcher stays alive"
@@ -367,10 +407,16 @@ slingshot-oem-gestures|Samsung
 run_settings_search_test() {
     echo "== 4b. Test the Slingshot settings search (on the main Slingshot settings screen)"
     wake_device
-    if wait_for_ui "settings search entry" "Slingshot" 15 0; then
-        pass "settings search: main screen is non-empty"
+    # The settings list was scrolled to find its last row. Scroll back to the top so the
+    # search field is fully visible and not clipped under the status bar.
+    adb shell input swipe 540 500 540 1900 200 >/dev/null 2>&1 || true
+    sleep 1
+    adb shell input swipe 540 500 540 1900 200 >/dev/null 2>&1 || true
+    sleep 1
+    if wait_for_ui "settings search entry" "Search settings" 15 0; then
+        pass "settings search: main screen is non-empty and shows the search field"
     else
-        fail "settings search: main screen is empty"
+        fail "settings search: main screen does not show the search field"
         show_ui_head
     fi
     SEARCH_BOUNDS="$(python3 - "$UI_DUMP" <<'PY'
@@ -408,7 +454,7 @@ for node in root.iter("node"):
         continue
     x1, y1, x2, y2 = b
     w, h = x2 - x1, y2 - y1
-    if w >= 700 and 100 <= h <= 230 and 180 <= y1 <= 420:
+    if w >= 700 and 100 <= h <= 260 and 120 <= y1 <= 520:
         print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
         sys.exit(0)
 print("540 300")
