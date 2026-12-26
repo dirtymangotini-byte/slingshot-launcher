@@ -13,8 +13,9 @@ jobs:
       - run: |
           cat payload-0.b64 | tr -d '\n' | base64 -d | gzip -d > /tmp/fix.patch
           git apply --whitespace=nowarn /tmp/fix.patch
+          rm -f .github/workflows/apply-2.0.26b-patch.yml payload-0.b64
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'Fix 2.0.26 APK token scan and wording'
+          git commit -m 'Fix 2.0.26 APK token scan and remove patch carrier'
           git push
