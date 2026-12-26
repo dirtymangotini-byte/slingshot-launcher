@@ -26,7 +26,7 @@ public class ClippedFolderIconLayoutRule {
     private float mIconSize;
     private boolean mIsRtl;
     private float mBaselineIconScale;
-    private int mNumFolderColumns;
+    private int mNumFolderColumns = 1;
     private boolean mCenterSingleItem;
 
     /**
