@@ -1043,6 +1043,14 @@ public class CellLayout extends ViewGroup {
         mShortcutsAndWidgets.measure(
                 MeasureSpec.makeMeasureSpec(newWidth, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(newHeight, MeasureSpec.EXACTLY));
+        // Slingshot: full-page overlays (News and Message Centre Compose views).
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child == mShortcutsAndWidgets) continue;
+            child.measure(
+                    MeasureSpec.makeMeasureSpec(newWidth, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(newHeight, MeasureSpec.EXACTLY));
+        }
 
         int maxWidth = mShortcutsAndWidgets.getMeasuredWidth();
         int maxHeight = mShortcutsAndWidgets.getMeasuredHeight();
@@ -1073,6 +1081,11 @@ public class CellLayout extends ViewGroup {
                 bottom + mTempRect.bottom + getPaddingBottom());
 
         mShortcutsAndWidgets.layout(left, top, right, bottom);
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child == mShortcutsAndWidgets) continue;
+            child.layout(left, top, right, bottom);
+        }
     }
 
     /**

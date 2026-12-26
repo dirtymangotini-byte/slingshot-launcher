@@ -39,7 +39,6 @@ import com.android.launcher3.CellLayout
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.Workspace
-import com.android.launcher3.celllayout.CellLayoutLayoutParams
 
 /**
  * Slingshot 2.0.22: News and the Message Centre are real extra pages in the normal home pager.
@@ -146,17 +145,12 @@ object SlingshotHomePages {
                 }
             }
         }
-        val lp = CellLayoutLayoutParams(
+        // Keep the Compose page outside the shortcut container: that container only holds
+        // ItemInfo-tagged icons and widgets. CellLayout measures and lays out this overlay.
+        page.addView(
+            compose,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
-        lp.cellX = 0
-        lp.cellY = 0
-        lp.cellHSpan = -1
-        lp.cellVSpan = -1
-        lp.canReorder = false
-        if (!page.addViewToCellLayout(compose, 0, tag.hashCode(), lp, false)) {
-            page.getShortcutsAndWidgets().addView(compose, lp)
-        }
     }
 
     /** Jump straight to the news page. Returns false when the page is not on the home screen. */
