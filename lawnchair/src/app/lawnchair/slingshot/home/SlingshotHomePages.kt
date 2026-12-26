@@ -18,10 +18,16 @@ package app.lawnchair.slingshot.home
 import android.content.Context
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleObserver
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.slingshot.integrations.messages.MessageCentreScreen
 import app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity
@@ -115,14 +121,28 @@ object SlingshotHomePages {
         workspace.requestLayout()
     }
 
+    private object PageLifecycle : Lifecycle() {
+        override var currentState: State = State.RESUMED
+        override fun addObserver(observer: LifecycleObserver) = Unit
+        override fun removeObserver(observer: LifecycleObserver) = Unit
+    }
+
+    /** The launcher is not a ComponentActivity, so each page supplies a back dispatcher for Compose. */
+    private object PageBackOwner : OnBackPressedDispatcherOwner {
+        override val onBackPressedDispatcher = OnBackPressedDispatcher()
+        override val lifecycle: Lifecycle = PageLifecycle
+    }
+
     private fun addComposePage(page: CellLayout, tag: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         if (page.findViewWithTag<ComposeView>(tag) != null) return
         val compose = ComposeView(page.context).apply {
             this.tag = tag
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
-                LawnchairTheme {
-                    content()
+                CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides PageBackOwner) {
+                    LawnchairTheme {
+                        content()
+                    }
                 }
             }
         }
