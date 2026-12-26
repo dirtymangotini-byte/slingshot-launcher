@@ -143,6 +143,11 @@ data object SlingshotCategories : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object SlingshotDrawerTabs : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-drawer-tabs"
+}
+
+@Serializable
 data object SlingshotSimpleMode : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/slingshot-simple-mode"
 }
@@ -224,6 +229,11 @@ data object SlingshotFeedback : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object SlingshotBugCaptures : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-bug-captures"
+}
+
+@Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/experimental-features"
 }
@@ -233,8 +243,6 @@ data object Predictions : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/predictions"
 }
 
-@Serializable
-data object DismissedPredictionApps : PreferenceRoute
 
 @Serializable
 data object DebugMenu : PreferenceRootRoute

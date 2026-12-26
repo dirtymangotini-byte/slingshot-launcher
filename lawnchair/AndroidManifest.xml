@@ -233,6 +233,27 @@
             </intent-filter>
         </receiver>
 
+        <!-- 2.0.23: debug-only floating bug button. It does nothing in release builds. -->
+        <service
+            android:name="app.lawnchair.slingshot.bugcapture.DebugBugAccessibilityService"
+            android:exported="true"
+            android:label="@string/slingshot_bug_button_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/slingshot_debug_bug_service" />
+        </service>
+
+        <activity
+            android:name="app.lawnchair.slingshot.bugcapture.BugCaptureActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/slingshot_bug_title"
+            android:theme="@style/SlingshotBugCaptureTheme" />
+
         <activity
             android:name="app.lawnchair.slingshot.news.SlingshotNewsActivity"
             android:exported="false"

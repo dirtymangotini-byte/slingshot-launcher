@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,19 +115,30 @@ class SlingshotMessagesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val openArchive = intent?.getBooleanExtra(EXTRA_OPEN_ARCHIVE, false) == true
         setContent {
             LawnchairTheme {
                 EdgeToEdge()
-                MessageCentreScreen(onClose = { finish() })
+                MessageCentreScreen(onClose = { finish() }, initialArchive = openArchive)
             }
         }
     }
 
     companion object {
+        const val EXTRA_OPEN_ARCHIVE = "open_message_archive"
+
         fun open(context: Context) {
             // 2.0.22: when the Message Centre is a home page, jump straight to it.
             if (app.lawnchair.slingshot.home.SlingshotHomePages.openMessages(context)) return
             val intent = Intent(context, SlingshotMessagesActivity::class.java)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }
+        }
+
+        /** 2.0.23: opens the message centre straight on the on-phone archive. */
+        fun openArchive(context: Context) {
+            val intent = Intent(context, SlingshotMessagesActivity::class.java)
+                .putExtra(EXTRA_OPEN_ARCHIVE, true)
             if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { context.startActivity(intent) }
         }
@@ -139,6 +151,7 @@ fun MessageCentreScreen(
     onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     showPrivacy: Boolean = true,
+    initialArchive: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -150,6 +163,12 @@ fun MessageCentreScreen(
     var snoozeTarget by remember { mutableStateOf<Conversation?>(null) }
     var muteTarget by remember { mutableStateOf<Conversation?>(null) }
     var replyTarget by remember { mutableStateOf<ConversationRow?>(null) }
+    // 2.0.23: on-phone message archive (stash) view.
+    var showArchive by remember { mutableStateOf(initialArchive) }
+    var stashQuery by remember { mutableStateOf("") }
+    var stashTick by remember { mutableStateOf(0) }
+    var stashStatus by remember { mutableStateOf("") }
+    var showRetention by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -296,6 +315,18 @@ fun MessageCentreScreen(
                         )
                     }
                 }
+                TextButton(onClick = {
+                    showArchive = !showArchive
+                    stashStatus = ""
+                    stashTick++
+                }) {
+                    Text(
+                        stringResource(
+                            if (showArchive) R.string.slingshot_mc_archive_back
+                            else R.string.slingshot_mc_archive,
+                        ),
+                    )
+                }
                 IconButton(onClick = { MessageCentreShortcut.openSettings(context) }) {
                     Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.slingshot_mc_settings))
                 }
@@ -315,7 +346,122 @@ fun MessageCentreScreen(
                 )
             }
 
-            when {
+            if (showArchive) {
+                val retention = remember(stashTick) { IntegrationPrefs.stashRetention(context) }
+                val stash = remember(stashTick) { MessageStashStore.messages(context) }
+                val shownStash = remember(stash, stashQuery) { MessageStash.search(stash, stashQuery) }
+                OutlinedTextField(
+                    value = stashQuery,
+                    onValueChange = { stashQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    singleLine = true,
+                    shape = RoundedCornerShape(20.dp),
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    placeholder = { Text(stringResource(R.string.slingshot_mc_archive_search_hint)) },
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(onClick = { showRetention = true }) {
+                        Text(stringResource(R.string.slingshot_mc_archive_retention_current, retentionLabel(retention)))
+                    }
+                    OutlinedButton(onClick = {
+                        val saved = MessageStashFile.save(context, MessageStash.exportText(shownStash))
+                        stashStatus = if (saved != null) {
+                            context.getString(R.string.slingshot_mc_archive_exported, saved)
+                        } else {
+                            context.getString(R.string.slingshot_mc_archive_export_failed)
+                        }
+                    }) {
+                        Text(stringResource(R.string.slingshot_mc_archive_export))
+                    }
+                    OutlinedButton(onClick = {
+                        MessageStashStore.clear(context)
+                        stashStatus = context.getString(R.string.slingshot_mc_archive_cleared)
+                        stashTick++
+                    }) {
+                        Text(stringResource(R.string.slingshot_mc_archive_clear))
+                    }
+                }
+                Text(
+                    text = if (stashQuery.isBlank()) {
+                        stringResource(R.string.slingshot_mc_archive_privacy)
+                    } else {
+                        stringResource(R.string.slingshot_mc_archive_count, shownStash.size)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                )
+                if (stashStatus.isNotEmpty()) {
+                    Text(
+                        text = stashStatus,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
+                if (shownStash.isEmpty()) {
+                    Text(
+                        text = stringResource(
+                            if (stash.isEmpty()) R.string.slingshot_mc_archive_empty
+                            else R.string.slingshot_mc_empty_search,
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+                    )
+                } else {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        items(shownStash, key = { it.time.toString() + "|" + it.id }) { message ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    AppIcon(packageName = message.packageName, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = message.conversationName.ifBlank { stringResource(R.string.slingshot_mc_unknown_sender) },
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = messageTime(message.time),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    text = message.appLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    text = message.text,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(top = 2.dp),
+                                )
+                            }
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 20.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            )
+                        }
+                        item(key = "bottom_space") { Spacer(Modifier.height(24.dp)) }
+                    }
+                }
+            } else when {
                 !enabled -> {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -436,6 +582,42 @@ fun MessageCentreScreen(
                 }
             }
         }
+    }
+
+    if (showRetention) {
+        AlertDialog(
+            onDismissRequest = { showRetention = false },
+            title = { Text(stringResource(R.string.slingshot_mc_archive_retention_title)) },
+            text = {
+                Column {
+                    StashRetention.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    IntegrationPrefs.setStashRetention(context, option)
+                                    showRetention = false
+                                    stashTick++
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.RadioButton(
+                                selected = IntegrationPrefs.stashRetention(context) == option,
+                                onClick = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(retentionLabel(option))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRetention = false }) {
+                    Text(stringResource(R.string.slingshot_mc_cancel))
+                }
+            },
+        )
     }
 
     replyTarget?.let { row ->
@@ -841,6 +1023,14 @@ private fun AppIcon(packageName: String, modifier: Modifier = Modifier) {
             modifier = modifier,
         )
     }
+}
+
+@Composable
+private fun retentionLabel(retention: StashRetention): String = when (retention) {
+    StashRetention.SEVEN_DAYS -> stringResource(R.string.slingshot_mc_archive_retention_7)
+    StashRetention.THIRTY_DAYS -> stringResource(R.string.slingshot_mc_archive_retention_30)
+    StashRetention.NINETY_DAYS -> stringResource(R.string.slingshot_mc_archive_retention_90)
+    StashRetention.KEEP_ALL -> stringResource(R.string.slingshot_mc_archive_retention_all)
 }
 
 private fun messageTime(time: Long): String {

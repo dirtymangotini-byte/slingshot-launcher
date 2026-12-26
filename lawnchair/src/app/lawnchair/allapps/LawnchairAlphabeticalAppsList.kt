@@ -17,6 +17,8 @@ import app.lawnchair.slingshot.categories.AppCategories
 import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.categories.DrawerGrouping
+import app.lawnchair.slingshot.categories.DrawerTabStore
+import app.lawnchair.slingshot.categories.DrawerTabs
 import app.lawnchair.usage.LocationSignal
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
@@ -64,7 +66,14 @@ class LawnchairAlphabeticalAppsList<T>(
     )
 
     private val categoryListener: () -> Unit = { onAppsUpdated() }
-    private var selectedCategoryId: String = AppCategories.ALL
+    private val drawerTabListener: () -> Unit = {
+        val tabs = DrawerTabStore.tabs(context)
+        if (tabs.isNotEmpty()) {
+            selectedCategoryId = DrawerTabs.safeDefault(selectedCategoryId, tabs)
+        }
+        updateAdapterItems()
+    }
+    private var selectedCategoryId: String = DrawerTabStore.defaultTabId(context)
     private val installTimeCache = HashMap<String, Long>()
     private val androidCategoryCache = HashMap<String, String?>()
 
@@ -87,6 +96,7 @@ class LawnchairAlphabeticalAppsList<T>(
             usageStore.addListener(usageListener)
             usagePrefs.forEach { it.addListener(usagePrefsListener) }
             AppCategoryStore.addListener(categoryListener)
+            DrawerTabStore.addListener(drawerTabListener)
         }
         observeFolders()
     }
@@ -97,6 +107,7 @@ class LawnchairAlphabeticalAppsList<T>(
             usageStore.removeListener(usageListener)
             usagePrefs.forEach { it.removeListener(usagePrefsListener) }
             AppCategoryStore.removeListener(categoryListener)
+            DrawerTabStore.removeListener(drawerTabListener)
         }
     }
 
@@ -189,6 +200,12 @@ class LawnchairAlphabeticalAppsList<T>(
         val catsEnabled = isMainList && !hasSearchResults() && AppCategoryStore.isEnabled(context)
         val grouping = if (catsEnabled) AppCategoryStore.grouping(context) else DrawerGrouping.FLAT
         val orderedApps = sortedApps(validApps)
+
+        // 2.0.23: custom drawer tabs take the whole app list while at least one tab exists.
+        val customTabs = if (isMainList && !hasSearchResults()) DrawerTabStore.tabs(context) else emptyList()
+        if (customTabs.isNotEmpty()) {
+            return addDrawerTabPages(orderedApps, position, customTabs)
+        }
 
         if (grouping != DrawerGrouping.FLAT) {
             val foldersFirst = prefs.drawerFoldersBeforeApps.get()
@@ -349,6 +366,32 @@ class LawnchairAlphabeticalAppsList<T>(
         return position
     }
 
+    /** Drawer tabs chosen by the user: All plus each custom tab, with apps assigned to it. */
+    private fun addDrawerTabPages(
+        apps: List<AppInfo>,
+        startPosition: Int,
+        tabs: List<app.lawnchair.slingshot.categories.DrawerTab>,
+    ): Int {
+        var position = startPosition
+        val entries = ArrayList<Pair<String, String>>()
+        entries.add(DrawerTabs.ALL to context.getString(R.string.slingshot_drawer_tab_all))
+        tabs.forEach { tab -> entries.add(tab.id to tab.name) }
+        selectedCategoryId = DrawerTabs.safeDefault(selectedCategoryId, tabs)
+        mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
+        position++
+        val selectedTab = tabs.firstOrNull { it.id == selectedCategoryId }
+        val shown = if (selectedTab == null) {
+            apps
+        } else {
+            apps.filter { keyOf(it) in selectedTab.appKeys }
+        }
+        shown.forEach { app ->
+            mAdapterItems.add(AdapterItem.asApp(app))
+            position++
+        }
+        return position
+    }
+
     private fun addUsageRows(appList: List<AppInfo?>, startPosition: Int): Int {
         var position = startPosition
         val visibleApps = appList.filterNotNull()
@@ -391,7 +434,6 @@ class LawnchairAlphabeticalAppsList<T>(
                     SlingshotAllAppsAdapter.SlingshotRowAdapterItem(
                         rowTitle = context.getString(R.string.slingshot_drawer_predicted),
                         apps = apps,
-                        reasons = shown.map { it.first.reason },
                         actionLabel = context.getString(R.string.slingshot_prediction_data_link),
                         onAction = { SlingshotAllAppsAdapter.openPredictionData(context) },
                     ),

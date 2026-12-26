@@ -185,6 +185,8 @@ object MessageStore {
             IntegrationPrefs.extraMessagePackages(context),
         ) ?: return false
         entries[parsed.record.id] = parsed
+        // 2.0.23: keep every seen message in the on-phone archive before the notification goes.
+        runCatching { MessageStashStore.add(context.applicationContext, parsed.record) }
         changed(context)
         return true
     }
@@ -223,6 +225,7 @@ object MessageStore {
         for (sbn in notifications) {
             val parsed = MessageParser.parse(app, sbn, extra) ?: continue
             entries[parsed.record.id] = parsed
+            runCatching { MessageStashStore.add(app, parsed.record) }
         }
         changed(app)
     }

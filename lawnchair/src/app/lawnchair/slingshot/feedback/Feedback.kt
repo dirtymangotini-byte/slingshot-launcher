@@ -57,6 +57,33 @@ data class FeedbackDraft(
  * Pure rules for the feedback screen: issue title, issue body, GitHub URL, preview and the
  * debug upload text. No Android classes, so the JVM tests can check every rule.
  */
+/** 2.0.23: the note and message field limits, kept pure so typing can be unit tested. */
+object FeedbackInput {
+    const val MAX_MESSAGE_LENGTH = 4000
+    const val MAX_NOTE_LENGTH = 200
+
+    fun typeMessage(current: String, value: String): String = value.take(MAX_MESSAGE_LENGTH)
+    fun typeReplyNote(current: String, value: String): String = value.take(MAX_NOTE_LENGTH)
+    fun clearNote(): String = ""
+}
+
+/**
+ * 2.0.23: the preview must never lay out a huge crash log on every keystroke. The full crash
+ * text still goes into the issue; this short copy is only for the live preview block.
+ */
+object FeedbackPreviewPolicy {
+    const val MAX_CRASH_PREVIEW_CHARS = 1200
+    const val TRUNCATED_MARKER = "\n… crash log shortened in the preview. The full crash log is included when you send.…"
+
+    fun forDisplay(draft: FeedbackDraft): FeedbackDraft {
+        val crash = draft.crashText ?: return draft
+        if (crash.length <= MAX_CRASH_PREVIEW_CHARS) return draft
+        return draft.copy(
+            crashText = crash.take(MAX_CRASH_PREVIEW_CHARS) + TRUNCATED_MARKER,
+        )
+    }
+}
+
 object FeedbackComposer {
     const val GITHUB_REPO = "dirtymangotini-byte/slingshot-launcher"
     const val ISSUE_BASE = "https://github.com/$GITHUB_REPO/issues/new"

@@ -229,6 +229,7 @@ class LawnchairBackup(
         // an older backup without them leaves the current files alone.
         private val SLINGSHOT_PREFS_FILES = listOf(
             "slingshot_app_categories.xml",
+            "slingshot_drawer_tabs.xml",
             "slingshot_news.xml",
             "slingshot_combo.xml",
             "slingshot_subgrid.xml",

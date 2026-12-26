@@ -139,7 +139,7 @@ final def isReleaseBuild = ciBuild
         || ciRef.endsWith("-stable"))
 final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildCommit})"
 
-final def version = "2.0.22"
+final def version = "2.0.23"
 final def versionDisplayName = version
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
@@ -153,12 +153,18 @@ android {
          * Lawnchair Launcher 16.0 Beta 1.0
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
          */
-        versionCode 36
+        versionCode 37
         versionName "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
         buildConfigField "String", "COMMIT_HASH", "\"${buildCommit}\""
         buildConfigField "boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false"
+        // 2.0.23: debug-only bug capture upload. Empty token keeps captures on the phone.
+        def bugToken = System.getenv("SLINGSHOT_BUG_REPORT_TOKEN") ?: ""
+        def bugRepo = System.getenv("SLINGSHOT_BUG_REPORT_REPO") ?: ""
+        def quote = { String value -> "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
+        buildConfigField "String", "SLINGSHOT_BUG_REPORT_TOKEN", quote(bugToken)
+        buildConfigField "String", "SLINGSHOT_BUG_REPORT_REPO", quote(bugRepo)
 
         manifestPlaceholders.quickstepMinSdk = quickstepMinSdk
         manifestPlaceholders.quickstepMaxSdk = quickstepMaxSdk

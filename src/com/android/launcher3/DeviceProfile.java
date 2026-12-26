@@ -77,6 +77,7 @@ import com.android.launcher3.responsive.ResponsiveSpec.DimensionType;
 import com.android.launcher3.responsive.ResponsiveSpecsProvider;
 import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.CellContentDimensions;
+import app.lawnchair.slingshot.grid.DrawerGridPolicy;
 import com.android.launcher3.util.DisplayController;
 import com.android.launcher3.util.DisplayController.Info;
 import com.android.launcher3.util.IconSizeSteps;
@@ -543,18 +544,8 @@ public class DeviceProfile {
         numHotseatPages = Math.max(1, Math.min(5, PreferenceManager.getInstance(context).getDockPages().get()));
         mHotseatColumnSpan = inv.numColumns;
 
-        int requestedAllAppsColumns = displayOptionSpec.numAllAppsColumns;
-        if (!mIsResponsiveGrid) {
-            // Keep a readable label: fewer columns win over two-letter labels at 7+ columns.
-            int allAppsIconPx = Math.max(1, pxFromDp(inv.allAppsIconSize[mTypeIndex], mMetrics));
-            float allAppsLabelPx = pxFromSp(inv.allAppsIconTextSize[mTypeIndex], mMetrics);
-            int minColumnWidth = SlingshotGridSizing.minDrawerColumnWidthPx(
-                    allAppsIconPx, allAppsLabelPx, inv.enableTwoLinesInAllApps, mMetrics.density);
-            requestedAllAppsColumns = SlingshotGridSizing.effectiveColumns(
-                    requestedAllAppsColumns, mDeviceProperties.getAvailableWidthPx(),
-                    pxFromDp(24, mMetrics), minColumnWidth,
-                    SlingshotGridSizing.MIN_DRAWER_COLUMNS);
-        }
+        // 2.0.23: use the user's app drawer column count as selected (3..10).
+        int requestedAllAppsColumns = DrawerGridPolicy.columns(displayOptionSpec.numAllAppsColumns);
         numShownAllAppsColumns = requestedAllAppsColumns;
 
         int hotseatBarBottomSpace = pxFromDp(inv.hotseatBarBottomSpace[mTypeIndex], mMetrics);
@@ -1432,6 +1423,24 @@ public class DeviceProfile {
                     getAllAppsProfile().getCellHeightPx() + Utilities.calculateTextHeight(
                             getAllAppsProfile().getIconTextSizePx())
             );
+        }
+
+        // 2.0.23: map the app drawer row setting to the real drawer height so every row choice
+        // (3..8) changes the visible row count. The flower grid keeps its own row setting.
+        if (!mIsResponsiveGrid && !PreferenceManager.getInstance(context).getFlowerGrid().get()) {
+            int drawerRows = DrawerGridPolicy.rows(
+                    PreferenceManager.getInstance(context).getDrawerGridRows().get());
+            int availableDrawerHeight = Math.max(1,
+                    mDeviceProperties.getHeightPx() - mInsets.top - mInsets.bottom
+                            - (isVerticalBarLayout() ? 0 : hotseatBarSizePx));
+            int minCellHeight = SlingshotGridSizing.minDrawerCellHeightPx(
+                    getAllAppsProfile().getIconSizePx(),
+                    getAllAppsProfile().getIconDrawablePaddingPx(),
+                    getAllAppsProfile().getIconTextSizePx(),
+                    inv.enableTwoLinesInAllApps ? 2 : 1,
+                    mMetrics.density);
+            mAllAppsProfile = getAllAppsProfile().copyWithCellHeightPx(
+                    DrawerGridPolicy.cellHeightPx(availableDrawerHeight, drawerRows, minCellHeight));
         }
 
         updateHotseatSizes(iconSizePx);

@@ -38,7 +38,6 @@ import app.lawnchair.hotseat.HotseatMode
 import app.lawnchair.icons.CustomAdaptiveIconDrawable
 import app.lawnchair.icons.shape.IconShape
 import app.lawnchair.icons.shape.IconShapeManager
-import app.lawnchair.predictions.PredictionMode
 import app.lawnchair.preferences.PreferenceManager as LawnchairPreferenceManager
 import app.lawnchair.qsb.providers.QsbSearchProvider
 import app.lawnchair.search.algorithms.LawnchairSearchAlgorithm
@@ -416,18 +415,6 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = false,
     )
 
-    val enableGlobalPrediction = preference(
-        key = booleanPreferencesKey(name = "enable_global_prediction"),
-        defaultValue = true,
-    )
-
-    val predictionMode = preference(
-        key = stringPreferencesKey(name = "prediction_mode"),
-        defaultValue = PredictionMode.fromString(context.getString(R.string.config_default_prediction_mode)),
-        parse = { PredictionMode.fromString(it) },
-        save = { it.toString() },
-    )
-
     val lawnchairPredictorUseWeightedUsageStats = preference(
         key = booleanPreferencesKey(name = "lawnchair_prediction_use_weighted_usage"),
         defaultValue = false,
@@ -482,12 +469,6 @@ class PreferenceManager2 @Inject constructor(
     val searchAlgorithm = preference(
         key = stringPreferencesKey(name = "search_algorithm"),
         defaultValue = LawnchairSearchAlgorithm.LOCAL_SEARCH,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val showSuggestedAppsInDrawer = preference(
-        key = booleanPreferencesKey(name = "show_suggested_apps_at_drawer_top"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_show_suggested_apps_at_drawer_top),
         onSet = { reloadHelper.recreate() },
     )
 

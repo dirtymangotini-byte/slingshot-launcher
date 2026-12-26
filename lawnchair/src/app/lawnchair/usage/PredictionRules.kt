@@ -186,14 +186,8 @@ object PredictionRules {
         events.filter { it.key == key }.forEach { event ->
             hourCounts[Instant.ofEpochMilli(event.timestamp).atZone(zone).hour]++
         }
-        val topHour = hourCounts.indices.maxWithOrNull(
-            compareBy<Int> { hourCounts[it] }.thenByDescending { it },
-        )
-        return if (topHour != null && hourCounts[topHour] >= 2) {
-            "You open this at ${String.format(Locale.US, "%02d:00", topHour)}"
-        } else {
-            "Based on your recent use"
-        }
+        // 2.0.23: the predicted row no longer explains itself under each icon.
+        return ""
     }
 
     /**

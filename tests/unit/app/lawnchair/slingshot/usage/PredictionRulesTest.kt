@@ -200,7 +200,7 @@ class PredictionRulesTest {
         val rules = listOf(rule(1, "pinned", PredictionRuleType.ALWAYS_SHOW))
         val two = PredictionRules.predict(events, setOf("learned", "pinned"), wednesday8, zone, null, rules, 2)
         assertEquals(listOf("pinned", "learned"), two.map { it.key })
-        assertEquals("Based on your recent use", two[1].reason)
+        assertTrue(two[1].reason.isEmpty())
 
         // A limit of one holds only the pinned app.
         val one = PredictionRules.predict(events, setOf("learned", "pinned"), wednesday8, zone, null, rules, 1)
@@ -208,7 +208,7 @@ class PredictionRulesTest {
     }
 
     @Test
-    fun `rules override learned for the same app and learned reason names the hour`() {
+    fun `rules override learned for the same app and learned apps have no explanation text`() {
         val events = listOf(
             LaunchEvent("app", wednesday8 - hour),
             LaunchEvent("app", wednesday8 - day - hour),
@@ -220,7 +220,7 @@ class PredictionRulesTest {
         assertEquals("Pinned: always", pinned[0].reason)
 
         val learned = PredictionRules.predict(events, setOf("app"), wednesday8, zone, null, emptyList(), 5)
-        assertEquals("You open this at 07:00", learned[0].reason)
+        assertTrue(learned[0].reason.isEmpty())
         assertFalse(learned[0].pinned)
     }
 
