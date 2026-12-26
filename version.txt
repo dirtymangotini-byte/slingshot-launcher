@@ -1,0 +1,4 @@
+version=2.0.26
+versionCode=40
+apk=slingshot-2.0.26-debug.apk
+apkUrl=https://github.com/dirtymangotini-byte/slingshot-launcher/releases/download/v2.0.26/slingshot-2.0.26-debug.apk
