@@ -26,6 +26,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("icon_group", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("settings_shortcut", true),
+        LauncherOptionPopupItem("message_shortcut", true),
         LauncherOptionPopupItem("add_page", true),
         LauncherOptionPopupItem("edit_mode", true),
         LauncherOptionPopupItem("lock", false),
@@ -157,6 +158,13 @@ object LauncherOptionsPopup {
                 LauncherEvent.IGNORE,
                 ::addSettingsShortcut,
             ),
+            "message_shortcut" to OptionItem(
+                launcher,
+                R.string.slingshot_message_shortcut_option,
+                R.drawable.ic_message,
+                LauncherEvent.IGNORE,
+                ::addMessageShortcut,
+            ),
             "home_settings" to OptionItem(
                 launcher,
                 R.string.slingshot_settings_label,
@@ -204,6 +212,13 @@ object LauncherOptionsPopup {
     private fun addSettingsShortcut(v: View): Boolean {
         val launcher = Launcher.getLauncher(v.context)
         app.lawnchair.slingshot.home.SlingshotSettingsShortcut.place(launcher)
+        return true
+    }
+
+    /** Places a 1x1 message centre shortcut on the home screen. */
+    private fun addMessageShortcut(v: View): Boolean {
+        val launcher = Launcher.getLauncher(v.context)
+        app.lawnchair.slingshot.home.MessageCentreShortcut.place(launcher)
         return true
     }
 
@@ -278,6 +293,11 @@ object LauncherOptionsPopup {
             "settings_shortcut" -> LauncherOptionMetadata(
                 label = R.string.slingshot_settings_shortcut_option,
                 icon = R.drawable.ic_setting,
+            )
+
+            "message_shortcut" -> LauncherOptionMetadata(
+                label = R.string.slingshot_message_shortcut_option,
+                icon = R.drawable.ic_message,
             )
 
             "home_settings" -> LauncherOptionMetadata(

@@ -57,6 +57,7 @@ object MessagingApps {
         "com.whatsapp.w4b",
         "org.telegram.messenger",
         "org.telegram.plus",
+        "org.thunderdog.challegram",
         "org.thoughtcrime.securesms",
         "org.telegram.messenger.web",
         "com.google.android.apps.messaging",
@@ -68,12 +69,16 @@ object MessagingApps {
         "com.instagram.android",
         "com.viber.voip",
         "com.discord",
+        "com.slack",
         "com.snapchat.android",
         "com.google.android.apps.dynamite",
     )
 
-    fun isMessaging(packageName: String, category: String?): Boolean =
-        category == CATEGORY_MESSAGE || packageName in KNOWN_PACKAGES
+    fun isMessaging(
+        packageName: String,
+        category: String?,
+        extraPackages: Set<String> = emptySet(),
+    ): Boolean = category == CATEGORY_MESSAGE || packageName in KNOWN_PACKAGES || packageName in extraPackages
 }
 
 /**

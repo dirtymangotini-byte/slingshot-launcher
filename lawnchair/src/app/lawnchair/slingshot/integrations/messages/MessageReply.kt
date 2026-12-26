@@ -22,6 +22,7 @@ data class ReplyAction(
     val allowsFreeForm: Boolean,
     val hasRemoteInput: Boolean,
     val isReplySemantic: Boolean,
+    val isMarkAsRead: Boolean = false,
 )
 
 /** What Slingshot needs to build a RemoteInput reply for a notification. */
@@ -57,6 +58,10 @@ object ReplyPlanner {
 
     /** True when a notification gives an app-supplied free-form reply action. */
     fun canReply(actions: List<ReplyAction>): Boolean = pickReplyAction(actions) != null
+
+    /** Index of the app's own "mark as read" action, or null when the app has none. */
+    fun pickMarkAsReadAction(actions: List<ReplyAction>): Int? =
+        actions.indexOfFirst { it.isMarkAsRead }.takeIf { it >= 0 }
 
     /**
      * Result values that go into the Intent passed to the notification action. Android's

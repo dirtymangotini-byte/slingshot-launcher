@@ -22,6 +22,12 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import app.lawnchair.slingshot.home.SlingshotSettingsShortcut
+import app.lawnchair.slingshot.integrations.messages.CannedReplies
+import app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm
+import app.lawnchair.slingshot.integrations.messages.MessageStore
+import app.lawnchair.slingshot.integrations.messages.SnoozeChoice
+import app.lawnchair.slingshot.integrations.messages.SnoozeCodec
+import app.lawnchair.slingshot.integrations.messages.SnoozeState
 
 /** Small pure checks and the on-phone preference store for the three integrations. */
 object Integrations {
@@ -51,6 +57,14 @@ object IntegrationPrefs {
     private const val KEY_SMART_HOME = "smart_home_enabled"
     private const val KEY_LIVE_CARDS = "live_cards_enabled"
     private const val KEY_MUTED = "muted_message_packages"
+    private const val KEY_MUTED_THREADS = "message_muted_threads"
+    private const val KEY_SNOOZE_THREADS = "message_snoozed_threads"
+    private const val KEY_SNOOZE_APPS = "message_snoozed_apps"
+    private const val KEY_CANNED = "message_canned_replies"
+    private const val KEY_EXTRA_APPS = "message_extra_apps"
+    private const val KEY_EXCLUDED_APPS = "message_excluded_apps"
+    private const val KEY_BADGE = "message_home_badge"
+    private const val KEY_DEFAULT_SNOOZE = "message_default_snooze"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -74,6 +88,12 @@ object IntegrationPrefs {
 
     fun setMessagesEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_MESSAGES, enabled).apply()
+        if (enabled) {
+            MessageStore.reloadFromActive(context)
+        } else {
+            MessageStore.clearAll(context)
+        }
+        MessageCentreAlarm.sync(context)
     }
 
     fun smartHomeEnabled(context: Context): Boolean =
@@ -98,6 +118,86 @@ object IntegrationPrefs {
         val current = mutedPackages(context).toMutableSet()
         if (muted) current.add(packageName) else current.remove(packageName)
         prefs(context).edit().putStringSet(KEY_MUTED, current).apply()
+    }
+
+    /** Muted conversations, stored by their stable conversation key. */
+    fun mutedConversations(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_MUTED_THREADS, emptySet())?.toSet() ?: emptySet()
+
+    fun setConversationMuted(context: Context, conversationKey: String, muted: Boolean) {
+        val current = mutedConversations(context).toMutableSet()
+        if (muted) current.add(conversationKey) else current.remove(conversationKey)
+        prefs(context).edit().putStringSet(KEY_MUTED_THREADS, current).apply()
+    }
+
+    /** Snoozed conversations and apps. Absolute end times are kept on the phone. */
+    fun snoozeState(context: Context): SnoozeState {
+        val p = prefs(context)
+        return SnoozeCodec.decode(
+            p.getStringSet(KEY_SNOOZE_THREADS, emptySet()),
+            p.getStringSet(KEY_SNOOZE_APPS, emptySet()),
+        )
+    }
+
+    fun setSnoozeState(context: Context, state: SnoozeState) {
+        val (threads, apps) = SnoozeCodec.encode(state)
+        prefs(context).edit()
+            .putStringSet(KEY_SNOOZE_THREADS, threads)
+            .putStringSet(KEY_SNOOZE_APPS, apps)
+            .apply()
+        MessageCentreAlarm.sync(context)
+    }
+
+    /** Editable canned replies for quick reply. */
+    fun cannedReplies(context: Context): List<String> =
+        CannedReplies.decode(prefs(context).getString(KEY_CANNED, null))
+
+    fun setCannedReplies(context: Context, replies: List<String>) {
+        prefs(context).edit().putString(KEY_CANNED, CannedReplies.encode(replies)).apply()
+    }
+
+    /** Extra apps the user added to the message centre, plus apps the user turned off. */
+    fun extraMessagePackages(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_EXTRA_APPS, emptySet())?.toSet() ?: emptySet()
+
+    fun excludedMessagePackages(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_EXCLUDED_APPS, emptySet())?.toSet() ?: emptySet()
+
+    fun setMessagePackageIncluded(context: Context, packageName: String, included: Boolean) {
+        val extra = extraMessagePackages(context).toMutableSet()
+        val excluded = excludedMessagePackages(context).toMutableSet()
+        if (included) {
+            excluded.remove(packageName)
+            // A known or message-category app is included again by clearing exclusion.
+            if (packageName !in app.lawnchair.slingshot.integrations.messages.MessagingApps.KNOWN_PACKAGES) {
+                extra.add(packageName)
+            }
+        } else {
+            extra.remove(packageName)
+            excluded.add(packageName)
+        }
+        prefs(context).edit()
+            .putStringSet(KEY_EXTRA_APPS, extra)
+            .putStringSet(KEY_EXCLUDED_APPS, excluded)
+            .apply()
+    }
+
+    fun addMessagePackage(context: Context, packageName: String) {
+        setMessagePackageIncluded(context, packageName, true)
+    }
+
+    fun homeBadgeEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BADGE, false)
+
+    fun setHomeBadgeEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BADGE, enabled).apply()
+    }
+
+    fun defaultSnooze(context: Context): SnoozeChoice =
+        SnoozeChoice.fromKey(prefs(context).getString(KEY_DEFAULT_SNOOZE, null))
+
+    fun setDefaultSnooze(context: Context, choice: SnoozeChoice) {
+        prefs(context).edit().putString(KEY_DEFAULT_SNOOZE, choice.key).apply()
     }
 
     /** Notification access is granted in Android settings, not with a runtime permission dialog. */
