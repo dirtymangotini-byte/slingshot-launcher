@@ -1,0 +1,33 @@
+name: Slingshot 2.0.13 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.13
+
+permissions:
+  contents: write
+
+jobs:
+  apply_patch:
+    if: "contains(github.event.head_commit.message, 'trigger carrier')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.13
+          fetch-depth: 0
+
+      - name: Download, verify and apply the Slingshot 2.0.13 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_2_0_13.patch.gz "https://pomf2.lain.la/f/f1r7x61o.gz"
+          gzip -dc /tmp/slingshot_2_0_13.patch.gz > /tmp/slingshot_2_0_13.patch
+          echo "6179c0d5da530682ea571d0e8ecf5e1ef58226d130bc44ec05c3bc75b63b5806  /tmp/slingshot_2_0_13.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_2_0_13.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.13: small wins settings"
+          git push origin HEAD:slingshot-2.0.13
