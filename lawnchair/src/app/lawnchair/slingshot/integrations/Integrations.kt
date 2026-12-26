@@ -89,13 +89,27 @@ object IntegrationPrefs {
         prefs(context).getBoolean(KEY_MESSAGES, false)
 
     fun setMessagesEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_MESSAGES, enabled).apply()
+        val appCtx = context.applicationContext
+        prefs(appCtx).edit().putBoolean(KEY_MESSAGES, enabled).apply()
         if (enabled) {
-            MessageStore.reloadFromActive(context)
+            // Ask the system to bind the listener if access is already granted, then pick up
+            // the notifications that are active now.
+            if (notificationAccessGranted(appCtx)) {
+                runCatching {
+                    android.service.notification.NotificationListenerService.requestRebind(
+                        android.content.ComponentName(
+                            appCtx,
+                            app.lawnchair.slingshot.integrations.messages.SlingshotMessagesListenerService::class.java,
+                        ),
+                    )
+                }
+            }
+            MessageStore.reloadFromActive(appCtx)
         } else {
-            MessageStore.clearAll(context)
+            MessageStore.clearAll(appCtx)
         }
-        MessageCentreAlarm.sync(context)
+        app.lawnchair.slingshot.home.SlingshotHomePages.onMessagesEnabledChanged(appCtx)
+        MessageCentreAlarm.sync(appCtx)
     }
 
     fun smartHomeEnabled(context: Context): Boolean =

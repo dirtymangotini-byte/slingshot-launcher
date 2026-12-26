@@ -218,8 +218,9 @@ object NewsImageStore {
 }
 
 /**
- * Shows a story image from the on-phone cache. Shows a plain placeholder when there is no image
- * or the image could not be loaded (for example offline before it was saved).
+ * Shows a story image from the on-phone cache. There is no "No image" placeholder: when there
+ * is no image address, or the image cannot be loaded (for example offline before it was
+ * saved), nothing is drawn and the card becomes a clean text card.
  */
 @Composable
 fun NewsImage(
@@ -229,16 +230,26 @@ fun NewsImage(
     contentScale: ContentScale = ContentScale.Crop,
     corner: Dp = 12.dp,
 ) {
+    if (url.isNullOrBlank()) return
     val context = LocalContext.current
     var file by remember(url) { mutableStateOf<File?>(null) }
+    var loaded by remember(url) { mutableStateOf(false) }
     var failed by remember(url) { mutableStateOf(false) }
     LaunchedEffect(url) {
         failed = false
-        file = if (url.isNullOrBlank()) {
-            null
-        } else {
-            withContext(Dispatchers.IO) { NewsImageStore.load(context, url) }
-        }
+        file = withContext(Dispatchers.IO) { NewsImageStore.load(context, url) }
+        loaded = true
+    }
+    val image = file
+    if (loaded && (image == null || failed)) return
+    if (!loaded) {
+        // Keep the slot while the saved or downloaded image is read, so the card does not jump.
+        Box(
+            modifier = modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(corner))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+        return
     }
     Box(
         modifier = modifier
@@ -246,30 +257,12 @@ fun NewsImage(
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        val image = file
-        if (image != null && !failed) {
-            AsyncImage(
-                model = image,
-                contentDescription = contentDescription,
-                contentScale = contentScale,
-                onError = { failed = true },
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    imageVector = Icons.Rounded.Image,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.size(24.dp),
-                )
-                Text(
-                    text = stringResource(R.string.slingshot_news_no_image),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        AsyncImage(
+            model = image,
+            contentDescription = contentDescription,
+            contentScale = contentScale,
+            onError = { failed = true },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }

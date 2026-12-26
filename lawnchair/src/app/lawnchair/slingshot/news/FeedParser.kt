@@ -224,12 +224,27 @@ object FeedParser {
         return null
     }
 
-    private val imgSrc = Regex("""<img[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val imgTag = Regex("""<img\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val imgAttr = Regex("""([a-zA-Z:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 
     private fun imageFromHtml(html: String): String? {
-        val match = imgSrc.find(html) ?: return null
-        val url = match.groupValues[1].trim()
-        return if (isImageUrlCandidate(url)) url else null
+        // Lazy load attributes and srcset often hold the real image in feed excerpts.
+        val order = listOf("data-src", "data-lazy-src", "data-original", "data-srcset", "srcset", "src")
+        for (tag in imgTag.findAll(html)) {
+            val attrs = HashMap<String, String>()
+            for (a in imgAttr.findAll(tag.value)) {
+                val key = a.groupValues[1].lowercase(Locale.US)
+                attrs[key] = a.groupValues[2].ifEmpty { a.groupValues[3].ifEmpty { a.groupValues[4] } }
+            }
+            for (name in order) {
+                val raw = attrs[name]?.trim().orEmpty()
+                if (raw.isEmpty()) continue
+                val first = if (name.endsWith("srcset")) raw.substringBefore(',').trim().substringBefore(' ').trim() else raw
+                if (first.startsWith("data:", ignoreCase = true)) continue
+                if (isImageUrlCandidate(first)) return first
+            }
+        }
+        return null
     }
 
     private fun parseDate(raw: String): Long {

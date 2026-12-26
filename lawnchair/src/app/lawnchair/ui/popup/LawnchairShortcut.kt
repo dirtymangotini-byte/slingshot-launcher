@@ -384,7 +384,7 @@ class LawnchairShortcut {
         itemInfo: ItemInfo,
         originalView: View,
     ) : SystemShortcut<LawnchairLauncher>(
-        R.drawable.ic_settings_background,
+        R.drawable.ic_tune,
         R.string.slingshot_free_resize_action,
         target,
         itemInfo,

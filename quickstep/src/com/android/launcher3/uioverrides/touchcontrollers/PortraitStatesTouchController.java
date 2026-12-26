@@ -58,6 +58,11 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
 
     @Override
     protected boolean canInterceptTouch(MotionEvent ev) {
+        // Slingshot 2.0.29: no swipe-up app drawer gesture on the News and Messages pages;
+        // a vertical drag there belongs to the list.
+        if (app.lawnchair.slingshot.home.SlingshotHomePages.isOverlayPageTouch(mLauncher, ev)) {
+            return false;
+        }
         // Lawnchair: Icon Swipe Gestures (For vertical up gestures)
         if (mLauncher.getWorkspace() != null && mLauncher.getDragLayer() != null) {
             float[] coord = new float[]{ev.getX(), ev.getY()};

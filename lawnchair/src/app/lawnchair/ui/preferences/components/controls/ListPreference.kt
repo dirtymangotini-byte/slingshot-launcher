@@ -32,12 +32,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.ui.ModalBottomSheetContent
+import app.lawnchair.ui.preferences.components.PreferenceIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceDivider
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.bottomSheetHandler
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
@@ -50,6 +52,7 @@ fun <T> ListPreference(
     enabled: Boolean = true,
     description: String? = null,
     endWidget: (@Composable () -> Unit)? = null,
+    iconResource: Int? = null,
 ) {
     val value = adapter.state.value
     ListPreference(
@@ -61,6 +64,7 @@ fun <T> ListPreference(
         enabled = enabled,
         description = description,
         endWidget = endWidget,
+        iconResource = iconResource,
     )
 }
 
@@ -75,6 +79,7 @@ fun <T> ListPreference(
     description: String? = null,
     startWidget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
+    iconResource: Int? = null,
 ) {
     val bottomSheetHandler = bottomSheetHandler
     val currentDescription = description ?: entries
@@ -87,7 +92,8 @@ fun <T> ListPreference(
         modifier = modifier,
         enabled = enabled,
         description = currentDescription?.let { { Text(text = it) } },
-        startWidget = startWidget,
+        // Mango's rule: an icon on every settings option.
+        startWidget = startWidget ?: { PreferenceIcon(iconResource ?: R.drawable.ic_edit) },
         endWidget = endWidget,
         onClick = if (enabled) {
             {

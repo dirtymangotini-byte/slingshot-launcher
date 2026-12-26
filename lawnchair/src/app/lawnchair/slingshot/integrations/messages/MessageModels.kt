@@ -195,3 +195,103 @@ object MessageGrouper {
     fun initialFor(name: String): String =
         name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
 }
+
+/**
+ * Pure part of the notification parse path: turns notification fields into a
+ * [NotificationRecord]. The Android side reads the extras, flags and actions and passes the
+ * plain values here, so the unit tests can cover the parse results without Android objects.
+ */
+object MessageRecordFactory {
+
+    fun groupSummary(flags: Int): Boolean = (flags and 0x00000200) != 0 // Notification.FLAG_GROUP_SUMMARY
+
+    fun conversationName(
+        rawTitle: String,
+        contactName: String?,
+        appLabel: String,
+        groupSummary: Boolean,
+    ): String {
+        val title = rawTitle.trim()
+        if (groupSummary) return title.ifBlank { appLabel }
+        return contactName?.trim()?.takeIf { it.isNotBlank() } ?: title.ifBlank { appLabel }
+    }
+
+    /** Text order: EXTRA_TEXT, EXTRA_BIG_TEXT, last of EXTRA_TEXT_LINES, newest MessagingStyle text, sub text. */
+    fun messageText(
+        direct: String?,
+        big: String?,
+        lines: List<String>?,
+        styleLast: String?,
+        subText: String?,
+    ): String {
+        direct?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        big?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        lines?.lastOrNull { it.isNotBlank() }?.trim()?.let { return it }
+        styleLast?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        return subText?.trim().orEmpty()
+    }
+
+    fun create(
+        packageName: String,
+        appLabel: String,
+        category: String?,
+        groupKey: String?,
+        rawTitle: String,
+        contactName: String?,
+        groupSummary: Boolean,
+        directText: String?,
+        bigText: String?,
+        textLines: List<String>?,
+        styleLastText: String?,
+        subText: String?,
+        number: Int?,
+        whenMillis: Long,
+        nowMillis: Long,
+        key: String?,
+        canReply: Boolean,
+    ): NotificationRecord {
+        val name = conversationName(rawTitle, contactName, appLabel, groupSummary)
+        val text = if (groupSummary) {
+            messageText(directText, bigText, textLines, styleLastText, subText)
+        } else {
+            messageText(directText, bigText, textLines, styleLastText, subText)
+        }
+        val time = whenMillis.takeIf { it > 0 } ?: nowMillis
+        val id = key?.takeIf { it.isNotBlank() } ?: (packageName + ":" + time + ":" + name)
+        return NotificationRecord(
+            id = id,
+            packageName = packageName,
+            appLabel = appLabel,
+            category = category,
+            groupKey = groupKey,
+            conversationName = name,
+            text = text,
+            time = time,
+            isGroupSummary = groupSummary,
+            unreadCount = number?.takeIf { it > 0 },
+            canReply = canReply,
+        )
+    }
+}
+
+/** One row in "Which apps to include": packages with the same visible app name share one row. */
+data class MessageAppChoice(val packages: List<String>, val label: String) {
+    val primary: String get() = packages.first()
+}
+
+/**
+ * Merges app rows by visible label. Samsung and Google both call their SMS app "Messages";
+ * that must be one row, and the switch then includes or excludes both packages.
+ */
+fun mergeMessageAppChoices(apps: List<Pair<String, String>>): List<MessageAppChoice> {
+    val byLabel = LinkedHashMap<String, Pair<String, MutableList<String>>>()
+    for ((pkg, rawLabel) in apps) {
+        val label = rawLabel.trim().ifBlank { pkg }
+        val key = label.lowercase(Locale.US)
+        val entry = byLabel.getOrPut(key) { label to ArrayList() }
+        if (pkg !in entry.second) entry.second.add(pkg)
+    }
+    return byLabel.values
+        .map { (label, packages) -> MessageAppChoice(packages.toList(), label) }
+        .sortedBy { it.label.lowercase(Locale.US) }
+}

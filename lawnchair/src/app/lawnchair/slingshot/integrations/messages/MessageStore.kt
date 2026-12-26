@@ -70,15 +70,10 @@ object MessageParser {
             context.packageManager.getApplicationLabel(info).toString()
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: packageName
 
-        val groupSummary = (notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0
+        val groupSummary = MessageRecordFactory.groupSummary(notification.flags)
         val rawTitle = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         val contact = if (!groupSummary) ContactLookup.resolve(context, rawTitle) else null
-        val conversationName = contact?.name?.takeIf { it.isNotBlank() }
-            ?: rawTitle.ifBlank { appLabel }
-        val text = messageText(notification, extras)
         val groupKey = sbn.groupKey?.takeIf { it.isNotBlank() }
-        val id = sbn.key ?: (packageName + ":" + "${notification.`when`}" + ":" + conversationName)
-        val number = notification.number.takeIf { it > 0 }
 
         val actions = notification.actions ?: emptyArray()
         val pureActions = actions.map { action ->
@@ -110,17 +105,25 @@ object MessageParser {
         }
         val photo = contact?.photo ?: iconBitmap
 
-        val record = NotificationRecord(
-            id = id,
+        val record = MessageRecordFactory.create(
             packageName = packageName,
             appLabel = appLabel,
             category = notification.category,
             groupKey = groupKey,
-            conversationName = conversationName,
-            text = text,
-            time = notification.`when`.takeIf { it > 0 } ?: System.currentTimeMillis(),
-            isGroupSummary = groupSummary,
-            unreadCount = number,
+            rawTitle = rawTitle,
+            contactName = contact?.name,
+            groupSummary = groupSummary,
+            directText = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+            bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
+            textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                ?.map { it?.toString().orEmpty() },
+            styleLastText = (extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.lastOrNull() as? Bundle)
+                ?.getCharSequence("text")?.toString(),
+            subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString(),
+            number = notification.number,
+            whenMillis = notification.`when`,
+            nowMillis = System.currentTimeMillis(),
+            key = sbn.key,
             canReply = target != null,
         )
         return ParsedMessage(
@@ -134,19 +137,6 @@ object MessageParser {
         )
     }
 
-    private fun messageText(notification: Notification, extras: Bundle): String {
-        val direct = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-        if (direct.isNotBlank()) return direct
-        val big = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
-        if (big.isNotBlank()) return big
-        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-        lines?.lastOrNull()?.toString()?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
-        // MessagingStyle stores messages as Parcelable Bundles; take the newest message text.
-        val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
-        val last = messages?.lastOrNull() as? Bundle
-        val lastText = last?.getCharSequence("text")?.toString()?.trim().orEmpty()
-        return lastText.ifBlank { extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim().orEmpty() }
-    }
 }
 
 fun interface MessageStoreListener {
@@ -160,6 +150,8 @@ fun interface MessageStoreListener {
  */
 object MessageStore {
 
+    /** How far back archived messages show in the recent list when the message centre opens. */
+    private const val ARCHIVE_LIST_AGE_MS = 48L * 60L * 60L * 1000L
     private val entries = LinkedHashMap<String, ParsedMessage>()
     private val listeners = CopyOnWriteArraySet<MessageStoreListener>()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -213,22 +205,63 @@ object MessageStore {
         changed(context)
     }
 
-    /** Re-reads the active notifications after the user changes included apps or turns this on. */
+    /**
+     * Re-reads the message list after the user changes included apps or turns this on, and when
+     * the message centre opens. Existing messages are picked up from two places where the
+     * platform allows it: the on-phone archive (messages seen before) and the active
+     * notifications the listener can read after it connects. Active notifications replace
+     * their archived copy so reply and open actions stay available.
+     */
     @Synchronized
     fun reloadFromActive(context: Context) {
         val app = context.applicationContext
         if (!IntegrationPrefs.messagesEnabled(app)) return
-        val notifications = SlingshotMessagesListenerService.instance?.activeNotificationsSafely()
-        if (notifications == null) return
         entries.clear()
-        val extra = IntegrationPrefs.extraMessagePackages(app)
-        for (sbn in notifications) {
-            val parsed = MessageParser.parse(app, sbn, extra) ?: continue
-            entries[parsed.record.id] = parsed
-            runCatching { MessageStashStore.add(app, parsed.record) }
+        val now = System.currentTimeMillis()
+        val recentCutoff = now - ARCHIVE_LIST_AGE_MS
+        // 1. Active notifications come first: they carry the open and reply actions.
+        val activeThreads = HashSet<String>()
+        val notifications = SlingshotMessagesListenerService.instance?.activeNotificationsSafely()
+        if (notifications != null) {
+            val extra = IntegrationPrefs.extraMessagePackages(app)
+            for (sbn in notifications) {
+                val parsed = MessageParser.parse(app, sbn, extra) ?: continue
+                entries[parsed.record.id] = parsed
+                if (!parsed.record.isGroupSummary) activeThreads.add(threadKey(parsed.record))
+                runCatching { MessageStashStore.add(app, parsed.record) }
+            }
+            entries.entries.removeAll { it.value.record.isGroupSummary }
+        }
+        // 2. Fill in threads that have no active notification from the on-phone archive.
+        for (saved in runCatching { MessageStashStore.messages(app) }.getOrDefault(emptyList())) {
+            if (saved.time < recentCutoff) continue
+            if (saved.text.isBlank()) continue
+            val record = NotificationRecord(
+                id = saved.id,
+                packageName = saved.packageName,
+                appLabel = saved.appLabel.ifBlank { saved.packageName },
+                category = MessagingApps.CATEGORY_MESSAGE,
+                groupKey = null,
+                conversationName = saved.conversationName,
+                text = saved.text,
+                time = saved.time,
+                isGroupSummary = false,
+                unreadCount = null,
+                canReply = false,
+            )
+            if (threadKey(record) in activeThreads || entries.containsKey(record.id)) continue
+            entries[record.id] = ParsedMessage(
+                record = record,
+                contentIntent = null,
+                replyAction = null,
+                replyTarget = null,
+            )
         }
         changed(app)
     }
+
+    private fun threadKey(record: NotificationRecord): String =
+        record.packageName + "|" + record.conversationName.lowercase()
 
     @Synchronized
     fun conversations(context: Context): List<ConversationRow> {

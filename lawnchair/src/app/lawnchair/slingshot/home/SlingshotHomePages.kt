@@ -78,7 +78,9 @@ object SlingshotHomePages {
 
     fun newsVisible(context: Context): Boolean = prefs(context).getBoolean(KEY_NEWS, true)
 
-    fun messagesVisible(context: Context): Boolean = prefs(context).getBoolean(KEY_MESSAGES, true)
+    /** 2.0.29: the single Message centre switch also shows or hides the Messages page. */
+    fun messagesVisible(context: Context): Boolean =
+        app.lawnchair.slingshot.integrations.IntegrationPrefs.messagesEnabled(context)
 
     /** Side of the home pages for the News panel: left or right. Default is right. */
     fun newsSide(context: Context): String =
@@ -104,9 +106,18 @@ object SlingshotHomePages {
     fun setVisible(context: Context, news: Boolean?, messages: Boolean?, launcher: Launcher? = null) {
         val p = prefs(context)
         if (news != null) p.edit().putBoolean(KEY_NEWS, news).apply()
-        if (messages != null) p.edit().putBoolean(KEY_MESSAGES, messages).apply()
+        if (messages != null) {
+            // One switch for reading messages and showing the Messages page. This also
+            // reinstalls the pages through onMessagesEnabledChanged.
+            app.lawnchair.slingshot.integrations.IntegrationPrefs.setMessagesEnabled(context, messages)
+        }
         val target = launcher ?: LawnchairLauncher.instance
         if (target != null) install(target.workspace, target, force = true)
+    }
+
+    /** Reinstalls pages after the Message centre switch changes in any settings screen. */
+    fun onMessagesEnabledChanged(context: Context) {
+        reinstall(context)
     }
 
     private fun reinstall(context: Context) {
@@ -223,6 +234,49 @@ object SlingshotHomePages {
         if (hotseat != null && launcher.dragLayer.isEventOverView(hotseat, ev)) return false
         return launcher.dragLayer.isEventOverView(page, ev)
     }
+
+    // Slingshot 2.0.29: window bounds of the horizontal News chip row while it is visible.
+    // A touch that starts inside this row belongs to Compose (chips scroll sideways, list
+    // scrolls up and down), so the home pager must not take the drag for a page swipe.
+    @Volatile
+    private var newsChipLeft: Float = 0f
+    @Volatile
+    private var newsChipTop: Float = 0f
+    @Volatile
+    private var newsChipRight: Float = 0f
+    @Volatile
+    private var newsChipBottom: Float = 0f
+    @Volatile
+    private var newsChipBoundsValid: Boolean = false
+
+    fun setNewsChipBarBounds(left: Float, top: Float, right: Float, bottom: Float) {
+        newsChipLeft = left
+        newsChipTop = top
+        newsChipRight = right
+        newsChipBottom = bottom
+        newsChipBoundsValid = right > left && bottom > top
+    }
+
+    fun clearNewsChipBarBounds() {
+        newsChipBoundsValid = false
+    }
+
+    /** True when the touch starts on the News chip row on the current News page. */
+    @JvmStatic
+    fun isNewsChipBarTouch(launcher: Launcher?, ev: MotionEvent?): Boolean {
+        launcher ?: return false
+        ev ?: return false
+        if (!newsChipBoundsValid) return false
+        val workspace = launcher.workspace ?: return false
+        val page = workspace.getPageAt(workspace.currentPage) as? CellLayout ?: return false
+        if (page.findViewWithTag<View>(NEWS_TAG) == null) return false
+        return isInsideChipBar(ev.rawX, ev.rawY, newsChipLeft, newsChipTop, newsChipRight, newsChipBottom)
+    }
+
+    /** Pure hit test for the chip row bounds. Used by the touch handling and its unit test. */
+    fun isInsideChipBar(x: Float, y: Float, left: Float, top: Float, right: Float, bottom: Float): Boolean =
+        right > left && bottom > top &&
+            x >= left && x <= right && y >= top && y <= bottom
 
     private object PageLifecycle : Lifecycle() {
         override var currentState: State = State.RESUMED

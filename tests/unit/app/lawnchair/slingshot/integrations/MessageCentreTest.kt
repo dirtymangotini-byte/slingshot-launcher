@@ -251,6 +251,163 @@ class MessageCentreTest {
     }
 
     @Test
+    fun `notification parse path builds records from title text lines and MessagingStyle`() {
+        val direct = MessageRecordFactory.create(
+            packageName = "com.whatsapp",
+            appLabel = "WhatsApp",
+            category = "msg",
+            groupKey = "g1",
+            rawTitle = "Alex",
+            contactName = null,
+            groupSummary = false,
+            directText = "  Dinner at 8?  ",
+            bigText = "Ignored big text",
+            textLines = listOf("old", "new"),
+            styleLastText = "style text",
+            subText = "sub",
+            number = 2,
+            whenMillis = 5000L,
+            nowMillis = 9000L,
+            key = "0|com.whatsapp|1|null|1000",
+            canReply = true,
+        )
+        assertEquals("0|com.whatsapp|1|null|1000", direct.id)
+        assertEquals("Alex", direct.conversationName)
+        assertEquals("Dinner at 8?", direct.text)
+        assertEquals(5000L, direct.time)
+        assertEquals(2, direct.unreadCount)
+        assertTrue(direct.canReply)
+        assertFalse(direct.isGroupSummary)
+
+        // MessagingStyle notifications often have no EXTRA_TEXT: the newest style message text is used.
+        val style = MessageRecordFactory.create(
+            packageName = "com.google.android.apps.messaging",
+            appLabel = "Messages",
+            category = "msg",
+            groupKey = null,
+            rawTitle = "+44 7700 900123",
+            contactName = "Alex",
+            groupSummary = false,
+            directText = null,
+            bigText = null,
+            textLines = null,
+            styleLastText = "See you soon",
+            subText = null,
+            number = 0,
+            whenMillis = 0L,
+            nowMillis = 9000L,
+            key = null,
+            canReply = false,
+        )
+        assertEquals("Alex", style.conversationName)
+        assertEquals("See you soon", style.text)
+        assertEquals(9000L, style.time)
+        assertNull(style.unreadCount)
+        assertTrue(style.id.startsWith("com.google.android.apps.messaging:"))
+
+        assertEquals(
+            "Big text",
+            MessageRecordFactory.messageText(null, "Big text", listOf("old", "new"), "style", "sub"),
+        )
+        assertEquals(
+            "new",
+            MessageRecordFactory.messageText(null, null, listOf("old", "new"), "style", "sub"),
+        )
+        assertEquals("style", MessageRecordFactory.messageText(null, null, null, "style", "sub"))
+        assertEquals("sub", MessageRecordFactory.messageText("  ", null, null, null, "sub"))
+
+        val summary = MessageRecordFactory.create(
+            packageName = "com.whatsapp",
+            appLabel = "WhatsApp",
+            category = "msg",
+            groupKey = "g1",
+            rawTitle = "WhatsApp",
+            contactName = "Alex",
+            groupSummary = true,
+            directText = "2 new messages",
+            bigText = null,
+            textLines = null,
+            styleLastText = null,
+            subText = null,
+            number = 2,
+            whenMillis = 6000L,
+            nowMillis = 9000L,
+            key = "summary",
+            canReply = false,
+        )
+        assertEquals("WhatsApp", summary.conversationName)
+        assertTrue(summary.isGroupSummary)
+        assertTrue(MessageRecordFactory.groupSummary(0x00000200))
+        assertFalse(MessageRecordFactory.groupSummary(0x00000010))
+
+        val grouped = MessageGrouper.group(listOf(direct, summary))
+        assertEquals(1, grouped.size)
+        assertEquals("Dinner at 8?", grouped[0].snippet)
+        assertEquals("Alex", grouped[0].conversationName)
+        assertEquals(2, grouped[0].unreadCount)
+    }
+
+    @Test
+    fun `message app rows merge by label so two Messages apps show once`() {
+        val merged = mergeMessageAppChoices(
+            listOf(
+                "com.samsung.android.messaging" to "Messages",
+                "com.google.android.apps.messaging" to "Messages",
+                "com.whatsapp" to "WhatsApp",
+                "com.whatsapp" to "WhatsApp",
+            ),
+        )
+        assertEquals(2, merged.size)
+        assertEquals("Messages", merged[0].label)
+        assertEquals(
+            listOf("com.samsung.android.messaging", "com.google.android.apps.messaging"),
+            merged[0].packages,
+        )
+        assertEquals("WhatsApp", merged[1].label)
+        assertEquals(listOf("com.whatsapp"), merged[1].packages)
+        // A blank label falls back to the package name and is not merged with a real app.
+        val fallback = mergeMessageAppChoices(listOf("com.a" to "", "com.b" to "  "))
+        assertEquals(2, fallback.size)
+    }
+
+    @Test
+    fun `message centre has one switch, picks up existing messages and explains when it is off`() {
+        val settings = File(
+            "lawnchair/src/app/lawnchair/slingshot/ui/SlingshotMessageCentreSettings.kt",
+        ).readText()
+        assertFalse(settings.contains("slingshot_page_show_messages"))
+        assertFalse(settings.contains("showHomePage"))
+        assertTrue(settings.contains("mergeMessageAppChoices"))
+        assertTrue(settings.contains("SlingshotHomePages.setVisible(context, news = null, messages = checked)"))
+        val activity = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/messages/SlingshotMessagesActivity.kt",
+        ).readText()
+        assertTrue(activity.contains("slingshot_mc_disabled_help"))
+        assertTrue(activity.contains("slingshot_mc_turn_on"))
+        assertTrue(activity.contains("slingshot_mc_grant_access"))
+        assertTrue(activity.contains("MessageStore.reloadFromActive(context)"))
+        val store = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageStore.kt",
+        ).readText()
+        assertTrue(store.contains("MessageStashStore.messages(app)"))
+        assertTrue(store.contains("ARCHIVE_LIST_AGE_MS"))
+        assertTrue(store.contains("activeNotificationsSafely"))
+        val integrations = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/Integrations.kt",
+        ).readText()
+        assertTrue(integrations.contains("requestRebind"))
+        assertTrue(integrations.contains("onMessagesEnabledChanged"))
+        val pages = File(
+            "lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt",
+        ).readText()
+        assertTrue(pages.contains("IntegrationPrefs.messagesEnabled(context)"))
+        val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
+        assertFalse(strings.contains("name=\"slingshot_page_show_messages\""))
+        assertTrue(strings.contains("name=\"slingshot_mc_disabled\""))
+        assertTrue(strings.contains("name=\"slingshot_mc_turn_on\""))
+    }
+
+    @Test
     fun `message parsing recognizes all named apps and extra apps but not ordinary apps`() {
         listOf(
             "com.whatsapp",

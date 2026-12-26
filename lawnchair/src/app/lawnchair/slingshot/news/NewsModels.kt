@@ -44,6 +44,12 @@ data class CachedFeed(
      * files do not have this field and load as false, so the next open refreshes their images.
      */
     val imagesChecked: Boolean = false,
+    /**
+     * Version of the story image resolver that filled the images. 2.0.29 bumps this to 2 so
+     * feeds cached by older builds are checked again for missing images. Older cache files
+     * without this field load as 0.
+     */
+    val imagesVersion: Int = 0,
 )
 
 /**

@@ -81,7 +81,9 @@ import app.lawnchair.slingshot.perf.PerfModePreference
 import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
 import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.slingshot.update.SlingshotUpdater
+import app.lawnchair.slingshot.update.UpdateAutoCheck
 import app.lawnchair.slingshot.update.UpdateBannerPolicy
+import app.lawnchair.slingshot.update.UpdateCheckInterval
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
 import app.lawnchair.slingshot.whatsnew.WhatsNewParser
 import app.lawnchair.theme.color.ColorOption
@@ -284,7 +286,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_area_integrations),
             subtitle = stringResource(R.string.slingshot_area_integrations_desc),
-            iconResource = R.drawable.ic_settings_background,
+            iconResource = R.drawable.ic_integrations,
             destination = SlingshotIntegrationsArea,
         )
         NavigationActionPreference(
@@ -297,7 +299,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             label = stringResource(R.string.slingshot_area_advanced),
             subtitle = stringResource(R.string.slingshot_area_advanced_summary, if (simpleMode) stateOn else stateOff) +
                 " · " + stringResource(R.string.slingshot_area_advanced_desc),
-            iconResource = R.drawable.ic_settings_background,
+            iconResource = R.drawable.ic_tune,
             destination = SlingshotAdvancedArea,
         )
         NavigationActionPreference(
@@ -425,7 +427,7 @@ fun SlingshotIconStylePreference(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_adaptive_icons),
                 subtitle = stringResource(R.string.slingshot_adaptive_icons_desc),
-                iconResource = R.drawable.ic_settings_background,
+                iconResource = R.drawable.ic_apps,
                 destination = GeneralAdvancedIcons,
             )
         }
@@ -1023,6 +1025,39 @@ fun SlingshotUpdatePreference(modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
+        // 2.0.29: automatic update checks (off by default). The periodic alarm only saves the
+        // result and posts a notification; it never downloads or installs an update.
+        val autoInterval = remember { mutableStateOf(UpdateAutoCheck.interval(context)) }
+        PreferenceGroup(heading = stringResource(R.string.slingshot_update_auto_group)) {
+            ListPreference(
+                entries = listOf(
+                    ListPreferenceEntry(
+                        value = UpdateCheckInterval.OFF,
+                        label = { stringResource(R.string.slingshot_update_auto_off) },
+                    ),
+                    ListPreferenceEntry(
+                        value = UpdateCheckInterval.DAILY,
+                        label = { stringResource(R.string.slingshot_update_auto_daily) },
+                    ),
+                    ListPreferenceEntry(
+                        value = UpdateCheckInterval.WEEKLY,
+                        label = { stringResource(R.string.slingshot_update_auto_weekly) },
+                    ),
+                    ListPreferenceEntry(
+                        value = UpdateCheckInterval.MONTHLY,
+                        label = { stringResource(R.string.slingshot_update_auto_monthly) },
+                    ),
+                ),
+                value = autoInterval.value,
+                onValueChange = { picked ->
+                    UpdateAutoCheck.setInterval(context, picked)
+                    autoInterval.value = picked
+                },
+                label = stringResource(R.string.slingshot_update_auto_label),
+                description = stringResource(R.string.slingshot_update_auto_desc),
+                iconResource = R.drawable.ic_auto_update,
+            )
         }
     }
 }

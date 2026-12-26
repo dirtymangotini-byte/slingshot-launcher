@@ -264,6 +264,12 @@ public class StatusBarTouchController implements TouchController {
     }
 
     private boolean canInterceptTouch(MotionEvent ev) {
+        // Slingshot 2.0.29: no swipe-down notification gesture on the News and Messages pages;
+        // a vertical drag there belongs to the list.
+        if (mLauncher instanceof com.android.launcher3.Launcher launcher
+                && app.lawnchair.slingshot.home.SlingshotHomePages.isOverlayPageTouch(launcher, ev)) {
+            return false;
+        }
         // Lawnchair: Icon Swipe Gestures (For vertical down gestures)
         if (mLauncher instanceof Launcher launcher) {
             if (launcher.getWorkspace() != null && launcher.getDragLayer() != null) {

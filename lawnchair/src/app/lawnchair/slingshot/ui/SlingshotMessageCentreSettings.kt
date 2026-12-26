@@ -62,6 +62,7 @@ import app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity
 import app.lawnchair.slingshot.integrations.messages.StashRetention
 import app.lawnchair.slingshot.integrations.messages.MessagingApps
 import app.lawnchair.slingshot.integrations.messages.SnoozeChoice
+import app.lawnchair.slingshot.integrations.messages.mergeMessageAppChoices
 import app.lawnchair.slingshot.integrations.messages.SnoozePlanner
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -96,11 +97,12 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
     val extra = remember(tick) { IntegrationPrefs.extraMessagePackages(context) }
     val activeApps = remember(tick) { MessageStore.activeApps() }
     val knownInstalled = remember(tick) { knownInstalledApps(context) }
+    // One row per visible app name: Samsung and Google both call their SMS app "Messages".
     val candidates = remember(tick, activeApps, extra, excluded, knownInstalled) {
-        (knownInstalled + activeApps + extra.map { it to appLabel(context, it) } +
-            excluded.map { it to appLabel(context, it) })
-            .distinctBy { it.first }
-            .sortedBy { it.second.lowercase() }
+        mergeMessageAppChoices(
+            knownInstalled + activeApps + extra.map { it to appLabel(context, it) } +
+                excluded.map { it to appLabel(context, it) },
+        )
     }
     val mutedApps = remember(tick) { IntegrationPrefs.mutedPackages(context).toList().sorted() }
     val mutedThreads = remember(tick) { IntegrationPrefs.mutedConversations(context).toList().sorted() }
@@ -109,7 +111,6 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
     var showAddApp by remember { mutableStateOf(false) }
     // null = no dialog. first = old text for edit (null for a new reply), second = text in the box.
     var replyDialog by remember { mutableStateOf<Pair<String?, String>?>(null) }
-    var showHomePage by remember { mutableStateOf(SlingshotHomePages.messagesVisible(context)) }
     var messagesSide by remember { mutableStateOf(SlingshotHomePages.messagesSide(context)) }
 
     PreferenceLayout(
@@ -118,22 +119,8 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         PreferenceGroup(heading = stringResource(R.string.slingshot_message_centre)) {
-            SettingsSwitchRow(
-                title = stringResource(R.string.slingshot_page_show_messages),
-                description = stringResource(R.string.slingshot_page_show_messages_desc),
-                checked = showHomePage,
-                onCheckedChange = { checked ->
-                    showHomePage = checked
-                    SlingshotHomePages.setVisible(context, news = null, messages = checked)
-                },
-            )
-            HomePageSidePreference(
-                side = messagesSide,
-                onSideChange = { side ->
-                    SlingshotHomePages.setMessagesSide(context, side)
-                    messagesSide = side
-                },
-            )
+            // 2.0.29: one Message centre switch controls reading messages and showing the
+            // Messages page. The old "Show Messages on the home screen" switch is gone.
             SettingsSwitchRow(
                 title = stringResource(R.string.slingshot_mc_settings_switch),
                 description = stringResource(R.string.slingshot_mc_settings_switch_desc),
@@ -147,11 +134,19 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
                 checked = enabled,
                 onCheckedChange = { checked ->
                     IntegrationPrefs.setMessagesEnabled(context, checked)
+                    SlingshotHomePages.setVisible(context, news = null, messages = checked)
                     if (checked && !IntegrationPrefs.notificationAccessGranted(context)) {
                         MessageCentrePermissionActivity.open(context)
                     }
                     MessageStore.refresh(context)
                     tick++
+                },
+            )
+            HomePageSidePreference(
+                side = messagesSide,
+                onSideChange = { side ->
+                    SlingshotHomePages.setMessagesSide(context, side)
+                    messagesSide = side
                 },
             )
             Row(
@@ -183,30 +178,26 @@ fun SlingshotMessageCentrePreference(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
-            candidates.forEach { (packageName, label) ->
-                val included = packageName !in excluded
+            candidates.forEach { choice ->
+                val label = choice.label
+                val included = choice.packages.any { it !in excluded }
+                val setIncluded: (Boolean) -> Unit = { checked ->
+                    choice.packages.forEach { packageName ->
+                        IntegrationPrefs.setMessagePackageIncluded(context, packageName, checked)
+                    }
+                    MessageStore.reloadFromActive(context)
+                    MessageStore.refresh(context)
+                    tick++
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            IntegrationPrefs.setMessagePackageIncluded(context, packageName, !included)
-                            MessageStore.reloadFromActive(context)
-                            MessageStore.refresh(context)
-                            tick++
-                        }
+                        .clickable { setIncluded(!included) }
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = label, modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = included,
-                        onCheckedChange = { checked ->
-                            IntegrationPrefs.setMessagePackageIncluded(context, packageName, checked)
-                            MessageStore.reloadFromActive(context)
-                            MessageStore.refresh(context)
-                            tick++
-                        },
-                    )
+                    Switch(checked = included, onCheckedChange = setIncluded)
                 }
             }
             Row(
