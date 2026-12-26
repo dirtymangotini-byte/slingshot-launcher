@@ -53,16 +53,56 @@ class LawnchairBackup(
     var screenshot: Bitmap? = null
     var wallpaper: Bitmap? = null
 
+    /** Plain summary of the files and counts in the backup, for the preview before restore. */
+    var preview: BackupPreview? = null
+        private set
+
     suspend fun readInfoAndPreview() {
         var tmpScreenshot: Bitmap? = null
         var tmpWallpaper: Bitmap? = null
-        readZip(
-            mapOf(
-                INFO_FILE_NAME to { info = BackupInfo.newBuilder().mergeFrom(it).build() },
-                SCREENSHOT_FILE_NAME to { tmpScreenshot = BitmapFactory.decodeStream(it) },
-                WALLPAPER_FILE_NAME to { tmpWallpaper = BitmapFactory.decodeStream(it) },
-            ),
-        )
+        val entryNames = HashSet<String>()
+        val dbTmp = File(context.cacheDir, "slingshot_backup_preview_${System.nanoTime()}.db")
+        try {
+            readZip(
+                mapOf(
+                    INFO_FILE_NAME to { info = BackupInfo.newBuilder().mergeFrom(it).build() },
+                    SCREENSHOT_FILE_NAME to { tmpScreenshot = BitmapFactory.decodeStream(it) },
+                    WALLPAPER_FILE_NAME to { tmpWallpaper = BitmapFactory.decodeStream(it) },
+                    LAUNCHER_DB_FILE_NAME to { input ->
+                        dbTmp.outputStream().use { out ->
+                            app.lawnchair.slingshot.backup.ZipSafety.copyLimited(
+                                input,
+                                out,
+                                app.lawnchair.slingshot.backup.ZipSafety.MAX_PAYLOAD_BYTES,
+                                app.lawnchair.slingshot.backup.ZipBudget(),
+                            )
+                        }
+                    },
+                ),
+                onEntry = { entryNames.add(it) },
+            )
+            val dbPreview = BackupDbCounter.count(context, dbTmp)
+            preview = BackupPreview(
+                pages = dbPreview.pages,
+                homeItems = dbPreview.homeItems,
+                folders = dbPreview.folders,
+                iconGroups = dbPreview.iconGroups,
+                widgetStacks = dbPreview.widgetStacks,
+                stackPages = dbPreview.stackPages,
+                shortcuts = dbPreview.shortcuts,
+                freePlaced = dbPreview.freePlaced,
+                predictionRules = dbPreview.predictionRules,
+                settingsFiles = entryNames.count { BackupPreview.isSettingsEntry(it) },
+                hasWallpaper = WALLPAPER_FILE_NAME in entryNames,
+                hasScreenshot = SCREENSHOT_FILE_NAME in entryNames,
+                layoutCountsAvailable = dbPreview.layoutCountsAvailable,
+            )
+        } finally {
+            dbTmp.delete()
+            File(dbTmp.path + "-journal").delete()
+            File(dbTmp.path + "-wal").delete()
+            File(dbTmp.path + "-shm").delete()
+        }
         val size = max(info.previewWidth, info.previewHeight).coerceAtMost(4000)
         screenshot = tmpScreenshot?.scaleDownTo(size)
         wallpaper = tmpWallpaper?.scaleDownToDisplaySize(context)
@@ -109,7 +149,10 @@ class LawnchairBackup(
         }
     }
 
-    private suspend fun readZip(handlers: Map<String, suspend (InputStream) -> Unit>) {
+    private suspend fun readZip(
+        handlers: Map<String, suspend (InputStream) -> Unit>,
+        onEntry: ((String) -> Unit)? = null,
+    ) {
         withContext(Dispatchers.IO) {
             val input: InputStream = if (file != null) {
                 FileInputStream(file).buffered()
@@ -123,6 +166,7 @@ class LawnchairBackup(
                     while (true) {
                         entry = zipIs.nextEntry
                         if (entry == null) break
+                        if (!entry.isDirectory) onEntry?.invoke(entry.name)
                         handlers[entry.name]?.invoke(zipIs)
                     }
                 }
@@ -190,6 +234,12 @@ class LawnchairBackup(
             "slingshot_subgrid.xml",
             "slingshot_dock_search.xml",
             "slingshot_small_wins.xml",
+            "slingshot_prefs.xml",
+            "slingshot_free_placement.xml",
+            "slingshot_integrations.xml",
+            "slingshot_live_cards.xml",
+            "slingshot_perf.xml",
+            "slingshot_help.xml",
         )
 
         fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {
@@ -198,7 +248,15 @@ class LawnchairBackup(
                 put(PREFS_FILE_NAME, prefsFile(context))
                 put(PREFS_DB_FILE_NAME, prefsDbFile(context))
                 put(PREFS_DATASTORE_FILE_NAME, prefsDataStoreFile(context))
-                SLINGSHOT_PREFS_FILES.forEach { put(it, sharedPrefsFile(context, it)) }
+                val names = LinkedHashSet<String>(SLINGSHOT_PREFS_FILES)
+                // Also pick up any other Slingshot settings file on this phone, so a newer
+                // setting still travels with the backup. Learned data and caches are excluded.
+                sharedPrefsDir(context).listFiles()?.forEach { file ->
+                    if (file.name != PREFS_FILE_NAME && BackupPreview.isSettingsEntry(file.name)) {
+                        names.add(file.name)
+                    }
+                }
+                names.forEach { put(it, sharedPrefsFile(context, it)) }
             }
         }
 
@@ -677,10 +735,11 @@ class LawnchairBackup(
             return sharedPrefsFile(context, PREFS_FILE_NAME)
         }
 
-        private fun sharedPrefsFile(context: Context, name: String): File {
-            val dir = context.cacheDir.parent
-            return File(dir, "shared_prefs/$name")
-        }
+        private fun sharedPrefsDir(context: Context): File =
+            File(context.cacheDir.parent, "shared_prefs")
+
+        private fun sharedPrefsFile(context: Context, name: String): File =
+            File(sharedPrefsDir(context), name)
 
         private fun prefsDbFile(context: Context): File {
             return context.getDatabasePath(PREFS_DB_FILE_NAME)

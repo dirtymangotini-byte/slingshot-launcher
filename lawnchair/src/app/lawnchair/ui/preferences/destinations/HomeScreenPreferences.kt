@@ -36,6 +36,7 @@ import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.help.SimpleMode
 import app.lawnchair.slingshot.home.FreePlacementPrefs
 import app.lawnchair.slingshot.home.SubgridPrefs
 import app.lawnchair.theme.color.ColorMode
@@ -298,32 +299,35 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.slingshot_subgrid),
                 description = stringResource(id = R.string.slingshot_subgrid_desc),
             )
-            // Slingshot: optional free placement mode, off by default.
-            val freePlacementEnabled = remember(subgridVersion) {
-                FreePlacementPrefs.isEnabled(context)
+            // Simple mode hides the advanced free placement rows.
+            if (!SimpleMode.isEnabled(context)) {
+                // Slingshot: optional free placement mode, off by default.
+                val freePlacementEnabled = remember(subgridVersion) {
+                    FreePlacementPrefs.isEnabled(context)
+                }
+                SwitchPreference(
+                    checked = freePlacementEnabled,
+                    onCheckedChange = { checked ->
+                        FreePlacementPrefs.setEnabled(context, checked)
+                        subgridVersion++
+                    },
+                    label = stringResource(id = R.string.slingshot_free_placement),
+                    description = stringResource(id = R.string.slingshot_free_placement_desc),
+                )
+                val freeGuides = remember(subgridVersion) {
+                    FreePlacementPrefs.guidesEnabled(context)
+                }
+                SwitchPreference(
+                    checked = freePlacementEnabled && freeGuides,
+                    onCheckedChange = { checked ->
+                        FreePlacementPrefs.setGuidesEnabled(context, checked)
+                        subgridVersion++
+                    },
+                    label = stringResource(id = R.string.slingshot_free_guides),
+                    description = stringResource(id = R.string.slingshot_free_guides_desc),
+                    enabled = freePlacementEnabled,
+                )
             }
-            SwitchPreference(
-                checked = freePlacementEnabled,
-                onCheckedChange = { checked ->
-                    FreePlacementPrefs.setEnabled(context, checked)
-                    subgridVersion++
-                },
-                label = stringResource(id = R.string.slingshot_free_placement),
-                description = stringResource(id = R.string.slingshot_free_placement_desc),
-            )
-            val freeGuides = remember(subgridVersion) {
-                FreePlacementPrefs.guidesEnabled(context)
-            }
-            SwitchPreference(
-                checked = freePlacementEnabled && freeGuides,
-                onCheckedChange = { checked ->
-                    FreePlacementPrefs.setGuidesEnabled(context, checked)
-                    subgridVersion++
-                },
-                label = stringResource(id = R.string.slingshot_free_guides),
-                description = stringResource(id = R.string.slingshot_free_guides_desc),
-                enabled = freePlacementEnabled,
-            )
             SwitchPreference(
                 adapter = prefs2.roundedWidgets.getAdapter(),
                 label = stringResource(id = R.string.force_rounded_widgets),

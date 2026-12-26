@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_perf_mode">Performance mode</string>
+    <string name="slingshot_perf_mode_desc">Turn off launcher animations and page effects for faster switching.</string>
+    <string name="slingshot_perf_debug_title">Performance debug (debug builds)</string>
+    <string name="slingshot_perf_debug_resume">Last home resume: %1$s</string>
+    <string name="slingshot_perf_debug_fixture">Perf fixture: %1$s</string>
+    <string name="slingshot_perf_debug_cold">cold start</string>
+    <string name="slingshot_perf_debug_warm">warm resume</string>
+    <string name="slingshot_perf_debug_on">on</string>
+    <string name="slingshot_perf_debug_off">off</string>
+</resources>

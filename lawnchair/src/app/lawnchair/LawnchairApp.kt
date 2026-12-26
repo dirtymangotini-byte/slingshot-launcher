@@ -46,6 +46,7 @@ import androidx.profileinstaller.ProfileInstaller
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.bugreport.LawnchairBugReporter
 import app.lawnchair.slingshot.crash.SlingshotCrashCapture
+import app.lawnchair.slingshot.perf.SlingshotPerf
 import app.lawnchair.flowerpot.Flowerpot
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.ModalBottomSheetContent
@@ -75,6 +76,8 @@ class LawnchairApp : LauncherApplication() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+        // 2.0.15: start the cold-start timer as early as possible in the main process.
+        SlingshotPerf.markProcessStart()
         // Slingshot 2.0.2: install crash capture before any other app code runs, in every
         // process, so a crash in Application.onCreate (or earlier) is still saved and posted.
         // The report handler from 2.0.1 is installed this early too and kept as before.

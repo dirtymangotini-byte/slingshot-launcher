@@ -4,7 +4,7 @@ This review covers the Kotlin and Java that Slingshot added or changed against u
 plus the backup, import, update, crash and test code on main after 2.0.3. It was done by reading
 the source only. Nothing was run on a device or emulator. Line numbers are for the 2.0.3 tree.
 
-Findings are ranked by severity. Each finding now starts with its status as of the unreleased bundled release part 1 (2026-12-26). M4 and M8 (card-mapping part) were fixed in 2.0.5. Part 1 fixed H1, H2, M1, M2, M3 and M6; the other items are still open unless the line says otherwise.
+Findings are ranked by severity. Each finding now starts with its status as of the bundled 2.0.15 release (2026-12-26). M4 and M8 (card-mapping part) were fixed in 2.0.5. Part 1 (now shipped in 2.0.15) fixed H1, H2, M1, M2, M3 and M6; part 2 added the backup preview, expanded backed-up settings files and round-trip tests without changing the status of the remaining findings. The other items are still open unless the line says otherwise.
 
 ## High
 

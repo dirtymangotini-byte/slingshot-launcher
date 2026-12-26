@@ -33,6 +33,11 @@ enum class SettingDestination {
     CATEGORIES,
     BACKUP,
     NOVA_IMPORT,
+    SIMPLE_MODE,
+    NOVA_HELP,
+    YOUR_DATA,
+    OEM_GESTURES,
+    PERF_MODE,
     WHATS_NEW,
     UPDATE,
     ABOUT,
@@ -52,6 +57,8 @@ data class SearchEntryRes(
     @StringRes val description: Int?,
     @StringRes val group: Int,
     val destination: SettingDestination,
+    /** Advanced rows are hidden from search while Simple mode is on. */
+    val advanced: Boolean = false,
 )
 
 /**
@@ -79,15 +86,16 @@ object SlingshotSearchRegistry {
         @StringRes description: Int? = null,
         @StringRes group: Int,
         destination: SettingDestination,
-    ) = SearchEntryRes(title, description, group, destination)
+        advanced: Boolean = false,
+    ) = SearchEntryRes(title, description, group, destination, advanced)
 
     val entries: List<SearchEntryRes> = listOf(
         // Home screen
         entry(R.string.slingshot_search_bar_position, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.slingshot_subgrid, R.string.slingshot_subgrid_desc, HOME, SettingDestination.HOME_SCREEN),
-        entry(R.string.slingshot_free_placement, R.string.slingshot_free_placement_desc, HOME, SettingDestination.HOME_SCREEN),
-        entry(R.string.slingshot_free_guides, R.string.slingshot_free_guides_desc, HOME, SettingDestination.HOME_SCREEN),
-        entry(R.string.slingshot_free_resize_action, null, HOME, SettingDestination.HOME_SCREEN),
+        entry(R.string.slingshot_free_placement, R.string.slingshot_free_placement_desc, HOME, SettingDestination.HOME_SCREEN, advanced = true),
+        entry(R.string.slingshot_free_guides, R.string.slingshot_free_guides_desc, HOME, SettingDestination.HOME_SCREEN, advanced = true),
+        entry(R.string.slingshot_free_resize_action, null, HOME, SettingDestination.HOME_SCREEN, advanced = true),
         entry(R.string.auto_add_shortcuts_label, R.string.home_screen_locked, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.gesture_double_tap, null, HOME, SettingDestination.HOME_SCREEN),
         entry(R.string.infinite_scrolling_label, R.string.infinite_scrolling_description, HOME, SettingDestination.HOME_SCREEN),
@@ -125,11 +133,11 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_predicted_count, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_usage_location, R.string.slingshot_usage_location_desc, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_reset_usage, R.string.slingshot_reset_usage_desc, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_prediction_data_title, R.string.slingshot_prediction_data_desc, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_prediction_predictions_search, R.string.slingshot_prediction_predictions_search_desc, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_app_rules_title, R.string.slingshot_app_rules_desc, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_app_rule_never_suggest, R.string.slingshot_app_rule_never_suggest_desc, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_app_rule_always_show, R.string.slingshot_app_rule_always_show_desc, DRAWER, SettingDestination.APP_DRAWER),
+        entry(R.string.slingshot_prediction_data_title, R.string.slingshot_prediction_data_desc, DRAWER, SettingDestination.APP_DRAWER, advanced = true),
+        entry(R.string.slingshot_prediction_predictions_search, R.string.slingshot_prediction_predictions_search_desc, DRAWER, SettingDestination.APP_DRAWER, advanced = true),
+        entry(R.string.slingshot_app_rules_title, R.string.slingshot_app_rules_desc, DRAWER, SettingDestination.APP_DRAWER, advanced = true),
+        entry(R.string.slingshot_app_rule_never_suggest, R.string.slingshot_app_rule_never_suggest_desc, DRAWER, SettingDestination.APP_DRAWER, advanced = true),
+        entry(R.string.slingshot_app_rule_always_show, R.string.slingshot_app_rule_always_show_desc, DRAWER, SettingDestination.APP_DRAWER, advanced = true),
         entry(R.string.background_opacity, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.work_profile_tab_container_background_label, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.pref_all_apps_search_bar_background, null, DRAWER, SettingDestination.APP_DRAWER),
@@ -220,7 +228,7 @@ object SlingshotSearchRegistry {
 
         // Page effects
         entry(R.string.slingshot_home_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
-        entry(R.string.slingshot_drawer_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS),
+        entry(R.string.slingshot_drawer_effect, null, EFFECTS, SettingDestination.PAGE_EFFECTS, advanced = true),
 
         // News panel
         entry(R.string.slingshot_news_open, R.string.slingshot_news_open_desc, NEWS, SettingDestination.NEWS),
@@ -236,15 +244,22 @@ object SlingshotSearchRegistry {
         entry(R.string.gesture_handler_open_news, null, GESTURES, SettingDestination.GESTURES),
 
         // Integrations
-        entry(R.string.slingshot_integrations_messages, R.string.slingshot_integrations_messages_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
-        entry(R.string.slingshot_integrations_smarthome, R.string.slingshot_integrations_smarthome_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
-        entry(R.string.slingshot_integrations_livecards, R.string.slingshot_integrations_livecards_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
+        entry(R.string.slingshot_integrations_messages, R.string.slingshot_integrations_messages_why, INTEGRATIONS, SettingDestination.INTEGRATIONS, advanced = true),
+        entry(R.string.slingshot_integrations_smarthome, R.string.slingshot_integrations_smarthome_why, INTEGRATIONS, SettingDestination.INTEGRATIONS, advanced = true),
+        entry(R.string.slingshot_integrations_livecards, R.string.slingshot_integrations_livecards_why, INTEGRATIONS, SettingDestination.INTEGRATIONS, advanced = true),
 
         // Backup and restore
         entry(R.string.slingshot_backup, R.string.slingshot_backup_desc, BACKUP, SettingDestination.BACKUP),
         entry(R.string.slingshot_backup_create, R.string.slingshot_backup_create_desc, BACKUP, SettingDestination.BACKUP),
         entry(R.string.slingshot_backup_restore, R.string.slingshot_backup_restore_desc, BACKUP, SettingDestination.BACKUP),
         entry(R.string.slingshot_import_nova, R.string.slingshot_import_nova_desc, BACKUP, SettingDestination.NOVA_IMPORT),
+
+        // Simple mode, performance and help
+        entry(R.string.slingshot_simple_mode, R.string.slingshot_simple_mode_desc, SLINGSHOT, SettingDestination.SIMPLE_MODE),
+        entry(R.string.slingshot_perf_mode, null, SLINGSHOT, SettingDestination.PERF_MODE),
+        entry(R.string.slingshot_switching_nova, R.string.slingshot_switching_nova_desc, SLINGSHOT, SettingDestination.NOVA_HELP),
+        entry(R.string.slingshot_oem_gestures, R.string.slingshot_oem_gestures_desc, SLINGSHOT, SettingDestination.OEM_GESTURES),
+        entry(R.string.slingshot_your_data, R.string.slingshot_your_data_desc, SLINGSHOT, SettingDestination.YOUR_DATA),
 
         // About and updates
         entry(R.string.slingshot_whats_new, R.string.slingshot_whats_new_desc, SLINGSHOT, SettingDestination.WHATS_NEW),

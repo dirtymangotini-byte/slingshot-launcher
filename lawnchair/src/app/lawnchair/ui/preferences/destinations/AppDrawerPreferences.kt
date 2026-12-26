@@ -56,6 +56,7 @@ import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.help.SimpleMode
 import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.categories.DrawerGrouping
@@ -256,16 +257,18 @@ fun AppDrawerPreferences(
                 subtitle = stringResource(id = R.string.slingshot_reset_usage_desc),
                 onClick = { UsageStore.getInstance(context).reset() },
             )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.slingshot_prediction_data_title),
-                subtitle = stringResource(id = R.string.slingshot_prediction_data_desc),
-                destination = SlingshotPredictionData,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.slingshot_app_rules_title),
-                subtitle = stringResource(id = R.string.slingshot_app_rules_desc),
-                destination = SlingshotPredictionRules,
-            )
+            if (!SimpleMode.isEnabled(context)) {
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.slingshot_prediction_data_title),
+                    subtitle = stringResource(id = R.string.slingshot_prediction_data_desc),
+                    destination = SlingshotPredictionData,
+                )
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.slingshot_app_rules_title),
+                    subtitle = stringResource(id = R.string.slingshot_app_rules_desc),
+                    destination = SlingshotPredictionRules,
+                )
+            }
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {
             ColorPreference(preference = prefs2.appDrawerBackgroundColor)

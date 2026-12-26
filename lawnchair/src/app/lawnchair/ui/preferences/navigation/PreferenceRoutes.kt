@@ -103,25 +103,59 @@ data object SlingshotSettings : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
-data object SlingshotWhatsNew : PreferenceRoute
+data object SlingshotWhatsNew : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-whats-new"
+}
 
 @Serializable
-data object SlingshotUpdate : PreferenceRoute
+data object SlingshotUpdate : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-update"
+}
 
 @Serializable
-data object SlingshotIconStyle : PreferenceRoute
+data object SlingshotIconStyle : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-icon-style"
+}
 
 @Serializable
-data object SlingshotPageEffects : PreferenceRoute
+data object SlingshotPageEffects : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-page-effects"
+}
 
 @Serializable
-data object SlingshotNews : PreferenceRoute
+data object SlingshotNews : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-news"
+}
 
 @Serializable
-data object SlingshotIntegrations : PreferenceRoute
+data object SlingshotIntegrations : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-integrations"
+}
 
 @Serializable
-data object SlingshotCategories : PreferenceRoute
+data object SlingshotCategories : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-categories"
+}
+
+@Serializable
+data object SlingshotSimpleMode : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-simple-mode"
+}
+
+@Serializable
+data object SlingshotNovaHelp : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-nova-help"
+}
+
+@Serializable
+data object SlingshotYourData : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-your-data"
+}
+
+@Serializable
+data object SlingshotOemGestures : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-oem-gestures"
+}
 
 @Serializable
 data object SlingshotPredictionData : PreferenceRoute, PreferenceDeepLink {
@@ -134,10 +168,14 @@ data object SlingshotPredictionRules : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
-data object SlingshotDockSearch : PreferenceRoute
+data object SlingshotDockSearch : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-dock-search"
+}
 
 @Serializable
-data object SlingshotBackup : PreferenceRoute
+data object SlingshotBackup : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-backup"
+}
 
 @Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {

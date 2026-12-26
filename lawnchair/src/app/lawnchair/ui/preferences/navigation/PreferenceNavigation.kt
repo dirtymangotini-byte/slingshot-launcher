@@ -67,8 +67,12 @@ import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionRulesPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
 import app.lawnchair.slingshot.ui.SlingshotDockSearchPreference
+import app.lawnchair.slingshot.ui.SlingshotNovaHelpPreference
+import app.lawnchair.slingshot.ui.SlingshotOemGesturesPreference
 import app.lawnchair.slingshot.ui.SlingshotPageEffectsPreference
 import app.lawnchair.slingshot.ui.SlingshotSettingsPreference
+import app.lawnchair.slingshot.ui.SlingshotSimpleModePreference
+import app.lawnchair.slingshot.ui.SlingshotYourDataPreference
 import app.lawnchair.slingshot.ui.SlingshotUpdatePreference
 import app.lawnchair.slingshot.ui.SlingshotWhatsNewPreference
 import com.android.launcher3.util.ComponentKey
@@ -223,21 +227,51 @@ fun PreferenceNavigation(
         composable<SlingshotSettings>(
             deepLinks = getDeepLink(SlingshotSettings),
         ) { SlingshotSettingsPreference() }
-        composable<SlingshotWhatsNew> { SlingshotWhatsNewPreference() }
-        composable<SlingshotUpdate> { SlingshotUpdatePreference() }
-        composable<SlingshotIconStyle> { SlingshotIconStylePreference() }
-        composable<SlingshotPageEffects> { SlingshotPageEffectsPreference() }
-        composable<SlingshotNews> { SlingshotNewsPreference() }
-        composable<SlingshotIntegrations> { SlingshotIntegrationsPreference() }
-        composable<SlingshotCategories> { SlingshotCategoriesPreference() }
+        composable<SlingshotWhatsNew>(
+            deepLinks = getDeepLink(SlingshotWhatsNew),
+        ) { SlingshotWhatsNewPreference() }
+        composable<SlingshotUpdate>(
+            deepLinks = getDeepLink(SlingshotUpdate),
+        ) { SlingshotUpdatePreference() }
+        composable<SlingshotIconStyle>(
+            deepLinks = getDeepLink(SlingshotIconStyle),
+        ) { SlingshotIconStylePreference() }
+        composable<SlingshotPageEffects>(
+            deepLinks = getDeepLink(SlingshotPageEffects),
+        ) { SlingshotPageEffectsPreference() }
+        composable<SlingshotNews>(
+            deepLinks = getDeepLink(SlingshotNews),
+        ) { SlingshotNewsPreference() }
+        composable<SlingshotIntegrations>(
+            deepLinks = getDeepLink(SlingshotIntegrations),
+        ) { SlingshotIntegrationsPreference() }
+        composable<SlingshotCategories>(
+            deepLinks = getDeepLink(SlingshotCategories),
+        ) { SlingshotCategoriesPreference() }
+        composable<SlingshotSimpleMode>(
+            deepLinks = getDeepLink(SlingshotSimpleMode),
+        ) { SlingshotSimpleModePreference() }
+        composable<SlingshotNovaHelp>(
+            deepLinks = getDeepLink(SlingshotNovaHelp),
+        ) { SlingshotNovaHelpPreference() }
+        composable<SlingshotYourData>(
+            deepLinks = getDeepLink(SlingshotYourData),
+        ) { SlingshotYourDataPreference() }
+        composable<SlingshotOemGestures>(
+            deepLinks = getDeepLink(SlingshotOemGestures),
+        ) { SlingshotOemGesturesPreference() }
         composable<SlingshotPredictionData>(
             deepLinks = getDeepLink(SlingshotPredictionData),
         ) { SlingshotPredictionDataPreference() }
         composable<SlingshotPredictionRules>(
             deepLinks = getDeepLink(SlingshotPredictionRules),
         ) { SlingshotPredictionRulesPreference() }
-        composable<SlingshotDockSearch> { SlingshotDockSearchPreference() }
-        composable<SlingshotBackup> { SlingshotBackupPreference() }
+        composable<SlingshotDockSearch>(
+            deepLinks = getDeepLink(SlingshotDockSearch),
+        ) { SlingshotDockSearchPreference() }
+        composable<SlingshotBackup>(
+            deepLinks = getDeepLink(SlingshotBackup),
+        ) { SlingshotBackupPreference() }
 
         composable<About>(
             deepLinks = getDeepLink(About),
