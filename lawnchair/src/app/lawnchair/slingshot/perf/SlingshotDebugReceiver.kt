@@ -30,6 +30,7 @@ import app.lawnchair.slingshot.home.IconGroupEditor
 import app.lawnchair.slingshot.home.IconGroupPicker
 import app.lawnchair.slingshot.home.IconGroupRules
 import app.lawnchair.slingshot.home.IconGroupView
+import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.CellLayout
@@ -92,7 +93,7 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
         check(real.isNotEmpty()) { "no real apps to copy an icon from" }
         val base = real.first()
         val synthetic = (1..FIXTURE_COUNT).map { index ->
-            val title = String.format(Locale.US, "Perf App %03d", index)
+            val title = String.format(Locale.US, "AAA Perf App %03d", index)
             val component = ComponentName(FIXTURE_PACKAGE, "PerfApp$index")
             AppInfo(
                 component,
@@ -102,7 +103,7 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
             ).also { app ->
                 app.bitmap = base.bitmap
                 app.uid = base.uid
-                app.sectionName = "P"
+                app.sectionName = "A"
             }
         }
         val combined = (real + synthetic).sortedWith(AppInfo.COMPONENT_KEY_COMPARATOR)
@@ -113,6 +114,8 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
 
     private fun openNews(context: Context) {
         val launcher = launcher()
+        // News is off by default. Turn it on for the debug smoke check so the panel opens.
+        if (!NewsStore.isEnabled(context)) NewsStore.setEnabled(context, true)
         val opened = SlingshotNewsActivity.open(launcher)
         check(opened) { "SlingshotNewsActivity.open returned false" }
         Log.i(TAG, "SlingshotSmoke: open_news shown")

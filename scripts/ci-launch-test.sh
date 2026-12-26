@@ -163,8 +163,14 @@ verify_launcher_screen() {
     check_foreground "$stage" "$LAUNCHER_COMPONENT"
 }
 
+wake_device() {
+    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+    adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+}
+
 open_settings_slug() {
     local slug="$1"
+    wake_device
     adb shell am start -W -n "$SETTINGS_COMPONENT" \
         -a android.intent.action.VIEW -d "lawnchair://settings/$slug" | tail -n 3
 }
@@ -189,10 +195,15 @@ send_debug_command() {
     local marker="$2"
     local stage="debug $command"
     echo "== $stage"
+    # Wake the emulator and bring the launcher back to the front before each broadcast, so
+    # the receiver is not frozen in a cached process after a screen timeout or another screen.
+    wake_device
+    adb shell am start -W -n "$LAUNCHER_COMPONENT" >/dev/null 2>&1 || true
+    sleep 1
     adb shell am broadcast -a app.lawnchair.slingshot.DEBUG --es command "$command" \
         -n "$DEBUG_RECEIVER" >/dev/null 2>&1 || true
     local i
-    for i in $(seq 1 20); do
+    for i in $(seq 1 30); do
         if adb logcat -d 2>/dev/null | grep -qF "SlingshotSmoke: $marker"; then
             pass "$stage: marker 'SlingshotSmoke: $marker' logged"
             sleep 2
@@ -214,6 +225,7 @@ send_debug_command() {
         sleep 1
     done
     fail "$stage: marker 'SlingshotSmoke: $marker' was not logged"
+    adb logcat -d -s SlingshotSmoke:* SlingshotDebugReceiver:* 2>/dev/null | tail -n 40 || true
     adb logcat -d 2>/dev/null | tail -n 80 || true
     return 1
 }
@@ -248,6 +260,9 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 
 adb shell cmd role add-role-holder android.app.role.HOME "$PKG" >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+# Keep the emulator screen on for the whole test so the launcher process is never frozen.
+adb shell svc power stayon true >/dev/null 2>&1 || true
+adb shell settings put system screen_off_timeout 1800000 >/dev/null 2>&1 || true
 
 # Clear logs so the checks below only look at this run.
 adb logcat -c >/dev/null 2>&1 || true
@@ -302,7 +317,7 @@ else
     fail "perf_fixture: marker 'SlingshotSmoke: perf_fixture enabled count=320' was not logged"
 fi
 sleep 2
-
+wake_device
 adb shell am start -W -a android.intent.action.ALL_APPS -n "$LAUNCHER_COMPONENT" | tail -n 5
 sleep 5
 verify_launcher_screen "app drawer with perf fixture" "" 0 15
@@ -360,6 +375,7 @@ done <<< "$SETTINGS_SCREENS"
 echo "== 4b. Test the Slingshot settings search"
 open_settings_slug "slingshot"
 sleep 2
+wake_device
 if wait_for_ui "settings search entry" "Slingshot" 15 0; then
     pass "settings search: main screen is non-empty"
 else
@@ -376,7 +392,8 @@ except Exception:
     sys.exit(1)
 for node in root.iter("node"):
     cls = node.get("class") or ""
-    if "EditText" in cls:
+    label = ((node.get("content-desc") or "") + " " + (node.get("text") or "")).lower()
+    if "EditText" in cls or "search settings" in label:
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
