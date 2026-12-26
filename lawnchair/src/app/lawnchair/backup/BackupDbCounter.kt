@@ -30,6 +30,8 @@ object BackupDbCounter {
         if (!dbFile.exists()) return BackupPreview()
         return try {
             SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                val legacyRules = countOrNull(db, "SELECT COUNT(*) FROM prediction_rules")
+                val customRules = countOrNull(db, "SELECT COUNT(*) FROM prediction_automation_rules")
                 BackupPreview(
                     pages = countOrNull(
                         db,
@@ -56,7 +58,7 @@ object BackupDbCounter {
                         db,
                         "SELECT COUNT(*) FROM favorites WHERE container = -100 AND freeW > 0 AND freeH > 0",
                     ),
-                    predictionRules = countOrNull(db, "SELECT COUNT(*) FROM prediction_rules"),
+                    predictionRules = if (legacyRules == null && customRules == null) null else (legacyRules ?: 0) + (customRules ?: 0),
                     layoutCountsAvailable = true,
                 )
             }

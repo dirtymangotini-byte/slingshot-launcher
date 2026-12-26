@@ -173,6 +173,7 @@ class PredictionRuleStore private constructor(context: Context) {
             PredictionRuleDb.insert(db, normalized)
         }.getOrDefault(-1L)
         reload()
+        PredictionRuntime.sync(appContext)
         return id
     }
 
@@ -183,6 +184,7 @@ class PredictionRuleStore private constructor(context: Context) {
             PredictionRuleDb.update(db, rule)
         }
         reload()
+        PredictionRuntime.sync(appContext)
     }
 
     fun setEnabled(rule: PredictionRule, enabled: Boolean) {
@@ -195,6 +197,7 @@ class PredictionRuleStore private constructor(context: Context) {
             PredictionRuleDb.delete(db, id)
         }
         reload()
+        PredictionRuntime.sync(appContext)
     }
 
     fun deleteAll() {
@@ -203,6 +206,7 @@ class PredictionRuleStore private constructor(context: Context) {
             rules.forEach { PredictionRuleDb.delete(db, it.id) }
         }
         reload()
+        PredictionRuntime.sync(appContext)
     }
 
     fun addListener(listener: () -> Unit) {
@@ -243,6 +247,7 @@ object PredictionRuleBackupExporter {
             val db = LauncherAppState.getInstance(context.applicationContext).model.modelDbController.db
             PredictionRuleDb.readRules(db)
         }.getOrDefault(emptyList())
-        return PredictionRuleCodec.encode(rules)
+        val automation = AutomationRuleStore.readForBackup(context)
+        return PredictionRuleCodec.encode(rules, automation)
     }
 }

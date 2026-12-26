@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.18: emulator UI smoke test for the Android emulator in CI.
+# Slingshot 2.0.19: emulator UI smoke test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -9,7 +9,7 @@ PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
 SETTINGS_COMPONENT="${PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
 DEBUG_RECEIVER="${PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
-APK="${1:-out/slingshot-2.0.18-debug.apk}"
+APK="${1:-out/slingshot-2.0.19-debug.apk}"
 FAIL=0
 UI_XML="/sdcard/slingshot-smoke-ui.xml"
 UI_DUMP="$(mktemp)"
@@ -340,6 +340,13 @@ else
 fi
 rm -f "$STACK_DB_DUMP"
 
+if adb shell dumpsys package "$PKG" 2>/dev/null | grep -q "MostUsedAppsWidgetProvider" && \
+    adb shell dumpsys package "$PKG" 2>/dev/null | grep -q "PredictedAppsWidgetProvider"; then
+    pass "prediction widgets are registered in the package"
+else
+    fail "prediction widget providers are not registered in the package"
+fi
+
 echo "== 3. Enable the 300+ app perf fixture and open the app drawer"
 adb shell am broadcast -a app.lawnchair.slingshot.DEBUG --es command perf_fixture \
     -n "$DEBUG_RECEIVER" >/dev/null 2>&1 || true
@@ -404,7 +411,7 @@ slingshot-categories|Categor
 slingshot-dock-search|Search
 slingshot-backup|Backup
 slingshot-predictions|Prediction
-slingshot-rules|Your rules
+slingshot-rules|First matching rule
 slingshot-whats-new|What
 slingshot-update|Update
 slingshot-nova-help|Switching from Nova

@@ -52,7 +52,7 @@ import kotlinx.serialization.json.longOrNull
  *  - `manifest.json` – format name, format version, app version, build number, time and contents
  *  - `widget_stacks.json` – readable copy of widget stack pages (2.0.6); optional on restore
  *  - `icon_groups.json` – readable copy of icon groups and their ordered apps (2.0.7); optional
- *  - `prediction_rules.json` – readable copy of app prediction rules (2.0.11); optional
+ *  - `prediction_rules.json` – readable copy of app prediction rules (2.0.11) and custom rules (2.0.19); optional
  *  - `small_wins.json` – readable copy of the 2.0.13 settings (pure black, immersive,
  *    dark theme schedule, folder swipe, face-down screen off, drawer letter index); optional
  *  - `backup.zip` – the launcher layout database, settings and optional wallpaper/screenshot
@@ -212,10 +212,11 @@ object SlingshotBackup {
             // 2.0.11 and newer: validate the readable prediction rules entry when present.
             // Older backups without it restore as before and simply have no rules.
             val rules = PredictionRuleCodec.decodeBackupEntry(rulesJson)
-            if (rules == null) {
+            val customRules = PredictionRuleCodec.decodeAutomationBackupEntry(rulesJson)
+            if (rules == null || customRules == null) {
                 Log.w(TAG, "Ignoring unreadable prediction_rules.json; restoring launcher.db only")
             } else {
-                Log.d(TAG, "Backup has ${rules.size} prediction rule(s)")
+                Log.d(TAG, "Backup has ${rules.size} prediction rule(s) and ${customRules.size} custom rule(s)")
             }
             // 2.0.13 and newer: restore the small settings from the readable JSON entry.
             // Older backups without it restore as before and leave the current values alone.
