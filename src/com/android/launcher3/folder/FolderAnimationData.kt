@@ -69,7 +69,7 @@ data class FolderAnimationData(
             // Get items in Preview and their scaling
             val itemsInPreview: List<View> = getPreviewIconsOnPage(this, 0)
             val previewScale: Float = folderIcon.layoutRule.scaleForItem(itemsInPreview.size, 0)
-            val previewSize: Float = folderIcon.layoutRule.iconSize * previewScale
+            val rawPreviewSize: Float = folderIcon.layoutRule.iconSize * previewScale
 
             // Get scale and position of FolderIcon relative to DragLayer
             val folderIconWorkspacePosition = Rect()
@@ -77,13 +77,17 @@ data class FolderAnimationData(
                 mActivityContext.dragLayer.getDescendantRectRelativeToSelf(
                     folderIcon,
                     folderIconWorkspacePosition,
-                )
+                ).let { if (it > 0f && it.isFinite()) it else 1f }
             val scaledFolderRadius: Int = previewBackground.scaledRadius
             // The preview can be empty when the folder has no bound child views yet. Fall back
             // to the device profile icon size so that opening the folder does not crash.
-            val baseIconSize: Float =
+            val rawBaseIconSize: Float =
                 itemsInPreview.firstOrNull()?.let { getBubbleTextView(it).iconSize.toFloat() }
                     ?: mActivityContext.deviceProfile.iconSizePx.toFloat()
+            val baseIconSize: Float =
+                if (rawBaseIconSize > 0f && rawBaseIconSize.isFinite()) rawBaseIconSize else 1f
+            val previewSize: Float =
+                if (rawPreviewSize > 0f && rawPreviewSize.isFinite()) rawPreviewSize else baseIconSize
             val initialFolderSize = (scaledFolderRadius * 2) * scaleRelativeToDragLayer
             val initialFolderScale = previewSize / baseIconSize * scaleRelativeToDragLayer
 
