@@ -40,6 +40,7 @@ enum class SettingDestination {
     PERF_MODE,
     WHATS_NEW,
     UPDATE,
+    FEEDBACK,
     ABOUT,
 }
 
@@ -265,6 +266,7 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_your_data, R.string.slingshot_your_data_desc, SLINGSHOT, SettingDestination.YOUR_DATA),
 
         // About and updates
+        entry(R.string.slingshot_feedback_title, R.string.slingshot_feedback_desc, SLINGSHOT, SettingDestination.FEEDBACK),
         entry(R.string.slingshot_whats_new, R.string.slingshot_whats_new_desc, SLINGSHOT, SettingDestination.WHATS_NEW),
         entry(R.string.slingshot_check_updates, R.string.slingshot_check_updates_desc, SLINGSHOT, SettingDestination.UPDATE),
         entry(R.string.slingshot_about_entry, R.string.slingshot_about_entry_desc, SLINGSHOT, SettingDestination.ABOUT),

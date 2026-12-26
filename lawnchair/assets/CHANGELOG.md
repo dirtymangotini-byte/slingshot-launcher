@@ -1,3 +1,14 @@
+## [2.0.21] - 2026-12-26
+
+Slingshot 2.0.21 is one bundled release with an in-app feedback screen, built like the error logging system. It uses the same on-device crash file and the same debug-only direct upload path as crash reports. Launcher database schema is still 39 (no change). The slingshot backup format is still 1; feedback history and the debug switch are on-phone data in `slingshot_feedback.xml`, which is not part of launcher backups. There is no account and no server. Nothing is sent until you press Send, and the only network use is the send action.
+
+### New
+- **Feedback entry**: a Feedback row in Settings → About, and a Feedback result in settings search. It opens a short screen that starts with: "Tell me what is wrong or what you want. Nothing is sent until you press Send."
+- **Feedback form**: a message box, a Bug / Idea / Other category picker, an optional reply note for GitHub, and two checkboxes that are on by default and can be turned off: include app version and phone model, and include the last crash log if there is one. A preview block shows exactly what goes into the issue, including the crash text when included. The screen states that the app list, messages, Wi-Fi or Bluetooth names, and location are never included.
+- **Sending**: Send opens a GitHub issue on `dirtymangotini-byte/slingshot-launcher` with a short title (`[Feedback] ` plus category and the first few words) and the message and details pre-filled in the URL. You see the issue and press Submit. If a browser cannot open, the feedback text is saved to `Downloads/slingshot-feedback.txt` (or the app files when Downloads is not available) and the screen shows where it is. Debug builds also have a switch for the direct upload path used by crash reports; release builds do not show it.
+- **History**: the last 10 feedback items stay on the phone with date, category, message and whether they were sent, plus a Clear button. No network use except the send action.
+- **Tests and compatibility**: new unit tests cover the issue title, body and URL, the include checkboxes, no personal data in the payload, the empty message case, history storage and the debug-only guard.
+
 ## [2.0.20] - 2026-12-26
 
 Slingshot 2.0.20 is one bundled release with the message centre: WhatsApp, Telegram, Signal, SMS and other included apps in one place, with quick reply, snooze, mute, a permission page, a home screen gesture, a shortcut and an optional unread badge. Launcher database schema is still 39 (no change). The slingshot backup format is still 1; snooze, mute, included apps, canned replies and badge settings are kept in `slingshot_integrations.xml`, which goes into launcher backups, and older backups load with defaults. Message text stays in memory only and is never saved or backed up. There is no account, no server, and nothing leaves the phone.

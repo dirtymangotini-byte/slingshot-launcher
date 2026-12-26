@@ -47,6 +47,7 @@ import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotFeedback
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotMessageCentre as SlingshotMessageCentreRoute
@@ -340,6 +341,12 @@ fun SlingshotAboutAreaPreference(modifier: Modifier = Modifier) {
                 subtitle = stringResource(R.string.slingshot_check_updates_desc),
                 iconResource = R.drawable.ic_download,
                 destination = SlingshotUpdate,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_feedback_title),
+                subtitle = stringResource(R.string.slingshot_feedback_desc),
+                iconResource = R.drawable.ic_edit,
+                destination = SlingshotFeedback,
             )
         }
     }

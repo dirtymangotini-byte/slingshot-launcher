@@ -757,4 +757,37 @@
     <string name="slingshot_mc_settings_unmute">Unmute</string>
     <string name="slingshot_mc_settings_saved_conv">Saved conversation</string>
     <string name="slingshot_mc_settings_privacy">Everything stays on this phone. There is no account and no server. Message text stays in memory only. Snooze, mute, included apps and canned replies are saved on this phone and go into your launcher backup. Contacts are optional and only used to show a name and picture for a phone number.</string>
+
+    <string name="slingshot_feedback_title">Feedback</string>
+    <string name="slingshot_feedback_desc">Send a bug, idea or other note to Slingshot on GitHub</string>
+    <string name="slingshot_feedback_intro">Tell me what is wrong or what you want. Nothing is sent until you press Send.</string>
+    <string name="slingshot_feedback_message_label">Your message</string>
+    <string name="slingshot_feedback_message_hint">What is wrong, or what do you want?</string>
+    <string name="slingshot_feedback_category">Category</string>
+    <string name="slingshot_feedback_category_bug">Bug</string>
+    <string name="slingshot_feedback_category_idea">Idea</string>
+    <string name="slingshot_feedback_category_other">Other</string>
+    <string name="slingshot_feedback_reply_note_label">Reply note for GitHub (optional)</string>
+    <string name="slingshot_feedback_reply_note_desc">Add your GitHub name or a note if you want a reply on GitHub.</string>
+    <string name="slingshot_feedback_include_device">Include app version and phone model</string>
+    <string name="slingshot_feedback_include_crash">Include my last crash log if there is one</string>
+    <string name="slingshot_feedback_no_crash">No crash log was found on this phone.</string>
+    <string name="slingshot_feedback_privacy">Slingshot does not include your app list, your messages, Wi-Fi or Bluetooth names, or your location. There is no account and no server. The issue opens on GitHub; you press Submit there.</string>
+    <string name="slingshot_feedback_preview_heading">What will be included</string>
+    <string name="slingshot_feedback_preview_desc">This is exactly what goes into the GitHub issue.</string>
+    <string name="slingshot_feedback_preview_empty">Write a message to see what will be included.</string>
+    <string name="slingshot_feedback_send">Send</string>
+    <string name="slingshot_feedback_status_opened">GitHub opened in your browser. Press Submit there to send the issue.</string>
+    <string name="slingshot_feedback_status_uploaded">Feedback uploaded: %1$s</string>
+    <string name="slingshot_feedback_status_saved">No browser could open. The feedback was saved to %1$s.</string>
+    <string name="slingshot_feedback_status_upload_failed_saved">Upload failed. The feedback was saved to %1$s.</string>
+    <string name="slingshot_feedback_status_save_failed">No browser could open, and the feedback file could not be saved.</string>
+    <string name="slingshot_feedback_debug_upload">Upload feedback directly</string>
+    <string name="slingshot_feedback_debug_upload_desc">Debug builds only. Pressing Send uploads the feedback text to the same test service as crash reports, instead of opening GitHub. Nothing is uploaded when this switch is off. Release builds do not have this setting.</string>
+    <string name="slingshot_feedback_history_heading">Recent feedback</string>
+    <string name="slingshot_feedback_history_empty">No feedback yet.</string>
+    <string name="slingshot_feedback_history_clear">Clear</string>
+    <string name="slingshot_feedback_history_sent">Sent</string>
+    <string name="slingshot_feedback_history_not_sent">Not sent</string>
+    <string name="slingshot_feedback_history_line">%1$s · %2$s · %3$s</string>
 </resources>

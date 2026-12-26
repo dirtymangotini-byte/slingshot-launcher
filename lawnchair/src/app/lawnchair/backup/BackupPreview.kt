@@ -89,6 +89,7 @@ data class BackupPreview(
             "slingshot_usage.xml",
             "slingshot_news_articles.xml",
             "slingshot_crash_notify.xml",
+            "slingshot_feedback.xml",
             "slingshot_rule_signals.xml",
         )
 
