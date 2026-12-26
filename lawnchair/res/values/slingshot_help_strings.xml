@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Simple mode -->
+    <string name="slingshot_simple_mode">Simple mode</string>
+    <string name="slingshot_simple_mode_desc">Hide advanced options and keep the settings list short</string>
+    <string name="slingshot_simple_mode_group">Simple mode</string>
+    <string name="slingshot_simple_mode_label">Simple mode</string>
+    <string name="slingshot_simple_mode_screen_desc">When Simple mode is on, advanced options such as free placement, prediction rules, integration details and drawer effects are hidden. Your saved choices are kept.</string>
+
+    <!-- Help rows in the Slingshot settings list -->
+    <string name="slingshot_switching_nova">Switching from Nova</string>
+    <string name="slingshot_switching_nova_desc">What imports from a .novabackup, what does not, and what to set by hand</string>
+    <string name="slingshot_oem_gestures">Gesture help for Samsung, OnePlus and Xiaomi</string>
+    <string name="slingshot_oem_gestures_desc">Home, back and recent apps limits with third-party launchers</string>
+    <string name="slingshot_your_data">Your data</string>
+    <string name="slingshot_your_data_desc">Permissions, network use, what stays on the phone, and privacy</string>
+    <string name="slingshot_help_group">Help and privacy</string>
+
+    <!-- Switching from Nova -->
+    <string name="slingshot_nova_help_intro">Slingshot imports layout and many settings from a Nova .novabackup file. It never changes the Nova app or its files. The import report shows what was applied and what was skipped.</string>
+    <string name="slingshot_nova_help_imports_heading">What imports</string>
+    <string name="slingshot_nova_help_imports_layout_title">Home pages, folders, dock and shortcuts</string>
+    <string name="slingshot_nova_help_imports_layout_body">Home page positions and grid, folders and their contents, folder style and sort, dock apps, app shortcuts, shortcuts to app actions, and hidden apps. Apps that are not installed are skipped. Nova smart folders are skipped.</string>
+    <string name="slingshot_nova_help_imports_widgets_title">Widgets</string>
+    <string name="slingshot_nova_help_imports_widgets_body">Widgets are placed on the right page, cell and size, unbound. Open or add each widget once so Android binds it to Slingshot.</string>
+    <string name="slingshot_nova_help_imports_drawer_title">App drawer</string>
+    <string name="slingshot_nova_help_imports_drawer_body">Drawer tabs, drawer folders, hidden apps, drawer grid rows and columns, background colour, folders before apps, and the drawer scroll effect. Drawer transparency is not imported.</string>
+    <string name="slingshot_nova_help_imports_look_title">Look and layout settings</string>
+    <string name="slingshot_nova_help_imports_look_body">Home grid, icon and label sizes, icon pack (when installed), icon shape, home screen transition, night mode, screen rotation (auto or portrait), scrolling wallpaper, dock rows and pages, dock side margin, page indicator style, and folder window style, colour and opacity.</string>
+    <string name="slingshot_nova_help_imports_gestures_title">Gestures and actions</string>
+    <string name="slingshot_nova_help_imports_gestures_body">Double tap, swipes, two-finger swipes, pinch in and pinch out, and home or back button actions when they map to a Slingshot action. Nova Settings and Nova Actions shortcuts are remapped to Slingshot.</string>
+    <string name="slingshot_nova_help_not_heading">What does not import</string>
+    <string name="slingshot_nova_help_not_widgets_title">Widget data and bound state</string>
+    <string name="slingshot_nova_help_not_widgets_body">Android ties a widget to the launcher that added it. Slingshot can restore the place and size but cannot move Nova widget data. Widgets may need to be opened or set up again.</string>
+    <string name="slingshot_nova_help_not_settings_title">Some Nova settings</string>
+    <string name="slingshot_nova_help_not_settings_body">Search bar style, landscape lock, exact search bar position, drawer transparency, and Nova settings with no Slingshot match. The import report lists each skipped key.</string>
+    <string name="slingshot_nova_help_not_apps_title">Nova app data and services</string>
+    <string name="slingshot_nova_help_not_apps_body">Nova accounts, Nova Prime, Nova AI, KWGT widgets, online services and app data are not imported. Icons from an icon pack that is not installed will not show.</string>
+    <string name="slingshot_nova_help_not_files_title">Unreadable files</string>
+    <string name="slingshot_nova_help_not_files_body">An encrypted, broken or non-Nova file cannot be imported. A failed import leaves your current layout unchanged.</string>
+    <string name="slingshot_nova_help_manual_heading">What to set by hand</string>
+    <string name="slingshot_nova_help_manual_1">Check Home grid, icon size, label size, dock rows and pages, and drawer rows and columns after the import.</string>
+    <string name="slingshot_nova_help_manual_2">Open each restored widget once. Add widget stacks, icon groups and free placement sizes in Slingshot.</string>
+    <string name="slingshot_nova_help_manual_3">Pick the icon pack and icon shape. Set the search bar look and position in Home screen and Dock search bar.</string>
+    <string name="slingshot_nova_help_manual_4">Check gestures, folder style, theme and dark schedule, news sources, and update settings.</string>
+    <string name="slingshot_nova_help_manual_5">Allow notification access for Messages and Live cards, calendar for cards, location for predictions or weather, and contacts or files for dock search only if you use them.</string>
+    <string name="slingshot_nova_help_manual_6">Make a new .slingshotbackup after you finish setting things up. Keep the Nova file until you are happy with the result.</string>
+
+    <!-- Your data -->
+    <string name="slingshot_data_intro">Slingshot has no account, no ads, no trackers and no analytics. It does not sell or share your data. Everything stays on this phone except the network requests listed below, which happen only for the feature you use.</string>
+    <string name="slingshot_data_statement">No account. No ads. No trackers. No analytics.</string>
+    <string name="slingshot_data_network_heading">Network use</string>
+    <string name="slingshot_data_network_title">Internet</string>
+    <string name="slingshot_data_network_body">Used only for: loading news feeds you open (Google News, built-in sites or your own feed addresses); checking GitHub Releases for an app update; sending typed search words to your chosen web search provider or the Play Store suggestion service; and the Combo weather forecast from Open-Meteo using coarse location. Nothing is sent in the background for ads or tracking.</string>
+    <string name="slingshot_data_permissions_heading">Optional permissions and access</string>
+    <string name="slingshot_data_contacts_title">Contacts</string>
+    <string name="slingshot_data_contacts_body">Touches: contact names and numbers for dock search and the message or call search actions. Asked only when you turn Contacts on. Matching happens on the phone and nothing is sent.</string>
+    <string name="slingshot_data_files_title">Photos, videos and audio</string>
+    <string name="slingshot_data_files_body">Touches: media file names on this phone for the Files search source. Asked only when you turn Files on. Files are found on the phone and nothing is sent.</string>
+    <string name="slingshot_data_location_title">Location</string>
+    <string name="slingshot_data_location_body">Touches: coarse location for learned places in the optional predicted row (off by default) and for local weather in the Combo widget. Places stay on the phone; turning predictions location off deletes saved coordinates. Open-Meteo receives coarse coordinates for weather.</string>
+    <string name="slingshot_data_calendar_title">Calendar</string>
+    <string name="slingshot_data_calendar_body">Touches: calendar events for the Combo calendar card and the Live cards integration. Read on the phone only. Asked only when you turn that card or integration on. Nothing is sent.</string>
+    <string name="slingshot_data_notifications_title">Notification access</string>
+    <string name="slingshot_data_notifications_body">Touches: notifications for Messages, Live cards and the Combo now playing card. Read on the phone only and off until you allow it in Android settings. Notification content is not sent.</string>
+    <string name="slingshot_data_updates_title">Install unknown apps</string>
+    <string name="slingshot_data_updates_body">Touches: the update file you choose to download. Android asks you to allow this app to install updates only when you tap Download and install. The file must come from this app GitHub release and is checked with SHA-256 before install.</string>
+    <string name="slingshot_data_usage_title">Usage access</string>
+    <string name="slingshot_data_usage_body">Slingshot does not read Android usage stats. The Prediction data screen only shows whether access is on. Predictions use launches through Slingshot, stored on the phone.</string>
+    <string name="slingshot_data_storage_title">Storage and files</string>
+    <string name="slingshot_data_storage_body">Touches: backup files you create or open, and on Android 9 and older a crash text file in Downloads. Backups are saved only where you pick. Nothing is uploaded.</string>
+    <string name="slingshot_data_accessibility_title">Accessibility helper</string>
+    <string name="slingshot_data_accessibility_body">Used only if you pick the Sleep action helper. It performs that one action and does not read screens or collect content.</string>
+    <string name="slingshot_data_system_title">System and work profile access</string>
+    <string name="slingshot_data_system_body">The manifest lists protected system permissions for work profiles, status bar helpers, flashlight and quick settings actions. Android grants only what the system allows. Slingshot does not collect personal data through them.</string>
+    <string name="slingshot_data_legacy_title">Legacy Lawnchair entries</string>
+    <string name="slingshot_data_legacy_body">Some manifest entries come from Lawnchair and are inactive in Slingshot: browser bookmarks and history permissions (no browser bookmark or history source is used), the Pixel QSB permission (Quick Search Bar integration is not used), Smartspacer access (no Smartspacer service is used), and the foreground data-sync service declaration. Slingshot does not read browser history or bookmarks.</string>
+    <string name="slingshot_data_phone_title">Calls and messages</string>
+    <string name="slingshot_data_phone_body">Slingshot asks for no phone or SMS permission. Message opens your SMS app with the text. Call opens the dialer with the number, unless a call permission is already held.</string>
+    <string name="slingshot_data_onphone_heading">What stays on the phone</string>
+    <string name="slingshot_data_onphone_1">Home layout, folders, icon groups, widget stacks, free positions and sizes, and all launcher settings.</string>
+    <string name="slingshot_data_onphone_2">Launch counts, last launch times, learned places and prediction rules. You can view, delete or reset them in Prediction data.</string>
+    <string name="slingshot_data_onphone_3">News settings, saved stories and feed cache. Delete them with Clear cache or Android app storage.</string>
+    <string name="slingshot_data_onphone_4">Backup files you create, the Nova import report, and crash reports saved on the phone. They are shared only when you choose Share or save them somewhere.</string>
+    <string name="slingshot_data_services_heading">Other services</string>
+    <string name="slingshot_data_services_body">News comes from the feed addresses you open. Weather comes from Open-Meteo. Web suggestions go to the provider you choose (Google, DuckDuckGo or Bing) and Play suggestions to the Play Store. Updates come from GitHub Releases. These services receive only the request needed for that feature.</string>
+
+    <!-- OEM gesture help -->
+    <string name="slingshot_oem_intro">Android and your phone maker own the system Home, Back and Recent apps gestures. A third-party launcher can set gestures on its own home screen, but it cannot replace system navigation. The limits below are set by the phone, not by Slingshot.</string>
+    <string name="slingshot_oem_samsung_heading">Samsung (One UI)</string>
+    <string name="slingshot_oem_samsung_home_title">Home gesture</string>
+    <string name="slingshot_oem_samsung_home_body">Swipe up from the bottom goes Home in Gesture navigation. If it opens Recents or does nothing, open Settings, Display, Navigation bar, and choose Gesture navigation. Set Slingshot as the default Home app in Settings, Apps, Choose default apps, Home app.</string>
+    <string name="slingshot_oem_samsung_back_title">Back gesture</string>
+    <string name="slingshot_oem_samsung_back_body">Swipes from the left and right edges are system Back. They win over Slingshot edge-swipe gestures near the edges. Keep one side free for Back or turn off the matching Slingshot edge gesture.</string>
+    <string name="slingshot_oem_samsung_recent_title">Recent apps</string>
+    <string name="slingshot_oem_samsung_recent_body">Swipe up and hold opens Samsung Recents. A third-party launcher cannot replace Recents or its style. Slingshot page overview is a separate home screen gesture or action.</string>
+    <string name="slingshot_oem_samsung_limit_title">Limits on Samsung</string>
+    <string name="slingshot_oem_samsung_limit_body">Samsung may reset the default Home app or navigation mode after a system update. Set Slingshot as default Home again. The system navigation zone and animations cannot be changed from Slingshot.</string>
+    <string name="slingshot_oem_oneplus_heading">OnePlus (OxygenOS)</string>
+    <string name="slingshot_oem_oneplus_home_title">Home and Recents gestures</string>
+    <string name="slingshot_oem_oneplus_home_body">With Gesture navigation, swipe up from the bottom goes Home and swipe up and hold opens Recents. If Home returns to the stock launcher or lags, set Slingshot as the default Home app and allow Slingshot to run in the background.</string>
+    <string name="slingshot_oem_oneplus_back_title">Back gesture</string>
+    <string name="slingshot_oem_oneplus_back_body">Edge swipes from the sides are system Back. OxygenOS claims those edges first, so Slingshot edge gestures can be ignored there. Use a different Slingshot edge action or turn that edge gesture off.</string>
+    <string name="slingshot_oem_oneplus_recent_title">Recent apps</string>
+    <string name="slingshot_oem_oneplus_recent_body">Recents is part of OxygenOS and stays the same with Slingshot. A launcher cannot change the Recents layout, gesture bar or system animations.</string>
+    <string name="slingshot_oem_oneplus_limit_body">Battery optimisation can delay the Home gesture. Allow background use for Slingshot. System navigation behaviour is controlled by OnePlus and cannot be fixed from the launcher.</string>
+    <string name="slingshot_oem_xiaomi_heading">Xiaomi (HyperOS and MIUI)</string>
+    <string name="slingshot_oem_xiaomi_home_title">Home gesture</string>
+    <string name="slingshot_oem_xiaomi_home_body">With full screen gestures, swipe up from the bottom goes Home. Set Slingshot as the default Home app in Settings, Home screen, Default launcher. Also allow Autostart and turn off battery restrictions for Slingshot if the Home gesture returns to the stock launcher.</string>
+    <string name="slingshot_oem_xiaomi_back_title">Back gesture</string>
+    <string name="slingshot_oem_xiaomi_back_body">Side swipes are system Back. HyperOS and MIUI use the edges before a third-party launcher, so Slingshot edge-swipe gestures may not fire there. Keep an edge free or use a home screen gesture instead.</string>
+    <string name="slingshot_oem_xiaomi_recent_title">Recent apps</string>
+    <string name="slingshot_oem_xiaomi_recent_body">Swipe up and hold opens the Xiaomi Recents screen. Slingshot cannot replace it, change its layout, or hide the system gesture bar.</string>
+    <string name="slingshot_oem_xiaomi_limit_body">MIUI and HyperOS can reset the default launcher, autostart or battery settings after an update or reboot. Recheck them if Home goes to the stock launcher. These system rules cannot be fixed from Slingshot.</string>
+    <string name="slingshot_oem_general_heading">What a launcher cannot fix</string>
+    <string name="slingshot_oem_general_body">Slingshot cannot replace system Recents, change the system Back gesture areas, remove the gesture bar, or change system navigation animations. Those are owned by Android and the phone maker. What you can do: set Slingshot as the default Home app, keep one screen edge free for system Back, and use Slingshot gestures on the home screen itself.</string>
+</resources>

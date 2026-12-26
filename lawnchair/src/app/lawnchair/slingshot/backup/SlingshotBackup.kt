@@ -19,6 +19,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
+import app.lawnchair.backup.BackupPreview
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
@@ -243,6 +244,50 @@ object SlingshotBackup {
             Result.success(parsed)
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to restore Slingshot backup", t)
+            Result.failure(t)
+        } finally {
+            archive.delete()
+            payload.delete()
+        }
+    }
+
+    /**
+     * Reads a `.slingshotbackup` file and returns what it contains, without changing anything on
+     * the phone. Uses the same ZIP safety checks as [restore]. Bad files return a failure.
+     */
+    suspend fun preview(context: Context, uri: Uri): Result<BackupPreview> = withContext(Dispatchers.IO) {
+        val archive = File(context.cacheDir, "slingshot_preview_${System.nanoTime()}.archive")
+        val payload = File(context.cacheDir, "slingshot_preview_${System.nanoTime()}.zip")
+        try {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                archive.outputStream().use { out ->
+                    ZipSafety.copyLimited(
+                        input,
+                        out,
+                        ZipSafety.MAX_ARCHIVE_BYTES,
+                        ZipBudget(ZipSafety.MAX_ARCHIVE_BYTES),
+                    )
+                }
+            } ?: error("Cannot open backup file")
+            val contents = SlingshotArchiveReader.read(archive, payload)
+            val manifest = contents.manifestJson?.let { parseManifest(it) }
+                ?: error("Missing or unsupported manifest")
+            check(payload.exists()) { "Missing backup payload" }
+            val backup = LawnchairBackup(context, Uri.EMPTY, payload)
+            backup.readInfoAndPreview()
+            val readable = BackupPreview.fromReadable(
+                stacksJson = contents.stacksJson,
+                groupsJson = contents.groupsJson,
+                rulesJson = contents.rulesJson,
+                freePlacementJson = contents.freePlacementJson,
+                smallWinsJson = contents.smallWinsJson,
+            )
+            val merged = (backup.preview ?: BackupPreview())
+                .mergeReadable(readable)
+                .copy(appVersion = manifest.appVersion.takeIf { it.isNotBlank() })
+            Result.success(merged)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to read Slingshot backup preview", t)
             Result.failure(t)
         } finally {
             archive.delete()

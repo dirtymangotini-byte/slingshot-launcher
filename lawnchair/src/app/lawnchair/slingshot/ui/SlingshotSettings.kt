@@ -17,7 +17,9 @@ package app.lawnchair.slingshot.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +39,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,8 +60,12 @@ import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.slingshot.backup.SlingshotBackup
+import app.lawnchair.slingshot.backup.SlingshotBackupRestoreDialog
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.slingshot.effects.SlingshotEffects
+import app.lawnchair.slingshot.help.SimpleMode
+import app.lawnchair.slingshot.perf.PerfModePreference
+import app.lawnchair.slingshot.perf.SlingshotPerfDebugRow
 import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.slingshot.update.SlingshotUpdater
 import app.lawnchair.slingshot.whatsnew.ReleaseNotes
@@ -102,9 +109,14 @@ import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotD
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotNovaHelp
+import app.lawnchair.ui.preferences.navigation.SlingshotOemGestures
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
+import app.lawnchair.ui.preferences.navigation.SlingshotSettings as SlingshotSettingsRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotSimpleMode
 import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
 import app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew
+import app.lawnchair.ui.preferences.navigation.SlingshotYourData
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
@@ -139,6 +151,15 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
+    var simpleMode by remember { mutableStateOf(SimpleMode.isEnabled(context)) }
+    DisposableEffect(context) {
+        val prefs = context.applicationContext.getSharedPreferences(SimpleMode.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SimpleMode.KEY_SIMPLE_MODE) simpleMode = SimpleMode.isEnabled(context)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     // Search box at the top of the list. An empty query shows the normal list below.
     Box(
@@ -159,6 +180,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
     if (query.isNotBlank()) {
         SlingshotSettingsSearchResults(
             query = query,
+            simpleMode = simpleMode,
             onOpen = { destination ->
                 when (destination) {
                     SettingDestination.HOME_SCREEN -> navController.navigate(HomeScreen)
@@ -174,6 +196,11 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.CATEGORIES -> navController.navigate(SlingshotCategoriesRoute)
                     SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
                     SettingDestination.NOVA_IMPORT -> novaImport()
+                    SettingDestination.SIMPLE_MODE -> navController.navigate(SlingshotSimpleMode)
+                    SettingDestination.NOVA_HELP -> navController.navigate(SlingshotNovaHelp)
+                    SettingDestination.YOUR_DATA -> navController.navigate(SlingshotYourData)
+                    SettingDestination.OEM_GESTURES -> navController.navigate(SlingshotOemGestures)
+                    SettingDestination.PERF_MODE -> navController.navigate(SlingshotSettingsRoute)
                     SettingDestination.WHATS_NEW -> navController.navigate(SlingshotWhatsNew)
                     SettingDestination.UPDATE -> navController.navigate(SlingshotUpdate)
                     SettingDestination.ABOUT -> navController.navigate(About)
@@ -183,6 +210,15 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         return
     }
 
+    PreferenceGroup(heading = stringResource(R.string.slingshot_simple_mode_group)) {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_simple_mode),
+            subtitle = stringResource(R.string.slingshot_simple_mode_desc),
+            iconResource = R.drawable.ic_settings_background,
+            destination = SlingshotSimpleMode,
+        )
+        PerfModePreference()
+    }
     PreferenceGroup {
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_home_screen),
@@ -264,6 +300,26 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             onClick = novaImport,
         )
     }
+    PreferenceGroup(heading = stringResource(R.string.slingshot_help_group)) {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_switching_nova),
+            subtitle = stringResource(R.string.slingshot_switching_nova_desc),
+            iconResource = R.drawable.ic_about,
+            destination = SlingshotNovaHelp,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_oem_gestures),
+            subtitle = stringResource(R.string.slingshot_oem_gestures_desc),
+            iconResource = R.drawable.ic_gestures,
+            destination = SlingshotOemGestures,
+        )
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_your_data),
+            subtitle = stringResource(R.string.slingshot_your_data_desc),
+            iconResource = R.drawable.ic_about,
+            destination = SlingshotYourData,
+        )
+    }
     PreferenceGroup {
         NavigationActionPreference(
             label = stringResource(R.string.slingshot_whats_new),
@@ -284,6 +340,8 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             destination = About,
         )
     }
+
+    SlingshotPerfDebugRow()
 
     if (showResetDialog) {
         AlertDialog(
@@ -331,11 +389,12 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
 @Composable
 private fun ColumnScope.SlingshotSettingsSearchResults(
     query: String,
+    simpleMode: Boolean,
     onOpen: (SettingDestination) -> Unit,
 ) {
     val context = LocalContext.current
-    val all = remember {
-        buildSearchableSettings(SlingshotSearchRegistry.entries) { id ->
+    val all = remember(simpleMode) {
+        buildSearchableSettings(SimpleMode.filterSearchEntries(SlingshotSearchRegistry.entries, simpleMode)) { id ->
             context.getString(id)
         }
     }
@@ -590,14 +649,16 @@ fun SlingshotPageEffectsPreference(modifier: Modifier = Modifier) {
                 ),
                 onClick = { pickHome = true },
             )
-            ClickablePreference(
-                label = stringResource(R.string.slingshot_drawer_effect),
-                subtitle = stringResource(
-                    R.string.slingshot_effect_current,
-                    SlingshotEffects.drawerEffectName(drawerEffect),
-                ),
-                onClick = { pickDrawer = true },
-            )
+            if (!SimpleMode.isEnabled(context)) {
+                ClickablePreference(
+                    label = stringResource(R.string.slingshot_drawer_effect),
+                    subtitle = stringResource(
+                        R.string.slingshot_effect_current,
+                        SlingshotEffects.drawerEffectName(drawerEffect),
+                    ),
+                    onClick = { pickDrawer = true },
+                )
+            }
         }
     }
 
@@ -672,21 +733,15 @@ private fun EffectPickerDialog(
 fun SlingshotBackupPreference(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
 
     val restoreOwnLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         val uri = if (result.resultCode == Activity.RESULT_OK) result.data?.data else null
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val outcome = SlingshotBackup.restore(context, uri)
-            if (outcome.isSuccess) {
-                Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
-                restartLauncher(context)
-            } else {
-                Toast.makeText(context, R.string.slingshot_backup_invalid, Toast.LENGTH_LONG).show()
-            }
-        }
+        // Show the backup contents and what will be replaced before restoring.
+        pendingRestoreUri = uri
     }
     val createOwnLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -743,6 +798,20 @@ fun SlingshotBackupPreference(modifier: Modifier = Modifier) {
             )
         }
     }
+
+    SlingshotBackupRestoreDialog(
+        uri = pendingRestoreUri,
+        onDismiss = { pendingRestoreUri = null },
+        onRestored = { ok ->
+            pendingRestoreUri = null
+            Toast.makeText(
+                context,
+                if (ok) R.string.backup_restore_success else R.string.slingshot_backup_invalid,
+                Toast.LENGTH_SHORT,
+            ).show()
+            if (ok) restartLauncher(context)
+        },
+    )
 }
 
 @Composable

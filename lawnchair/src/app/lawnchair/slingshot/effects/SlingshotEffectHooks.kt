@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.effects
 
 import android.view.View
 import android.view.ViewGroup
+import app.lawnchair.slingshot.perf.PerfMode
 
 /**
  * Applies the selected home page effect and app drawer scroll effect to the launcher views.
@@ -31,7 +32,7 @@ object SlingshotEffectHooks {
     @JvmStatic
     fun applyHomeEffect(pagedView: ViewGroup) {
         val context = pagedView.context ?: return
-        val effect = SlingshotEffectPrefs.homeEffect(context)
+        val effect = if (PerfMode.isEnabled(context)) SlingshotEffects.SIMPLE else SlingshotEffectPrefs.homeEffect(context)
         val width = pagedView.width
         if (width <= 0) return
         val centre = pagedView.scrollX + width / 2f
@@ -50,7 +51,7 @@ object SlingshotEffectHooks {
     @JvmStatic
     fun applyDrawerEffect(recyclerView: ViewGroup) {
         val context = recyclerView.context ?: return
-        val effect = SlingshotEffectPrefs.drawerEffect(context)
+        val effect = if (PerfMode.isEnabled(context)) SlingshotEffects.SIMPLE else SlingshotEffectPrefs.drawerEffect(context)
         val height = recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
         if (height <= 0) return
         val centre = recyclerView.paddingTop + height / 2f

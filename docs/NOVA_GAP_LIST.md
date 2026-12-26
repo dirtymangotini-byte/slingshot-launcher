@@ -1,4 +1,4 @@
-# Nova Launcher feature gap list (updated 2026-12-26, Slingshot 2.0.14 + bundled part 1, unreleased)
+# Nova Launcher feature gap list (updated 2026-12-26, Slingshot 2.0.15)
 
 Base: Lawnchair `16-beta` (Lawnchair 16.0.0-beta1.0), which carries AOSP Launcher3 from Android 17 and targets SDK 37.
 This list says what Lawnchair already does, what Slingshot adds, what is done in 1.4.0 and earlier versions, what is still open, and what is not possible on Android.
@@ -7,7 +7,16 @@ See [LAUNCHER_RESEARCH.md](LAUNCHER_RESEARCH.md) for the December 2026 research 
 See [FREE_PLACEMENT.md](FREE_PLACEMENT.md) for the free placement design, storage, backup and limits.
 
 
-## Built for the next release — part 1 of 2 (unreleased, no version bump)
+## Done in Slingshot 2.0.15 — part 2 of 2 (bundled release)
+
+- **Smoke test and perf fixture**: the CI emulator test opens every Slingshot settings screen by deep link, runs settings search, opens the news panel, an open folder, the icon group dialog and the icon group app picker, and fails on a crash or empty UI. It enables a debug-only 320-app synthetic drawer fixture first. See [CI_LAUNCH_TEST.md](CI_LAUNCH_TEST.md). Limits: API 35 emulator, not a real phone; synthetic apps are not installed APKs.
+- **Fast return-home**: `SlingshotPerf` logs launch-to-usable time on each cold start and warm resume, a debug row shows the last time, the drawer pre-inflates lazily, resume work waits for the first drawn frame, and Performance mode turns off launcher animations and page effects. Honest limit: before/after phone timings were not measured; only emulator CI logs and the debug row exist.
+- **Backup preview and round-trip**: restore shows contents and what will be replaced before restoring; backups now cover the Slingshot settings files that were missing. Learned usage data, saved article text, the crash notification flag, widget host data and live wallpaper source still do not round-trip. The JVM round-trip test covers codecs and an in-memory layout fixture, not the Android staged restore.
+- **Simple mode**: hides advanced rows (free placement, prediction rules/data, integration details, drawer effects) and matching search results; saved choices are kept.
+- **Help pages**: Switching from Nova, Your data (accurate to the manifest and code; no account, ads, trackers or analytics), and OEM gesture help for Samsung, OnePlus and Xiaomi with the honest limits that system Home/Back/Recents cannot be replaced by a launcher.
+- **Release**: version 2.0.15 (versionCode 29); no database schema change (stays 39). See `CHANGELOG.md` for the single bundled section.
+
+## Built for 2.0.15 — part 1 of 2 (now shipped in 2.0.15)
 
 These changes are on `main` for the bundled release. The release (tag, APK, release notes,
 `android-latest`, CHANGELOG entry and version bump) comes in part 2.

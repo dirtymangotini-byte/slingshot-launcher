@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_backup_preview_contents">What is in this backup</string>
+    <string name="slingshot_backup_preview_replace">What this will replace</string>
+    <string name="slingshot_backup_preview_layout_replace">Your home pages, folders, icon groups, widget stacks, shortcuts, free positions and sizes, prediction rules and settings.</string>
+    <string name="slingshot_backup_preview_wallpaper_replace">Your current wallpaper.</string>
+    <string name="slingshot_backup_preview_kept">Learned usage data, saved article text and the crash log stay on this phone and are not changed.</string>
+    <string name="slingshot_backup_preview_pages">Home pages</string>
+    <string name="slingshot_backup_preview_items">Home screen items</string>
+    <string name="slingshot_backup_preview_folders">Folders</string>
+    <string name="slingshot_backup_preview_icon_groups">Icon groups</string>
+    <string name="slingshot_backup_preview_widget_stacks">Widget stacks</string>
+    <string name="slingshot_backup_preview_stack_pages">Widget stack pages</string>
+    <string name="slingshot_backup_preview_shortcuts">Shortcuts and contact shortcuts</string>
+    <string name="slingshot_backup_preview_free_placed">Free-placed items</string>
+    <string name="slingshot_backup_preview_prediction_rules">Prediction rules</string>
+    <string name="slingshot_backup_preview_settings_files">Settings files</string>
+    <string name="slingshot_backup_preview_wallpaper">Wallpaper</string>
+    <string name="slingshot_backup_preview_screenshot">Home screen picture</string>
+    <string name="slingshot_backup_preview_included">Included</string>
+    <string name="slingshot_backup_preview_not_included">Not in this backup</string>
+    <string name="slingshot_backup_preview_unknown">Could not read</string>
+    <string name="slingshot_backup_preview_no_counts">This backup does not show all item counts. Restore still copies every file it contains.</string>
+    <string name="slingshot_backup_preview_loading">Reading the backup file…</string>
+    <string name="slingshot_backup_preview_title">Check this backup before restore</string>
+    <string name="slingshot_backup_preview_cancel">Cancel</string>
+    <string name="slingshot_backup_preview_restore">Restore this backup</string>
+    <string name="slingshot_backup_preview_restoring">Restoring…</string>
+    <string name="slingshot_backup_preview_failed">This backup file cannot be read. Nothing was changed.</string>
+    <string name="slingshot_backup_preview_later">You can restore it now. The phone will load the restored home screen.</string>
+</resources>

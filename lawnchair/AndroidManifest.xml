@@ -217,6 +217,15 @@
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
 
+        <!-- 2.0.15: debug-only emulator smoke test hooks. Does nothing in release builds. -->
+        <receiver
+            android:name="app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="app.lawnchair.slingshot.DEBUG" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name="app.lawnchair.slingshot.news.SlingshotNewsActivity"
             android:exported="false"

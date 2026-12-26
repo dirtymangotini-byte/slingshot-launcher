@@ -259,7 +259,8 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
                     + ", partial trace:\n" + getTrimmedStackTrace("StateManager.goToState"));
         }
 
-        animated &= areAnimatorsEnabled();
+        animated &= areAnimatorsEnabled()
+                && !app.lawnchair.slingshot.perf.PerfMode.isEnabled(mContainer.asContext());
         if (getState() == state) {
             if (mConfig.currentAnimation == null) {
                 // Run any queued runnable

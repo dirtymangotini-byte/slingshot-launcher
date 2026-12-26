@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import app.lawnchair.slingshot.help.SimpleMode
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
 import app.lawnchair.slingshot.integrations.Integrations
 import app.lawnchair.slingshot.integrations.livecards.SlingshotLiveCardsWidgetProvider
@@ -63,6 +64,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val simpleMode = SimpleMode.isEnabled(context)
     var tick by remember { mutableStateOf(0) }
 
     // Refresh when the user comes back from a system screen or a new notification arrives.
@@ -125,14 +127,18 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
                 buttonLabel = stringResource(R.string.slingshot_integrations_access_notification),
                 onButton = { IntegrationPrefs.openNotificationAccess(context) },
             )
-            Text(
-                text = stringResource(R.string.slingshot_integrations_messages_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+            if (!simpleMode) {
+                Text(
+                    text = stringResource(R.string.slingshot_integrations_messages_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
-            if (allApps.isNotEmpty()) {
+            if (simpleMode) {
+                // Integration details stay hidden in Simple mode.
+            } else if (allApps.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.slingshot_integrations_muted_apps),
                     style = MaterialTheme.typography.titleSmall,
@@ -194,12 +200,14 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
                 onButton = { SmartHomeSystem.openHomeControls(context) },
                 buttonEnabled = homeAvailable,
             )
-            Text(
-                text = stringResource(R.string.slingshot_integrations_smarthome_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+            if (!simpleMode) {
+                Text(
+                    text = stringResource(R.string.slingshot_integrations_smarthome_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
             IntegrationRow(
                 title = stringResource(R.string.slingshot_integrations_livecards),
@@ -228,19 +236,23 @@ fun SlingshotIntegrationsPreference(modifier: Modifier = Modifier) {
                     }
                 },
             )
+            if (!simpleMode) {
+                Text(
+                    text = stringResource(R.string.slingshot_integrations_livecards_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (!simpleMode) {
             Text(
-                text = stringResource(R.string.slingshot_integrations_livecards_note),
+                text = stringResource(R.string.slingshot_integrations_your_data),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }
-        Text(
-            text = stringResource(R.string.slingshot_integrations_your_data),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
     }
 }
 

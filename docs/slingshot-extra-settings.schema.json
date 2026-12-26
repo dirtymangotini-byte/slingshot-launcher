@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dirtymangotini-byte/slingshot-launcher/docs/slingshot-extra-settings.schema.json",
+  "title": "Slingshot extra settings (2.0.15)",
+  "description": "Keys added in 2.0.15. They live in SharedPreferences slingshot_help.xml and slingshot_perf.xml on the phone and are copied inside .slingshotbackup / .lawnchairbackup as files. No database schema change is needed; launcher database schema stays 39.",
+  "type": "object",
+  "properties": {
+    "slingshot_help.simple_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Simple mode hides advanced Slingshot settings rows (free placement, prediction rules/data, integration details, drawer effects) and keeps the settings list short. Saved choices are kept when it is turned off."
+    },
+    "slingshot_perf.perf_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Performance mode turns off launcher state animations and forces Simple page and drawer effects."
+    },
+    "slingshot_perf.perf_fixture": {
+      "type": "boolean",
+      "default": false,
+      "description": "Debug builds only: the CI smoke test flag for the 320 synthetic drawer apps. Ignored in release builds."
+    }
+  }
+}

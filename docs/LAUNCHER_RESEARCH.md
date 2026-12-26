@@ -10,7 +10,15 @@ Action Launcher, Octopi, Microsoft Launcher, Total Launcher, and the open source
 knowing: Kvaesitso, Olauncher, KISS Launcher, Trebuchet (LineageOS), Fugueti, Neo-Launcher and
 LaunchTime.
 
-## Slingshot next release check — part 1 (2026-12-26, unreleased)
+## Slingshot 2.0.15 check — part 2 (2026-12-26, shipped)
+
+- **Smoke test**: emulator CI now walks all Slingshot settings screens, settings search, news panel, folder, icon group dialog and icon group app picker, with a 320-app synthetic drawer fixture and empty-screen/crash failure. Checklist: [CI_LAUNCH_TEST.md](CI_LAUNCH_TEST.md). Limit: API 35 emulator, not a phone.
+- **Fast return-home**: resume timing log, debug row, lazy drawer pre-inflation, deferred resume work and Performance mode. No before/after phone numbers were measured.
+- **Backup preview**: restore shows contents and what will be replaced; missing Slingshot settings files were added to backups. Learned usage data, saved article text, crash flag, widget host data and live wallpaper source stay out.
+- **Simple mode, Switching from Nova, Your data, OEM gesture help**: built with plain wording and the honest limits recorded in [NOVA_GAP_LIST.md](NOVA_GAP_LIST.md).
+- **Release state**: 2.0.15 (versionCode 29), tag `v2.0.15`, APK in the GitHub release and `android-latest`; database schema remains 39.
+
+## Slingshot 2.0.15 check — part 1 (2026-12-26, shipped in 2.0.15)
 
 This is a build check, not a new rival survey. No rival claim is added here; the December 2026
 research above still stands.
@@ -24,8 +32,7 @@ research above still stands.
 - **Security and data-safety fixes**: the three high findings and M1-M3, M6 from
   [CODE_REVIEW.md](CODE_REVIEW.md) are fixed in part 1; every other finding is marked still open
   or partly fixed in that file.
-- **Release state**: nothing is tagged, published or bumped in part 1. Version stays 2.0.14
-  (28) until part 2.
+- **Release state**: part 1 shipped as part of 2.0.15 (versionCode 29); see the part 2 note above.
 
 ## 1. Current versions on 2026-12-25
 

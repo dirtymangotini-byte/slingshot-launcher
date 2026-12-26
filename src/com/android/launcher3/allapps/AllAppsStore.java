@@ -71,6 +71,9 @@ public class AllAppsStore<T extends Context & ActivityContext> {
     private int mModelFlags;
     private int mDeferUpdatesFlags = 0;
     private boolean mUpdatePending = false;
+    // 2.0.15: view holders are pre-inflated lazily when the drawer first opens, not on every
+    // model bind at startup/resume. This keeps big app lists from slowing down home.
+    private boolean mPreinflateEnabled = false;
     private final AllAppsRecyclerViewPool mAllAppsRecyclerViewPool = new AllAppsRecyclerViewPool();
 
     private final T mContext;
@@ -109,8 +112,17 @@ public class AllAppsStore<T extends Context & ActivityContext> {
         notifyUpdate();
         mPackageUserKeytoUidMap = map;
         // Preinflate all apps RV when apps has changed, which can happen after unlocking screen,
-        // rotating screen, or downloading/upgrading apps.
-        if (shouldPreinflate) {
+        // rotating screen, or downloading/upgrading apps. Slingshot defers this until the first
+        // drawer open via preInflateNow().
+        if (shouldPreinflate && mPreinflateEnabled) {
+            mAllAppsRecyclerViewPool.preInflateAllAppsViewHolders(mContext);
+        }
+    }
+
+    /** Called by Slingshot when the app drawer first starts opening. */
+    public void preInflateNow() {
+        if (!mPreinflateEnabled) {
+            mPreinflateEnabled = true;
             mAllAppsRecyclerViewPool.preInflateAllAppsViewHolders(mContext);
         }
     }

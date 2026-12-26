@@ -59,6 +59,7 @@ import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.root.RootHelperManager
 import app.lawnchair.root.RootNotAvailableException
+import app.lawnchair.slingshot.perf.SlingshotPerf
 import app.lawnchair.slingshot.settings.DarkSchedule
 import app.lawnchair.slingshot.settings.FaceDown
 import app.lawnchair.slingshot.settings.SmallWinsSettings
@@ -108,6 +109,8 @@ import com.patrykmichalik.opto.core.onEach
 import dev.kdrag0n.monet.theme.ColorScheme
 import java.util.stream.Stream
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -124,6 +127,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val themeProvider by unsafeLazy { ThemeProvider.INSTANCE.get(this) }
     private var proximityRegistered = false
     private var faceDownTriggered = false
+    private var smallWinsThemeJob: Job? = null
 
     /** 2.0.13: hide both system bars on the home screen only while Ultra immersive is on. */
     private fun applySmallWinsBars() {
@@ -247,6 +251,15 @@ class LawnchairLauncher : QuickstepLauncher() {
         }
     }
 
+    /** 2.0.15: the app drawer's view holders are inflated only when the drawer first opens. */
+    private val preInflateDrawerListener = object : StateManager.StateListener<LauncherState> {
+        override fun onStateTransitionStart(toState: LauncherState) {
+            if (toState is AllAppsState) {
+                mAppsView?.appsStore?.preInflateNow()
+            }
+        }
+    }
+
     private lateinit var colorScheme: ColorScheme
     private var hasBackGesture = false
 
@@ -284,6 +297,7 @@ class LawnchairLauncher : QuickstepLauncher() {
             defaultOverlay.setEnableFeed(enable)
         }.launchIn(scope = lifecycleScope)
         launcher.stateManager.addStateListener(clearSearchStateListener)
+        launcher.stateManager.addStateListener(preInflateDrawerListener)
         launcher.stateManager.addStateListener(smallWinsStateListener)
 
         if (prefs.autoLaunchRoot.get()) {
@@ -624,12 +638,11 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onResume() {
         super.onResume()
         restartIfPending()
-        refreshPredictionContainersFromModel()
-        updateFaceDownListener()
-        updateSmallWinsTheme()
-        lifecycleScope.launch {
+        val perfToken = SlingshotPerf.onResumeStarted()
+        smallWinsThemeJob?.cancel()
+        smallWinsThemeJob = lifecycleScope.launch {
             while (true) {
-                kotlinx.coroutines.delay(30_000L)
+                delay(30_000L)
                 if (!isFinishing && !isDestroyed) updateSmallWinsTheme()
             }
         }
@@ -646,8 +659,14 @@ class LawnchairLauncher : QuickstepLauncher() {
 
                     dragLayer.post {
                         dragLayer.viewTreeObserver.removeOnDrawListener(this)
+                        // First frame after resume is the usable-home point for the timing log.
+                        SlingshotPerf.onFirstDrawAfterResume(this@LawnchairLauncher, perfToken)
                         // Drop stuck All Apps RenderEffect on icons after returning home.
                         depthController.clearStuckBlurOnResumeIfHome()
+                        // Work that can wait a frame runs here instead of blocking onResume.
+                        refreshPredictionContainersFromModel()
+                        updateFaceDownListener()
+                        updateSmallWinsTheme()
                     }
                 }
             },
@@ -661,6 +680,9 @@ class LawnchairLauncher : QuickstepLauncher() {
 
     override fun onPause() {
         super.onPause()
+        SlingshotPerf.onPause()
+        smallWinsThemeJob?.cancel()
+        smallWinsThemeJob = null
         // Restore both bars as soon as an app or a panel takes over.
         with(insetsController) { show(WindowInsetsCompat.Type.systemBars()) }
         val manager = getSystemService(SensorManager::class.java)

@@ -1,22 +1,36 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.14: launch test for the Android emulator in CI.
+# Slingshot 2.0.15: emulator UI smoke test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
 set -u
 
 PKG="com.mangotini.slingshot.debug"
-COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.14-debug.apk}"
+LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
+SETTINGS_COMPONENT="${PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
+DEBUG_RECEIVER="${PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
+APK="${1:-out/slingshot-2.0.15-debug.apk}"
 FAIL=0
+UI_XML="/sdcard/slingshot-smoke-ui.xml"
+UI_DUMP="$(mktemp)"
+
+cleanup() {
+    rm -f "$UI_DUMP"
+    adb shell rm -f "$UI_XML" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
 
 fail() {
-    echo "LAUNCH TEST FAIL: $*"
+    echo "SMOKE TEST FAIL: $*"
     FAIL=1
 }
 
 pass() {
-    echo "LAUNCH TEST PASS: $*"
+    echo "SMOKE TEST PASS: $*"
+}
+
+warn() {
+    echo "SMOKE TEST WARN: $*"
 }
 
 dump_crash_logs() {
@@ -31,6 +45,13 @@ pid_of_app() {
     adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'
 }
 
+resumed_activity() {
+    adb shell dumpsys activity activities 2>/dev/null \
+        | grep -E 'topResumedActivity|mResumedActivity' \
+        | grep -v 'mFocusedApp' \
+        | head -n 1
+}
+
 check_process_alive() {
     local stage="$1"
     local pid
@@ -43,18 +64,16 @@ check_process_alive() {
     fi
 }
 
-check_launcher_foreground() {
+check_foreground() {
     local stage="$1"
+    local needle="$2"
     local resumed
-    resumed="$(adb shell dumpsys activity activities 2>/dev/null \
-        | grep -E 'topResumedActivity|mResumedActivity' \
-        | grep -v 'mFocusedApp' \
-        | head -n 1)"
+    resumed="$(resumed_activity)"
     echo "resumed activity ($stage): ${resumed:-<none>}"
-    if echo "$resumed" | grep -q "$COMPONENT"; then
-        pass "$stage: launcher is the resumed activity"
+    if echo "$resumed" | grep -qF "$needle"; then
+        pass "$stage: foreground is $needle"
     else
-        fail "$stage: launcher $COMPONENT is not the resumed activity"
+        fail "$stage: foreground is not $needle"
         adb shell dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity|mResumedActivity' | head -n 5 || true
     fi
 }
@@ -75,22 +94,157 @@ check_no_fatal() {
     fi
 }
 
+# A UI hierarchy counts as non-empty when at least one node that belongs to the
+# Slingshot package has visible text or a content description.
+ui_nonempty() {
+    python3 - "$1" "$PKG" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(1)
+pkg = sys.argv[2]
+for node in root.iter("node"):
+    if node.get("package") != pkg:
+        continue
+    if (node.get("text") or "").strip() or (node.get("content-desc") or "").strip():
+        sys.exit(0)
+sys.exit(1)
+PY
+}
+
+# Dump UI until the package has real text, up to the given number of attempts.
+# Optional expected text can be checked; optional scroll swipes once per attempt.
+wait_for_ui() {
+    local stage="$1"
+    local expected="${2:-}"
+    local attempts="${3:-12}"
+    local scroll="${4:-0}"
+    local i
+    : > "$UI_DUMP"
+    for i in $(seq 1 "$attempts"); do
+        adb shell uiautomator dump "$UI_XML" >/dev/null 2>&1 || true
+        adb exec-out cat "$UI_XML" > "$UI_DUMP" 2>/dev/null || true
+        if ui_nonempty "$UI_DUMP"; then
+            if [ -z "$expected" ] || grep -qiF -- "$expected" "$UI_DUMP"; then
+                return 0
+            fi
+        fi
+        if [ "$scroll" = "1" ]; then
+            adb shell input swipe 540 1900 540 700 300 >/dev/null 2>&1 || true
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+show_ui_head() {
+    echo "----- UI dump (start) -----"
+    head -c 4000 "$UI_DUMP" 2>/dev/null || true
+    echo
+    echo "--------------------------"
+}
+
+# Wait for a package screen, then check process, crash state and foreground.
+verify_launcher_screen() {
+    local stage="$1"
+    local expected="${2:-}"
+    local scroll="${3:-0}"
+    local attempts="${4:-12}"
+    if wait_for_ui "$stage" "$expected" "$attempts" "$scroll"; then
+        pass "$stage: UI is non-empty${expected:+ and shows '$expected'}"
+    else
+        fail "$stage: UI is empty or does not show '$expected'"
+        show_ui_head
+    fi
+    check_process_alive "$stage"
+    check_no_fatal "$stage"
+    check_foreground "$stage" "$LAUNCHER_COMPONENT"
+}
+
+open_settings_slug() {
+    local slug="$1"
+    adb shell am start -W -n "$SETTINGS_COMPONENT" \
+        -a android.intent.action.VIEW -d "lawnchair://settings/$slug" | tail -n 3
+}
+
+verify_settings_screen() {
+    local stage="$1"
+    local expected="$2"
+    local scroll="${3:-1}"
+    if wait_for_ui "$stage" "$expected" 15 "$scroll"; then
+        pass "$stage: UI is non-empty and shows '$expected'"
+    else
+        fail "$stage: UI is empty or does not show '$expected'"
+        show_ui_head
+    fi
+    check_process_alive "$stage"
+    check_no_fatal "$stage"
+    check_foreground "$stage" "$SETTINGS_COMPONENT"
+}
+
+send_debug_command() {
+    local command="$1"
+    local marker="$2"
+    local stage="debug $command"
+    echo "== $stage"
+    adb shell am broadcast -a app.lawnchair.slingshot.DEBUG --es command "$command" \
+        -n "$DEBUG_RECEIVER" >/dev/null 2>&1 || true
+    local i
+    for i in $(seq 1 20); do
+        if adb logcat -d 2>/dev/null | grep -qF "SlingshotSmoke: $marker"; then
+            pass "$stage: marker 'SlingshotSmoke: $marker' logged"
+            sleep 2
+            if wait_for_ui "$stage" "" 10 0; then
+                pass "$stage: UI is non-empty"
+            else
+                fail "$stage: UI is empty after marker"
+                show_ui_head
+            fi
+            check_process_alive "$stage"
+            check_no_fatal "$stage"
+            check_foreground "$stage" "$PKG"
+            adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+            sleep 1
+            adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+            sleep 1
+            return 0
+        fi
+        sleep 1
+    done
+    fail "$stage: marker 'SlingshotSmoke: $marker' was not logged"
+    adb logcat -d 2>/dev/null | tail -n 80 || true
+    return 1
+}
+
+print_resume_timings() {
+    local timings
+    timings="$(adb logcat -d -s SlingshotPerf:D 2>/dev/null | grep -F 'launch_to_usable_ms=' || true)"
+    if [ -n "$timings" ]; then
+        echo "----- resume timings (SlingshotPerf) -----"
+        echo "$timings" | tail -n 20
+        echo "------------------------------------------"
+    else
+        warn "no SlingshotPerf launch_to_usable_ms line in logcat"
+    fi
+}
+
 echo "== Emulator information"
 adb wait-for-device
 echo "Android $(adb shell getprop ro.build.version.release 2>/dev/null | tr -d '\r') (SDK $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')), $(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r'), $(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
 
 echo "== Install $APK"
 if ! adb install -r -t "$APK"; then
-    echo "LAUNCH TEST FAIL: adb install failed"
+    echo "SMOKE TEST FAIL: adb install failed"
     exit 1
 fi
 echo "Installed $(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m 1 versionName | tr -d '\r')"
 
-# Slingshot asks for POST_NOTIFICATIONS on first start. Grant it before the launch so the
-# Android permission dialog does not cover the launcher during the cold start check.
+# Grant POST_NOTIFICATIONS before launch so the permission dialog does not cover the launcher.
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
-# Let HOME go to Slingshot on the emulator. Not required for the test, but then HOME is tested too.
+# Let HOME go to Slingshot on the emulator and dismiss the keyguard.
 adb shell cmd role add-role-holder android.app.role.HOME "$PKG" >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
@@ -99,20 +253,24 @@ adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 
 echo "== 1. Cold start the launcher"
-adb shell am start -W -n "$COMPONENT" | tail -n 5
-sleep 12
-check_process_alive "cold start"
-check_launcher_foreground "cold start"
-check_no_fatal "cold start"
+adb shell am start -W -n "$LAUNCHER_COMPONENT" | tail -n 5
+sleep 8
+verify_launcher_screen "cold start" "" 0 15
 
 echo "== 2. Send HOME and check the launcher stays alive"
 adb shell input keyevent KEYCODE_HOME
 sleep 4
 check_process_alive "after HOME"
+check_no_fatal "after HOME"
+check_foreground "after HOME" "$LAUNCHER_COMPONENT"
+if wait_for_ui "after HOME" "" 10 0; then
+    pass "after HOME: UI is non-empty"
+else
+    fail "after HOME: UI is empty"
+    show_ui_head
+fi
 
-echo "== 2b. Check the widget stack table exists in the launcher database"
-# The launcher database can be in WAL mode, so the new table may be only in launcher.db-wal
-# while the process is alive. Read the main file and the WAL file, and check on the host.
+echo "== 2b. Check launcher database tables"
 STACK_DB_DUMP="$(mktemp)"
 if adb exec-out "run-as $PKG sh -c 'cat databases/launcher*.db databases/launcher*.db-wal 2>/dev/null'" > "$STACK_DB_DUMP" 2>/dev/null && grep -aq widget_stack_pages "$STACK_DB_DUMP"; then
     pass "launcher database has the widget_stack_pages table"
@@ -127,12 +285,32 @@ else
 fi
 rm -f "$STACK_DB_DUMP"
 
-echo "== 3. Open the app drawer with the launcher's ALL_APPS intent"
-adb shell am start -W -a android.intent.action.ALL_APPS -n "$COMPONENT" | tail -n 5
-sleep 8
-check_process_alive "app drawer"
-check_launcher_foreground "app drawer"
-check_no_fatal "app drawer"
+echo "== 3. Enable the 300+ app perf fixture and open the app drawer"
+adb shell am broadcast -a app.lawnchair.slingshot.DEBUG --es command perf_fixture \
+    -n "$DEBUG_RECEIVER" >/dev/null 2>&1 || true
+FIXTURE_OK=0
+for i in $(seq 1 20); do
+    if adb logcat -d 2>/dev/null | grep -qF 'SlingshotSmoke: perf_fixture enabled count=320'; then
+        FIXTURE_OK=1
+        break
+    fi
+    sleep 1
+done
+if [ "$FIXTURE_OK" -eq 1 ]; then
+    pass "perf_fixture: marker logged 320 synthetic apps"
+else
+    fail "perf_fixture: marker 'SlingshotSmoke: perf_fixture enabled count=320' was not logged"
+fi
+sleep 2
+
+adb shell am start -W -a android.intent.action.ALL_APPS -n "$LAUNCHER_COMPONENT" | tail -n 5
+sleep 5
+verify_launcher_screen "app drawer with perf fixture" "" 0 15
+if wait_for_ui "perf drawer fixture text" "Perf App" 6 1; then
+    pass "app drawer shows a perf fixture app ('Perf App')"
+else
+    warn "app drawer did not show text 'Perf App' (fixture labels may use another name); drawer was non-empty"
+fi
 
 DRAWER_LOG="$(adb logcat -d -s StateManager:D 2>/dev/null | grep -E 'toState: (AllApps|ALL_APPS)' | tail -n 1 || true)"
 if [ -n "$DRAWER_LOG" ]; then
@@ -141,37 +319,107 @@ else
     fail "app drawer state AllApps was not logged by StateManager"
     adb logcat -d -s StateManager:D 2>/dev/null | tail -n 20 || true
 fi
+check_process_alive "app drawer"
+check_no_fatal "app drawer"
+print_resume_timings
 
-echo "== 4. Open Slingshot settings and check Integrations is present"
-adb shell am start -W -n "$PKG/app.lawnchair.ui.preferences.PreferenceActivity" \
-    -a android.intent.action.VIEW -d "lawnchair://settings/slingshot" | tail -n 5
-sleep 6
-check_process_alive "slingshot settings"
-check_no_fatal "slingshot settings"
-UI_DUMP="$(mktemp)"
-UI_OK=0
-for attempt in 1 2 3 4; do
-    adb shell uiautomator dump /sdcard/slingshot-settings-ui.xml >/dev/null 2>&1 || true
-    adb exec-out cat /sdcard/slingshot-settings-ui.xml > "$UI_DUMP" 2>/dev/null || true
-    if grep -q "Integrations" "$UI_DUMP" 2>/dev/null; then
-        UI_OK=1
-        break
-    fi
-    adb shell input swipe 540 1900 540 700 300 >/dev/null 2>&1 || true
+echo "== 4. Open every Slingshot settings screen by deep link"
+# slug|text that must be visible (case-insensitive substring; the helper may scroll)
+SETTINGS_SCREENS="
+slingshot|Integrations
+slingshot-simple-mode|Simple mode
+home-screen|Home screen
+app-drawer|App drawer
+folders|Folder
+dock|Dock
+gestures|Gesture
+about|About
+slingshot-icon-style|Icon
+slingshot-page-effects|Page effects
+slingshot-news|News
+slingshot-integrations|Integrations
+slingshot-categories|Categor
+slingshot-dock-search|Search
+slingshot-backup|Backup
+slingshot-predictions|Prediction
+slingshot-rules|Prediction
+slingshot-whats-new|What
+slingshot-update|Update
+slingshot-nova-help|Switching from Nova
+slingshot-your-data|Your data
+slingshot-oem-gestures|Samsung
+"
+while IFS='|' read -r slug expected; do
+    [ -z "$slug" ] && continue
+    echo "-- settings/$slug (expect '$expected')"
+    open_settings_slug "$slug"
     sleep 2
-done
-if [ "$UI_OK" -eq 1 ]; then
-    pass "Slingshot settings screen shows Integrations"
+    verify_settings_screen "settings/$slug" "$expected" 1
+done <<< "$SETTINGS_SCREENS"
+
+echo "== 4b. Test the Slingshot settings search"
+open_settings_slug "slingshot"
+sleep 2
+if wait_for_ui "settings search entry" "Slingshot" 15 0; then
+    pass "settings search: main screen is non-empty"
 else
-    fail "Slingshot settings screen does not show Integrations"
-    head -c 4000 "$UI_DUMP" 2>/dev/null || true
+    fail "settings search: main screen is empty"
+    show_ui_head
 fi
-rm -f "$UI_DUMP"
-adb shell rm -f /sdcard/slingshot-settings-ui.xml >/dev/null 2>&1 || true
+SEARCH_BOUNDS="$(python3 - "$UI_DUMP" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(1)
+for node in root.iter("node"):
+    cls = node.get("class") or ""
+    if "EditText" in cls:
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+            sys.exit(0)
+sys.exit(1)
+PY
+)" || true
+if [ -n "$SEARCH_BOUNDS" ]; then
+    pass "settings search: found the search field at $SEARCH_BOUNDS"
+    # shellcheck disable=SC2086
+    adb shell input tap $SEARCH_BOUNDS
+    sleep 1
+    adb shell input text backup
+    sleep 2
+    if wait_for_ui "settings search results" "Backup" 12 0; then
+        pass "settings search: query 'backup' shows a Backup result"
+    else
+        fail "settings search: query 'backup' did not show a Backup result"
+        show_ui_head
+    fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+else
+    fail "settings search: could not find the EditText search field"
+    show_ui_head
+fi
+check_process_alive "settings search"
+check_no_fatal "settings search"
+check_foreground "settings search" "$SETTINGS_COMPONENT"
+
+echo "== 5. Open folder, icon group dialog, icon group picker and news panel"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+sleep 2
+send_debug_command "open_folder" "open_folder shown"
+send_debug_command "open_icon_group_dialog" "open_icon_group_dialog shown"
+send_debug_command "open_icon_group_picker" "open_icon_group_picker shown"
+send_debug_command "open_news" "open_news shown"
+
+print_resume_timings
 
 if [ "$FAIL" -ne 0 ]; then
-    echo "LAUNCH TEST RESULT: FAILED"
+    echo "SMOKE TEST RESULT: FAILED"
     dump_crash_logs
     exit 1
 fi
-echo "LAUNCH TEST RESULT: PASSED"
+echo "SMOKE TEST RESULT: PASSED"

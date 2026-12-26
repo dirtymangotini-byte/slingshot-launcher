@@ -174,6 +174,12 @@ fun ColumnScope.RestoreBackupOptions(
         }
     }
 
+    BackupPreviewSection(
+        preview = backup.preview,
+        includeLayout = contents.hasFlag(LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS),
+        includeWallpaper = contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER),
+    )
+
     PreferenceGroup(
         modifier = modifier,
         heading = stringResource(id = R.string.what_to_restore),
