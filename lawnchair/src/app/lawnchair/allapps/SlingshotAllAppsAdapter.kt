@@ -17,6 +17,8 @@ package app.lawnchair.allapps
 
 import android.content.ClipData
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -206,6 +208,18 @@ class SlingshotAllAppsAdapter<T>(
         val title = holder.itemView.findViewById<TextView>(R.id.slingshot_row_title)
         val container = holder.itemView.findViewById<LinearLayout>(R.id.slingshot_row_apps)
         title.text = item.rowTitle
+        val action = holder.itemView.findViewById<TextView>(R.id.slingshot_row_action)
+        if (item.actionLabel != null && item.onAction != null) {
+            action.text = item.actionLabel
+            action.visibility = View.VISIBLE
+            action.setOnClickListener {
+                runCatching { item.onAction.invoke() }
+            }
+        } else {
+            action.text = ""
+            action.visibility = View.GONE
+            action.setOnClickListener(null)
+        }
         container.removeAllViews()
 
         val profile = mActivityContext.deviceProfile
@@ -215,16 +229,39 @@ class SlingshotAllAppsAdapter<T>(
         } else {
             R.layout.all_apps_icon
         }
-        item.apps.forEach { app ->
-            val icon = mLayoutInflater.inflate(iconLayout, container, false) as BubbleTextView
+        item.apps.forEachIndexed { index, app ->
+            val cell = LinearLayout(mActivityContext)
+            cell.orientation = LinearLayout.VERTICAL
+            cell.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val icon = mLayoutInflater.inflate(iconLayout, cell, false) as BubbleTextView
             icon.setLongPressTimeoutFactor(1f)
             icon.setOnClickListener(mOnIconClickListener)
             icon.setOnLongClickListener(mOnIconLongClickListener)
             icon.setOnFocusChangeListener(mIconFocusListener)
-            icon.layoutParams = LinearLayout.LayoutParams(0, cellHeight, 1f)
+            icon.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, cellHeight)
             icon.reset()
             icon.applyFromApplicationInfo(app)
-            container.addView(icon)
+            cell.addView(icon)
+            // One short reason line under the icon, never over it. Most used rows have none.
+            val reason = item.reasons.getOrNull(index)
+            if (!reason.isNullOrBlank()) {
+                val context = mActivityContext
+                val reasonView = TextView(context)
+                reasonView.text = reason
+                reasonView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                reasonView.setTextColor(resolveColor(context, android.R.attr.textColorSecondary, Color.LTGRAY))
+                reasonView.gravity = Gravity.CENTER
+                reasonView.maxLines = 1
+                reasonView.ellipsize = android.text.TextUtils.TruncateAt.END
+                reasonView.setPadding(
+                    (2 * context.resources.displayMetrics.density).toInt(),
+                    (3 * context.resources.displayMetrics.density).toInt(),
+                    (2 * context.resources.displayMetrics.density).toInt(),
+                    0,
+                )
+                cell.addView(reasonView)
+            }
+            container.addView(cell)
         }
     }
 
@@ -297,6 +334,9 @@ class SlingshotAllAppsAdapter<T>(
     class SlingshotRowAdapterItem(
         val rowTitle: String,
         val apps: List<AppInfo>,
+        val reasons: List<String> = emptyList(),
+        val actionLabel: String? = null,
+        val onAction: (() -> Unit)? = null,
     ) : AdapterItem(VIEW_TYPE_SLINGSHOT_ROW) {
 
         override fun isSameAs(other: AdapterItem?): Boolean =
@@ -305,6 +345,8 @@ class SlingshotAllAppsAdapter<T>(
         override fun isContentSame(other: AdapterItem?): Boolean {
             if (other !is SlingshotRowAdapterItem) return false
             return rowTitle == other.rowTitle &&
+                actionLabel == other.actionLabel &&
+                reasons == other.reasons &&
                 apps.map { it.componentName to it.user } ==
                 other.apps.map { it.componentName to it.user }
         }
@@ -337,6 +379,16 @@ class SlingshotAllAppsAdapter<T>(
     companion object {
         /** Full-width usage row. */
         const val VIEW_TYPE_SLINGSHOT_ROW = 1 shl 12
+        const val PREDICTION_DATA_URI = "lawnchair://settings/slingshot-predictions"
+
+        /** Opens the Slingshot prediction data screen from the Predicted row. */
+        fun openPredictionData(context: Context) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PREDICTION_DATA_URI)).apply {
+                setPackage(context.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        }
 
         /** Full-width category header. */
         const val VIEW_TYPE_CATEGORY_HEADER = 1 shl 14

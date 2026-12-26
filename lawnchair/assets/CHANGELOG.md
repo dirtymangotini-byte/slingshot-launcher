@@ -1,3 +1,17 @@
+## [2.0.11] - 2026-12-26
+
+Slingshot 2.0.11 makes the app drawer's **Most used** and **Predicted** rows explainable and controllable. Nothing leaves the phone, there are no accounts or analytics, and no new Android permission is added.
+
+### New
+- **Prediction data screen** (Slingshot settings → App drawer → Prediction data, also linked from the **Prediction data** link on the Predicted row): shows, in plain words, launch counts per app biggest first with the last launch time; usual hours, days of week and learned places for each app; learned places (home, work, other); and what signal is on right now — **Usage only**, **Usage plus time**, **Usage plus place** — with location permission, Android location setting and Android Usage Access state. When a signal is off it says why instead of showing empty data as learned.
+- **Delete and reset**: **Delete history** for one app, **Delete all learned data** (rules stay), and **Reset predictions to empty** (removes learned data and all app rules). Each shows a confirmation that says what it removes. The screen states: never collected — no accounts, no contacts, no content; nothing leaves the phone.
+- **App rules screen** (Slingshot settings → App drawer → App rules): **Always show app**, **Never suggest app**, **Pin app to a place** (home or work), and **Pin app to a time window** with a simple day picker and 30-minute start/end buttons (default weekday mornings 07:00 to 09:00). Rules can be switched off and deleted. Enabled rules apply in addition to the learned model and take priority when they disagree: **Never suggest always wins over Always show**, and conflicting rules show a short warning instead of being hidden.
+- **Reason on every Predicted item**: one short line under the icon (never over it), for example `Pinned: weekday mornings`, `Pinned: always`, `Pinned: at home`, `You open this at 08:00` or `Based on your recent use`.
+- **Storage and backup**: rules live in the launcher database in the new `prediction_rules` table (app, rule type, place, days, start/end minute, enabled), schema 37 with a non-destructive upgrade. `.slingshotbackup` gains a readable `prediction_rules.json` entry that restore validates; older backups without it restore as before and have no rules. Learned prediction data (launch counts, launch times, learned places) stays on the phone and is **not** in the backup — the backup screen says so.
+- **Settings search**: "Prediction data", "Predictions", "App rules", "Never suggest app" and "Always show app" with plain descriptions.
+- **Docs**: `docs/PREDICTIONS.md` explains signals, rules and the priority order; `docs/LAUNCHER_RESEARCH.md` records what Nova, Smart Launcher and Pixel Launcher publicly show users about prediction data, with sources and limits.
+- **Tests**: unit tests for rule priority (Never suggest beats Always show, place and time windows, disabled rules), learned summary, delete and reset paths, rules backup and restore including older backups without rules, and new settings search rows.
+
 # Changelog
 
 All notable changes to Slingshot are listed here, newest first.

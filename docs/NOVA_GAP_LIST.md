@@ -162,3 +162,9 @@ Stays out (with reason):
 - **Search bar style keys** (`desktop_searchbar_style`, `qsb_style`, `searchbar_placement`): the position is now a Slingshot setting; the Nova style keys are not decoded into it. The bar look comes from the dock search bar settings.
 - **Landscape lock** (`screen_orientation = LANDSCAPE`): not built. Auto rotation and portrait only are mapped; locking to landscape is not offered and is reported as not applied.
 - **Drawer transparency** (`drawer_transparency`): stays unlisted. The Nova value format is not verified from the existing fixtures or public docs, so Slingshot does not guess it. The app drawer background colour is imported; the opacity is not.
+
+
+## Done in Slingshot 2.0.11
+- **Explainable predictions**: App drawer → Prediction data shows launch counts, last launch time, usual hours and days, learned places, signal state (usage only, usage plus time, usage plus place), location permission, Android Usage Access state, and delete / reset buttons with confirmations. A Prediction data link sits on the Predicted row in the drawer, and reasons show under each Predicted icon.
+- **User rules**: App drawer → App rules adds Always show, Never suggest, pin to home or work, and pin to a day/time window. Never suggest beats Always show; conflicts show a warning. Rules live in the `prediction_rules` database table (schema 37) and in `.slingshotbackup` as `prediction_rules.json`. Learned data is not in the backup.
+- **Docs**: signals, rules and priority order are in `docs/PREDICTIONS.md`.

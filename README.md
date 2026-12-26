@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.10, versionCode 24, Android 17 (SDK 37).
+Version 2.0.11, versionCode 25, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.10](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.10),
-  file `slingshot-2.0.10-debug.apk`
+- **This version:** [v2.0.11](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.11),
+  file `slingshot-2.0.11-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -56,6 +56,17 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.
+- **Explainable predictions and your own rules** (new in 2.0.11, Slingshot settings → App drawer):
+  **Prediction data** shows launch counts biggest first with last launch time, usual hours,
+  days and learned places, and which signal is on (Usage only, Usage plus time, Usage plus
+  place), with location permission and Android Usage Access state in plain words. Delete one
+  app's history, delete all learned data, or reset predictions to empty; each asks first.
+  **App rules** adds Always show, Never suggest, pin to home or work, and pin to a day/time
+  window. Never suggest beats Always show, and conflicting rules show a warning. Reasons show
+  under each Predicted icon (`Pinned: weekday mornings`, `You open this at 08:00`). Rules live
+  in the `prediction_rules` database table and in `.slingshotbackup` as `prediction_rules.json`;
+  learned data stays on the phone and is not in backups. Slingshot does not use Android Usage
+  Access. Details: [docs/PREDICTIONS.md](docs/PREDICTIONS.md).
 - **Integrations** (new in 2.0.10, Slingshot settings → Integrations; all off by default, no
   cloud, no account, no branded widget, no new Android permission):
   - **Messages**: optional notification access. A **Messages card** and the Messages page in the

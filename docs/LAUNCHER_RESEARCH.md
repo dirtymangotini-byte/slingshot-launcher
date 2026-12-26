@@ -903,3 +903,14 @@ the old numbering from the previous revision. Done items stay for history.
    current ones in place.
 
 Unit tests added: 11 for unit conversion and 7 for saved stories.
+
+
+## Prediction data shown to users (2.0.11 notes)
+
+At a glance, from public sources on 2026-12-26. Rivals change their UI often; this is what their public pages said, not a full audit.
+
+- **Nova Launcher**: shows Most used and Predicted apps in the drawer and learns from app usage ([Nova guide, Android Authority](https://www.androidauthority.com/nova-launcher-885296)). Its public FAQ and privacy policy do not describe a screen that lists stored prediction data or lets a user edit per-app rules; the FAQ says Nova collects crash reporting and analytics ([Nova FAQ](https://www.novalauncher.com/faq), [privacy policy](https://www.novalauncher.com/privacy)). Limit: Nova's exact drawer settings and on-device storage are not documented in public detail.
+- **Smart Launcher**: markets adaptive/suggested apps and built-in widgets; its public docs and privacy policy describe usage data collection and optional permissions, not a user-facing log of prediction history ([Smart Launcher docs](https://docs.smartlauncher.net/llms-full.txt)). Limit: public docs do not list its prediction signals or rule options.
+- **Pixel Launcher**: the Home settings toggle says app suggestions are based on "recently used apps, most-used apps, and routines" ([Android Authority](https://www.androidauthority.com/pixel-launcher-app-suggestions-3719732)). Google's Device Personalization Services help says suggestion info is encrypted on the phone, and that app-suggestion info may be backed up to the Google account ([Google Pixel Help](https://support.google.com/pixelphone/answer/9565916)). Limit: Google does not publish a per-app history screen or user rules for suggestions.
+
+Slingshot's difference: a local data screen with counts, patterns and places, delete and reset buttons, user rules that beat the learned model, and no analytics. Slingshot keeps learned data out of backups and does not use Android Usage Access.

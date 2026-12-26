@@ -124,6 +124,16 @@ data object SlingshotIntegrations : PreferenceRoute
 data object SlingshotCategories : PreferenceRoute
 
 @Serializable
+data object SlingshotPredictionData : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-predictions"
+}
+
+@Serializable
+data object SlingshotPredictionRules : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-rules"
+}
+
+@Serializable
 data object SlingshotDockSearch : PreferenceRoute
 
 @Serializable

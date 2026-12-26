@@ -723,6 +723,13 @@ fun SlingshotBackupPreference(modifier: Modifier = Modifier) {
                 },
             )
         }
+        PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_backup_notes_heading),
+                subtitle = stringResource(R.string.slingshot_backup_notes_prediction),
+                onClick = {},
+            )
+        }
     }
 }
 
