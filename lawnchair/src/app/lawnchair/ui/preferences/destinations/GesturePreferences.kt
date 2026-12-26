@@ -1,15 +1,25 @@
 package app.lawnchair.ui.preferences.destinations
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.gestures.handlers.SleepMode
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.GesturesSideDrawer
@@ -20,11 +30,42 @@ fun GesturePreferences(
     modifier: Modifier = Modifier,
 ) {
     val prefs = preferenceManager2()
+    val context = LocalContext.current
+    var smallWins by remember { mutableStateOf(SmallWinsSettings.values(context)) }
+    val hasProximity = remember {
+        (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+            ?.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null
+    }
     PreferenceLayout(
         label = stringResource(id = R.string.slingshot_gestures),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup(heading = stringResource(id = R.string.slingshot_gestures)) {
+            SwitchPreference(
+                checked = smallWins.ultraImmersive,
+                onCheckedChange = {
+                    smallWins = smallWins.copy(ultraImmersive = it)
+                    SmallWinsSettings.setValues(context, smallWins)
+                },
+                label = stringResource(R.string.slingshot_ultra_immersive_title),
+                description = stringResource(R.string.slingshot_ultra_immersive_desc),
+            )
+            SwitchPreference(
+                checked = smallWins.faceDownScreenOff,
+                onCheckedChange = {
+                    smallWins = smallWins.copy(faceDownScreenOff = it)
+                    SmallWinsSettings.setValues(context, smallWins)
+                },
+                label = stringResource(R.string.slingshot_face_down_title),
+                description = if (hasProximity) {
+                    stringResource(R.string.slingshot_face_down_desc)
+                } else {
+                    stringResource(R.string.slingshot_face_down_unavailable)
+                },
+                enabled = hasProximity,
+            )
+        }
         PreferenceGroup {
             GestureHandlerPreference(
                 adapter = prefs.doubleTapGestureHandler.getAdapter(),

@@ -270,6 +270,12 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     private boolean mSuppressFolderDeletion = false;
     private boolean mSuppressContentUpdate = false;
 
+    /** Slingshot 2.0.13: this open session was opened by an upward swipe as full screen. */
+    private boolean mSwipeExpanded = false;
+    private float mSwipeDownStartX;
+    private float mSwipeDownStartY;
+    private boolean mSwipeDownTracking = false;
+
     private boolean mItemAddedBackToSelfViaIcon = false;
     private boolean mIsEditingName = false;
 
@@ -846,6 +852,39 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         animateOpen(mInfo.getContents(), 0);
     }
 
+    /** Slingshot 2.0.13: swipe up on the icon asked for a full-screen grid. */
+    public void openExpanded() {
+        mSwipeExpanded = true;
+        if (mFolderName != null) {
+            mFolderName.setVisibility(GONE);
+        }
+        animateOpen();
+    }
+
+    /** Swiping down on an expanded open folder closes it. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (mSwipeExpanded && mIsOpen) {
+            if (action == MotionEvent.ACTION_DOWN) {
+                mSwipeDownStartX = ev.getX();
+                mSwipeDownStartY = ev.getY();
+                mSwipeDownTracking = true;
+            } else if (action == MotionEvent.ACTION_MOVE && mSwipeDownTracking) {
+                float dx = ev.getX() - mSwipeDownStartX;
+                float dy = ev.getY() - mSwipeDownStartY;
+                if (dy > mTouchSlop && dy > Math.abs(dx)) {
+                    mSwipeDownTracking = false;
+                    close(true);
+                    return true;
+                }
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                mSwipeDownTracking = false;
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
     /**
      * Opens the user folder described by the specified tag. The opening of the folder
      * is animated relative to the specified View. If the View is null, no animation
@@ -1118,6 +1157,13 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private void closeComplete(boolean wasAnimated) {
         mIsOpen = false;
+        if (mSwipeExpanded) {
+            mSwipeExpanded = false;
+            if (mFolderName != null && !"immersive".equals(
+                    PreferenceManager.getInstance(getContext()).getFolderWindowStyle().get())) {
+                mFolderName.setVisibility(VISIBLE);
+            }
+        }
 
         // TODO: Clear all active animations.
         BaseDragLayer parent = (BaseDragLayer) getParent();
@@ -1452,7 +1498,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     /** Slingshot: "Immersive" opens the folder full screen with no card and no folder name. */
     private boolean isImmersive() {
-        return "immersive".equals(
+        return mSwipeExpanded || "immersive".equals(
                 PreferenceManager.getInstance(getContext()).getFolderWindowStyle().get());
     }
 

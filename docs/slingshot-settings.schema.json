@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dirtymangotini-byte/slingshot-launcher/docs/slingshot-settings.schema.json",
+  "title": "Slingshot small wins settings (2.0.13)",
+  "description": "Readable settings entry small_wins.json inside .slingshotbackup and the same keys in SharedPreferences slingshot_small_wins.xml. All values stay on the phone.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pureBlackDark": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pure black dark theme. When on and dark theme is active, launcher surfaces use #000000. Light theme is not changed."
+    },
+    "ultraImmersive": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hide status and navigation bars on the home screen only. Bars return when an app or panel opens. Gestures can be harder to use."
+    },
+    "darkScheduleEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "false follows the system dark theme switch; true uses the start and end time window."
+    },
+    "darkScheduleStartMinute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1439,
+      "default": 1200,
+      "description": "Start of the dark time window in minutes after midnight. Default 20:00. A start later than the end wraps past midnight."
+    },
+    "darkScheduleEndMinute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1439,
+      "default": 420,
+      "description": "End of the dark time window in minutes after midnight, exclusive. Default 07:00."
+    },
+    "folderSwipeUpExpanded": {
+      "type": "boolean",
+      "default": false,
+      "description": "Swipe up on a folder icon opens it as a full-screen grid, and swipe down closes it. Normal tap keeps the small popup."
+    },
+    "faceDownScreenOff": {
+      "type": "boolean",
+      "default": false,
+      "description": "Turn the screen off when the phone is face down on the home screen. Uses the proximity sensor only while Slingshot is visible; no new permission."
+    },
+    "drawerLetterIndex": {
+      "type": "boolean",
+      "default": false,
+      "description": "A-Z plus # index on the right edge of the vertical app drawer. Shows only in the flat name-sorted vertical list with enough apps."
+    }
+  }
+}

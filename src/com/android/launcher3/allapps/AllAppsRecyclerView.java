@@ -146,6 +146,16 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
                     + System.currentTimeMillis());
         }
         super.onDraw(c);
+        // Slingshot 2.0.13: A-Z plus # letter index for the vertical app drawer.
+        app.lawnchair.slingshot.drawer.DrawerLetterIndexOverlay.draw(this, c);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (app.lawnchair.slingshot.drawer.DrawerLetterIndexOverlay.onTouch(this, ev)) {
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

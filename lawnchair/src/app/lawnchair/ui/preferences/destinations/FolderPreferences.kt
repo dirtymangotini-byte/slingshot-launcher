@@ -17,12 +17,17 @@
 package app.lawnchair.ui.preferences.destinations
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.slingshot.settings.SmallWinsSettings
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
@@ -49,6 +54,7 @@ fun FolderPreferences(
         val prefs = preferenceManager()
         val prefs2 = preferenceManager2()
         val folderIconShapeAdapter = prefs2.folderShape.getAdapter()
+        var smallWins by remember { mutableStateOf(SmallWinsSettings.values(context)) }
         val folderIconShapeSubtitle = iconShapeEntries(context)
             .firstOrNull { it.value == folderIconShapeAdapter.state.value }
             ?.label?.invoke()
@@ -69,6 +75,15 @@ fun FolderPreferences(
                 endWidget = {
                     IconShapePreview(iconShape = folderIconShapeAdapter.state.value)
                 },
+            )
+            SwitchPreference(
+                checked = smallWins.folderSwipeUpExpanded,
+                onCheckedChange = {
+                    smallWins = smallWins.copy(folderSwipeUpExpanded = it)
+                    SmallWinsSettings.setValues(context, smallWins)
+                },
+                label = stringResource(R.string.slingshot_folder_swipe_title),
+                description = stringResource(R.string.slingshot_folder_swipe_desc),
             )
             ColorPreference(preference = prefs2.folderColor)
             SliderPreference(

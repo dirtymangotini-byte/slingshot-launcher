@@ -1,6 +1,6 @@
 # How Slingshot compares with Nova Launcher, Smart Launcher and other launchers
 
-Updated 2026-12-25 for **Slingshot 2.0.1** (patch after 2.0.0).
+Updated 2026-12-26 for **Slingshot 2.0.13** (small wins patch after 2.0.12).
 
 This file compares the features Mango asked about, side by side, and says what Slingshot does
 about each one. The full research with a source link for every claim, the date each source was
@@ -56,9 +56,24 @@ stays out is listed with its reason here and in [NOVA_GAP_LIST.md](NOVA_GAP_LIST
 | Widgets and widgets in dock | Widgets, subgrid, fit improvements (9.0.8) | Smart widgets, widget picker with Smart and Apps tabs | **Yes.** Widget picker, resize, widgets in the dock (from Lawnchair 16 base) | **Equal** | Base features |
 | Google Discover feed | Nova Now plus optional Google feed | News page uses its own RSS reader | Not built; the news panel covers it | **Stays out** | Discover has been broken in third-party launchers since late 2026 (Lawnchair 16 notes) and needs the Google app |
 | AI themes and AI widgets | Nova 9 AI Themes, AI widgets, Nova Agents | No | Not built | **Stays out** | Needs an online AI service and an account |
-| Liquid Glass and hidden-app blur | Blur officially not supported (FAQ) | Liquid Glass theme (6.6); blur, AMOLED, immersive mode need Pro | Not built | **Stays out** | Needs a new theme renderer; the base keeps blur and the Material 3 Expressive look |
+| AMOLED pure black | Dark theme with pure black backgrounds (AMOLED option in Nova themes) | AMOLED and immersive mode need Pro | **Built (2.0.13).** Icon style -> Theme -> Pure black dark theme: #000000 for settings, sheets, drawer, folders, header and bottom sheet in dark theme; light theme unchanged; status bars black | **Built, free** | Simple surface override, no new renderer or permission. A custom folder colour wins |
+| Ultra immersive home screen | Status bar options; navigation bar changes need Prime or system tools | Immersive mode needs Pro | **Built (2.0.13).** Gestures and inputs -> Ultra immersive hides status and navigation bars on the home screen only; both return when an app or panel opens. Gestures can be harder to use; the first swipe may only reveal the bars again | **Built, with limits** | Uses the standard WindowsInsets controller; some ROMs may refuse to hide the navigation bar |
+| Scheduled dark theme | Night mode schedule in Nova settings (time window or follow system) | Dark theme follows system or schedule | **Built (2.0.13).** Icon style -> Theme -> Dark theme schedule: Follow system (uses Android 12+ dark switch) or a start/end time window, default 20:00 to 07:00, wraps past midnight. Manual Light/Dark still wins | **Built, free** | Local SharedPreferences value, included in backup and settings schema |
+| Swipe up on a folder (large folder view) | Folder styles are popup/immersive; swipe up on folder icon is not a listed gesture | Folder styles and gestures; large folder view is a folder style | **Built (2.0.13).** Folders -> Swipe up on a folder: swipe up on a folder icon opens it as a full-screen grid, swipe down closes it. Normal tap still opens the small popup; cover mode keeps its own swipe-up action | **Built, off by default** | The popup stays the default, as asked |
+| Face-down screen off | Not found | "Face down to lock" style gestures are not in the public 6.6 notes read | **Built (2.0.13).** Gestures and inputs -> Face-down screen off: proximity sensor on the home screen only, no new permission. No sensor -> row disabled with a plain reason | **Built, with limits** | Turning the screen off still uses the existing Sleep action method (root, accessibility or device admin); some phones report the sensor as near at max range |
+| Drawer letter index | Alphabet fast scroll in the app drawer (base) | Alphabetical index on the App page (build 031) | **Built (2.0.13).** App drawer -> Advanced -> Drawer letter index: A-Z plus # down the right edge of the vertical drawer; tap or drag jumps to the first app in that letter. Shows only in the flat name-sorted vertical list with at least 20 items; hidden in paged, grouped and flower modes | **Built, off by default** | Local list mapping only, no network |
+| Liquid Glass and hidden-app blur | Blur officially not supported (FAQ) | Liquid Glass theme (6.6); blur needs Pro | Not built | **Stays out** | Needs a new theme renderer; the base keeps blur and the Material 3 Expressive look. Pure black and ultra immersive are now built (2.0.13) |
 | Paid tiers | Free with ads; Prime yearly or lifetime ($29.99 lifetime on Play); Nova Plus layer named in notes, price not verified | Pro via subscription or lifetime; exact price not verified | No paid tier | **Stays out** | Slingshot is free with no ads and no paid tier |
 | KWGT backup import | No | Smart Launcher Pro | Not built | **Stays out** | Paid tier and a separate app |
+
+## What 2.0.13 built (small wins)
+
+1. **Pure black dark theme**: Icon style -> Theme, true #000000 surfaces and black status bars in dark theme only.
+2. **Ultra immersive**: Gestures and inputs, hide both system bars on the home screen only; restored when an app or panel opens. Gestures can be harder to use.
+3. **Dark theme schedule**: Icon style -> Theme, Follow system (Android 12+ switch) or time window default 20:00 to 07:00, past-midnight handled. In backup and settings schema.
+4. **Swipe up on a folder**: Folders, swipe up opens a full-screen grid, swipe down closes; the normal small popup stays the default.
+5. **Face-down screen off**: Gestures and inputs, proximity sensor while home is visible, no new permission; row disabled with a reason when no sensor exists. Screen off uses the existing Sleep action method.
+6. **Drawer letter index**: App drawer -> Advanced, A-Z plus # for the flat name-sorted vertical drawer with enough apps; hidden in paged/grid/flower modes.
 
 ## What 2.0.1 built (patch after 2.0.0)
 

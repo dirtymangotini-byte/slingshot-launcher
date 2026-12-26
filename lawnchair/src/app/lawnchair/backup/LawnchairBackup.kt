@@ -189,6 +189,7 @@ class LawnchairBackup(
             "slingshot_combo.xml",
             "slingshot_subgrid.xml",
             "slingshot_dock_search.xml",
+            "slingshot_small_wins.xml",
         )
 
         fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {

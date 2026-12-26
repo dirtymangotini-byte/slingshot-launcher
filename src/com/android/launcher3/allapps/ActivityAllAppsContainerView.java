@@ -955,6 +955,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     protected int getHeaderColor(float blendRatio) {
+        if (app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(getContext())) {
+            return android.graphics.Color.BLACK;
+        }
         if (!mActivityContext.getDeviceProfile().shouldShowAllAppsOnSheet()) {
             float opacity = mSearchContainer.getAlpha();
             var showHeaderBackground = PreferenceCacheExtensionsKt.firstCached(
@@ -973,12 +976,19 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     private int getBackgroundColor() {
+        // Slingshot 2.0.13: AMOLED pure black dark theme.
+        if (app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(getContext())) {
+            return android.graphics.Color.BLACK;
+        }
         return mActivityContext.getDeviceProfile().shouldShowAllAppsOnSheet()
                 ? getBottomSheetBackgroundColor() : mScrimColor;
     }
 
     // LC-Note: Hey! We cache this! see updateBottomSheetBackgroundColor() for more details.
     int getBottomSheetBackgroundColor() {
+        if (app.lawnchair.slingshot.settings.SmallWinsSettings.pureBlackActive(getContext())) {
+            return android.graphics.Color.BLACK;
+        }
         return mCachedBottomSheetBgColor;
     }
 
