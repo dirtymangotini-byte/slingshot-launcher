@@ -1,0 +1,26 @@
+name: Apply Slingshot 2.0.17 folder columns default
+on:
+  push:
+    branches: [slingshot-2.0.17-cols2]
+    paths:
+      - '.github/workflows/apply-217-cols2.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.17-cols2
+      - name: Apply folder columns default
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/patch.bin "https://pomf2.lain.la/f/tmwsm0ty.patch"
+          echo "77b6a0e929213f2f4978a874f84cecf78ce4e3125b989bbc024abc1db9a3c36e  /tmp/patch.bin" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index --binary /tmp/patch.bin
+          git rm .github/workflows/apply-217-cols2.yml
+          git commit -m "Default folder layout rule columns to one"
+          git push origin HEAD:slingshot-2.0.17-cols2
