@@ -110,6 +110,7 @@ fun ArticleScreen(
     var article by remember { mutableStateOf<ReaderArticle?>(null) }
     var readerMode by remember { mutableStateOf(false) }
     var needsJavaScript by remember { mutableStateOf(false) }
+    var summaryOnly by remember { mutableStateOf(false) }
     var readerMessage by remember { mutableStateOf<String?>(null) }
     var fontSize by remember { mutableStateOf(NewsStore.readerFontSize(context)) }
     var webLoading by remember { mutableStateOf(true) }
@@ -118,26 +119,42 @@ fun ArticleScreen(
     LaunchedEffect(item.link, retryToken) {
         state = ArticleStates.loading(state)
         readerMessage = null
+        summaryOnly = false
         val cached = NewsStore.savedArticleText(context, item.link)
         // Full story content from the feed is a native fallback that needs no page scripts.
         val feedArticle = withContext(Dispatchers.Default) {
             ArticleReader.extractFeedContent(item.contentHtml, item.link)
         }
+        // If the page and the feed content both fail, show the feed summary as a plain page
+        // instead of an empty message. Open in browser stays available in the top bar.
+        val summaryArticle = item.summary.trim().takeIf { it.isNotBlank() }?.let { summary ->
+            ReaderArticle(
+                title = item.title,
+                blocks = listOf(ReaderBlock(kind = ReaderBlock.PARAGRAPH, text = summary)),
+            )
+        }
+        val summaryMessage = context.getString(R.string.slingshot_news_full_text_unavailable)
         try {
             val page = withContext(Dispatchers.IO) { NewsStore.downloadPage(item.link) }
             val extracted = withContext(Dispatchers.Default) { ArticleReader.extract(page, item.link) }
             html = page
-            val chosen = extracted ?: feedArticle
+            val realArticle = extracted ?: feedArticle
+            summaryOnly = realArticle == null && summaryArticle != null
+            val chosen = realArticle ?: summaryArticle
             article = chosen
             needsJavaScript = chosen == null && ArticleReader.pageHasLittleText(page)
             if (chosen != null) {
                 // Show the extracted article text first: it needs no page scripts.
                 readerMode = true
-                NewsStore.saveArticleText(context, item.link, chosen)
-                onExtract(chosen)
-                if (cached == null || cached != chosen) {
-                    // A fresh good extract replaces the old saved copy for saved stories.
+                if (summaryOnly) {
+                    readerMessage = summaryMessage
+                } else {
                     NewsStore.saveArticleText(context, item.link, chosen)
+                    onExtract(chosen)
+                    if (cached == null || cached != chosen) {
+                        // A fresh good extract replaces the old saved copy for saved stories.
+                        NewsStore.saveArticleText(context, item.link, chosen)
+                    }
                 }
             } else {
                 readerMode = false
@@ -145,10 +162,13 @@ fun ArticleScreen(
             state = ArticleStates.loaded(state.retryCount)
         } catch (t: Throwable) {
             val reason = pageErrorReason(t)
-            val offline = cached ?: feedArticle
+            val realArticle = cached ?: feedArticle
+            summaryOnly = realArticle == null && summaryArticle != null
+            val offline = realArticle ?: summaryArticle
             if (offline != null) {
                 article = offline
                 readerMode = true
+                if (summaryOnly) readerMessage = summaryMessage
                 state = ArticleStates.failed(reason, state.retryCount, fromSavedCopy = true)
             } else {
                 article = null

@@ -135,12 +135,74 @@ class NewsImagesAndReaderTest {
     }
 
     @Test
+    fun `browser page requests send browser headers and handle redirect cookies`() {
+        val headers = NewsStore.pageRequestHeaders()
+        assertTrue(headers.getValue("User-Agent").startsWith("Mozilla/5.0"))
+        assertTrue(headers.getValue("Accept").contains("text/html"))
+        assertTrue(headers.getValue("Accept-Language").contains("en-GB"))
+        assertTrue(headers.getValue("Cookie").contains("consent"))
+        val store = File("lawnchair/src/app/lawnchair/slingshot/news/NewsStore.kt").readText()
+        assertTrue(store.contains("downloadPage(url: String)"))
+        assertTrue(store.contains("httpGet(url, headers = pageRequestHeaders(), collectCookies = true)"))
+        assertTrue(store.contains("Set-Cookie"))
+        assertTrue(store.contains("MAX_REDIRECTS"))
+        assertTrue(store.contains("if (code in 300..399)"))
+    }
+
+    @Test
+    fun `real BBC saved sample and Guardian saved sample parse into article text`() {
+        val bbcHtml = File("tests/fixtures/bbc-news-2026-12-26.html").readText()
+        val bbc = ArticleReader.extract(bbcHtml, "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo")
+        assertNotNull("BBC saved sample did not parse", bbc)
+        bbc!!
+        assertEquals("Russia resumes strikes across Ukraine after ceasefire ends", bbc.title)
+        val bbcText = bbc.blocks.filter { it.kind == ReaderBlock.PARAGRAPH }.joinToString(" ") { it.text }
+        assertTrue(bbcText.contains("Russia has restarted strikes across Ukraine"))
+        assertTrue(bbcText.contains("Ballistic missiles hit the capital"))
+        assertTrue(bbcText.contains("Overnight strikes have also been recorded"))
+        assertFalse(bbcText.contains("Related topics"))
+        assertTrue(bbc.hasImages)
+
+        val guardianHtml = File("tests/fixtures/guardian-2026-12-26.html").readText()
+        val guardian = ArticleReader.extract(
+            guardianHtml,
+            "https://www.theguardian.com/uk-news/2026/dec/26/heavy-rain-forecast-weather-boxing-day-one-of-warmest-christmas-days-on-record",
+        )
+        assertNotNull("Guardian saved sample did not parse", guardian)
+        guardian!!
+        assertEquals("Heavy rain forecast after one of UK’s warmest Christmas Days on record", guardian.title)
+        val guardianText = guardian.blocks.filter { it.kind == ReaderBlock.PARAGRAPH }.joinToString(" ") { it.text }
+        assertTrue(guardianText.contains("Heavy rain is expected to follow"))
+        assertTrue(guardianText.contains("The Met Office issued a yellow warning"))
+        assertFalse(guardianText.contains("Most viewed"))
+    }
+
+    @Test
+    fun `Open Graph description is used as stand-in when page body has no readable text`() {
+        val description = "One person was killed and 13 others injured in a strike in Kyiv, with attacks also reported in Zaporizhzhia and Odessa."
+        val page = """<!doctype html><html><head>
+            <title>Russia resumes strikes across Ukraine after ceasefire ends</title>
+            <meta property="og:title" content="Russia resumes strikes across Ukraine after ceasefire ends">
+            <meta property="og:description" content="$description">
+            </head><body><div id="root"></div><script>window.render = function() {};</script></body></html>""".trimIndent()
+        val article = ArticleReader.extract(page, "https://www.bbc.co.uk/news/articles/example")
+        assertNotNull(article)
+        val text = article!!.blocks.joinToString(" ") { it.text }
+        assertTrue(text.contains("One person was killed"))
+        assertFalse(text.contains("window.render"))
+    }
+
+    @Test
     fun `story view defaults to extracted text states when full text is missing and offers browser`() {
         val screen = File("lawnchair/src/app/lawnchair/slingshot/news/ArticleScreen.kt").readText()
         assertTrue(screen.contains("ArticleReader.extractFeedContent"))
         assertTrue(screen.contains("readerMode = true"))
         assertTrue(screen.contains("R.string.slingshot_news_full_text_unavailable"))
         assertTrue(screen.contains("R.string.slingshot_news_open_in_browser"))
+        assertTrue(screen.contains("val summaryArticle = item.summary"))
+        assertTrue(screen.contains("summaryOnly"))
+        assertTrue(screen.contains("readerMessage = summaryMessage"))
+        assertTrue(screen.contains("val chosen = realArticle ?: summaryArticle"))
         val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
         assertTrue(strings.contains("name=\"slingshot_news_full_text_unavailable\""))
         assertTrue(strings.contains("could not fetch the full text"))

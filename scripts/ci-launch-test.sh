@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.17: emulator UI smoke test for the Android emulator in CI.
+# Slingshot 2.0.18: emulator UI smoke test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -9,7 +9,7 @@ PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
 SETTINGS_COMPONENT="${PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
 DEBUG_RECEIVER="${PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
-APK="${1:-out/slingshot-2.0.17-debug.apk}"
+APK="${1:-out/slingshot-2.0.18-debug.apk}"
 FAIL=0
 UI_XML="/sdcard/slingshot-smoke-ui.xml"
 UI_DUMP="$(mktemp)"
@@ -382,6 +382,13 @@ echo "== 4. Open every Slingshot settings screen by deep link"
 # slug|text that must be visible (case-insensitive substring; the helper may scroll)
 SETTINGS_SCREENS="
 slingshot|Integrations
+slingshot-appearance|Appearance
+slingshot-dock-drawer|Dock and drawer
+slingshot-widgets|Widgets
+slingshot-integrations-predictions|Predictions
+slingshot-backup-data|Backup and your data
+slingshot-advanced|Advanced
+slingshot-about-area|About
 slingshot-simple-mode|Simple mode
 home-screen|Home screen
 app-drawer|App drawer

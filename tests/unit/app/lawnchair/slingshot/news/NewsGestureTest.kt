@@ -30,14 +30,16 @@ class NewsGestureTest {
         assertEquals(NewsOpenGesture.LAST_PAGE_SWIPE, NewsOpenGesture.fromKey(""))
         assertEquals(NewsOpenGesture.LAST_PAGE_SWIPE, NewsOpenGesture.fromKey("made_up"))
         assertEquals(NewsOpenGesture.LEFT_EDGE_SWIPE, NewsOpenGesture.fromKey("left_edge_swipe"))
+        assertEquals(NewsOpenGesture.FIRST_PAGE_SWIPE, NewsOpenGesture.fromKey("first_page_swipe"))
         assertEquals(NewsOpenGesture.DOUBLE_TAP_HOME, NewsOpenGesture.fromKey("double_tap_home"))
         assertEquals(NewsOpenGesture.LONG_PRESS_HOME, NewsOpenGesture.fromKey("long_press_home"))
-        // Every choice has a unique saved key and covers all six requested options.
-        assertEquals(6, NewsOpenGesture.entries.size)
-        assertEquals(6, NewsOpenGesture.entries.map { it.key }.toSet().size)
+        // Every choice has a unique saved key and covers all seven requested options.
+        assertEquals(7, NewsOpenGesture.entries.size)
+        assertEquals(7, NewsOpenGesture.entries.map { it.key }.toSet().size)
         assertTrue(NewsOpenGesture.isHomeSwipe(NewsOpenGesture.SWIPE_UP_HOME))
         assertTrue(NewsOpenGesture.isHomeSwipe(NewsOpenGesture.SWIPE_DOWN_HOME))
         assertFalse(NewsOpenGesture.isHomeSwipe(NewsOpenGesture.LAST_PAGE_SWIPE))
+        assertFalse(NewsOpenGesture.isHomeSwipe(NewsOpenGesture.FIRST_PAGE_SWIPE))
         assertFalse(NewsOpenGesture.isHomeSwipe(null))
     }
 
@@ -52,6 +54,7 @@ class NewsGestureTest {
         listOf(
             "slingshot_news_open_gesture",
             "slingshot_news_gesture_last_page",
+            "slingshot_news_gesture_first_page",
             "slingshot_news_gesture_left_edge",
             "slingshot_news_gesture_swipe_up",
             "slingshot_news_gesture_swipe_down",
@@ -69,6 +72,7 @@ class NewsGestureTest {
     fun `left swipe controller triggers on the first try and allows near-edge starts`() {
         val swipe = File("lawnchair/src/app/lawnchair/slingshot/news/SlingshotNewsSwipeTouchController.kt").readText()
         assertTrue(swipe.contains("NewsOpenGesture.LAST_PAGE_SWIPE"))
+        assertTrue(swipe.contains("NewsOpenGesture.FIRST_PAGE_SWIPE"))
         assertTrue(swipe.contains("scaledTouchSlop"))
         assertTrue(swipe.contains("claimed = true"))
         assertTrue(swipe.contains("TRIGGER_DP = 44f"))
@@ -76,6 +80,9 @@ class NewsGestureTest {
         assertFalse(swipe.contains("edgePx"))
         assertFalse(swipe.contains("EDGE_DP"))
         assertTrue(swipe.contains("onLastPage()"))
+        assertTrue(swipe.contains("onFirstPage()"))
+        assertTrue(swipe.contains("inGestureDirection"))
+        assertTrue(swipe.contains("workspace.currentPage == 0"))
     }
 
     @Test

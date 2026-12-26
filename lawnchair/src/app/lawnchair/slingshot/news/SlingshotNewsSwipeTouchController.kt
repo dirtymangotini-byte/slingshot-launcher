@@ -25,20 +25,22 @@ import kotlin.math.abs
 
 /**
  * Swiping the last home page to the left opens the news panel, like turning to the page on
- * the right of the home screen.
+ * the right of the home screen. 2.0.18 adds the mirror gesture: swiping right on the first
+ * home page opens news, like turning to the page on the left of the home screen.
  *
- * 2.0.16 fixes:
- *  - It takes the touch as soon as a left swipe passes the touch slop, before the workspace
- *    starts paging, so it triggers on the first try.
+ * 2.0.16 fixes kept for both directions:
+ *  - It takes the touch as soon as a horizontal swipe passes the touch slop, before the
+ *    workspace starts paging, so it triggers on the first try.
  *  - It works when the swipe starts part-way in from the screen edge (the old edge exclusion
  *    is gone; the edge gesture has its own controller and setting).
- *  - The threshold is lower and the vertical check is less strict.
+ *  - The threshold is 44 dp and the vertical check is forgiving.
  */
 class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher) : TouchController {
 
     private var tracking = false
     private var claimed = false
     private var triggered = false
+    private var firstPageGesture = false
     private var downX = 0f
     private var downY = 0f
 
@@ -46,9 +48,14 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
 
     private fun triggerPx(): Float = TRIGGER_DP * launcher.resources.displayMetrics.density
 
-    private fun gestureEnabled(): Boolean =
-        NewsStore.isEnabled(launcher) &&
-            NewsStore.openGesture(launcher) == NewsOpenGesture.LAST_PAGE_SWIPE
+    private fun activeGesture(): NewsOpenGesture? {
+        if (!NewsStore.isEnabled(launcher)) return null
+        return when (NewsStore.openGesture(launcher)) {
+            NewsOpenGesture.LAST_PAGE_SWIPE -> NewsOpenGesture.LAST_PAGE_SWIPE
+            NewsOpenGesture.FIRST_PAGE_SWIPE -> NewsOpenGesture.FIRST_PAGE_SWIPE
+            else -> null
+        }
+    }
 
     private fun canStart(): Boolean = launcher.isInState(LauncherState.NORMAL) &&
         AbstractFloatingView.getTopOpenView(launcher) == null
@@ -59,14 +66,25 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
         return lastPage >= 0 && workspace.currentPage == lastPage
     }
 
-    private fun isHorizontalLeft(dx: Float, dy: Float): Boolean =
-        dx < 0f && abs(dx) > abs(dy) * 1.15f
+    private fun onFirstPage(): Boolean {
+        val workspace = launcher.workspace ?: return false
+        return workspace.pageCount > 0 && workspace.currentPage == 0
+    }
+
+    private fun onTargetPage(): Boolean = if (firstPageGesture) onFirstPage() else onLastPage()
+
+    private fun isHorizontalSwipe(dx: Float, dy: Float): Boolean =
+        abs(dx) > abs(dy) * 1.15f
+
+    private fun inGestureDirection(dx: Float): Boolean =
+        if (firstPageGesture) dx > 0f else dx < 0f
 
     private fun maybeTrigger(ev: MotionEvent) {
         if (triggered) return
         val dx = ev.x - downX
         val dy = ev.y - downY
-        if (dx <= -triggerPx() && isHorizontalLeft(dx, dy)) {
+        if (!inGestureDirection(dx) || !isHorizontalSwipe(dx, dy)) return
+        if (abs(dx) >= triggerPx()) {
             triggered = true
             SlingshotNewsActivity.open(launcher)
         }
@@ -77,7 +95,9 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
             MotionEvent.ACTION_DOWN -> {
                 triggered = false
                 claimed = false
-                tracking = gestureEnabled() && canStart()
+                val gesture = activeGesture()
+                firstPageGesture = gesture == NewsOpenGesture.FIRST_PAGE_SWIPE
+                tracking = gesture != null && canStart()
                 if (tracking) {
                     downX = ev.x
                     downY = ev.y
@@ -90,8 +110,8 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
                 if (!tracking) return claimed
                 val dx = ev.x - downX
                 val dy = ev.y - downY
-                if (abs(dx) > abs(dy) && dx > 0f) {
-                    // A right swipe is not the news gesture; leave it to the workspace.
+                if (abs(dx) > abs(dy) && !inGestureDirection(dx)) {
+                    // The other horizontal direction belongs to the workspace.
                     tracking = false
                     return false
                 }
@@ -99,11 +119,11 @@ class SlingshotNewsSwipeTouchController(private val launcher: LawnchairLauncher)
                     tracking = false
                     return false
                 }
-                if (!canStart() || !onLastPage()) {
+                if (!canStart() || !onTargetPage()) {
                     if (abs(dx) > abs(dy) || abs(dy) > touchSlopPx()) tracking = false
                     return false
                 }
-                if (!isHorizontalLeft(dx, dy) || abs(dx) <= touchSlopPx()) return false
+                if (!isHorizontalSwipe(dx, dy) || abs(dx) <= touchSlopPx()) return false
                 // Claim the touch before the workspace starts paging, then trigger at the
                 // shorter distance (or on the next move).
                 claimed = true

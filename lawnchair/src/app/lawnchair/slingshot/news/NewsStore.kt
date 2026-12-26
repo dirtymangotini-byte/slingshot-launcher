@@ -57,6 +57,15 @@ object NewsStore {
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
     private const val USER_AGENT = "Slingshot/2.0.12 (Android; news panel)"
+    // Article pages use a normal phone browser identity. Some sites (BBC News, The Guardian)
+    // send a script-only or blocked page to an unknown app user agent.
+    internal const val BROWSER_USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 17; SM-S918B) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+    internal const val PAGE_ACCEPT =
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+    internal const val FEED_ACCEPT =
+        "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
     internal const val TAG = "SlingshotNews"
     private const val MAX_REDIRECTS = 4
 
@@ -391,12 +400,30 @@ object NewsStore {
      * [MAX_REDIRECTS]. Manual redirects also work for 307/308 and cross-scheme redirects, which
      * HttpURLConnection does not always follow on Android.
      */
+    /**
+     * Headers for an article page. This is a normal browser request: browser user agent,
+     * HTML accept list, language and fetch hints, plus a simple consent cookie for sites whose
+     * cookie wall only needs a header. Redirect cookies are added by [httpGet] as well.
+     */
+    internal fun pageRequestHeaders(): Map<String, String> = linkedMapOf(
+        "User-Agent" to BROWSER_USER_AGENT,
+        "Accept" to PAGE_ACCEPT,
+        "Accept-Language" to "en-GB,en;q=0.9",
+        "Accept-Encoding" to "gzip, deflate",
+        "Cache-Control" to "no-cache",
+        "Upgrade-Insecure-Requests" to "1",
+        "Sec-Fetch-Dest" to "document",
+        "Sec-Fetch-Mode" to "navigate",
+        "Sec-Fetch-Site" to "none",
+        "Cookie" to "cookieconsent=accepted; consent=accepted",
+    )
+
     /** Downloads one page (for the in-panel article view and reader mode). Throws on failure. */
     fun downloadPage(url: String): String {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
             throw BrokenFeedException("Not an http or https address")
         }
-        return httpGet(url)
+        return httpGet(url, headers = pageRequestHeaders(), collectCookies = true)
     }
 
     /** Decompresses a gzip or deflate feed body. Some sites (for example The Independent) always send gzip. */
@@ -416,19 +443,42 @@ object NewsStore {
         return bytes.toString(Charsets.UTF_8)
     }
 
-    private fun httpGet(url: String): String {
+    private fun httpGet(
+        url: String,
+        headers: Map<String, String> = linkedMapOf(
+            "User-Agent" to USER_AGENT,
+            "Accept" to FEED_ACCEPT,
+            "Accept-Encoding" to "gzip, deflate",
+        ),
+        collectCookies: Boolean = false,
+    ): String {
         var current = url
+        val cookieJar = LinkedHashMap<String, String>()
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", USER_AGENT)
-                setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
+                headers.forEach { (name, value) -> setRequestProperty(name, value) }
+                if (collectCookies && cookieJar.isNotEmpty()) {
+                    val extra = cookieJar.entries.joinToString("; ") { "${it.key}=${it.value}" }
+                    setRequestProperty("Cookie", (headers["Cookie"]?.let { "$it; " } ?: "") + extra)
+                }
             }
             try {
                 conn.connect()
                 val code = conn.responseCode
+                if (collectCookies) {
+                    conn.headerFields?.forEach { (name, values) ->
+                        if (name.equals("Set-Cookie", ignoreCase = true)) {
+                            values.orEmpty().forEach { raw ->
+                                val pair = raw.substringBefore(';').trim()
+                                val key = pair.substringBefore('=').trim()
+                                if (key.isNotEmpty() && pair.contains('=')) cookieJar[key] = pair.substringAfter('=').trim()
+                            }
+                        }
+                    }
+                }
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location")
                     if (location.isNullOrBlank()) {

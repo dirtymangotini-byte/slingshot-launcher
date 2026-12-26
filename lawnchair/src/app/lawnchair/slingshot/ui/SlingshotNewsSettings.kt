@@ -377,8 +377,9 @@ private fun newsTopicLabel(topic: String): Int = when (topic) {
     else -> R.string.slingshot_news_topic_news
 }
 
-private fun newsGestureLabel(gesture: NewsOpenGesture): Int = when (gesture) {
+internal fun newsGestureLabel(gesture: NewsOpenGesture): Int = when (gesture) {
     NewsOpenGesture.LAST_PAGE_SWIPE -> R.string.slingshot_news_gesture_last_page
+    NewsOpenGesture.FIRST_PAGE_SWIPE -> R.string.slingshot_news_gesture_first_page
     NewsOpenGesture.LEFT_EDGE_SWIPE -> R.string.slingshot_news_gesture_left_edge
     NewsOpenGesture.SWIPE_UP_HOME -> R.string.slingshot_news_gesture_swipe_up
     NewsOpenGesture.SWIPE_DOWN_HOME -> R.string.slingshot_news_gesture_swipe_down

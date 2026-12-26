@@ -177,6 +177,42 @@ data object SlingshotBackup : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/slingshot-backup"
 }
 
+// 2.0.18 settings area sub-screens.
+@Serializable
+data object SlingshotAppearanceArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-appearance"
+}
+
+@Serializable
+data object SlingshotDockDrawerArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-dock-drawer"
+}
+
+@Serializable
+data object SlingshotWidgetsArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-widgets"
+}
+
+@Serializable
+data object SlingshotIntegrationsArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-integrations-predictions"
+}
+
+@Serializable
+data object SlingshotBackupArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-backup-data"
+}
+
+@Serializable
+data object SlingshotAdvancedArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-advanced"
+}
+
+@Serializable
+data object SlingshotAboutArea : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-about-area"
+}
+
 @Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/experimental-features"
