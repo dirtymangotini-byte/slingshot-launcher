@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -100,6 +101,8 @@ private fun BugCaptureNoteSheet(
     onSave: (String) -> Unit,
 ) {
     var note by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val uploadReady = remember { DebugBugUploader.canUpload(context) }
     Dialog(
         onDismissRequest = onCancel,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -133,6 +136,14 @@ private fun BugCaptureNoteSheet(
                 if (screenshotPath.isNotBlank()) {
                     Text(
                         text = stringResource(R.string.slingshot_bug_sheet_screenshot_ready),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                if (!uploadReady) {
+                    Text(
+                        text = stringResource(R.string.slingshot_bug_sheet_no_token),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),

@@ -16,7 +16,6 @@
 package app.lawnchair.slingshot.bugcapture
 
 import app.lawnchair.backup.BackupPreview
-import com.android.launcher3.BuildConfig
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +29,7 @@ class BugCaptureTest {
         timeMillis = 1_790_000_000_000L,
         note = "Drawer froze on swipe",
         device = "Google Pixel 8 (Android API 35)",
-        appVersion = "Slingshot 2.0.25 (39)",
+        appVersion = "Slingshot 2.0.26 (40)",
         screenshotPath = "/data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-100.png",
     )
 
@@ -49,6 +48,8 @@ class BugCaptureTest {
         assertFalse(BugCapturePolicy.canUpload(false, "token", "owner/repo"))
         assertFalse(BugCapturePolicy.canUpload(true, "", "owner/repo"))
         assertFalse(BugCapturePolicy.canUpload(true, "token", ""))
+        assertEquals(BugCapturePolicy.TOKEN_MASK, BugCapturePolicy.maskedToken(true))
+        assertEquals("", BugCapturePolicy.maskedToken(false))
         assertEquals("slingshot-bug-report.txt", BugCapturePolicy.DOWNLOADS_FILE_NAME)
         assertEquals("slingshot-bug-reports", BugCapturePolicy.BUG_REPORT_REPO.substringAfter("/"))
         assertEquals(
@@ -70,7 +71,7 @@ class BugCaptureTest {
         assertTrue(body.contains("Note: Drawer froze on swipe"))
         assertTrue(body.contains("Time: "))
         assertTrue(body.contains("Phone: Google Pixel 8 (Android API 35)"))
-        assertTrue(body.contains("App: Slingshot 2.0.25 (39)"))
+        assertTrue(body.contains("App: Slingshot 2.0.26 (40)"))
         assertTrue(body.contains(item.screenshotPath))
         val attached = BugCapturePolicy.issueBody(item, "https://github.com/user-attachments/assets/abc")
         assertTrue(attached.contains("![Screenshot](https://github.com/user-attachments/assets/abc)"))
@@ -105,7 +106,12 @@ class BugCaptureTest {
         assertTrue(activity.contains("finish()"))
         val store = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/BugCaptureStore.kt").readText()
         assertTrue(store.contains("if (!BuildConfig.DEBUG) return emptyList()"))
-        assertTrue(store.contains("if (!canUpload()) return null"))
+        assertTrue(store.contains("if (!canUpload(context)) return null"))
+        assertTrue(store.contains("object BugCaptureTokenStore"))
+        assertTrue(store.contains("const val PREFS_NAME = \"slingshot_bug_token\""))
+        assertTrue(store.contains("Context.MODE_PRIVATE"))
+        assertTrue(store.contains("BugCapturePolicy.BUG_REPORT_REPO"))
+        assertFalse(store.contains("BuildConfig.SLINGSHOT_BUG_REPORT"))
         assertTrue(store.contains("https://api.github.com/repos/\$repo/issues"))
         assertTrue(store.contains("BugCapturePolicy.USER_ASSET_UPLOAD_URL"))
         assertTrue(store.contains("uploadAttachment("))
@@ -115,26 +121,37 @@ class BugCaptureTest {
         assertTrue(store.contains("TYPE_ACCESSIBILITY_OVERLAY").not())
         val settings = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/SlingshotBugCaptureSettings.kt").readText()
         assertTrue(settings.contains("if (!BuildConfig.DEBUG) return"))
+        assertTrue(settings.contains("OutlinedTextField"))
+        assertTrue(settings.contains("PasswordVisualTransformation"))
+        assertTrue(settings.contains("BugCaptureTokenStore.save"))
+        assertTrue(settings.contains("BugCaptureTokenStore.clear"))
+        assertTrue(settings.contains("BugCapturePolicy.maskedToken(true)"))
+        assertTrue(settings.contains("slingshot_bug_no_token"))
+        assertTrue(activity.contains("slingshot_bug_sheet_no_token"))
+        assertTrue(activity.contains("DebugBugUploader.canUpload(context)"))
         val manifest = File("lawnchair/AndroidManifest.xml").readText()
         assertTrue(manifest.contains("DebugBugAccessibilityService"))
         assertTrue(manifest.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"))
         assertTrue(manifest.contains("BugCaptureActivity"))
         assertTrue(File("lawnchair/res/xml/slingshot_debug_bug_service.xml").exists())
         val gradle = File("build.gradle").readText()
-        assertTrue(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT_TOKEN\""))
-        assertTrue(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT_REPO\""))
-        assertTrue(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT_TOKEN\")"))
-        assertTrue(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT_REPO\")"))
-        assertTrue(gradle.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG"))
-        assertTrue(gradle.contains("throw new GradleException"))
+        assertFalse(gradle.contains("SLINGSHOT_BUG_REPORT_TOKEN"))
+        assertFalse(gradle.contains("SLINGSHOT_BUG_REPORT_REPO"))
+        assertFalse(gradle.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG"))
+        assertEquals("dirtymangotini-byte/slingshot-bug-reports", BugCapturePolicy.BUG_REPORT_REPO)
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
         assertTrue(workflow.contains("SLINGSHOT_BUG_REPORT_TOKEN: \${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}"))
         assertTrue(workflow.contains("SLINGSHOT_BUG_REPORT_REPO: \${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}"))
-        assertTrue(workflow.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG: \"true\""))
+        assertFalse(workflow.contains("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG"))
         assertTrue(workflow.contains("bash scripts/ci-bug-upload-check.sh"))
-        assertTrue(workflow.contains("Confirm bug report secrets reached debug BuildConfig"))
+        assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))
+        assertTrue(workflow.contains("zipfile.ZipFile"))
+        assertFalse(workflow.contains("Confirm bug report secrets reached debug BuildConfig"))
         assertTrue(File("scripts/ci-bug-upload-check.sh").readText().contains("uploads.github.com/user-attachments/assets"))
         assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_captures.xml"))
+        assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_token.xml"))
+        assertTrue(BackupPreview.EXCLUDED_PREFS_NAMES.contains("slingshot_bug_token.xml"))
+        assertFalse(File("res/xml/backupscheme.xml").readText().contains("slingshot_bug_token"))
         val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
         assertTrue(areas.contains("BugCapturePolicy.available(BuildConfig.DEBUG)"))
         assertTrue(areas.contains("destination = SlingshotBugCaptures"))
@@ -143,8 +160,8 @@ class BugCaptureTest {
     @Test
     fun `release workflow keeps APKs out of git and android-latest text only`() {
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
-        assertTrue(workflow.contains("VERSION: 2.0.25"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 39"))
+        assertTrue(workflow.contains("VERSION: 2.0.26"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 40"))
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("git rev-list --all --objects"))
         assertTrue(workflow.contains("apkUrl=%s"))
@@ -160,16 +177,19 @@ class BugCaptureTest {
     }
 
     @Test
-    fun `CI debug build config carries the bug report token and repo`() {
-        if (System.getenv("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG") != "true") return
-        val token = System.getenv("SLINGSHOT_BUG_REPORT_TOKEN").orEmpty()
-        val repo = System.getenv("SLINGSHOT_BUG_REPORT_REPO").orEmpty()
-        assertTrue("debug build type must be used", BuildConfig.DEBUG)
-        assertTrue("token env must be set", token.length >= 20)
-        assertTrue("repo env must be set", BugCapturePolicy.hasUploadRepo(repo))
-        assertEquals("BuildConfig token must match the CI secret", token, BuildConfig.SLINGSHOT_BUG_REPORT_TOKEN)
-        assertEquals("BuildConfig repo must match the CI secret", repo, BuildConfig.SLINGSHOT_BUG_REPORT_REPO)
-        assertTrue("upload must be enabled in the shipped debug build", DebugBugUploader.canUpload())
-        assertEquals("slingshot-bug-reports", BuildConfig.SLINGSHOT_BUG_REPORT_REPO.trim().substringAfter("/"))
+    fun `manual token is masked and the build never reads it`() {
+        val masked = BugCapturePolicy.maskedToken(true)
+        assertEquals("••••••••", masked)
+        assertFalse(masked.contains("example"))
+        assertEquals("", BugCapturePolicy.maskedToken(false))
+        val gradle = File("build.gradle").readText()
+        assertFalse(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT"))
+        assertFalse(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT"))
+        assertTrue(gradle.contains("version = \"2.0.26\""))
+        assertTrue(gradle.contains("versionCode 40"))
+        val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
+        assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
+        assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))
+        assertTrue(workflow.contains("SLINGSHOT_BUG_REPORT_TOKEN"))
     }
 }

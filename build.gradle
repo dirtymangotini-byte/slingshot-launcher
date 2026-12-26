@@ -139,19 +139,9 @@ final def isReleaseBuild = ciBuild
         || ciRef.endsWith("-stable"))
 final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildCommit})"
 
-// 2.0.24: the debug bug capture upload reads both secrets at build time.
-// CI builds fail loudly when a secret is missing, instead of shipping a debug APK that only saves locally.
-final def bugReportToken = System.getenv("SLINGSHOT_BUG_REPORT_TOKEN") ?: ""
-final def bugReportRepo = System.getenv("SLINGSHOT_BUG_REPORT_REPO") ?: ""
-final def requireBugReportConfig = System.getenv("SLINGSHOT_REQUIRE_BUG_REPORT_CONFIG") == "true"
-if ((ciBuild || requireBugReportConfig) && (bugReportToken.isBlank() || bugReportRepo.isBlank())) {
-    throw new GradleException("SLINGSHOT_BUG_REPORT_TOKEN and SLINGSHOT_BUG_REPORT_REPO must be set for CI builds so the debug bug button uploads captures. Refusing to build without them.")
-}
-final def quoteBuildConfig = { String value ->
-    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n") + "\""
-}
+// 2.0.26: no bug report token is read at build time. The debug settings take the token by hand.
 
-final def version = "2.0.25"
+final def version = "2.0.26"
 final def versionDisplayName = version
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
@@ -165,15 +155,12 @@ android {
          * Lawnchair Launcher 16.0 Beta 1.0
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
          */
-        versionCode 39
+        versionCode 40
         versionName "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
         buildConfigField "String", "COMMIT_HASH", "\"${buildCommit}\""
         buildConfigField "boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false"
-        // 2.0.25: debug bug capture upload. Empty in release builds; the debug build gets CI secrets.
-        buildConfigField "String", "SLINGSHOT_BUG_REPORT_TOKEN", '""'
-        buildConfigField "String", "SLINGSHOT_BUG_REPORT_REPO", '""'
 
         manifestPlaceholders.quickstepMinSdk = quickstepMinSdk
         manifestPlaceholders.quickstepMaxSdk = quickstepMaxSdk
@@ -247,9 +234,6 @@ android {
             manifestPlaceholders.quickstepMaxSdk = "100000"
             buildConfigField "int", "QUICKSTEP_MIN_SDK", "0"
             buildConfigField "int", "QUICKSTEP_MAX_SDK", "100000"
-            // 2.0.24: secrets reach the shipped debug APK. Never set in the release build type.
-            buildConfigField "String", "SLINGSHOT_BUG_REPORT_TOKEN", quoteBuildConfig(bugReportToken)
-            buildConfigField "String", "SLINGSHOT_BUG_REPORT_REPO", quoteBuildConfig(bugReportRepo)
         }
 
         release {
