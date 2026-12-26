@@ -20,7 +20,7 @@ jobs:
           ref: release-2.0.26
       - name: Apply patch
         run: |
-          cat payload-0.b64 payload-1.b64 payload-2.b64 payload-3.b64 payload-4.b64 | base64 -d | gzip -d > /tmp/release.patch
+          cat payload-0.b64 payload-1.b64 payload-2.b64 payload-3.b64 | base64 -d | gzip -d > /tmp/release.patch
           git apply --whitespace=nowarn /tmp/release.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
