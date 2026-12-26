@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.19: emulator UI smoke test for the Android emulator in CI.
+# Slingshot 2.0.20: emulator UI smoke test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -9,7 +9,7 @@ PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
 SETTINGS_COMPONENT="${PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
 DEBUG_RECEIVER="${PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
-APK="${1:-out/slingshot-2.0.19-debug.apk}"
+APK="${1:-out/slingshot-2.0.20-debug.apk}"
 FAIL=0
 UI_XML="/sdcard/slingshot-smoke-ui.xml"
 UI_DUMP="$(mktemp)"
@@ -347,6 +347,13 @@ else
     fail "prediction widget providers are not registered in the package"
 fi
 
+if adb shell dumpsys package "$PKG" 2>/dev/null | grep -q "SlingshotMessagesListenerService" && \
+    adb shell dumpsys package "$PKG" 2>/dev/null | grep -q "android.permission.READ_CONTACTS"; then
+    pass "message centre listener service and optional contacts permission are registered in the package"
+else
+    fail "message centre listener service or contacts permission is not registered in the package"
+fi
+
 echo "== 3. Enable the 300+ app perf fixture and open the app drawer"
 adb shell am broadcast -a app.lawnchair.slingshot.DEBUG --es command perf_fixture \
     -n "$DEBUG_RECEIVER" >/dev/null 2>&1 || true
@@ -407,6 +414,7 @@ slingshot-icon-style|Icon
 slingshot-page-effects|Page effects
 slingshot-news|News
 slingshot-integrations|Integrations
+slingshot-message-centre|Message centre
 slingshot-categories|Categor
 slingshot-dock-search|Search
 slingshot-backup|Backup

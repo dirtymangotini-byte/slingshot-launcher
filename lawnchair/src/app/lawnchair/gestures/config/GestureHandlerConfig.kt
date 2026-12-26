@@ -16,6 +16,7 @@ import app.lawnchair.gestures.handlers.OpenAppSearchGestureHandler
 import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.gestures.handlers.OpenAssistantHandler
 import app.lawnchair.gestures.handlers.OpenFeedGestureHandler
+import app.lawnchair.gestures.handlers.OpenMessageCentreGestureHandler
 import app.lawnchair.gestures.handlers.OpenNewsGestureHandler
 import app.lawnchair.gestures.handlers.OpenNotificationsHandler
 import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
@@ -176,6 +177,14 @@ sealed class GestureHandlerConfig {
     data object OpenNewsPanel :
         Simple(R.string.gesture_handler_open_news, ::OpenNewsGestureHandler) {
         override val iconRes = R.drawable.ic_new_releases
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("openMessageCentre")
+    data object OpenMessageCentre :
+        Simple(R.string.gesture_handler_open_message_centre, ::OpenMessageCentreGestureHandler) {
+        override val iconRes = R.drawable.ic_message
         override fun isExternallyInvokable() = true
     }
 

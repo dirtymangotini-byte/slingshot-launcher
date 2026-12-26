@@ -20,10 +20,15 @@ import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.StatusBarNotification
+import androidx.core.graphics.drawable.toBitmap
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
 import app.lawnchair.slingshot.integrations.livecards.SlingshotLiveCardsWidgetProvider
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicInteger
 
 /** A parsed messaging notification plus the Android objects needed to open or reply to it. */
@@ -32,6 +37,9 @@ data class ParsedMessage(
     val contentIntent: PendingIntent?,
     val replyAction: Notification.Action?,
     val replyTarget: ReplyTarget?,
+    val photo: Bitmap? = null,
+    val markAsReadAction: Notification.Action? = null,
+    val canCancel: Boolean = false,
 )
 
 /** Conversation row with the latest notification's open and reply handles. */
@@ -40,17 +48,22 @@ data class ConversationRow(
     val contentIntent: PendingIntent?,
     val replyAction: Notification.Action?,
     val replyTarget: ReplyTarget?,
+    val photo: Bitmap? = null,
 )
 
 /** Parses one Android notification into the pure record used by [MessageGrouper]. */
 object MessageParser {
 
-    fun parse(context: Context, sbn: StatusBarNotification): ParsedMessage? {
+    fun parse(
+        context: Context,
+        sbn: StatusBarNotification,
+        extraPackages: Set<String> = emptySet(),
+    ): ParsedMessage? {
         val notification = sbn.notification
         val extras = notification.extras ?: return null
         val packageName = sbn.packageName
         if (packageName == context.packageName) return null
-        if (!MessagingApps.isMessaging(packageName, notification.category)) return null
+        if (!MessagingApps.isMessaging(packageName, notification.category, extraPackages)) return null
 
         val appLabel = runCatching {
             val info = context.packageManager.getApplicationInfo(packageName, 0)
@@ -59,7 +72,9 @@ object MessageParser {
 
         val groupSummary = (notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0
         val rawTitle = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-        val conversationName = rawTitle.ifBlank { appLabel }
+        val contact = if (!groupSummary) ContactLookup.resolve(context, rawTitle) else null
+        val conversationName = contact?.name?.takeIf { it.isNotBlank() }
+            ?: rawTitle.ifBlank { appLabel }
         val text = messageText(notification, extras)
         val groupKey = sbn.groupKey?.takeIf { it.isNotBlank() }
         val id = sbn.key ?: (packageName + ":" + "${notification.`when`}" + ":" + conversationName)
@@ -76,10 +91,24 @@ object MessageParser {
                 allowsFreeForm = input?.allowFreeFormInput == true,
                 hasRemoteInput = inputs.isNotEmpty(),
                 isReplySemantic = action.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY,
+                isMarkAsRead = action.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ,
             )
         }
         val target = ReplyPlanner.pickReplyAction(pureActions)
         val replyAction = target?.let { actions.getOrNull(it.actionIndex) }
+        val markIndex = ReplyPlanner.pickMarkAsReadAction(pureActions)
+        val markAction = markIndex?.let { actions.getOrNull(it) }
+        val canCancel = !groupSummary &&
+            (notification.flags and Notification.FLAG_ONGOING_EVENT) == 0 &&
+            (notification.flags and Notification.FLAG_NO_CLEAR) == 0
+        val iconBitmap = if (!groupSummary) {
+            runCatching {
+                notification.getLargeIcon()?.loadDrawable(context)?.toBitmap(96, 96)
+            }.getOrNull()
+        } else {
+            null
+        }
+        val photo = contact?.photo ?: iconBitmap
 
         val record = NotificationRecord(
             id = id,
@@ -94,7 +123,15 @@ object MessageParser {
             unreadCount = number,
             canReply = target != null,
         )
-        return ParsedMessage(record, notification.contentIntent, replyAction, target)
+        return ParsedMessage(
+            record = record,
+            contentIntent = notification.contentIntent,
+            replyAction = replyAction,
+            replyTarget = target,
+            photo = photo,
+            markAsReadAction = markAction,
+            canCancel = canCancel,
+        )
     }
 
     private fun messageText(notification: Notification, extras: Bundle): String {
@@ -112,22 +149,41 @@ object MessageParser {
     }
 }
 
+fun interface MessageStoreListener {
+    fun onMessagesChanged()
+}
+
 /**
  * In-memory holder for the conversation list. Nothing here is written to disk or backups, so a
- * launcher restart clears the list. Only the per-app mute choices live in preferences.
+ * launcher restart clears the list. Snooze, mute, included apps and canned replies live in the
+ * integration preferences and go with launcher backups.
  */
 object MessageStore {
 
     private val entries = LinkedHashMap<String, ParsedMessage>()
+    private val listeners = CopyOnWriteArraySet<MessageStoreListener>()
+    private val mainHandler = Handler(Looper.getMainLooper())
     val revision = AtomicInteger(0)
 
     @Volatile
     var lastRemovedWasMessaging: Boolean = false
 
+    fun addListener(listener: MessageStoreListener) {
+        listeners.add(listener)
+    }
+
+    fun removeListener(listener: MessageStoreListener) {
+        listeners.remove(listener)
+    }
+
     @Synchronized
     fun onPosted(context: Context, sbn: StatusBarNotification): Boolean {
         if (!IntegrationPrefs.messagesEnabled(context)) return false
-        val parsed = MessageParser.parse(context, sbn) ?: return false
+        val parsed = MessageParser.parse(
+            context,
+            sbn,
+            IntegrationPrefs.extraMessagePackages(context),
+        ) ?: return false
         entries[parsed.record.id] = parsed
         changed(context)
         return true
@@ -138,7 +194,11 @@ object MessageStore {
         val id = sbn.key
         val wasSummary = (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0
         val messaging = id != null && (entries.containsKey(id) ||
-            MessagingApps.isMessaging(sbn.packageName, sbn.notification.category))
+            MessagingApps.isMessaging(
+                sbn.packageName,
+                sbn.notification.category,
+                IntegrationPrefs.extraMessagePackages(context),
+            ))
         if (id != null) entries.remove(id)
         lastRemovedWasMessaging = messaging && !wasSummary
         if (messaging) changed(context)
@@ -147,27 +207,61 @@ object MessageStore {
 
     @Synchronized
     fun clearAll(context: Context) {
-        if (entries.isEmpty()) return
         entries.clear()
         changed(context)
     }
 
+    /** Re-reads the active notifications after the user changes included apps or turns this on. */
+    @Synchronized
+    fun reloadFromActive(context: Context) {
+        val app = context.applicationContext
+        if (!IntegrationPrefs.messagesEnabled(app)) return
+        val notifications = SlingshotMessagesListenerService.instance?.activeNotificationsSafely()
+        if (notifications == null) return
+        entries.clear()
+        val extra = IntegrationPrefs.extraMessagePackages(app)
+        for (sbn in notifications) {
+            val parsed = MessageParser.parse(app, sbn, extra) ?: continue
+            entries[parsed.record.id] = parsed
+        }
+        changed(app)
+    }
+
     @Synchronized
     fun conversations(context: Context): List<ConversationRow> {
-        val muted = IntegrationPrefs.mutedPackages(context)
-        val grouped = MessageGrouper.group(entries.values.map { it.record }, muted)
-        return grouped.map { conversation ->
-            val latest = entries[conversation.latestId]
+        val app = context.applicationContext
+        val hidden = IntegrationPrefs.mutedPackages(app) +
+            IntegrationPrefs.excludedMessagePackages(app)
+        val grouped = MessageGrouper.group(entries.values.map { it.record }, hidden)
+        val now = System.currentTimeMillis()
+        val snoozes = IntegrationPrefs.snoozeState(app)
+        val mutedThreads = IntegrationPrefs.mutedConversations(app)
+        val visible = MessageCentreRules.visible(grouped, snoozes, now, mutedThreads)
+        return visible.mapNotNull { conversation ->
+            val latest = entries[conversation.latestId] ?: return@mapNotNull null
             ConversationRow(
                 conversation = conversation,
-                contentIntent = latest?.contentIntent,
-                replyAction = latest?.replyAction,
-                replyTarget = latest?.replyTarget,
+                contentIntent = latest.contentIntent,
+                replyAction = latest.replyAction,
+                replyTarget = latest.replyTarget,
+                photo = latest.photo,
             )
         }
     }
 
-    /** Packages with active conversations, and labels, for the mute switches in settings. */
+    /** All conversations before mute, snooze and app exclusion, used for labels and counts. */
+    @Synchronized
+    fun allConversations(context: Context): List<Conversation> =
+        MessageGrouper.group(entries.values.map { it.record })
+
+    @Synchronized
+    fun unreadCount(context: Context): Int =
+        MessageCentreRules.badgeCount(conversations(context).map { it.conversation })
+
+    fun snoozedCount(context: Context): Int =
+        IntegrationPrefs.snoozeState(context).activeCount(System.currentTimeMillis())
+
+    /** Packages with active conversations, and labels, for the included apps and mute switches. */
     @Synchronized
     fun activeApps(): List<Pair<String, String>> {
         val result = LinkedHashMap<String, String>()
@@ -178,7 +272,30 @@ object MessageStore {
         return result.map { it.key to it.value }.sortedBy { it.second.lowercase() }
     }
 
-    /** Rebuild the widgets after a mute change or a settings toggle, without storing text. */
+    /** Labels for muted conversations in settings. */
+    @Synchronized
+    fun conversationLabels(context: Context): Map<String, String> {
+        val result = LinkedHashMap<String, String>()
+        for (conversation in allConversations(context)) {
+            result[conversation.key] = conversation.conversationName +
+                " (" + conversation.appLabel + ")"
+        }
+        return result
+    }
+
+    /** Mark the latest notification as read after a reply, where the app allows it. */
+    @Synchronized
+    fun markRead(context: Context, latestId: String): Boolean {
+        val parsed = entries[latestId] ?: return false
+        val marked = MessageReadMarker.markRead(context, parsed)
+        if (marked) {
+            entries.remove(latestId)
+            changed(context)
+        }
+        return marked
+    }
+
+    /** Rebuild the widgets, badge and open panel after a change, without storing text. */
     fun refresh(context: Context) {
         changed(context.applicationContext)
     }
@@ -188,6 +305,11 @@ object MessageStore {
         val appContext = context.applicationContext
         SlingshotMessagesWidgetProvider.notifyWidgets(appContext)
         SlingshotLiveCardsWidgetProvider.notifyWidgets(appContext)
+        mainHandler.post {
+            for (listener in listeners) {
+                runCatching { listener.onMessagesChanged() }
+            }
+        }
     }
 }
 
@@ -224,5 +346,26 @@ object MessageReplySender {
         } catch (_: Exception) {
             false
         }
+    }
+}
+
+/**
+ * Marks a message read after a reply. It first uses the app's own "mark as read" notification
+ * action. When there is none, it cancels the notification if the app allows the user to dismiss
+ * it (not ongoing and not no-clear). Some apps allow neither; then the message stays visible.
+ */
+object MessageReadMarker {
+    fun markRead(context: Context, parsed: ParsedMessage): Boolean {
+        val explicit = parsed.markAsReadAction
+        if (explicit != null) {
+            val sent = runCatching { explicit.actionIntent.send() }.isSuccess
+            if (sent) return true
+        }
+        if (parsed.canCancel) {
+            val service = SlingshotMessagesListenerService.instance ?: return false
+            val canceled = runCatching { service.cancelNotification(parsed.record.id) }.isSuccess
+            if (canceled) return true
+        }
+        return false
     }
 }

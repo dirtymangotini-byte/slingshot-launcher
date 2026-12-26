@@ -128,6 +128,9 @@ class LawnchairLauncher : QuickstepLauncher() {
     private var proximityRegistered = false
     private var faceDownTriggered = false
     private var smallWinsThemeJob: Job? = null
+    private val messageBadgeListener = app.lawnchair.slingshot.integrations.messages.MessageStoreListener {
+        app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
+    }
 
     /** 2.0.13: hide both system bars on the home screen only while Ultra immersive is on. */
     private fun applySmallWinsBars() {
@@ -299,6 +302,8 @@ class LawnchairLauncher : QuickstepLauncher() {
         launcher.stateManager.addStateListener(clearSearchStateListener)
         launcher.stateManager.addStateListener(preInflateDrawerListener)
         launcher.stateManager.addStateListener(smallWinsStateListener)
+        app.lawnchair.slingshot.home.SlingshotHomeBadge.install(this)
+        app.lawnchair.slingshot.integrations.messages.MessageStore.addListener(messageBadgeListener)
 
         if (prefs.autoLaunchRoot.get()) {
             lifecycleScope.launch {
@@ -638,6 +643,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onResume() {
         super.onResume()
         restartIfPending()
+        app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
         val perfToken = SlingshotPerf.onResumeStarted()
         smallWinsThemeJob?.cancel()
         smallWinsThemeJob = lifecycleScope.launch {
@@ -676,6 +682,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onStateSetEnd(state: LauncherState) {
         super.onStateSetEnd(state)
         refreshPredictionContainersFromModel()
+        app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
     }
 
     override fun onPause() {
@@ -694,6 +701,7 @@ class LawnchairLauncher : QuickstepLauncher() {
 
     override fun onDestroy() {
         super.onDestroy()
+        app.lawnchair.slingshot.integrations.messages.MessageStore.removeListener(messageBadgeListener)
         // Only actually closes if required, safe to call if not enabled
         SmartspacerClient.close()
     }

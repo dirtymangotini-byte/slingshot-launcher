@@ -15,25 +15,30 @@
  */
 package app.lawnchair.slingshot.integrations.messages
 
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import app.lawnchair.slingshot.integrations.IntegrationPrefs
 
 /**
- * Optional listener for the Messages integration. It only runs while Messages is switched on in
- * Slingshot settings and only reads notifications of messaging apps or the message category.
- * Notification text stays in memory; it is never written to disk or backups.
+ * Optional listener for the Messages integration and message centre. It only reads notifications
+ * while Messages is switched on and notification access is granted. Message text stays in memory;
+ * it is never written to disk or backups. When the feature is off, the list is cleared and nothing
+ * is kept in memory.
  */
 class SlingshotMessagesListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instance = this
         MessageStore.lastRemovedWasMessaging = false
-        // Existing notifications were posted before Slingshot connected; read the active set now.
-        runCatching {
-            for (sbn in activeNotifications ?: emptyArray()) {
-                MessageStore.onPosted(applicationContext, sbn)
-            }
+        val app = applicationContext
+        if (!IntegrationPrefs.messagesEnabled(app)) {
+            MessageStore.clearAll(app)
+            return
         }
+        // Existing notifications were posted before Slingshot connected; read the active set now.
+        refreshActive()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -48,8 +53,33 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        instance = null
         // Access was revoked or the system unbound the listener. Clear rows so stale text is gone.
         MessageStore.clearAll(applicationContext)
-        runCatching { requestRebind(android.content.ComponentName(this, SlingshotMessagesListenerService::class.java)) }
+        if (IntegrationPrefs.messagesEnabled(applicationContext)) {
+            runCatching { requestRebind(ComponentName(this, SlingshotMessagesListenerService::class.java)) }
+        }
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    fun activeNotificationsSafely(): Array<StatusBarNotification>? =
+        runCatching { activeNotifications }.getOrNull()
+
+    private fun refreshActive() {
+        val app = applicationContext
+        val notifications = activeNotificationsSafely() ?: return
+        val extra = IntegrationPrefs.extraMessagePackages(app)
+        for (sbn in notifications) {
+            MessageStore.onPosted(app, sbn)
+        }
+    }
+
+    companion object {
+        @Volatile
+        var instance: SlingshotMessagesListenerService? = null
     }
 }

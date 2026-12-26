@@ -334,8 +334,19 @@
         <activity
             android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity"
             android:exported="false"
-            android:label="@string/slingshot_messages_card_title"
+            android:label="@string/slingshot_mc_title"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Lawnchair" />
+
+        <activity
+            android:name="app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity"
+            android:exported="false"
+            android:label="@string/slingshot_mc_permissions_title"
+            android:theme="@style/Theme.Lawnchair" />
+
+        <receiver
+            android:name="app.lawnchair.slingshot.integrations.messages.MessageCentreAlarmReceiver"
+            android:exported="false" />
 
         <receiver
             android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesWidgetProvider"

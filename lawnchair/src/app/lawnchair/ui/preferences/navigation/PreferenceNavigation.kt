@@ -70,6 +70,7 @@ import app.lawnchair.slingshot.ui.SlingshotWidgetsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
+import app.lawnchair.slingshot.ui.SlingshotMessageCentrePreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionRulesPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
@@ -252,6 +253,9 @@ fun PreferenceNavigation(
         composable<SlingshotIntegrations>(
             deepLinks = getDeepLink(SlingshotIntegrations),
         ) { SlingshotIntegrationsPreference() }
+        composable<SlingshotMessageCentre>(
+            deepLinks = getDeepLink(SlingshotMessageCentre),
+        ) { SlingshotMessageCentrePreference() }
         composable<SlingshotCategories>(
             deepLinks = getDeepLink(SlingshotCategories),
         ) { SlingshotCategoriesPreference() }

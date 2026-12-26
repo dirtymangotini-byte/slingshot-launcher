@@ -31,7 +31,16 @@ class NovaMenuTest {
     @Test
     fun `home menu shows Nova items in order`() {
         assertEquals(
-            listOf("wallpaper", "widgets", "icon_group", "home_settings", "settings_shortcut", "add_page", "edit_mode"),
+            listOf(
+                "wallpaper",
+                "widgets",
+                "icon_group",
+                "home_settings",
+                "settings_shortcut",
+                "message_shortcut",
+                "add_page",
+                "edit_mode",
+            ),
             shownIds(),
         )
     }

@@ -49,6 +49,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotC
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
 import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotMessageCentre as SlingshotMessageCentreRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNovaHelp
 import app.lawnchair.ui.preferences.navigation.SlingshotOemGestures
@@ -167,6 +168,12 @@ fun SlingshotIntegrationsAreaPreference(modifier: Modifier = Modifier) {
                 subtitle = stringResource(R.string.slingshot_integrations_desc),
                 iconResource = R.drawable.ic_settings_background,
                 destination = SlingshotIntegrationsRoute,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_message_centre),
+                subtitle = stringResource(R.string.slingshot_message_centre_desc),
+                iconResource = R.drawable.ic_message,
+                destination = SlingshotMessageCentreRoute,
             )
             NavigationActionPreference(
                 label = stringResource(R.string.slingshot_prediction_data_link),

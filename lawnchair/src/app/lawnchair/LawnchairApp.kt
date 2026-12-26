@@ -115,6 +115,8 @@ class LawnchairApp : LauncherApplication() {
             DebugCrashUploader.uploadOnStart(this)
             // 2.0.19: listen only when a rule or prediction widget needs it.
             PredictionRuntime.sync(this)
+            // 2.0.20: one alarm for the next snooze end, or none.
+            app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm.sync(this)
         }
     }
 
