@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.11, versionCode 25, Android 17 (SDK 37).
+Version 2.0.12, versionCode 26, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.11](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.11),
-  file `slingshot-2.0.11-debug.apk`
+- **This version:** [v2.0.12](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.12),
+  file `slingshot-2.0.12-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -29,6 +29,15 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
   swiping in from the left edge, or the "Open news panel" gesture or shortcut. One cache file
   per feed on the phone; saved headlines and a plain reason when the network or feed fails.
   Every story has a bookmark button and a Saved chip shows your saved stories (new in 2.0.0).
+  **In-panel reading** (new in 2.0.12): a tap opens the story inside the panel instead of the
+  browser. **Reader mode** removes menus, sidebars and scripts and shows the headline, byline,
+  date, body and images in one column, with Small / Normal / Large text. JavaScript is off and
+  third-party cookies are off, so no ad or tracker script runs. If a page needs JavaScript to
+  show text, or reader mode cannot read it, the panel says so and offers **Open in browser**.
+  Saved stories keep their last good reader text on the phone, so they open without a
+  connection; unsaved stories do not. Settings → News panel has **Open stories in Slingshot**
+  (on by default, turn off for the browser), **Reader font size** and **Clear saved article
+  text**.
 - **Search answers** (new in 2.0.0): apps, contacts, files, web providers, calculator, launcher
   settings, and offline unit conversion ("5 km to miles", "10 kg in lb", "100 f to c", "1 gb = mb").
 - **Universal dock search bar** (new in 2.0.1): the dock search bar opens Slingshot search with

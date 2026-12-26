@@ -220,4 +220,19 @@ class SettingsSearchTest {
             assertEquals(SettingDestination.DOCK, setting.destination)
         }
     }
+
+    @Test
+    fun `reading mode, open stories and article text rows are in settings search`() {
+        val required = listOf(
+            com.android.launcher3.R.string.slingshot_news_reading_mode to "Reading mode",
+            com.android.launcher3.R.string.slingshot_news_open_stories_in_slingshot to "Open stories in Slingshot",
+            com.android.launcher3.R.string.slingshot_news_clear_article_text to "Clear saved article text",
+        )
+        required.forEach { (id, name) ->
+            val row = SlingshotSearchRegistry.entries.firstOrNull { it.title == id }
+            assertNotNull("$name is missing from settings search", row)
+            assertEquals(SettingDestination.NEWS, row?.destination)
+            assertNotNull("$name must have a plain description", row?.description)
+        }
+    }
 }

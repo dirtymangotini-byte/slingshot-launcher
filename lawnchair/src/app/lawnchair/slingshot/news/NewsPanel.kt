@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -56,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -97,6 +99,17 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     var forceNext by remember { mutableStateOf(false) }
     var savedMode by remember { mutableStateOf(false) }
     var savedStories by remember { mutableStateOf(NewsStore.savedStories(context)) }
+    // Opened story stays inside the panel; the feed scroll state lives here so Back restores it.
+    var articleItem by remember { mutableStateOf<NewsItem?>(null) }
+    val feedListState = rememberLazyListState()
+    val lastExtracts = remember { mutableStateMapOf<String, ReaderArticle>() }
+
+    fun toggleSaved(item: NewsItem) {
+        savedStories = NewsStore.toggleSaved(context, item)
+        if (SavedStories.isSaved(savedStories, item.link)) {
+            lastExtracts[item.link]?.let { NewsStore.saveArticleText(context, item.link, it) }
+        }
+    }
 
     val active: NewsSource? = searchSource ?: selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
 
@@ -131,6 +144,16 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
         savedMode = false
         selected = null
         forceNext = false
+    }
+
+    articleItem?.let { openItem ->
+        ArticleScreen(
+            item = openItem,
+            onExtract = { extract -> lastExtracts[openItem.link] = extract },
+            onBack = { articleItem = null },
+            modifier = modifier,
+        )
+        return
     }
 
     Surface(modifier = modifier.fillMaxSize()) {
@@ -292,13 +315,19 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
                 else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(state = feedListState, modifier = Modifier.fillMaxSize()) {
                         items(items, key = { it.link }) { item ->
                             NewsRow(
                                 item = item,
                                 saved = SavedStories.isSaved(savedStories, item.link),
-                                onClick = { openInBrowser(context, item.link) },
-                                onToggleSaved = { savedStories = NewsStore.toggleSaved(context, item) },
+                                onClick = {
+                                    if (NewsStore.storyOpenTarget(context) == StoryOpenTarget.SLINGSHOT) {
+                                        articleItem = item
+                                    } else {
+                                        openInBrowser(context, item.link)
+                                    }
+                                },
+                                onToggleSaved = { toggleSaved(item) },
                             )
                         }
                     }

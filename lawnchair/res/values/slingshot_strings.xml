@@ -505,4 +505,24 @@
     <string name="slingshot_app_rule_save">Save rule</string>
     <string name="slingshot_backup_notes_heading">Backup notes</string>
     <string name="slingshot_backup_notes_prediction">App prediction rules are in the backup. Learned prediction data (launch counts, launch times, learned places) stays on the phone and is not in the backup.</string>
+    <string name="slingshot_news_article_back">Back</string>
+    <string name="slingshot_news_open_in_browser">Open in browser</string>
+    <string name="slingshot_news_article_loading">Loading article…</string>
+    <string name="slingshot_news_article_failed">Could not load the article. %1$s</string>
+    <string name="slingshot_news_reader_mode">Reader mode</string>
+    <string name="slingshot_news_normal_view">Normal view</string>
+    <string name="slingshot_news_reader_unavailable">Reader mode is not available for this page</string>
+    <string name="slingshot_news_saved_copy_reason">Showing saved article text. %1$s</string>
+    <string name="slingshot_news_font_small">Small</string>
+    <string name="slingshot_news_font_normal">Normal</string>
+    <string name="slingshot_news_font_large">Large</string>
+    <string name="slingshot_news_reading_mode">Reading mode</string>
+    <string name="slingshot_news_reading_mode_desc">Reader toggle in the article view strips menus, sidebars and scripts and shows the story in one column. If a page cannot be read, it says so.</string>
+    <string name="slingshot_news_open_stories_in_slingshot">Open stories in Slingshot</string>
+    <string name="slingshot_news_open_stories_in_slingshot_desc">Tap a story to read it inside the news panel. Turn off to open stories in your browser.</string>
+    <string name="slingshot_news_reader_font_size">Reader font size</string>
+    <string name="slingshot_news_reader_font_size_desc">Used in reader mode</string>
+    <string name="slingshot_news_clear_article_text">Clear saved article text</string>
+    <string name="slingshot_news_clear_article_text_desc">Removes saved article text kept for saved stories on this phone: %1$d stories</string>
+    <string name="slingshot_news_article_text_cleared">Saved article text cleared</string>
 </resources>

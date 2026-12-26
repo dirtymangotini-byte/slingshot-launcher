@@ -45,10 +45,12 @@ object NewsStore {
     const val KEY_LAST_HEADLINE = "news_last_headline"
     const val KEY_LAST_HEADLINE_SOURCE = "news_last_headline_source"
     const val KEY_SAVED = "news_saved_stories"
+    const val KEY_OPEN_STORIES_IN_SLINGSHOT = "news_open_stories_in_slingshot"
+    const val KEY_READER_FONT_SIZE = "news_reader_font_size"
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
-    private const val USER_AGENT = "Slingshot/2.0.9 (Android; news panel)"
+    private const val USER_AGENT = "Slingshot/2.0.12 (Android; news panel)"
     internal const val TAG = "SlingshotNews"
     private const val MAX_REDIRECTS = 4
 
@@ -73,9 +75,42 @@ object NewsStore {
 
     /** Saves or unsaves one story and returns the new saved list. */
     fun toggleSaved(context: Context, item: NewsItem): List<NewsItem> {
-        val (updated, _) = SavedStories.toggle(savedStories(context), item)
+        val (updated, saved) = SavedStories.toggle(savedStories(context), item)
         prefs(context).edit().putString(KEY_SAVED, SavedStories.encode(updated)).apply()
+        if (!saved) SavedArticles.remove(context, item.link)
         return updated
+    }
+
+    /** Open stories inside the Slingshot news panel. On by default. */
+    fun openStoriesInSlingshot(context: Context): Boolean =
+        NewsReading.openInSlingshot(prefs(context).getBoolean(KEY_OPEN_STORIES_IN_SLINGSHOT, NewsReading.DEFAULT_OPEN_IN_SLINGSHOT))
+
+    fun setOpenStoriesInSlingshot(context: Context, open: Boolean) {
+        prefs(context).edit().putBoolean(KEY_OPEN_STORIES_IN_SLINGSHOT, open).apply()
+    }
+
+    fun storyOpenTarget(context: Context): StoryOpenTarget = NewsReading.target(openStoriesInSlingshot(context))
+
+    fun readerFontSize(context: Context): ReaderFontSize =
+        ReaderFontSize.fromKey(prefs(context).getString(KEY_READER_FONT_SIZE, ReaderFontSize.NORMAL.key))
+
+    fun setReaderFontSize(context: Context, size: ReaderFontSize) {
+        prefs(context).edit().putString(KEY_READER_FONT_SIZE, size.key).apply()
+    }
+
+    /** Saves the reader extract only when the story is in the saved list. */
+    fun saveArticleText(context: Context, link: String, article: ReaderArticle) {
+        if (SavedStories.isSaved(savedStories(context), link)) {
+            SavedArticles.save(context, link, article)
+        }
+    }
+
+    fun savedArticleText(context: Context, link: String): ReaderArticle? = SavedArticles.get(context, link)
+
+    fun savedArticleCount(context: Context): Int = SavedArticles.count(context)
+
+    fun clearSavedArticleText(context: Context) {
+        SavedArticles.clear(context)
     }
 
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
@@ -294,6 +329,14 @@ object NewsStore {
      * [MAX_REDIRECTS]. Manual redirects also work for 307/308 and cross-scheme redirects, which
      * HttpURLConnection does not always follow on Android.
      */
+    /** Downloads one page (for the in-panel article view and reader mode). Throws on failure. */
+    fun downloadPage(url: String): String {
+        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
+            throw BrokenFeedException("Not an http or https address")
+        }
+        return httpGet(url)
+    }
+
     private fun httpGet(url: String): String {
         var current = url
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
