@@ -29,7 +29,7 @@ jobs:
           p1 = open('r24.part01').read().replace('\n', '')
           open('/tmp/r24.b64', 'w').write(p0 + p1)
           PY
-          gzip -dc /tmp/r24.b64 > /tmp/release.patch
+          base64 -d /tmp/r24.b64 | gzip -dc > /tmp/release.patch
           git apply --whitespace=nowarn /tmp/release.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
