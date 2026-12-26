@@ -1,0 +1,32 @@
+name: Bundled part 1 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-bundled-p1
+
+permissions:
+  contents: write
+
+jobs:
+  apply_patch:
+    if: "contains(github.event.head_commit.message, 'trigger carrier')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-bundled-p1
+          fetch-depth: 0
+      - name: Download, verify and apply the bundled part 1 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_bundled_p1.patch.gz "https://pomf2.lain.la/f/7gie0byx.gz"
+          gzip -dc /tmp/slingshot_bundled_p1.patch.gz > /tmp/slingshot_bundled_p1.patch
+          echo "9b611062c15800c98304e094328cc5e1d520352eb107c47e093a60cac430b21f  /tmp/slingshot_bundled_p1.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_bundled_p1.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Bundled release part 1: free placement, search actions, security fixes"
+          git push origin HEAD:slingshot-bundled-p1
