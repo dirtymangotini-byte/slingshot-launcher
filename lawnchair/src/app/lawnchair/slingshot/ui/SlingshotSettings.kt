@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
@@ -162,6 +164,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
     }
 
     // Search box at the top of the list. An empty query shows the normal list below.
+    val searchHint = stringResource(R.string.slingshot_settings_search_hint)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -171,9 +174,11 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = searchHint },
             singleLine = true,
-            placeholder = { Text(text = stringResource(R.string.slingshot_settings_search_hint)) },
+            placeholder = { Text(text = searchHint) },
         )
     }
 
