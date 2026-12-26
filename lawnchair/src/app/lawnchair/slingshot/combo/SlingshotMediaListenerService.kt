@@ -35,6 +35,8 @@ class SlingshotMediaListenerService : NotificationListenerService() {
         if (sbn.packageName == packageName) return
         val token = extras.getParcelable<android.media.session.MediaSession.Token>(Notification.EXTRA_MEDIA_SESSION)
             ?: return
+        // Live cards panel reads title, artist and controls from the MediaSession in memory.
+        app.lawnchair.slingshot.integrations.livecards.LiveCardsMedia.update(this, notification, token)
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         if (title.isBlank()) return
         val artist = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
@@ -54,6 +56,7 @@ class SlingshotMediaListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         val extras = sbn?.notification?.extras ?: return
         if (!extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return
+        app.lawnchair.slingshot.integrations.livecards.LiveCardsMedia.clear(this)
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         val current = ComboWidgetStore.media(this) ?: return
         if (title.isBlank() || title == current.title) {
@@ -63,6 +66,7 @@ class SlingshotMediaListenerService : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        app.lawnchair.slingshot.integrations.livecards.LiveCardsMedia.clear(this)
         ComboWidgetStore.saveMedia(this, null)
         SlingshotComboWidgetProvider.notifyWidgets(this)
     }

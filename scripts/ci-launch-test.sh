@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.9: launch test for the Android emulator in CI.
+# Slingshot 2.0.10: launch test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -7,7 +7,7 @@ set -u
 
 PKG="com.mangotini.slingshot.debug"
 COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.9-debug.apk}"
+APK="${1:-out/slingshot-2.0.10-debug.apk}"
 FAIL=0
 
 fail() {
@@ -141,6 +141,33 @@ else
     fail "app drawer state AllApps was not logged by StateManager"
     adb logcat -d -s StateManager:D 2>/dev/null | tail -n 20 || true
 fi
+
+echo "== 4. Open Slingshot settings and check Integrations is present"
+adb shell am start -W -n "$PKG/app.lawnchair.ui.preferences.PreferenceActivity" \
+    -a android.intent.action.VIEW -d "lawnchair://settings/slingshot" | tail -n 5
+sleep 6
+check_process_alive "slingshot settings"
+check_no_fatal "slingshot settings"
+UI_DUMP="$(mktemp)"
+UI_OK=0
+for attempt in 1 2 3 4; do
+    adb shell uiautomator dump /sdcard/slingshot-settings-ui.xml >/dev/null 2>&1 || true
+    adb exec-out cat /sdcard/slingshot-settings-ui.xml > "$UI_DUMP" 2>/dev/null || true
+    if grep -q "Integrations" "$UI_DUMP" 2>/dev/null; then
+        UI_OK=1
+        break
+    fi
+    adb shell input swipe 540 1900 540 700 300 >/dev/null 2>&1 || true
+    sleep 2
+done
+if [ "$UI_OK" -eq 1 ]; then
+    pass "Slingshot settings screen shows Integrations"
+else
+    fail "Slingshot settings screen does not show Integrations"
+    head -c 4000 "$UI_DUMP" 2>/dev/null || true
+fi
+rm -f "$UI_DUMP"
+adb shell rm -f /sdcard/slingshot-settings-ui.xml >/dev/null 2>&1 || true
 
 if [ "$FAIL" -ne 0 ]; then
     echo "LAUNCH TEST RESULT: FAILED"

@@ -99,6 +99,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBacku
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
+import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as SlingshotIntegrationsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
 import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
@@ -168,6 +169,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.GESTURES -> navController.navigate(Gestures)
                     SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)
                     SettingDestination.NEWS -> navController.navigate(SlingshotNewsRoute)
+                    SettingDestination.INTEGRATIONS -> navController.navigate(SlingshotIntegrationsRoute)
                     SettingDestination.CATEGORIES -> navController.navigate(SlingshotCategoriesRoute)
                     SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
                     SettingDestination.NOVA_IMPORT -> novaImport()
@@ -231,6 +233,14 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
             subtitle = stringResource(R.string.slingshot_news_desc),
             iconResource = R.drawable.ic_new_releases,
             destination = SlingshotNewsRoute,
+        )
+    }
+    PreferenceGroup(heading = stringResource(R.string.slingshot_integrations)) {
+        NavigationActionPreference(
+            label = stringResource(R.string.slingshot_integrations),
+            subtitle = stringResource(R.string.slingshot_integrations_desc),
+            iconResource = R.drawable.ic_settings_background,
+            destination = SlingshotIntegrationsRoute,
         )
     }
     PreferenceGroup(heading = stringResource(R.string.slingshot_backup_restore_heading)) {

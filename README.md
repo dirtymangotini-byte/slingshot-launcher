@@ -3,7 +3,7 @@
 Slingshot is a free, open source Android home app (launcher) that recreates the Nova Launcher
 way of working. It is a fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
 16-beta (Apache License 2.0), which is built on AOSP Launcher3 from Android 17.
-Version 2.0.9, versionCode 23, Android 17 (SDK 37).
+Version 2.0.10, versionCode 24, Android 17 (SDK 37).
 
 No account. No cloud. No analytics. All data stays on the phone, with export.
 
@@ -14,8 +14,8 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Direct file on the `android-latest` branch:**
   https://github.com/dirtymangotini-byte/slingshot-launcher/tree/android-latest
   (`slingshot-latest-debug.apk`, `slingshot-<version>-debug.apk` and `version.txt`)
-- **This version:** [v2.0.9](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.9),
-  file `slingshot-2.0.9-debug.apk`
+- **This version:** [v2.0.10](https://github.com/dirtymangotini-byte/slingshot-launcher/releases/tag/v2.0.10),
+  file `slingshot-2.0.10-debug.apk`
 - The app can also check for updates itself: **Slingshot settings → Check for updates**.
 
 ## What the app does
@@ -56,6 +56,39 @@ No account. No cloud. No analytics. All data stays on the phone, with export.
 - **Combo widget** (in the normal widget picker): one card that stacks clock, local weather,
   news headline, next calendar event, battery and now playing. Tap, swipe or use the small
   arrows to flip; setup picks the cards and the size; several can be added.
+- **Integrations** (new in 2.0.10, Slingshot settings → Integrations; all off by default, no
+  cloud, no account, no branded widget, no new Android permission):
+  - **Messages**: optional notification access. A **Messages card** and the Messages page in the
+    Live cards panel group unread conversations from WhatsApp, Telegram, Signal, SMS and other
+    messaging notifications. Each row shows the sender initial, conversation name, app name,
+    time and unread count when the app gives one. Tap opens the conversation through the
+    notification's content intent; **Open** shows the in-app panel with inline quick reply via
+    the notification's own `RemoteInput` action. Group summaries do not double count, cancelled
+    notifications remove their row, apps can be muted inside Slingshot, and a revoked access row
+    says **Turn on message access**. The list is in memory only (cleared on restart); no
+    notification text goes to disk or backups. **Limit:** WhatsApp and Telegram have no public
+    local chat API, so Slingshot reads notifications only, not chat history; quick reply only
+    appears when the notification offers a reply action. Rival: Niagara Launcher has integrated
+    notifications with reply from the home screen
+    ([niagaralauncher.com](https://niagaralauncher.com/),
+    [Google Play](https://play.google.com/store/apps/details?id=bitpit.launcher)). Slingshot's
+    version is app-agnostic and has no chat history.
+  - **Smart home** (Android 11+): lists installed apps that publish Android Home controls
+    (`ControlsProviderService`) and opens the system Home controls panel. Android 10 and older
+    shows **Not available on this Android version**. **Limit:** the card does not show or toggle
+    devices itself. Android has no public API for a third-party launcher to read other apps'
+    home controls (`ControlsProviderManager` is system-only). The toggles stay in Android's own
+    panel, which Samsung One UI and Pixel Launcher use as part of the OS
+    ([Android device controls docs](https://developer.android.com/develop/ui/views/device-control)).
+  - **Live cards**: a home screen **Live cards** widget that flips between now playing (from
+    `MediaSession`, with play/pause and skip only when the session allows), next calendar event
+    (optional `READ_CALENDAR`, off until granted), battery, next alarm, and optionally the
+    Messages and Smart home pages. Each card can be turned off in the widget setup. **Limit:**
+    now playing needs notification access. Rival: Smart Launcher 6 has built-in weather, photos,
+    calendar, battery, music and notes widgets with widget stacks
+    ([Google Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree)); Niagara
+    has a built-in calendar and weather widget. Slingshot puts media, calendar, battery, alarm,
+    Messages and Smart home in one flip card and does not need separate brand widgets.
 - **Widget stacks** (new in 2.0.6): one home screen block that holds two or more app widgets.
   In the widget picker, choose the **Widget stack** tab, pick two or more widgets and tap
   **Create stack**. Swipe up or down on the stack to change widgets; dots at the bottom show the

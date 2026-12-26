@@ -118,6 +118,9 @@ data object SlingshotPageEffects : PreferenceRoute
 data object SlingshotNews : PreferenceRoute
 
 @Serializable
+data object SlingshotIntegrations : PreferenceRoute
+
+@Serializable
 data object SlingshotCategories : PreferenceRoute
 
 @Serializable
