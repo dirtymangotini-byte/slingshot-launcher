@@ -1,0 +1,33 @@
+name: Slingshot 2.0.12 patch carrier
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.12
+
+permissions:
+  contents: write
+
+jobs:
+  apply_patch:
+    if: "contains(github.event.head_commit.message, 'trigger carrier')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.12
+          fetch-depth: 0
+
+      - name: Download, verify and apply the Slingshot 2.0.12 patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/slingshot_2_0_12.patch.gz "https://pomf2.lain.la/f/59yd1jru.gz"
+          gzip -dc /tmp/slingshot_2_0_12.patch.gz > /tmp/slingshot_2_0_12.patch
+          echo "1b6f9a518997197fce7e816399fed16b26c8e3c238430997ee7f8ee4479ba7eb  /tmp/slingshot_2_0_12.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/slingshot_2_0_12.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.12: in-panel article view and reading mode"
+          git push origin HEAD:slingshot-2.0.12
