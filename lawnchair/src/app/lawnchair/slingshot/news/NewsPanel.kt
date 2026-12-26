@@ -85,9 +85,18 @@ import kotlinx.coroutines.delay
  * plain reason when the network or the feed fails.
  */
 @Composable
-fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun NewsPanel(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    startWithSourcePicker: Boolean = false,
+    finishOnPickerDone: Boolean = false,
+) {
     val context = LocalContext.current
-    val sources = remember { NewsStore.enabledSources(context) }
+    var sourcesVersion by remember { mutableIntStateOf(0) }
+    val sources = remember(sourcesVersion) { NewsStore.enabledSources(context) }
+    var showSourcePicker by remember {
+        mutableStateOf(startWithSourcePicker || !NewsStore.hasSeenSourcePicker(context))
+    }
     var selected by remember { mutableStateOf<NewsSource?>(null) }
     var searchSource by remember { mutableStateOf<NewsSource?>(null) }
     var query by remember { mutableStateOf("") }
@@ -140,10 +149,28 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     fun runSearch() {
         val clean = query.trim()
         if (clean.isEmpty()) return
-        searchSource = NewsSources.searchSource(clean)
+        searchSource = NewsSources.searchSource(clean, NewsStore.language(context))
         savedMode = false
         selected = null
         forceNext = false
+    }
+
+    fun finishSourcePicker() {
+        NewsStore.setSourcePickerSeen(context)
+        if (finishOnPickerDone) {
+            onClose()
+            return
+        }
+        showSourcePicker = false
+        sourcesVersion++
+        selected = null
+        searchSource = null
+        savedMode = false
+    }
+
+    if (showSourcePicker) {
+        NewsSourcePicker(onDone = { finishSourcePicker() }, modifier = modifier)
+        return
     }
 
     articleItem?.let { openItem ->
@@ -210,42 +237,47 @@ fun NewsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 }
             }
 
-            if (sources.isNotEmpty() || searchSource != null || savedMode) {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item(key = "saved") {
-                        SourceChip(
-                            label = stringResource(R.string.slingshot_news_saved),
-                            selected = savedMode,
-                            onClick = {
-                                savedMode = true
-                                searchSource = null
-                            },
-                        )
-                    }
-                    items(sources, key = { it.id }) { source ->
-                        val isSelected = !savedMode && searchSource == null && active?.id == source.id
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item(key = "add_source") {
+                    SourceChip(
+                        label = stringResource(R.string.slingshot_news_add_source_chip),
+                        selected = false,
+                        onClick = { showSourcePicker = true },
+                    )
+                }
+                item(key = "saved") {
+                    SourceChip(
+                        label = stringResource(R.string.slingshot_news_saved),
+                        selected = savedMode,
+                        onClick = {
+                            savedMode = true
+                            searchSource = null
+                        },
+                    )
+                }
+                items(sources, key = { it.id }) { source ->
+                    val isSelected = !savedMode && searchSource == null && active?.id == source.id
+                    SourceChip(
+                        label = source.name,
+                        selected = isSelected,
+                        onClick = {
+                            savedMode = false
+                            searchSource = null
+                            selected = source
+                            forceNext = false
+                        },
+                    )
+                }
+                searchSource?.let { source ->
+                    item(key = "search") {
                         SourceChip(
                             label = source.name,
-                            selected = isSelected,
-                            onClick = {
-                                savedMode = false
-                                searchSource = null
-                                selected = source
-                                forceNext = false
-                            },
+                            selected = !savedMode,
+                            onClick = { savedMode = false },
                         )
-                    }
-                    searchSource?.let { source ->
-                        item(key = "search") {
-                            SourceChip(
-                                label = source.name,
-                                selected = !savedMode,
-                                onClick = { savedMode = false },
-                            )
-                        }
                     }
                 }
             }

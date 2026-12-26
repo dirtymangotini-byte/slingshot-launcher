@@ -41,7 +41,11 @@ data class CachedFeed(
     val items: List<NewsItem> = emptyList(),
 )
 
-/** A feed the news panel can show: a Google News page, a built-in news site or a user URL. */
+/**
+ * A feed the news panel can show: a Google News page, a built-in news site or a user URL.
+ * [topic] groups the source in Add news source (see [NewsTopics]). [mark] and [color] make the
+ * offline source tile. All new fields have defaults, so older cache and backup data still loads.
+ */
 @Serializable
 data class NewsSource(
     val id: String,
@@ -49,6 +53,9 @@ data class NewsSource(
     val url: String,
     val builtIn: Boolean = false,
     val userAdded: Boolean = false,
+    val topic: String = NewsTopics.NEWS,
+    val mark: String = "",
+    val color: Long = 0L,
 )
 
 /**

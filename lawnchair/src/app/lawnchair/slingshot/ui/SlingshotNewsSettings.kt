@@ -42,6 +42,7 @@ import app.lawnchair.slingshot.news.NewsCache
 import app.lawnchair.slingshot.news.NewsOpenGesture
 import app.lawnchair.slingshot.news.NewsSources
 import app.lawnchair.slingshot.news.NewsStore
+import app.lawnchair.slingshot.news.NewsTopics
 import app.lawnchair.slingshot.news.ReaderFontSize
 import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -53,17 +54,16 @@ import com.android.launcher3.R
 import java.util.Locale
 
 /**
- * One settings screen for the news panel: on/off, sources on/off, add a source by URL, refresh
- * interval, clear cache, and a plain privacy note.
+ * One settings screen for the news panel: on/off, the Add news source page, the plain list of
+ * sources that are on, a custom feed URL, refresh interval, clear cache and a privacy note.
  */
 @Composable
 fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
     val enabled = remember(version) { NewsStore.isEnabled(context) }
-    val sources = remember(version) { NewsStore.allSources(context) }
-    val enabledIds = remember(version) {
-        NewsStore.allSources(context).filter { NewsStore.isSourceEnabled(context, it.id) }.map { it.id }.toSet()
+    val addedSources = remember(version) {
+        NewsStore.allSources(context).filter { NewsStore.isSourceEnabled(context, it.id) }
     }
     val refreshMinutes = remember(version) { NewsStore.refreshMinutes(context) }
     val cacheInfo = remember(version) { NewsStore.cacheSummary(context) }
@@ -124,32 +124,61 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
             heading = stringResource(R.string.slingshot_news_sources),
             description = stringResource(R.string.slingshot_news_sources_desc),
         ) {
-            sources.forEach { source ->
-                if (source.userAdded) {
-                    ClickablePreference(
-                        label = source.name,
-                        subtitle = source.url + " · " + stringResource(R.string.slingshot_news_remove),
-                        onClick = {
-                            NewsStore.removeUserSource(context, source.id)
-                            version++
-                        },
-                    )
-                } else {
-                    SwitchPreference(
-                        checked = source.id in enabledIds,
-                        onCheckedChange = { checked ->
-                            NewsStore.setSourceEnabled(context, source.id, checked)
-                            version++
-                        },
-                        label = source.name,
-                    )
-                }
-            }
             ClickablePreference(
                 label = stringResource(R.string.slingshot_news_add_source),
                 subtitle = stringResource(R.string.slingshot_news_add_source_desc),
+                onClick = {
+                    if (!NewsStore.isEnabled(context)) {
+                        NewsStore.setEnabled(context, true)
+                        version++
+                    }
+                    SlingshotNewsActivity.open(context, addSource = true)
+                },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_add_custom_source),
+                subtitle = stringResource(R.string.slingshot_news_add_custom_source_desc),
                 onClick = { showAdd = true },
             )
+            if (addedSources.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.slingshot_news_added_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            NewsTopics.ORDER.forEach { topic ->
+                val topicSources = addedSources.filter { it.topic == topic }
+                if (topicSources.isEmpty()) return@forEach
+                Text(
+                    text = stringResource(newsTopicLabel(topic)),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                )
+                topicSources.forEach { source ->
+                    if (source.userAdded) {
+                        ClickablePreference(
+                            label = source.name,
+                            subtitle = source.url + " · " + stringResource(R.string.slingshot_news_remove),
+                            onClick = {
+                                NewsStore.removeUserSource(context, source.id)
+                                version++
+                            },
+                        )
+                    } else {
+                        SwitchPreference(
+                            checked = true,
+                            onCheckedChange = { checked ->
+                                NewsStore.setSourceEnabled(context, source.id, checked)
+                                version++
+                            },
+                            label = source.name,
+                        )
+                    }
+                }
+            }
         }
 
         PreferenceGroup {
@@ -336,6 +365,18 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     }
 }
 
+private fun newsTopicLabel(topic: String): Int = when (topic) {
+    NewsTopics.NEWS -> R.string.slingshot_news_topic_news
+    NewsTopics.TECHNOLOGY -> R.string.slingshot_news_topic_technology
+    NewsTopics.GAMES -> R.string.slingshot_news_topic_games
+    NewsTopics.ENTERTAINMENT -> R.string.slingshot_news_topic_entertainment
+    NewsTopics.SPORTS -> R.string.slingshot_news_topic_sports
+    NewsTopics.SCIENCE -> R.string.slingshot_news_topic_science
+    NewsTopics.BUSINESS -> R.string.slingshot_news_topic_business
+    NewsTopics.HEALTH -> R.string.slingshot_news_topic_health
+    else -> R.string.slingshot_news_topic_news
+}
+
 private fun newsGestureLabel(gesture: NewsOpenGesture): Int = when (gesture) {
     NewsOpenGesture.LAST_PAGE_SWIPE -> R.string.slingshot_news_gesture_last_page
     NewsOpenGesture.LEFT_EDGE_SWIPE -> R.string.slingshot_news_gesture_left_edge
@@ -360,7 +401,7 @@ private fun AddSourceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.slingshot_news_add_source)) },
+        title = { Text(stringResource(R.string.slingshot_news_add_custom_source)) },
         text = {
             Column {
                 OutlinedTextField(
