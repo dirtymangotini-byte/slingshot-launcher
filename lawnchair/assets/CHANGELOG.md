@@ -1,3 +1,15 @@
+## [2.0.12] - 2026-12-26
+
+Slingshot 2.0.12 adds an in-panel article view and **reading mode** to the news panel. Stories no longer have to leave Slingshot. Local only: no account, no ads, no analytics, and no new permission.
+
+### New
+- **In-panel article view**: tapping a story opens it inside the news panel (full-height view in the panel) instead of the browser. The top shows the story title and source, a back button returns to the same scroll position in the feed, and a loading progress bar shows while the page loads. The normal view uses a WebView with JavaScript off, third-party cookies off, file access off and mixed content blocked, so no ad or tracker script runs. If a page needs JavaScript to show any text, the panel does not show a blank page; it offers **Open in browser**.
+- **Reading mode**: a **Reader mode** toggle in the article view strips navigation, sidebars and scripts and keeps the headline, byline, date, body text and images in one column. It follows the app theme (light and dark) and a **Reader font size** setting (Small, Normal, Large) that is saved on the phone and also available in News panel settings. If extraction finds too little text, the panel says **Reader mode is not available for this page** and keeps the normal view.
+- **Honest states and offline saved stories**: a failed page shows the reason, **Try again** and **Open in browser**. A saved story keeps its last good reader text on the phone only, so it opens without a connection (with a saved-copy note, Try again and Open in browser). Unsaved stories never store article text. Saving a story from the panel saves its reader text if it was already read; unsaving removes the stored text.
+- **Control and cleanup**: new **Open stories in Slingshot** switch in News panel settings, on by default. Turn it off and tapping a story opens the browser as before. New **Clear saved article text** button next to the saved stories controls removes every stored reader text. Settings search now finds **Reading mode**, **Open stories in Slingshot**, **Clear saved article text** and **Reader font size**.
+- **Docs**: `docs/LAUNCHER_RESEARCH.md` news reading item now notes Smart Launcher 6.6 reading mode, what Slingshot 2.0.12 does, and the limits: no JavaScript, and reader extraction can fail on script-only pages.
+- **Tests**: unit tests for reader extraction on a normal article fixture, a script-only page and a page with no article; reader font size preference; the Open stories in Slingshot setting path; failure and retry states; saved extract round trip; and settings search rows.
+
 ## [2.0.11] - 2026-12-26
 
 Slingshot 2.0.11 makes the app drawer's **Most used** and **Predicted** rows explainable and controllable. Nothing leaves the phone, there are no accounts or analytics, and no new Android permission is added.

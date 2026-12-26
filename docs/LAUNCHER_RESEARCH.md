@@ -232,8 +232,16 @@ the missing parts.
   ([6.6 changelog](https://docs.smartlauncher.net/products/faq/changelog/6.6)). Rival: Smart
   Launcher. Slingshot's news panel already has topic and source chips, keyword search, per-source
   on/off, add-a-feed and bookmarks with a Saved chip since **2.0.0** (`NewsPanel.kt`,
-  `SavedStories.kt`, [README](../README.md)). A story opens in the external browser, so reading
-  mode and an in-panel article view are missing. Size: **medium**.
+  `SavedStories.kt`, [README](../README.md)). Since **2.0.12** a story opens inside the panel in
+  a WebView with JavaScript and third-party cookies off; a **Reader mode** toggle strips
+  navigation, sidebars and scripts and shows the headline, byline, date, body text and images
+  in one column with Small, Normal and Large text. Saved stories keep their last good reader
+  extract on the phone so they open offline. **Limits:** Slingshot does not run JavaScript, so
+  a script-only page gets no blank screen and offers **Open in browser** instead; reader
+  extraction can fail on pages that do not put the article in paragraphs or an `<article>`
+  element, and then it says "Reader mode is not available for this page" and keeps the normal
+  view. Smart Launcher's reading mode is closed source, so its exact extraction rules are not
+  known. Size: **done in 2.0.12**.
 - **Hide status bar, ultra immersive mode and a layout per screen rotation.** Smart Launcher can
   hide the system bars and has separate layouts for foldable screens and landscape
   ([Play](https://play.google.com/store/apps/details?id=ginlemon.flowerfree),

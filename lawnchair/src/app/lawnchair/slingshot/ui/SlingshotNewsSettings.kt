@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.slingshot.news.NewsCache
 import app.lawnchair.slingshot.news.NewsSources
 import app.lawnchair.slingshot.news.NewsStore
+import app.lawnchair.slingshot.news.ReaderFontSize
 import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -65,9 +66,13 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     }
     val refreshMinutes = remember(version) { NewsStore.refreshMinutes(context) }
     val cacheInfo = remember(version) { NewsStore.cacheSummary(context) }
+    val openInSlingshot = remember(version) { NewsStore.openStoriesInSlingshot(context) }
+    val readerFont = remember(version) { NewsStore.readerFontSize(context) }
+    val savedArticleCount = remember(version) { NewsStore.savedArticleCount(context) }
 
     var showAdd by remember { mutableStateOf(false) }
     var pickRefresh by remember { mutableStateOf(false) }
+    var pickFont by remember { mutableStateOf(false) }
 
     PreferenceLayout(
         label = stringResource(R.string.slingshot_news),
@@ -94,6 +99,15 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 },
                 label = stringResource(R.string.slingshot_news_show),
                 description = stringResource(R.string.slingshot_news_show_desc),
+            )
+            SwitchPreference(
+                checked = openInSlingshot,
+                onCheckedChange = { checked ->
+                    NewsStore.setOpenStoriesInSlingshot(context, checked)
+                    version++
+                },
+                label = stringResource(R.string.slingshot_news_open_stories_in_slingshot),
+                description = stringResource(R.string.slingshot_news_open_stories_in_slingshot_desc),
             )
         }
 
@@ -149,6 +163,26 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                     Toast.makeText(context, context.getString(R.string.slingshot_news_cache_cleared), Toast.LENGTH_SHORT).show()
                 },
             )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_reader_font_size),
+                subtitle = stringResource(
+                    when (readerFont) {
+                        ReaderFontSize.SMALL -> R.string.slingshot_news_font_small
+                        ReaderFontSize.NORMAL -> R.string.slingshot_news_font_normal
+                        ReaderFontSize.LARGE -> R.string.slingshot_news_font_large
+                    },
+                ) + " · " + stringResource(R.string.slingshot_news_reader_font_size_desc),
+                onClick = { pickFont = true },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_clear_article_text),
+                subtitle = stringResource(R.string.slingshot_news_clear_article_text_desc, savedArticleCount),
+                onClick = {
+                    NewsStore.clearSavedArticleText(context)
+                    version++
+                    Toast.makeText(context, context.getString(R.string.slingshot_news_article_text_cleared), Toast.LENGTH_SHORT).show()
+                },
+            )
         }
 
         PreferenceGroup(heading = stringResource(R.string.slingshot_news_privacy_title)) {
@@ -178,6 +212,47 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 }
             },
             onDismiss = { showAdd = false },
+        )
+    }
+
+    if (pickFont) {
+        AlertDialog(
+            onDismissRequest = { pickFont = false },
+            title = { Text(stringResource(R.string.slingshot_news_reader_font_size)) },
+            text = {
+                Column {
+                    ReaderFontSize.entries.forEach { size ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    NewsStore.setReaderFontSize(context, size)
+                                    version++
+                                    pickFont = false
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = size == readerFont, onClick = null)
+                            Text(
+                                text = stringResource(
+                                    when (size) {
+                                        ReaderFontSize.SMALL -> R.string.slingshot_news_font_small
+                                        ReaderFontSize.NORMAL -> R.string.slingshot_news_font_normal
+                                        ReaderFontSize.LARGE -> R.string.slingshot_news_font_large
+                                    },
+                                ),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { pickFont = false }) {
+                    Text(stringResource(R.string.slingshot_news_cancel))
+                }
+            },
         )
     }
 

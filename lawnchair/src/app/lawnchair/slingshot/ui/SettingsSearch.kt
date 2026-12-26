@@ -213,6 +213,10 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_news_add_source, R.string.slingshot_news_add_source_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_refresh_interval, R.string.slingshot_news_refresh_interval_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_clear_cache, null, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_reading_mode, R.string.slingshot_news_reading_mode_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_open_stories_in_slingshot, R.string.slingshot_news_open_stories_in_slingshot_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_clear_article_text, R.string.slingshot_news_clear_article_text_desc, NEWS, SettingDestination.NEWS),
+        entry(R.string.slingshot_news_reader_font_size, R.string.slingshot_news_reader_font_size_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.gesture_handler_open_news, null, GESTURES, SettingDestination.GESTURES),
 
         // Integrations

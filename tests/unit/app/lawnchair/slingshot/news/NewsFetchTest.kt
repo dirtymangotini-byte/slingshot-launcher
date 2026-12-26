@@ -159,7 +159,7 @@ class NewsFetchTest {
     @Test
     fun requestUsesSlingshotUserAgent() {
         val store = java.io.File("lawnchair/src/app/lawnchair/slingshot/news/NewsStore.kt").readText()
-        assertTrue("Slingshot user agent must be set", store.contains("USER_AGENT") && store.contains("slingshot/2.0.9", ignoreCase = true))
+        assertTrue("Slingshot user agent must be set", store.contains("USER_AGENT") && store.contains("slingshot/2.0.12", ignoreCase = true))
         assertTrue("Fetch failure must be logged under a Slingshot tag", store.contains("const val TAG = \"SlingshotNews\"") && store.contains("Log.w("))
     }
 
