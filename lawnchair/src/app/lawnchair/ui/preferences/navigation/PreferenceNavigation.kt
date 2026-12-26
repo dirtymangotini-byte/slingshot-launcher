@@ -62,6 +62,7 @@ import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import app.lawnchair.slingshot.ui.SlingshotBackupPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
+import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
 import app.lawnchair.slingshot.ui.SlingshotDockSearchPreference
 import app.lawnchair.slingshot.ui.SlingshotPageEffectsPreference
@@ -225,6 +226,7 @@ fun PreferenceNavigation(
         composable<SlingshotIconStyle> { SlingshotIconStylePreference() }
         composable<SlingshotPageEffects> { SlingshotPageEffectsPreference() }
         composable<SlingshotNews> { SlingshotNewsPreference() }
+        composable<SlingshotIntegrations> { SlingshotIntegrationsPreference() }
         composable<SlingshotCategories> { SlingshotCategoriesPreference() }
         composable<SlingshotDockSearch> { SlingshotDockSearchPreference() }
         composable<SlingshotBackup> { SlingshotBackupPreference() }

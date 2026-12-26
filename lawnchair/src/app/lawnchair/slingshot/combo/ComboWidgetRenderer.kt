@@ -144,7 +144,7 @@ object ComboWidgetRenderer {
     }
 
     /** Title and plain time of the next calendar event in the next 7 days; null when none. */
-    private fun nextCalendarEvent(context: Context): Pair<String, String>? {
+    internal fun nextCalendarEvent(context: Context): Pair<String, String>? {
         return try {
             val begin = System.currentTimeMillis()
             val end = begin + 7L * 24 * 60 * 60 * 1000
@@ -173,7 +173,7 @@ object ComboWidgetRenderer {
         }
     }
 
-    private fun formatEventTime(start: Long): String {
+    internal fun formatEventTime(start: Long): String {
         val now = Calendar.getInstance()
         val whenCal = Calendar.getInstance().apply { timeInMillis = start }
         val sameDay = now.get(Calendar.YEAR) == whenCal.get(Calendar.YEAR) &&

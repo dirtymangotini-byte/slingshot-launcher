@@ -29,6 +29,7 @@ enum class SettingDestination {
     GESTURES,
     PAGE_EFFECTS,
     NEWS,
+    INTEGRATIONS,
     CATEGORIES,
     BACKUP,
     NOVA_IMPORT,
@@ -69,6 +70,7 @@ object SlingshotSearchRegistry {
     private val GESTURES = R.string.slingshot_gestures
     private val EFFECTS = R.string.slingshot_page_effects
     private val NEWS = R.string.slingshot_news
+    private val INTEGRATIONS = R.string.slingshot_integrations
     private val BACKUP = R.string.slingshot_backup_restore_heading
     private val SLINGSHOT = R.string.slingshot_settings_label
 
@@ -207,6 +209,11 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_news_refresh_interval, R.string.slingshot_news_refresh_interval_desc, NEWS, SettingDestination.NEWS),
         entry(R.string.slingshot_news_clear_cache, null, NEWS, SettingDestination.NEWS),
         entry(R.string.gesture_handler_open_news, null, GESTURES, SettingDestination.GESTURES),
+
+        // Integrations
+        entry(R.string.slingshot_integrations_messages, R.string.slingshot_integrations_messages_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
+        entry(R.string.slingshot_integrations_smarthome, R.string.slingshot_integrations_smarthome_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
+        entry(R.string.slingshot_integrations_livecards, R.string.slingshot_integrations_livecards_why, INTEGRATIONS, SettingDestination.INTEGRATIONS),
 
         // Backup and restore
         entry(R.string.slingshot_backup, R.string.slingshot_backup_desc, BACKUP, SettingDestination.BACKUP),

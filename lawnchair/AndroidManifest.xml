@@ -57,6 +57,13 @@
     <!--override minSdk declared in it-->
     <uses-sdk tools:overrideLibrary="com.kieronquinn.app.smartspacer.sdk" />
 
+    <!-- Slingshot 2.0.10: list installed Android Home controls providers for the Smart home card. -->
+    <queries>
+        <intent>
+            <action android:name="android.service.controls.ControlsProviderService" />
+        </intent>
+    </queries>
+
     <permission
         android:name="${packageName}.permission.READ_SETTINGS"
         tools:node="remove" />
@@ -257,6 +264,57 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Slingshot 2.0.10: optional Messages integration. Off until the user turns it on. -->
+        <service
+            android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesListenerService"
+            android:exported="true"
+            android:label="@string/slingshot_messages_card_title"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity"
+            android:exported="false"
+            android:label="@string/slingshot_messages_card_title"
+            android:theme="@style/Theme.Lawnchair" />
+
+        <receiver
+            android:name="app.lawnchair.slingshot.integrations.messages.SlingshotMessagesWidgetProvider"
+            android:exported="false"
+            android:label="@string/slingshot_messages_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slingshot_messages_widget_info" />
+        </receiver>
+
+        <activity
+            android:name="app.lawnchair.slingshot.integrations.livecards.LiveCardsConfigureActivity"
+            android:exported="true"
+            android:label="@string/slingshot_live_cards_widget_label"
+            android:theme="@style/Theme.Lawnchair">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="app.lawnchair.slingshot.integrations.livecards.SlingshotLiveCardsWidgetProvider"
+            android:exported="false"
+            android:label="@string/slingshot_live_cards_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/slingshot_live_cards_widget_info" />
+        </receiver>
 
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
