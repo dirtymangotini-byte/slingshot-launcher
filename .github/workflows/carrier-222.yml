@@ -1,0 +1,34 @@
+name: Carrier 222
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.22
+    paths:
+      - '.github/workflows/carrier-222.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.22
+          fetch-depth: 0
+      - name: Fetch and verify patch
+        run: |
+          curl -sS -m 120 -o /tmp/slingshot-222.patch https://pomf2.lain.la/f/psrbhrmk.patch
+          echo "b45d14a2bc4f8ebd41cf6f2a5ecdbce74f188a683ffb2e7eb75416f78f4e3a78  /tmp/slingshot-222.patch" | sha256sum -c -
+      - name: Apply patch and push
+        run: |
+          git apply --binary /tmp/slingshot-222.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.22"
+          git push origin HEAD:slingshot-2.0.22
