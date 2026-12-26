@@ -1,0 +1,33 @@
+# Carrier for Slingshot 2.0.21 code patch
+name: Carrier 2.0.21
+
+on:
+  push:
+    branches:
+      - slingshot-2.0.21
+    paths:
+      - .github/workflows/carrier-221.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: slingshot-2.0.21
+          fetch-depth: 0
+      - name: Apply Slingshot 2.0.21 patch
+        run: |
+          set -e
+          curl -fsSL "https://pomf2.lain.la/f/nls7j3vk.patch" -o /tmp/p.patch
+          echo "ed325dd70daa21402db004e75ad7b298bfc54ffc1cdf9cccf2ca05d96069659b  /tmp/p.patch" | sha256sum -c -
+          git apply --binary /tmp/p.patch
+          git config user.name "Slingshot Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.21: in-app feedback screen"
+          git push origin HEAD:slingshot-2.0.21
