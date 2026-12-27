@@ -2,6 +2,8 @@
 <paths>
     <cache-path name="log_files" path="logs"/>
     <cache-path name="nightly_updates" path="updates" />
+    <cache-path name="themes" path="themes" />
+    <cache-path name="pictures" path="pictures" />
     <external-path name="external_files" path="." />
     <external-path name="external_storage" path="/"/>
 </paths>

@@ -18,9 +18,14 @@ package app.lawnchair.slingshot.backup
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,6 +63,7 @@ fun SlingshotBackupRestoreDialog(
     var loading by remember(uri) { mutableStateOf(true) }
     var failed by remember(uri) { mutableStateOf(false) }
     var restoring by remember(uri) { mutableStateOf(false) }
+    var restoreInPlace by remember(uri) { mutableStateOf(false) }
 
     LaunchedEffect(uri) {
         val result = SlingshotBackup.preview(context, uri)
@@ -86,6 +93,23 @@ fun SlingshotBackupRestoreDialog(
                             includeLayout = true,
                             includeWallpaper = preview?.hasWallpaper == true,
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clickable(enabled = !restoring) { restoreInPlace = !restoreInPlace }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        ) {
+                            Checkbox(
+                                checked = restoreInPlace,
+                                onCheckedChange = { restoreInPlace = it },
+                                enabled = !restoring,
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.slingshot_restore_in_place),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                         Text(
                             text = stringResource(R.string.slingshot_backup_preview_later),
                             style = MaterialTheme.typography.bodySmall,
@@ -102,7 +126,7 @@ fun SlingshotBackupRestoreDialog(
                 onClick = {
                     restoring = true
                     scope.launch {
-                        val ok = SlingshotBackup.restore(context, uri).isSuccess
+                        val ok = SlingshotBackup.restore(context, uri, restoreInPlace).isSuccess
                         restoring = false
                         onRestored(ok)
                     }

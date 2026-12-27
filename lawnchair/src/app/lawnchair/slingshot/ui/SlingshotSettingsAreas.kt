@@ -56,6 +56,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotIntegrations as Slingsho
 import app.lawnchair.ui.preferences.navigation.SlingshotMessageCentre as SlingshotMessageCentreRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNews as SlingshotNewsRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotNovaHelp
+import app.lawnchair.ui.preferences.navigation.SlingshotExtras
 import app.lawnchair.ui.preferences.navigation.SlingshotOemGestures
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
 import app.lawnchair.ui.preferences.navigation.SlingshotPredictionData
@@ -319,6 +320,12 @@ fun SlingshotAdvancedAreaPreference(modifier: Modifier = Modifier) {
                 destination = SlingshotSimpleMode,
             )
             PerfModePreference()
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_area_extras),
+                subtitle = stringResource(R.string.slingshot_extras_desc),
+                iconResource = R.drawable.ic_edit,
+                destination = SlingshotExtras,
+            )
         }
         if (BuildConfig.DEBUG) {
             PreferenceGroup(heading = stringResource(R.string.slingshot_debug_section)) {

@@ -291,6 +291,8 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
                     R.layout.system_shortcut_rows_container,
                     R.layout.system_shortcut);
         }
+        // Slingshot 2.0.33: optional Notifications block at the top of the long-press sheet.
+        app.lawnchair.slingshot.extras.NotificationPreviews.addToPopupSheet(this, itemInfo);
         show();
         loadAppShortcuts(itemInfo);
     }

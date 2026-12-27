@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.combo
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.lawnchair.slingshot.extras.CardConditions
 
 /** Small on-phone store for each combo widget's cards, size and shown card, plus its data. */
 object ComboWidgetStore {
@@ -41,7 +42,9 @@ object ComboWidgetStore {
         val key = "cards_$widgetId"
         if (!p.contains(key)) return ComboStack.DEFAULT_CARDS
         val stored = p.getStringSet(key, null) ?: return ComboStack.DEFAULT_CARDS
-        return ComboCard.fromKeys(stored).ifEmpty { ComboStack.DEFAULT_CARDS }
+        val base = ComboCard.fromKeys(stored).ifEmpty { ComboStack.DEFAULT_CARDS }
+        val visible = CardConditions.visible(context, widgetId, base) { it.key }
+        return visible.ifEmpty { base }.toSet()
     }
 
     fun setCards(context: Context, widgetId: Int, cards: Set<ComboCard>) {
@@ -72,6 +75,7 @@ object ComboWidgetStore {
             .remove("size_$widgetId")
             .remove("index_$widgetId")
             .apply()
+        CardConditions.removeWidget(context, widgetId)
     }
 
     fun weather(context: Context): WeatherInfo? {

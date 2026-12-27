@@ -21,6 +21,8 @@ import android.net.Uri
 import android.util.Log
 import app.lawnchair.backup.BackupPreview
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.slingshot.extras.RestoreInPlacePatcher
+import app.lawnchair.slingshot.extras.StickerStore
 import app.lawnchair.slingshot.stack.WidgetStackBackup
 import app.lawnchair.slingshot.stack.WidgetStackCodec
 import app.lawnchair.slingshot.home.FreePlacementBackupExporter
@@ -143,6 +145,10 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(FreePlacementCodec.ENTRY))
                     zip.write(FreePlacementBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(StickerStore.ENTRY))
+                    zip.write(StickerStore.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                    StickerStore.writeFiles(context, zip)
                     zip.putNextEntry(ZipEntry(PAYLOAD_ENTRY))
                     temp.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
@@ -161,7 +167,11 @@ object SlingshotBackup {
      * Reads a `.slingshotbackup` file, checks its manifest, stages the layout and settings, and
      * returns the parsed manifest. The caller restarts the launcher to apply the restore.
      */
-    suspend fun restore(context: Context, uri: Uri): Result<Manifest> = withContext(Dispatchers.IO) {
+    suspend fun restore(
+        context: Context,
+        uri: Uri,
+        restoreInPlace: Boolean = false,
+    ): Result<Manifest> = withContext(Dispatchers.IO) {
         val archive = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.archive")
         val payload = File(context.cacheDir, "slingshot_restore_${System.nanoTime()}.zip")
         try {
@@ -186,6 +196,8 @@ object SlingshotBackup {
             val parsed = archiveContents.manifestJson?.let { parseManifest(it) }
                 ?: error("Missing or unsupported manifest")
             check(payload.exists()) { "Missing backup payload" }
+            // Slingshot 2.0.33: optional in-place widget ids, then the normal staged restore.
+            RestoreInPlacePatcher.patchPayload(context, payload, restoreInPlace)
             // 2.0.6 and newer: validate the readable stack entry when present. The stack rows are
             // also restored with launcher.db by the staged restore below.
             stacksJson?.let { text ->
@@ -226,6 +238,16 @@ object SlingshotBackup {
             } else {
                 SmallWinsSettings.setValues(context, smallWins)
                 Log.d(TAG, "Backup has the 2.0.13 small settings")
+            }
+            // Slingshot 2.0.33: restore home screen stickers from the same backup file.
+            runCatching {
+                java.util.zip.ZipFile(archive).use { zip ->
+                    val entry = zip.getEntry(StickerStore.ENTRY)
+                    if (entry != null) {
+                        val json = zip.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
+                        StickerStore.restoreJson(context, json, zip)
+                    }
+                }
             }
             // Free placement: the same values are in the favorites rows of launcher.db. This
             // readable entry is validated here and ignored when unreadable, like the others.

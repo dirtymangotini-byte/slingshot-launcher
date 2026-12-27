@@ -32,6 +32,9 @@ import app.lawnchair.search.algorithms.engine.provider.apps.AppSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.CustomWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.PlayStoreWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.WebSuggestionProvider
+import app.lawnchair.slingshot.extras.ExtrasPrefs
+import app.lawnchair.slingshot.extras.SearchExtras
+import app.lawnchair.slingshot.extras.SearchHistoryStore
 import app.lawnchair.slingshot.search.SearchActionResolver
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.R
@@ -72,9 +75,16 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
         modelRetryJob = appState.model.runWhenModelLoaded(coroutineScope) { apps ->
             val appResults = appSearchProvider.search(context, query, apps)
             val shortcutResults = shortcutSearchProvider.search(context, appResults)
+            // Slingshot 2.0.33: folder names from the local launcher database.
+            val folderResults = if (ExtrasPrefs.searchFolders(context)) {
+                SearchExtras.folderResults(context, query)
+            } else {
+                emptyList()
+            }
 
             currentJob?.cancel()
             currentJob = coroutineScope.launch {
+                SearchHistoryStore.remember(context, query)
                 // Typed actions (message, play, call) resolve once per query. They never block
                 // app results: a missing contact or permission becomes a plain disabled row.
                 val actionResults = SearchActionResolver.resolve(context, query)
@@ -96,7 +106,7 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
                     val calcResult = CalculatorSearchProvider.search(context, query)
                         .firstOrNull()
 
-                    val allResults = appResults + shortcutResults + (calcResult ?: emptyList()) +
+                    val allResults = appResults + shortcutResults + folderResults + (calcResult ?: emptyList()) +
                         actionResults + messageCentreResults(query) + nonAppResults + generateActionResults(query)
 
                     val searchTargets = translateToSearchTargets(allResults)
@@ -115,7 +125,7 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
         currentJob?.cancel()
 
         val prefs = PreferenceManager.getInstance(context)
-        val historyEnabled = prefs.searchResulRecentSuggestion.get()
+        val historyEnabled = prefs.searchResulRecentSuggestion.get() || ExtrasPrefs.searchHistory(context)
 
         if (!historyEnabled) {
             callback.clearSearchResult()
@@ -124,7 +134,14 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
                 val prefs2 = PreferenceManager2.getInstance(context)
                 val maxHistory = prefs2.maxRecentResultCount.firstCached()
 
-                val historyResults = historySearchProvider.getRecentKeywords(context, maxHistory)
+                val deviceHistory = if (prefs.searchResulRecentSuggestion.get()) {
+                    historySearchProvider.getRecentKeywords(context, maxHistory)
+                } else {
+                    emptyList()
+                }
+                val localKeys = deviceHistory.mapNotNull { it.data.getValueByKey("display1") }.toSet()
+                val historyResults = SearchHistoryStore.asResults(context, maxHistory)
+                    .filterNot { it.data.data["display1"] in localKeys } + deviceHistory
 
                 val resultsToTranslate = if (historyResults.isNotEmpty()) {
                     historyResults + listOf(SearchResult.Action.SearchSettings)

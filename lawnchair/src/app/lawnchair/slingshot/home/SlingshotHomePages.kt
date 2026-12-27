@@ -32,6 +32,10 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleObserver
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.slingshot.extras.CentrePage
+import app.lawnchair.slingshot.extras.ExtrasPrefs
+import app.lawnchair.slingshot.extras.NowPanel
+import app.lawnchair.slingshot.extras.StickerOverlayView
 import app.lawnchair.slingshot.integrations.messages.MessageCentreScreen
 import app.lawnchair.slingshot.integrations.messages.SlingshotMessagesActivity
 import app.lawnchair.slingshot.news.NewsPanel
@@ -40,6 +44,7 @@ import app.lawnchair.slingshot.news.SlingshotNewsActivity
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.CellLayout
 import com.android.launcher3.Launcher
+import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.Workspace
 
@@ -70,8 +75,10 @@ object SlingshotHomePages {
 
     const val NEWS_SCREEN_ID = -701
     const val MESSAGES_SCREEN_ID = -702
+    const val NOW_SCREEN_ID = -703
     private const val NEWS_TAG = "slingshot_news_page"
     private const val MESSAGES_TAG = "slingshot_messages_page"
+    private const val NOW_TAG = "slingshot_now_page"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -134,6 +141,7 @@ object SlingshotHomePages {
         val p = prefs(context)
         val showMessages = messagesVisible(context)
         val showNews = newsVisible(context)
+        val showNow = ExtrasPrefs.nowPage(context)
         val newsSide = newsSide(context)
         val messagesSide = messagesSide(context)
 
@@ -151,18 +159,22 @@ object SlingshotHomePages {
         if (force) {
             if (workspace.containsScreenId(MESSAGES_SCREEN_ID)) workspace.removeSlingshotPage(MESSAGES_SCREEN_ID)
             if (workspace.containsScreenId(NEWS_SCREEN_ID)) workspace.removeSlingshotPage(NEWS_SCREEN_ID)
+            if (workspace.containsScreenId(NOW_SCREEN_ID)) workspace.removeSlingshotPage(NOW_SCREEN_ID)
         }
 
         var baseCount = 0
         val order = workspace.screenOrder
         for (i in 0 until order.size()) {
             val id = order.get(i)
-            if (id == NEWS_SCREEN_ID || id == MESSAGES_SCREEN_ID) continue
+            if (id == NEWS_SCREEN_ID || id == MESSAGES_SCREEN_ID || id == NOW_SCREEN_ID) continue
             if (id == Workspace.EXTRA_EMPTY_SCREEN_ID || id == Workspace.EXTRA_EMPTY_SCREEN_SECOND_ID) continue
             baseCount++
         }
 
         var leftCount = 0
+        if (showNow) {
+            if (addNowPage(workspace, leftCount)) leftCount++
+        }
         if (showMessages && messagesSide == SIDE_LEFT) {
             if (addMessagesPage(workspace, leftCount)) leftCount++
         }
@@ -179,14 +191,34 @@ object SlingshotHomePages {
 
         p.edit().putInt(KEY_LEFT_COUNT, leftCount).apply()
         val maxPage = (workspace.pageCount - 1).coerceAtLeast(0)
-        val targetDefault = (homeDefault + leftCount).coerceAtMost(maxPage)
+        var targetDefault = (homeDefault + leftCount).coerceAtMost(maxPage)
+        // Slingshot 2.0.33 centre page: an extra page or the app drawer/search can be the centre.
+        val centre = CentrePage.normalise(ExtrasPrefs.centrePage(context))
+        val centreScreenId = when (centre) {
+            CentrePage.APP_DRAWER, CentrePage.SEARCH -> null
+            CentrePage.HOME -> null
+            else -> centre.toLongOrNull()?.toInt()
+        }
+        if (centreScreenId != null) {
+            val index = workspace.getPageIndexForScreenId(centreScreenId)
+            if (index >= 0) targetDefault = index
+        }
         if (workspace.defaultPage != targetDefault) {
             workspace.setDefaultPage(targetDefault)
         }
         if (force) {
             workspace.setCurrentPage(targetDefault)
+            if (centre == CentrePage.APP_DRAWER || centre == CentrePage.SEARCH) {
+                workspace.post {
+                    if (launcher.isInState(LauncherState.NORMAL)) {
+                        runCatching { launcher.stateManager.goToState(LauncherState.ALL_APPS) }
+                    }
+                }
+            }
         }
 
+        // Slingshot 2.0.33: draw saved image stickers over the home pages without taking touches.
+        StickerOverlayView.install(workspace, context)
         // Keep the page indicator in step when pages are added or removed at run time.
         workspace.requestLayout()
     }
@@ -197,6 +229,16 @@ object SlingshotHomePages {
         val page = workspace.addSlingshotPage(MESSAGES_SCREEN_ID, insert)
         addComposePage(page, MESSAGES_TAG) {
             MessageCentreScreen(onClose = null, showPrivacy = false)
+        }
+        return true
+    }
+
+    private fun addNowPage(workspace: Workspace<*>, index: Int): Boolean {
+        if (workspace.containsScreenId(NOW_SCREEN_ID)) return false
+        val insert = index.coerceIn(0, workspace.screenOrder.size())
+        val page = workspace.addSlingshotPage(NOW_SCREEN_ID, insert)
+        addComposePage(page, NOW_TAG) {
+            NowPanel(modifier = Modifier.fillMaxSize())
         }
         return true
     }
