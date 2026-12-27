@@ -315,6 +315,8 @@ object SlingshotHomePages {
     @JvmStatic
     fun openNews(context: Context): Boolean {
         if (!NewsStore.isEnabled(context)) return false
+        // 2.0.30: refresh the cache in the background while the page shows the cached stories.
+        app.lawnchair.slingshot.news.NewsBackgroundRefresh.refreshNow(context)
         val launcher = context as? Launcher ?: LawnchairLauncher.instance ?: return false
         val ws = launcher.workspace
         val index = ws.getPageIndexForScreenId(NEWS_SCREEN_ID)

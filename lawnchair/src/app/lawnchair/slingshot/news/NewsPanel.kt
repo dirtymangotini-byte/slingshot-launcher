@@ -140,10 +140,12 @@ fun NewsPanel(
         var first = true
         while (true) {
             if (first) {
+                // 2.0.30: show the cached stories at once; the fetch runs in the background.
                 feed = NewsStore.cached(context, source.id)
                 error = null
                 errorDetail = null
                 loading = feed == null
+                NewsBackgroundRefresh.refreshNow(context)
             }
             val result = NewsStore.fetch(context, source, force = force && first)
             feed = result.feed

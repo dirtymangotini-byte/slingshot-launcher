@@ -1,3 +1,26 @@
+## [2.0.30] - 2026-12-27
+
+Slingshot 2.0.30 is one bundled release built on 2.0.29. It fixes the three issues Mango filed from his Samsung SM-S918B phone test (issues #23, #24 and #25 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Message centre
+- **Listener stays connected**: a low-power watchdog alarm checks the message notification listener every 15 minutes while the Message centre is on and notification access is granted. If the listener is not connected, Slingshot asks Android to bind it again, then re-reads the active notifications and the on-phone archive. The watchdog also runs when the launcher starts, when the Message centre switch is turned on, after a reboot, after an app update and whenever the Message centre page opens. It uses no wake lock.
+- **Rows show after a restart**: the Message centre, the unread badge and the message widgets now load recent messages from the on-phone archive as soon as they start, even before the listener connects. The recent list shows archived messages from the last 7 days (the archive retention setting still controls the archive page).
+- **Access handling**: turning the switch on with notification access already granted requests a rebind at once and opens the Message centre page when access is missing. The listener also reloads from active notifications and the archive when it connects or when the system unbinds and rebinds it.
+
+### Folders
+- **Fixed folder icon size**: a folder icon on the home screen uses the same visible size as an app icon. Its size is capped so it never grows larger than an app icon.
+- **Fixed folder window**: an open folder keeps one fixed grid (the chosen folder columns and rows) and pages when it holds more apps, like a separate folder window. It no longer grows or shrinks as apps are added or removed, so folders stay one consistent size.
+
+### News panel
+- **Background loading**: the enabled News feeds are loaded and refreshed in the background with a JobScheduler job on the chosen refresh interval, saved in the normal on-phone cache. A one-shot background refresh runs when the launcher starts, when News is turned on, when a feed address or refresh interval changes, when the News page opens and after a reboot. The job uses no wake lock.
+- **No waiting**: the News page shows cached stories at once and updates in the background when the fetch ends. The loading spinner only shows when no cached copy exists yet. Only feed addresses leave the phone, the same as before.
+
+### Tests
+- Added tests for the listener watchdog, archive seeding and the manifest receivers; the background News refresh policy and cache-first panel order; and the fixed folder window and folder icon size.
+
+versionCode: 44
+build: 44
+
 ## [2.0.29] - 2026-12-26
 
 Slingshot 2.0.29 is one bundled release built on 2.0.28. It fixes the nine issues Mango filed from his Samsung SM-S918B phone test (issues #12, #14, #15, #16, #17, #18, #19, #20 and #21 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1.

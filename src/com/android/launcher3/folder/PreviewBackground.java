@@ -200,11 +200,15 @@ public class PreviewBackground extends DelegatedCellDrawing {
         // Lawnchair: Find the correct icon size depending on which parent owned them
         if (invalidateDelegate instanceof FolderIcon && ((FolderIcon) invalidateDelegate).isInAppDrawer()) {
             int allAppsIconSize = grid.getAllAppsProfile().getIconSizePx();
-            previewSize = Math.round(allAppsIconSize * ICON_VISIBLE_AREA_FACTOR);
+            // Slingshot 2.0.30: folder icon stays the same size as an app icon.
+            previewSize = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                    .iconPreviewSizePx(allAppsIconSize, ICON_VISIBLE_AREA_FACTOR);
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + (allAppsIconSize - previewSize) / 2;
         } else {
-            previewSize = grid.folderIconSizePx;
+            // Slingshot 2.0.30: the folder icon never grows larger than an app icon.
+            previewSize = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                    .iconPreviewSizePx(grid.iconSizePx, ICON_VISIBLE_AREA_FACTOR);
 
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + grid.folderIconOffsetYPx;
