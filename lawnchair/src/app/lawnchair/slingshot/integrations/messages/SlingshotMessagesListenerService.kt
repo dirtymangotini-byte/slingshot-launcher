@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.integrations.messages
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import app.lawnchair.slingshot.extras.NotificationPreviews
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
 
 /**
@@ -31,6 +32,8 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
         super.onListenerConnected()
         instance = this
         MessageStore.lastRemovedWasMessaging = false
+        NotificationPreviews.clear()
+        activeNotificationsSafely()?.forEach { NotificationPreviews.onPosted(it) }
         val app = applicationContext
         if (!IntegrationPrefs.messagesEnabled(app)) {
             MessageStore.clearAll(app)
@@ -43,11 +46,13 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
+        NotificationPreviews.onPosted(sbn)
         MessageStore.onPosted(applicationContext, sbn)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         if (sbn == null) return
+        NotificationPreviews.onRemoved(sbn)
         MessageStore.onRemoved(applicationContext, sbn)
     }
 
@@ -56,6 +61,7 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
         instance = null
         // Access was revoked or the system unbound the listener. Clear rows so stale text is gone.
         MessageStore.clearAll(applicationContext)
+        NotificationPreviews.clear()
         // 2.0.30: ask for a rebind and arm the watchdog so the listener comes back on its own.
         MessageCentreListenerWatchdog.sync(applicationContext, rebindNow = true)
     }

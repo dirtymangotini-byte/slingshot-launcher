@@ -22,6 +22,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Slingshot 2.0.32: the Message centre posts a test notification when asked. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Slingshot 2.0.33: Private Space drawer section and hiding locked private apps from search. -->
+    <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
     <!-- Slingshot 2.0.18: debug-only crash upload checks the network; normal permission. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Slingshot 2.0.19: custom prediction rule signals; normal permissions, no scanning. -->
@@ -255,6 +257,20 @@
             android:exported="false"
             android:label="@string/slingshot_bug_title"
             android:theme="@style/SlingshotBugCaptureTheme" />
+
+        <!-- Slingshot 2.0.33: opens a home screen folder from a local search result. -->
+        <activity
+            android:name="app.lawnchair.slingshot.extras.OpenFolderActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@style/Theme.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="slingshot" android:host="folder" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name="app.lawnchair.slingshot.news.SlingshotNewsActivity"

@@ -42,6 +42,7 @@ enum class SettingDestination {
     UPDATE,
     FEEDBACK,
     ABOUT,
+    EXTRAS,
 }
 
 /** One searchable setting with the text and the screen that are shown for it. */
@@ -81,6 +82,7 @@ object SlingshotSearchRegistry {
     private val INTEGRATIONS = R.string.slingshot_integrations
     private val BACKUP = R.string.slingshot_backup_restore_heading
     private val SLINGSHOT = R.string.slingshot_settings_label
+    private val EXTRAS = R.string.slingshot_area_extras
 
     private fun entry(
         @StringRes title: Int,
@@ -270,6 +272,15 @@ object SlingshotSearchRegistry {
         entry(R.string.slingshot_check_updates, R.string.slingshot_check_updates_desc, SLINGSHOT, SettingDestination.UPDATE),
         entry(R.string.slingshot_about_entry, R.string.slingshot_about_entry_desc, SLINGSHOT, SettingDestination.ABOUT),
         entry(R.string.slingshot_about_credit, R.string.slingshot_about_credit_desc, SLINGSHOT, SettingDestination.ABOUT),
+        // Slingshot extras (2.0.33)
+        entry(R.string.slingshot_area_extras, R.string.slingshot_extras_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_notification_preview, R.string.slingshot_extras_notification_preview_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_search_history, R.string.slingshot_extras_search_history_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_search_chips, R.string.slingshot_extras_search_chips_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_now_page, R.string.slingshot_extras_now_page_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_theme_import, R.string.slingshot_extras_theme_import_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+        entry(R.string.slingshot_extras_stickers, R.string.slingshot_extras_stickers_desc, EXTRAS, SettingDestination.EXTRAS, advanced = true),
+
     )
 }
 

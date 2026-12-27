@@ -22,6 +22,20 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +63,8 @@ import app.lawnchair.qsb.QsbActions
 import app.lawnchair.qsb.QsbIconId
 import app.lawnchair.qsb.buildQsbStyle
 import app.lawnchair.qsb.providers.Google
+import app.lawnchair.slingshot.extras.ExtrasPrefs
+import app.lawnchair.slingshot.extras.SearchChips
 import app.lawnchair.qsb.providers.PixelSearch
 import app.lawnchair.qsb.rememberAllAppsQsbState
 import app.lawnchair.search.LawnchairRecentSuggestionProvider
@@ -135,6 +151,16 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
         input = ViewCompat.requireViewById(this, R.id.input)
 
         qsbShell = ViewCompat.requireViewById(this, R.id.qsb_shell)
+
+        // Slingshot 2.0.33: optional search chips sit in a second row under the search bar.
+        if (ExtrasPrefs.searchChips(context)) {
+            qsbShell.layoutParams = qsbShell.layoutParams.apply {
+                height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            }
+            layoutParams = layoutParams.apply {
+                height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            }
+        }
 
         qsbShell.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
@@ -240,13 +266,58 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     },
                 )
 
-                LawnchairTheme {
-                    ProvideLifecycleState {
-                        LawnQsbUi(
-                            state = state,
-                            style = style,
-                            actions = actions,
-                        )
+                val chipsEnabled = ExtrasPrefs.searchChips(context)
+                if (!chipsEnabled) {
+                    LawnchairTheme {
+                        ProvideLifecycleState {
+                            LawnQsbUi(
+                                state = state,
+                                style = style,
+                                actions = actions,
+                            )
+                        }
+                    }
+                } else {
+                    val chips = remember(input.text?.toString()) { SearchChips.chips(context) }
+                    LawnchairTheme {
+                        ProvideLifecycleState {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(52.dp),
+                                ) {
+                                    LawnQsbUi(
+                                        state = state,
+                                        style = style,
+                                        actions = actions,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                                if (chips.isNotEmpty()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        chips.take(3).forEach { chip ->
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                modifier = Modifier.clickable { SearchChips.onClick(context, chip.kind) },
+                                            ) {
+                                                Text(
+                                                    text = chip.label,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

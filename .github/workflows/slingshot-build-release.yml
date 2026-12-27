@@ -16,8 +16,8 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.32
-  BUILD_NUMBER: 46
+  VERSION: 2.0.33
+  BUILD_NUMBER: 47
   BUILD_TYPE: debug
   # 2.0.28: the secrets are for the CI upload check and the APK scan only. Gradle does not read them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
@@ -136,7 +136,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.32-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.33-debug.apk
 
       - name: Read release notes from CHANGELOG.md
         run: |

@@ -60,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import app.lawnchair.slingshot.extras.CardConditionButton
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
@@ -172,6 +173,9 @@ private fun ComboConfigScreen(
                         Text(text = cardLabel(card), style = MaterialTheme.typography.bodyLarge)
                     }
                     Switch(checked = checked, onCheckedChange = null)
+                }
+                if (checked) {
+                    CardConditionButton(context, appWidgetId, card.key)
                 }
             }
             if (cards.isEmpty()) {

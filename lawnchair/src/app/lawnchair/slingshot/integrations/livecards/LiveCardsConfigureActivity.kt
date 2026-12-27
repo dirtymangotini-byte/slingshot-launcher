@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
+import app.lawnchair.slingshot.extras.CardConditionButton
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
@@ -150,6 +151,9 @@ private fun LiveCardsConfigScreen(
                         }
                     }
                     Switch(checked = checked, onCheckedChange = null)
+                }
+                if (checked) {
+                    CardConditionButton(context, appWidgetId, card.key)
                 }
             }
             if (cards.isEmpty()) {

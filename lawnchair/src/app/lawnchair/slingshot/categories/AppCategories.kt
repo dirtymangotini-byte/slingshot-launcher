@@ -39,6 +39,7 @@ enum class CategorySort(val id: String) {
     MOST_USED("most_used"),
     RECENTLY_INSTALLED("recently_installed"),
     RECENTLY_USED("recently_used"),
+    CUSTOM("custom"),
     ;
 
     companion object {
@@ -349,6 +350,7 @@ object AppCategories {
             CategorySort.MOST_USED -> compareByDescending<T> { usageCounts[keyOf(it)] ?: 0 }.then(byName)
             CategorySort.RECENTLY_INSTALLED -> compareByDescending<T> { installTimeOf(it) }.then(byName)
             CategorySort.RECENTLY_USED -> compareByDescending<T> { lastUsed[keyOf(it)] ?: 0L }.then(byName)
+            CategorySort.CUSTOM -> byName
         }
         return apps.sortedWith(comparator)
     }

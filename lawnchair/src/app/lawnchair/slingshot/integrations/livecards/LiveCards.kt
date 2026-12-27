@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.integrations.livecards
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.lawnchair.slingshot.extras.CardConditions
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -127,7 +128,9 @@ object LiveCardsStore {
         val key = "cards_$widgetId"
         if (!p.contains(key)) return LiveCardsLogic.DEFAULT_CARDS
         val stored = p.getStringSet(key, null) ?: return LiveCardsLogic.DEFAULT_CARDS
-        return LiveCard.fromKeys(stored).ifEmpty { LiveCardsLogic.DEFAULT_CARDS }
+        val base = LiveCard.fromKeys(stored).ifEmpty { LiveCardsLogic.DEFAULT_CARDS }
+        val visible = CardConditions.visible(context, widgetId, base) { it.key }
+        return visible.ifEmpty { base }.toSet()
     }
 
     fun setCards(context: Context, widgetId: Int, cards: Set<LiveCard>) {
@@ -150,5 +153,6 @@ object LiveCardsStore {
             .remove("cards_$widgetId")
             .remove("index_$widgetId")
             .apply()
+        CardConditions.removeWidget(context, widgetId)
     }
 }

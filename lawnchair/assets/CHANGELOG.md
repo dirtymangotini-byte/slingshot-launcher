@@ -1,3 +1,43 @@
+## [2.0.33] - 2026-12-27
+
+Slingshot 2.0.33 is one bundled release built on 2.0.32 with 13 optional local features. No account, no cloud, no wake lock, no ads and no tracking. Launcher database schema is still 39. The slingshot backup format is still 1. No new runtime permission: Private Space uses the normal ACCESS_HIDDEN_PROFILES permission that the Android 15 base already merges, and notification previews reuse the existing notification access.
+
+### Private Space (item 1)
+- **Private Space in the drawer**: the Lawnchair 16 base already had the Private Space drawer section, lock/unlock state and ACCESS_HIDDEN_PROFILES; 2.0.33 adds a clear state line in Slingshot extras and hides locked Private Space apps from local search. No launcher PIN lock is added.
+
+### Cards and notifications (items 2 and 4)
+- **When condition on Combo and Live cards**: every card in the Combo and Live setup screens can pick a rule from the existing local rule builder. A card with no condition works as before; a deleted or disabled rule shows the card.
+- **Notification preview on icon long-press**: active notification titles and short text appear in a Notifications block at the top of the icon long-press sheet. It uses the existing notification access, keeps text only in memory and has a switch in Slingshot extras.
+
+### Backup and restore (item 3)
+- **Restore in place**: the backup restore dialog has a Restore in place checkbox. Widgets that stayed in the same cell, span and provider keep their current widget host id; everything else uses the existing staged restore. Widget host and tap paths are unchanged.
+
+### Search (items 5 and 11)
+- **Shortcuts, folders and local history**: app shortcuts use ShortcutManager, home screen folder names appear as search results that open the folder, and an optional on-phone search history row is off by default.
+- **Search shortcut chips**: optional chips under the search bar show battery, the next calendar event and unread messages from Slingshot's own data. Off by default.
+
+### App drawer (items 6 and 7)
+- **Archived and paused apps**: archived apps show a cloud mark in the drawer and usage rows, paused apps are greyed, and tapping an archived app keeps the normal system restore flow.
+- **Custom drawer order**: a Custom sort option stores the manual order in a small table in launcher.db. Long-press enters edit mode, then long-press and drag moves an app.
+
+### Themes, pages and stickers (items 8, 9, 12 and 13)
+- **Theme packs**: Export theme, Import theme with a preview, and Share exported theme use a .slingshottheme ZIP in the same manifest family as the backup. It holds look settings only, never apps.
+- **Local Now page**: an optional page shows predicted apps, Combo card data, saved stories and unread messages from data already on the phone. Off by default.
+- **Centre page**: the centre page can be Home, Now, Messages, News, the app drawer or search. The app drawer and search choices open on launcher start; real page-list behaviour should be checked on a phone.
+- **Home screen stickers and picture share**: image stickers are copied into private app storage, drawn over home pages without taking touches, and included in .slingshotbackup. Share home screen picture opens Android's share sheet.
+
+### Tablet and foldable layouts (item 10)
+- **Layout model and defaults**: a layout model and defaults exist for cover, inner and landscape screens with a switch in Slingshot extras. Real foldable window switching still needs a foldable device to verify.
+
+### Android 17 widget safety
+- **Widget taps and updates**: restore in place only rewrites backup widget ids before the existing staged restore, the long-press change only adds a non-clickable top block, and a regression test now checks that widget host and tap paths stay unchanged and that restore mapping never reuses an id.
+
+### Tests
+- Added unit tests for restore-in-place mapping, adaptive layout defaults, card condition lookup, private space state helpers, drawer ordering, now page helpers and widget host regression checks.
+
+versionCode: 47
+build: 47
+
 ## [2.0.32] - 2026-12-27
 
 Slingshot 2.0.32 is one bundled release built on 2.0.31. It makes folders work like Nova (fixes issue #27) and adds a Send test notification button to the Message centre. Launcher database schema is still 39. The slingshot backup format is still 1. One normal permission is added: notifications, so the Message centre can post the test notification.

@@ -78,6 +78,7 @@ import app.lawnchair.slingshot.ui.SlingshotPredictionRulesPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
 import app.lawnchair.slingshot.ui.SlingshotDockSearchPreference
 import app.lawnchair.slingshot.ui.SlingshotNovaHelpPreference
+import app.lawnchair.slingshot.ui.SlingshotExtrasPreference
 import app.lawnchair.slingshot.ui.SlingshotOemGesturesPreference
 import app.lawnchair.slingshot.ui.SlingshotPageEffectsPreference
 import app.lawnchair.slingshot.ui.SlingshotSettingsPreference
@@ -276,6 +277,9 @@ fun PreferenceNavigation(
         composable<SlingshotOemGestures>(
             deepLinks = getDeepLink(SlingshotOemGestures),
         ) { SlingshotOemGesturesPreference() }
+        composable<SlingshotExtras>(
+            deepLinks = getDeepLink(SlingshotExtras),
+        ) { SlingshotExtrasPreference() }
         composable<SlingshotPredictionData>(
             deepLinks = getDeepLink(SlingshotPredictionData),
         ) { SlingshotPredictionDataPreference() }

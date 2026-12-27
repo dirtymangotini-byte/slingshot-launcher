@@ -148,6 +148,7 @@ fun AppDrawerPreferences(
                         CategorySort.MOST_USED -> stringResource(id = R.string.slingshot_category_sort_most_used)
                         CategorySort.RECENTLY_INSTALLED -> stringResource(id = R.string.slingshot_category_sort_recently_installed)
                         CategorySort.RECENTLY_USED -> stringResource(id = R.string.slingshot_category_sort_recently_used)
+                        CategorySort.CUSTOM -> stringResource(id = R.string.slingshot_category_sort_custom)
                     },
                 ),
                 onClick = { showSort = true },
@@ -414,6 +415,7 @@ private fun sortName(sort: CategorySort): String = when (sort) {
     CategorySort.MOST_USED -> stringResource(id = R.string.slingshot_category_sort_most_used)
     CategorySort.RECENTLY_INSTALLED -> stringResource(id = R.string.slingshot_category_sort_recently_installed)
     CategorySort.RECENTLY_USED -> stringResource(id = R.string.slingshot_category_sort_recently_used)
+    CategorySort.CUSTOM -> stringResource(id = R.string.slingshot_category_sort_custom)
 }
 
 @Composable

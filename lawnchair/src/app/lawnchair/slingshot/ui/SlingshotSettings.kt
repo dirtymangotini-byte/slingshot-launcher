@@ -136,6 +136,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotNovaHelp
 import app.lawnchair.ui.preferences.navigation.SlingshotOemGestures
 import app.lawnchair.ui.preferences.navigation.SlingshotPageEffects
 import app.lawnchair.ui.preferences.navigation.SlingshotSettings as SlingshotSettingsRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotExtras
 import app.lawnchair.ui.preferences.navigation.SlingshotSimpleMode
 import app.lawnchair.ui.preferences.navigation.SlingshotUpdate
 import app.lawnchair.ui.preferences.navigation.SlingshotWhatsNew
@@ -233,6 +234,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.UPDATE -> navController.navigate(SlingshotUpdate)
                     SettingDestination.FEEDBACK -> navController.navigate(SlingshotFeedback)
                     SettingDestination.ABOUT -> navController.navigate(About)
+                    SettingDestination.EXTRAS -> navController.navigate(SlingshotExtras)
                 }
             },
         )

@@ -33,8 +33,11 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.slingshot.categories.AppCategoryStore
+import app.lawnchair.slingshot.categories.CategorySort
+import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.slingshot.categories.CategoryDrop
 import app.lawnchair.slingshot.categories.SlingshotFlowerLayoutManager
+import app.lawnchair.slingshot.extras.AppStates
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.R
@@ -93,6 +96,49 @@ class SlingshotAllAppsAdapter<T>(
     private fun startCategoryDrag(view: View, componentKey: String, title: String) {
         val clip = ClipData.newPlainText(CATEGORY_DRAG_LABEL, componentKey)
         view.startDragAndDrop(clip, View.DragShadowBuilder(view), title, 0)
+    }
+
+    /** Slingshot 2.0.33: long press in Custom sort enters edit mode, then drag reorders. */
+    private var manualMoveMode = false
+
+    private fun startManualDrag(view: View, componentKey: String, title: String) {
+        val clip = ClipData.newPlainText(MANUAL_DRAG_LABEL, componentKey)
+        view.startDragAndDrop(clip, View.DragShadowBuilder(view), title, 0)
+    }
+
+    private fun attachManualDropListener(view: View, targetKey: String) {
+        view.setOnDragListener { _, event ->
+            when (event.action) {
+                DragEvent.ACTION_DRAG_STARTED -> true
+                DragEvent.ACTION_DRAG_ENTERED -> {
+                    view.alpha = 0.6f
+                    true
+                }
+                DragEvent.ACTION_DRAG_EXITED -> {
+                    view.alpha = 1f
+                    true
+                }
+                DragEvent.ACTION_DROP -> {
+                    view.alpha = 1f
+                    val fromKey = event.clipData?.getItemAt(0)?.text?.toString()
+                    if (!fromKey.isNullOrBlank()) {
+                        val allKeys = mApps.adapterItems.mapNotNull {
+                            (it.itemInfo as? AppInfo)?.toComponentKey()?.toString()
+                        }.distinct()
+                        ManualOrderStore.move(mActivityContext, fromKey, targetKey, allKeys)
+                        @Suppress("NotifyDataSetChanged")
+                        notifyDataSetChanged()
+                        Toast.makeText(mActivityContext, R.string.slingshot_manual_order_moved, Toast.LENGTH_SHORT).show()
+                    }
+                    true
+                }
+                DragEvent.ACTION_DRAG_ENDED -> {
+                    view.alpha = 1f
+                    true
+                }
+                else -> true
+            }
+        }
     }
 
     private fun attachCategoryDropListener(view: View, categoryId: String, title: String) {
@@ -185,17 +231,44 @@ class SlingshotAllAppsAdapter<T>(
                 // In drag mode, a long press on an app starts a category drag instead of the
                 // normal popup menu. Outside drag mode the normal long-press menu stays.
                 if (holder.itemViewType == BaseAllAppsAdapter.VIEW_TYPE_ICON) {
-                    if (categoryMoveMode) {
-                        val app = mApps.adapterItems.getOrNull(position)?.itemInfo as? AppInfo
-                        if (app != null) {
-                            val key = app.toComponentKey().toString()
-                            val title = app.title?.toString().orEmpty()
+                    // Slingshot 2.0.33: cloud badge on archived apps, grey paused apps.
+                    val boundApp = mApps.adapterItems.getOrNull(position)?.itemInfo as? AppInfo
+                    val icon = holder.itemView as? BubbleTextView
+                    if (boundApp != null && icon != null) {
+                        icon.alpha = AppStates.iconAlpha(boundApp)
+                        AppStates.cloudBadge(boundApp)?.let { cloud ->
+                            icon.text = "${boundApp.title} $cloud"
+                        }
+                    }
+                    val sort = AppCategoryStore.sort(mActivityContext)
+                    if (sort == CategorySort.CUSTOM) {
+                        categoryMoveMode = false
+                        if (boundApp != null) {
+                            val key = boundApp.toComponentKey().toString()
+                            val title = boundApp.title?.toString().orEmpty()
+                            holder.itemView.setOnLongClickListener { view ->
+                                if (!manualMoveMode) {
+                                    manualMoveMode = true
+                                    Toast.makeText(mActivityContext, R.string.slingshot_manual_order_edit_hint, Toast.LENGTH_SHORT).show()
+                                } else {
+                                    startManualDrag(view, key, title)
+                                }
+                                true
+                            }
+                            attachManualDropListener(holder.itemView, key)
+                        }
+                    } else if (categoryMoveMode) {
+                        manualMoveMode = false
+                        if (boundApp != null) {
+                            val key = boundApp.toComponentKey().toString()
+                            val title = boundApp.title?.toString().orEmpty()
                             holder.itemView.setOnLongClickListener { view ->
                                 startCategoryDrag(view, key, title)
                                 true
                             }
                         }
                     } else {
+                        manualMoveMode = false
                         holder.itemView.setOnLongClickListener(mOnIconLongClickListener)
                     }
                 }
@@ -241,6 +314,8 @@ class SlingshotAllAppsAdapter<T>(
             icon.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, cellHeight)
             icon.reset()
             icon.applyFromApplicationInfo(app)
+            icon.alpha = AppStates.iconAlpha(app)
+            AppStates.cloudBadge(app)?.let { cloud -> icon.text = "${app.title} $cloud" }
             cell.addView(icon)
             // 2.0.23: no explanatory line under predicted or most-used apps.
             container.addView(cell)
@@ -379,5 +454,6 @@ class SlingshotAllAppsAdapter<T>(
         const val VIEW_TYPE_CATEGORY_BAR = 1 shl 15
 
         private const val CATEGORY_DRAG_LABEL = "slingshot_category"
+        private const val MANUAL_DRAG_LABEL = "slingshot_manual_drawer_order"
     }
 }

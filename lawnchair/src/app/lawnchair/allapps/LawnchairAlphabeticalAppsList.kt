@@ -15,6 +15,7 @@ import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.slingshot.categories.AppCategories
 import app.lawnchair.slingshot.categories.AppCategoryStore
+import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.categories.DrawerGrouping
 import app.lawnchair.slingshot.categories.DrawerTabStore
@@ -170,6 +171,10 @@ class LawnchairAlphabeticalAppsList<T>(
     private fun sortedApps(apps: List<AppInfo>): List<AppInfo> {
         val sort = AppCategoryStore.sort(context)
         if (sort == CategorySort.NAME) return apps
+        // Slingshot 2.0.33: Custom sort uses the manual order saved in launcher.db.
+        if (sort == CategorySort.CUSTOM) {
+            return ManualOrderStore.applyOrder(apps, ManualOrderStore.order(context), ::keyOf) { it.title?.toString() ?: "" }
+        }
         return AppCategories.sortApps(
             apps = apps,
             sort = sort,
