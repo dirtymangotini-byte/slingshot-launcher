@@ -18,6 +18,7 @@ package app.lawnchair.slingshot.news
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.Log
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import java.io.File
 import java.net.ConnectException
@@ -106,6 +107,11 @@ object NewsImageStore {
         "Mozilla/5.0 (Linux; Android 17; SM-S918B) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
+    /** Debug builds log a short reason when an image cannot be downloaded or decoded. */
+    private fun debugImageFail(reason: String, url: String) {
+        if (BuildConfig.DEBUG) Log.d(TAG, "Image missing: reason=$reason url=$url")
+    }
+
     private fun cacheDir(context: Context): File =
         File(context.applicationContext.filesDir, NewsImageCache.DIR_NAME).apply { mkdirs() }
 
@@ -153,7 +159,7 @@ object NewsImageStore {
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location")
                     if (location.isNullOrBlank() || hop == MAX_REDIRECTS) {
-                        Log.w(TAG, "Image redirect failed ($code) for $current")
+                        debugImageFail("bad-redirect (HTTP $code)", current)
                         return null
                     }
                     current = URL(URL(current), location).toString()
@@ -161,12 +167,17 @@ object NewsImageStore {
                     continue
                 }
                 if (code !in 200..299) {
-                    Log.w(TAG, "Image HTTP $code for $current")
+                    val reason = when (code) {
+                        401, 403, 406, 451 -> "blocked (HTTP $code)"
+                        429 -> "rate-limited (HTTP 429)"
+                        else -> "http-error (HTTP $code)"
+                    }
+                    debugImageFail(reason, current)
                     return null
                 }
                 val type = conn.contentType.orEmpty().lowercase()
                 if (type.startsWith("text/") || type.contains("html") || type.contains("json")) {
-                    Log.w(TAG, "Image address returned $type for $current")
+                    debugImageFail("blocked (returned ${type.ifBlank { "unknown type" }})", current)
                     return null
                 }
                 val out = java.io.ByteArrayOutputStream()
@@ -178,21 +189,29 @@ object NewsImageStore {
                         if (read <= 0) break
                         total += read
                         if (total > NewsImageCache.MAX_BYTES) {
-                            Log.w(TAG, "Image larger than ${NewsImageCache.MAX_BYTES} bytes for $current")
+                            debugImageFail("too-large (over ${NewsImageCache.MAX_BYTES} bytes)", current)
                             return null
                         }
                         out.write(buffer, 0, read)
                     }
                 }
                 val bytes = out.toByteArray()
-                if (bytes.isEmpty()) return null
+                if (bytes.isEmpty()) {
+                    debugImageFail("empty-response", current)
+                    return null
+                }
                 if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) == null) {
-                    Log.w(TAG, "Image could not be decoded for $current")
+                    debugImageFail("decode-failed ($type)", current)
                     return null
                 }
                 return bytes
             } catch (e: Exception) {
-                Log.w(TAG, "Image failed (${e.javaClass.simpleName}) for $current")
+                val reason = when (e) {
+                    is SocketTimeoutException -> "timeout"
+                    is UnknownHostException, is ConnectException, is NoRouteToHostException -> "offline"
+                    else -> "error (${e.javaClass.simpleName})"
+                }
+                debugImageFail(reason, current)
                 return null
             } finally {
                 conn.disconnect()

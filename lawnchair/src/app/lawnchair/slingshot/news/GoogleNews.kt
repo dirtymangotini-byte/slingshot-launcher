@@ -45,6 +45,16 @@ object GoogleNews {
         return path.startsWith("/rss/articles/") || path.startsWith("/articles/")
     }
 
+    /**
+     * 2.0.31: true when Google answered with its consent wall ("Before you continue to
+     * Google") instead of the article page. That page has no article parameters and no image.
+     */
+    fun isConsentPage(html: String): Boolean {
+        if (html.isBlank() || parseParams(html) != null) return false
+        val lower = html.lowercase(Locale.US)
+        return lower.contains("before you continue to google") || lower.contains("consent.google.com")
+    }
+
     /** Reads the id, signature and timestamp that the Google News article page carries. */
     fun parseParams(html: String): ArticleParams? {
         if (html.isBlank()) return null

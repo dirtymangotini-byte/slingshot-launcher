@@ -18,6 +18,7 @@ package app.lawnchair.slingshot.news
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import com.android.launcher3.BuildConfig
 import java.io.File
 import java.io.IOException
 import java.net.ConnectException
@@ -27,8 +28,12 @@ import java.net.SocketTimeoutException
 import java.io.ByteArrayInputStream
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.Locale
+import java.util.concurrent.Executors
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -67,9 +72,18 @@ object NewsStore {
     internal const val FEED_ACCEPT =
         "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
     internal const val TAG = "SlingshotNews"
-    /** Version of the story image resolver. Bump when image coverage improves so old caches refetch. */
-    internal const val IMAGE_RESOLVER_VERSION = 2
+    /**
+     * Version of the story image resolver. Bump when image coverage improves so old caches refetch.
+     * 2.0.31 bumps this to 3: the Google consent cookie fix and the image lookup changes below
+     * make 2.0.30 caches without images fetch again.
+     */
+    internal const val IMAGE_RESOLVER_VERSION = 3
     private const val MAX_REDIRECTS = 4
+    /** Story image lookups per feed fetch. Google News links cost a page fetch each. */
+    internal const val DEFAULT_IMAGE_LOOKUPS = 8
+    /** Image lookups run in parallel for a real feed, so ten stories do not wait in a row. */
+    private const val IMAGE_LOOKUP_WORKERS = 3
+    private val fetchLock = Mutex()
 
     data class NewsFetch(
         val feed: CachedFeed,
@@ -322,36 +336,53 @@ object NewsStore {
     /**
      * Gets a feed for the panel. Returns the saved copy when it is still fresh or when the
      * fetch fails (with a plain reason in [NewsFetch.error]). Never throws.
+     *
+     * 2.0.31: [enrichImages] is false for the background refresh. The background only keeps the
+     * feeds fresh (small files). Story page lookups for missing images run when the panel shows
+     * the source, so Google News pages are not fetched for every source in the background.
+     * One fetch per call runs at a time, so the panel and the background job never race on a cache.
      */
     suspend fun fetch(
         context: Context,
         source: NewsSource,
         force: Boolean = false,
+        enrichImages: Boolean = true,
     ): NewsFetch = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val cached = cached(context, source.id)
-        val result = fetchOutcome(
-            source = source,
-            cached = cached,
-            force = force,
-            now = now,
-            intervalMinutes = refreshMinutes(context),
-            resolveLink = { link -> runCatching { resolveArticleLink(link) }.getOrNull() },
-            loadPage = { link -> runCatching { downloadPage(link) }.getOrNull() },
-        ) { httpGet(source.url) }
-        if (result.error == null && !result.fromCache) save(context, result.feed)
-        if (result.error != null) {
-            Log.w(
-                TAG,
-                "Feed ${source.id} failed: ${result.error} ${result.errorDetail ?: ""} (${source.url})",
-            )
-        } else {
-            Log.i(
-                TAG,
-                "Feed ${source.id} loaded: ${result.items.size} items, fromCache=${result.fromCache}",
-            )
+        fetchLock.withLock {
+            val now = System.currentTimeMillis()
+            val cached = cached(context, source.id)
+            val result = fetchOutcome(
+                source = source,
+                cached = cached,
+                force = force,
+                now = now,
+                intervalMinutes = refreshMinutes(context),
+                checkImages = enrichImages,
+                resolveLink = if (enrichImages) {
+                    { link -> resolveArticleLink(link) }
+                } else {
+                    null
+                },
+                loadPage = if (enrichImages) {
+                    { link -> downloadArticlePageForImage(link) }
+                } else {
+                    null
+                },
+            ) { httpGet(source.url) }
+            if (result.error == null && !result.fromCache) save(context, result.feed)
+            if (result.error != null) {
+                Log.w(
+                    TAG,
+                    "Feed ${source.id} failed: ${result.error} ${result.errorDetail ?: ""} (${source.url})",
+                )
+            } else {
+                Log.i(
+                    TAG,
+                    "Feed ${source.id} loaded: ${result.items.size} items, fromCache=${result.fromCache}",
+                )
+            }
+            result
         }
-        result
     }
 
     /**
@@ -363,7 +394,10 @@ object NewsStore {
         val app = context.applicationContext
         var fetched = 0
         for (source in enabledSources(app)) {
-            val result = runCatching { fetch(app, source, force = force) }.getOrNull() ?: continue
+            // Background refresh keeps feeds fresh only. The panel fills missing story images
+            // for the source it shows, so the heavy article page fetches stay out of the job.
+            val result = runCatching { fetch(app, source, force = force, enrichImages = false) }.getOrNull()
+                ?: continue
             if (result.error == null && !result.fromCache) fetched++
         }
         Log.i(TAG, "Background refresh done: $fetched source(s) updated")
@@ -383,6 +417,7 @@ object NewsStore {
         intervalMinutes: Int,
         resolveLink: ((String) -> String?)? = null,
         loadPage: ((String) -> String?)? = null,
+        checkImages: Boolean = true,
         load: () -> String,
     ): NewsFetch {
         if (!force && cached != null && cached.imagesChecked &&
@@ -393,18 +428,22 @@ object NewsStore {
         }
         return try {
             val parsed = FeedParser.parse(load(), fallbackSource = source.name)
-            val items = if (loadPage == null) parsed else enrichImages(
+            val items = if (!checkImages || loadPage == null) parsed else enrichImages(
                 items = parsed,
                 resolveLink = { link -> if (resolveLink == null) link else resolveLink(link) },
                 loadPage = loadPage,
             )
+            // A feed-only save keeps imagesChecked false when stories still lack an image, so
+            // the panel fetches the story pages as soon as the user opens that source.
+            val missingImages = items.any { it.imageUrl.isNullOrBlank() }
+            val imagesDone = checkImages || !missingImages
             NewsFetch(
                 feed = CachedFeed(
                     sourceId = source.id,
                     fetchedAt = now,
                     items = items,
-                    imagesChecked = true,
-                    imagesVersion = IMAGE_RESOLVER_VERSION,
+                    imagesChecked = imagesDone,
+                    imagesVersion = if (imagesDone) IMAGE_RESOLVER_VERSION else 0,
                 ),
                 error = null,
                 fromCache = false,
@@ -427,45 +466,100 @@ object NewsStore {
      * A failed page fetch or a page without an image leaves the item cleanly without one.
      * [resolveLink] turns a Google News article link into the publisher article URL first; a
      * null result from it skips that story instead of using the Google News page image.
+     * 2.0.31: real feeds run the lookups on a few worker threads, keep story order, and log a
+     * short failure reason in debug builds (consent wall, blocked HTTP 403, timeout, no tag).
      */
     internal fun enrichImages(
         items: List<NewsItem>,
-        maxFetches: Int = 12,
+        maxFetches: Int = DEFAULT_IMAGE_LOOKUPS,
         resolveLink: (String) -> String? = { it },
         loadPage: (String) -> String?,
     ): List<NewsItem> {
-        var fetched = 0
-        return items.map { item ->
-            if (!item.imageUrl.isNullOrBlank() || fetched >= maxFetches) {
-                item
-            } else {
-                fetched++
-                val image = runCatching {
-                    val target = resolveLink(item.link)
-                    if (target.isNullOrBlank()) {
-                        Log.w(TAG, "No publisher link for ${item.link}; no image for: ${item.title}")
-                        null
-                    } else {
-                        val html = runCatching { loadPage(target) }
-                            .onFailure { Log.w(TAG, "Page fetch failed for $target: ${it.javaClass.simpleName} ${it.message ?: ""}") }
-                            .getOrNull()
-                        if (html.isNullOrBlank()) {
-                            Log.w(TAG, "Empty page for $target; no image for: ${item.title}")
-                            null
-                        } else {
-                            PageImageParser.extract(html, target).also { found ->
-                                if (found.isNullOrBlank()) {
-                                    Log.w(TAG, "No image found on page $target for: ${item.title}")
-                                }
-                            }
-                        }
-                    }
-                }.onFailure {
-                    Log.w(TAG, "Image lookup failed for ${item.link}: ${it.javaClass.simpleName} ${it.message ?: ""}")
-                }.getOrNull()
-                if (image.isNullOrBlank()) item else item.copy(imageUrl = image)
+        val targets = items.withIndex()
+            .filter { it.value.imageUrl.isNullOrBlank() }
+            .take(maxFetches)
+        if (targets.isEmpty()) return items
+        val out = items.toMutableList()
+        val lookup: (Int, NewsItem) -> Unit = { slot, item ->
+            val image = runCatching { lookupStoryImage(item, resolveLink, loadPage) }.getOrNull()
+            if (!image.isNullOrBlank()) out[slot] = item.copy(imageUrl = image)
+        }
+        if (targets.size < 6) {
+            // Small lists stay sequential so the unit tests and lookup order stay simple.
+            targets.forEach { (slot, item) -> lookup(slot, item) }
+        } else {
+            val pool = Executors.newFixedThreadPool(IMAGE_LOOKUP_WORKERS)
+            try {
+                val jobs = targets.map { (slot, item) -> pool.submit { lookup(slot, item) } }
+                jobs.forEach { runCatching { it.get() } }
+            } finally {
+                pool.shutdownNow()
             }
         }
+        return out
+    }
+
+    /** One story image lookup. Returns null with a debug reason when no image is found. */
+    private fun lookupStoryImage(
+        item: NewsItem,
+        resolveLink: (String) -> String?,
+        loadPage: (String) -> String?,
+    ): String? {
+        val target = try {
+            resolveLink(item.link)
+        } catch (e: Exception) {
+            debugImageLog("reason=unresolved (${imageFailureReason(e)}) link=${item.link}")
+            return null
+        }
+        if (target.isNullOrBlank()) {
+            val reason = if (GoogleNews.isArticleLink(item.link)) "google-news-unresolved" else "no-link"
+            debugImageLog("reason=$reason link=${item.link}")
+            return null
+        }
+        val html = try {
+            loadPage(target)
+        } catch (e: Exception) {
+            debugImageLog("reason=${imageFailureReason(e)} page=$target")
+            Log.w(TAG, "Page fetch failed for $target: ${e.javaClass.simpleName} ${e.message ?: ""}")
+            return null
+        }
+        if (html.isNullOrBlank()) {
+            debugImageLog("reason=empty-page page=$target")
+            return null
+        }
+        val image = PageImageParser.extract(html, target)
+        if (image.isNullOrBlank()) {
+            debugImageLog("reason=no-image-tag page=$target")
+            return null
+        }
+        return image
+    }
+
+    /** Short plain reason for a failed image lookup. Debug builds log it under SlingshotNews. */
+    internal fun imageFailureReason(error: Throwable?): String {
+        val message = error?.message.orEmpty()
+        return when {
+            error == null -> "unknown"
+            error is SocketTimeoutException -> "timeout"
+            error is UnknownHostException || error is ConnectException || error is NoRouteToHostException -> "offline"
+            message.contains("HTTP 401") || message.contains("HTTP 403") ||
+                message.contains("HTTP 406") || message.contains("HTTP 451") ->
+                "blocked (${message.trim()})"
+            message.contains("HTTP 429") -> "rate-limited (HTTP 429)"
+            message.startsWith("HTTP ") -> "http-error (${message.trim()})"
+            else -> "error (${error.javaClass.simpleName})"
+        }
+    }
+
+    /** True when a blocked article page may answer a second try with the app user agent. */
+    internal fun shouldRetryPageWithAppAgent(error: Throwable?): Boolean {
+        val message = error?.message.orEmpty()
+        return message.contains("HTTP 403") || message.contains("HTTP 406") ||
+            message.contains("HTTP 429")
+    }
+
+    private fun debugImageLog(message: String) {
+        if (BuildConfig.DEBUG) Log.d(TAG, "Image missing: $message")
     }
 
     /**
@@ -476,14 +570,23 @@ object NewsStore {
     internal fun resolveArticleLink(link: String): String? {
         if (!GoogleNews.isArticleLink(link)) return link
         val html = downloadPage(link)
+        if (GoogleNews.isConsentPage(html)) {
+            // 2.0.31: the Google consent wall is not the article page. It has no article
+            // parameters, so this story cannot resolve to a publisher link on this try.
+            debugImageLog("reason=google-consent-wall link=$link")
+            Log.w(TAG, "Google News consent wall instead of article page: $link")
+            return null
+        }
         val params = GoogleNews.parseParams(html)
         if (params == null) {
+            debugImageLog("reason=google-no-article-params link=$link")
             Log.w(TAG, "Google News page has no article parameters: $link")
             return null
         }
         val body = httpPostForm(GoogleNews.BATCHEXECUTE_URL, GoogleNews.batchRequestBody(params))
         val resolved = GoogleNews.parseBatchResponse(body)
         if (resolved.isNullOrBlank()) {
+            debugImageLog("reason=google-batch-empty link=$link")
             Log.w(TAG, "Google News batchexecute gave no publisher link for: $link")
             return null
         }
@@ -514,9 +617,12 @@ object NewsStore {
      * Headers for an article page. This is a normal browser request: browser user agent,
      * HTML accept list, language and fetch hints, plus a simple consent cookie for sites whose
      * cookie wall only needs a header. Redirect cookies are added by [httpGet] as well.
+     * 2.0.31: [httpGet] does not send the simple consent cookie to Google hosts. The Google
+     * consent page answers 200 and hides the article parameters, so Google News links could
+     * not resolve to the publisher while that cookie was sent.
      */
-    internal fun pageRequestHeaders(): Map<String, String> = linkedMapOf(
-        "User-Agent" to BROWSER_USER_AGENT,
+    internal fun pageRequestHeaders(userAgent: String = BROWSER_USER_AGENT): Map<String, String> = linkedMapOf(
+        "User-Agent" to userAgent,
         "Accept" to PAGE_ACCEPT,
         "Accept-Language" to "en-GB,en;q=0.9",
         "Accept-Encoding" to "gzip, deflate",
@@ -534,6 +640,31 @@ object NewsStore {
             throw BrokenFeedException("Not an http or https address")
         }
         return httpGet(url, headers = pageRequestHeaders(), collectCookies = true)
+    }
+
+    /**
+     * 2.0.31: downloads a story page for an image lookup. Some sites (Sky News) block the
+     * browser user agent with HTTP 403 but answer the app user agent, so a blocked page is
+     * tried once more with the app user agent.
+     */
+    internal fun downloadArticlePageForImage(url: String): String {
+        return try {
+            httpGet(url, headers = pageRequestHeaders(), collectCookies = true)
+        } catch (e: Exception) {
+            if (!shouldRetryPageWithAppAgent(e)) throw e
+            Log.w(TAG, "Image page blocked (${e.message}); retrying with app user agent: $url")
+            httpGet(url, headers = pageRequestHeaders(userAgent = USER_AGENT), collectCookies = true)
+        }
+    }
+
+    /** True for google.com and its subdomains (news.google.com, consent.google.com, ...). */
+    internal fun isGoogleHost(url: String): Boolean {
+        val host = try {
+            URL(url).host?.lowercase(Locale.US)
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        return host == "google.com" || host.endsWith(".google.com")
     }
 
     /** Decompresses a gzip or deflate feed body. Some sites (for example The Independent) always send gzip. */
@@ -592,10 +723,21 @@ object NewsStore {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 instanceFollowRedirects = false
-                headers.forEach { (name, value) -> setRequestProperty(name, value) }
-                if (collectCookies && cookieJar.isNotEmpty()) {
-                    val extra = cookieJar.entries.joinToString("; ") { "${it.key}=${it.value}" }
-                    setRequestProperty("Cookie", (headers["Cookie"]?.let { "$it; " } ?: "") + extra)
+                headers.forEach { (name, value) ->
+                    if (!name.equals("Cookie", ignoreCase = true)) setRequestProperty(name, value)
+                }
+                if (collectCookies) {
+                    // 2.0.31: never send our simple consent cookie to Google. With it, Google
+                    // keeps the request on consent.google.com (HTTP 200) and the article
+                    // parameters are missing, so Google News links never resolve.
+                    val parts = ArrayList<String>()
+                    if (!isGoogleHost(current)) {
+                        headers["Cookie"]?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
+                    }
+                    if (cookieJar.isNotEmpty()) {
+                        parts.add(cookieJar.entries.joinToString("; ") { "${it.key}=${it.value}" })
+                    }
+                    if (parts.isNotEmpty()) setRequestProperty("Cookie", parts.joinToString("; "))
                 }
             }
             try {
