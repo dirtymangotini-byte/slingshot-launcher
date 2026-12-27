@@ -62,8 +62,16 @@ object MessageParser {
         val notification = sbn.notification
         val extras = notification.extras ?: return null
         val packageName = sbn.packageName
-        if (packageName == context.packageName) return null
-        if (!MessagingApps.isMessaging(packageName, notification.category, extraPackages)) return null
+        // Slingshot 2.0.32: the Message centre test notification comes from our own package.
+        // Only a notification with the test flag and message category is read; all other
+        // Slingshot notifications are still ignored.
+        val ownTest = packageName == context.packageName
+                && notification.category == MessagingApps.CATEGORY_MESSAGE
+                && extras.getBoolean(MessageTestNotification.EXTRA_IS_TEST, false)
+        if (packageName == context.packageName && !ownTest) return null
+        if (!ownTest && !MessagingApps.isMessaging(packageName, notification.category, extraPackages)) {
+            return null
+        }
 
         val appLabel = runCatching {
             val info = context.packageManager.getApplicationInfo(packageName, 0)
@@ -178,7 +186,10 @@ object MessageStore {
         ) ?: return false
         entries[parsed.record.id] = parsed
         // 2.0.23: keep every seen message in the on-phone archive before the notification goes.
-        runCatching { MessageStashStore.add(context.applicationContext, parsed.record) }
+        // 2.0.32: a test notification is not stored in the archive, so it does not stay behind.
+        if (parsed.record.packageName != context.packageName) {
+            runCatching { MessageStashStore.add(context.applicationContext, parsed.record) }
+        }
         changed(context)
         return true
     }
@@ -228,7 +239,9 @@ object MessageStore {
                 val parsed = MessageParser.parse(app, sbn, extra) ?: continue
                 entries[parsed.record.id] = parsed
                 if (!parsed.record.isGroupSummary) activeThreads.add(threadKey(parsed.record))
-                runCatching { MessageStashStore.add(app, parsed.record) }
+                if (parsed.record.packageName != app.packageName) {
+                    runCatching { MessageStashStore.add(app, parsed.record) }
+                }
             }
             entries.entries.removeAll { it.value.record.isGroupSummary }
         }

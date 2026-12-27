@@ -1464,18 +1464,31 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         int height = getFolderHeight();
 
         parent.getDescendantRectRelativeToSelf(mFolderIcon, sTempRect);
+        int iconLeft = sTempRect.left;
+        int iconTop = sTempRect.top;
+        int iconRight = sTempRect.right;
+        int iconBottom = sTempRect.bottom;
         int centerX = sTempRect.centerX();
         int centerY = sTempRect.centerY();
         int centeredLeft = centerX - width / 2;
         int centeredTop = centerY - height / 2;
 
         sTempRect.set(mActivityContext.getFolderBoundingBox());
-        int left = Utilities.boundToRange(centeredLeft, sTempRect.left, sTempRect.right - width);
-        int top = Utilities.boundToRange(centeredTop, sTempRect.top, sTempRect.bottom - height);
-        int[] inOutPosition = new int[]{left, top};
+        // Slingshot 2.0.32: a dock folder opens just above its icon and a home screen folder
+        // opens just below its icon, so the window grows away from the icon that opened it.
+        DeviceProfile grid = mActivityContext.getDeviceProfile();
+        int homeBottomLimit = grid.getInsets().top
+                + grid.getDeviceProperties().getAvailableHeightPx();
+        int gap = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                .anchorGapPx(getResources().getDisplayMetrics().density);
+        boolean dock = mInfo != null && mInfo.isInHotseat();
+        int[] inOutPosition = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                .anchoredPosition(iconLeft, iconTop, iconRight, iconBottom, width, height,
+                        sTempRect.left, sTempRect.top, sTempRect.right, sTempRect.bottom,
+                        dock, gap, homeBottomLimit);
         mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
-        left = inOutPosition[0];
-        top = inOutPosition[1];
+        int left = inOutPosition[0];
+        int top = inOutPosition[1];
 
         int folderPivotX = width / 2 + (centeredLeft - left);
         int folderPivotY = height / 2 + (centeredTop - top);

@@ -2029,23 +2029,9 @@ public class Launcher extends StatefulActivity<LauncherState>
             // If the folder doesn't fit within the bounds, center it about the desired bounds
             left = bounds.left + (bounds.width() - width) / 2;
         }
-        if (height >= bounds.height()) {
-            // Folder height is greater than page height, center on page
-            top = bounds.top + (bounds.height() - height) / 2;
-        } else {
-            // Folder height is less than page height, so bound it to the absolute open folder
-            // bounds if necessary
-            Hotseat hotseat = getHotseat();
-            ShortcutAndWidgetContainer hotseatIcons = hotseat.getShortcutsAndWidgets();
-            boolean hotseatVisible = hotseat.getAlpha() > 0
-                    && ((hotseatIcons != null && hotseatIcons.isShown()
-                            && hotseatIcons.getChildCount() > 0)
-                    || (deviceProfile.getHotseatProfile().getQsbHeight() > 0
-                            && hotseat.getQsb().isShown()));
-            Rect folderBounds = deviceProfile.getAbsoluteOpenFolderBounds(hotseatVisible);
-            left = Math.max(folderBounds.left, Math.min(left, folderBounds.right - width));
-            top = Math.max(folderBounds.top, Math.min(top, folderBounds.bottom - height));
-        }
+        // Slingshot 2.0.32: the top is already set next to the icon that opened the folder (just
+        // above a dock icon, just below a home screen icon) and bounded there. Do not move it
+        // back toward the page center, so the folder stays close to its icon.
         inOutPosition[0] = left;
         inOutPosition[1] = top;
     }

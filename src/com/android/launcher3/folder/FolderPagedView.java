@@ -112,9 +112,8 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
         this(
                 context,
                 attrs,
-                // Slingshot 2.0.30: fixed folder window grid that pages, like a separate window.
+                // Slingshot 2.0.32: one page, sized to the icons in the folder.
                 createFolderGridOrganizer(ActivityContext.lookupContext(context).getDeviceProfile())
-                        .setFixedGrid(true)
         );
     }
 
@@ -523,11 +522,11 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
         if (getPageCount() <= 0) {
             return 0;
         }
-        // Slingshot 2.0.30: the window keeps the full configured grid height, so folders stay
-        // one consistent size instead of growing or shrinking with the number of apps.
+        // Slingshot 2.0.32: the window is only as tall as the rows that hold icons. There are
+        // no empty rows of padding below the last icons.
         int maxPageHeight = 0;
         for (int i = 0; i < getPageCount(); i++) {
-            maxPageHeight = Math.max(maxPageHeight, getPageAt(i).getDesiredHeight());
+            maxPageHeight = Math.max(maxPageHeight, getPageAt(i).getDesiredHeightForOccupiedRows());
         }
         return maxPageHeight + getPaddingTop() + getPaddingBottom();
     }

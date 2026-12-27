@@ -594,4 +594,51 @@ class MessageCentreTest {
         assertTrue(home.contains("homeBadgeEnabled"))
         assertTrue(home.contains("unreadCount"))
     }
+
+    @Test
+    fun `message centre has a send test notification button and reads only our test notification`() {
+        val test = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageTestNotification.kt",
+        ).readText()
+        listOf(
+            "fun post(context: Context): Boolean",
+            "NotificationManager.IMPORTANCE_DEFAULT",
+            "Notification.CATEGORY_MESSAGE",
+            "EXTRA_IS_TEST",
+            "Manifest.permission.POST_NOTIFICATIONS",
+            "slingshot_mc_test_title",
+            "slingshot_mc_test_text",
+        ).forEach { piece -> assertTrue("Missing test notification part $piece", test.contains(piece)) }
+        val store = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageStore.kt",
+        ).readText()
+        listOf(
+            "MessageTestNotification.EXTRA_IS_TEST",
+            "if (packageName == context.packageName && !ownTest) return null",
+            "if (!ownTest && !MessagingApps.isMessaging",
+            "if (parsed.record.packageName != context.packageName)",
+        ).forEach { piece -> assertTrue("Missing own test notification rule $piece", store.contains(piece)) }
+        val activity = File(
+            "lawnchair/src/app/lawnchair/slingshot/integrations/messages/SlingshotMessagesActivity.kt",
+        ).readText()
+        listOf(
+            "slingshot_mc_send_test",
+            "MessageTestNotification.post(context)",
+            "ActivityResultContracts.RequestPermission()",
+            "Manifest.permission.POST_NOTIFICATIONS",
+            "sendTestNotification()",
+            "postTestNotification()",
+            "slingshot_mc_grant_access",
+            "IntegrationPrefs.openNotificationAccess(context)",
+        ).forEach { piece -> assertTrue("Missing message centre test button part $piece", activity.contains(piece)) }
+        val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
+        listOf(
+            "name=\"slingshot_mc_send_test\">Send test notification<",
+            "name=\"slingshot_mc_needs_access_title\">Notification access is off<",
+            "name=\"slingshot_mc_needs_access\">Notification access is off.",
+            "name=\"slingshot_mc_grant_access\">Open notification access settings<",
+        ).forEach { piece -> assertTrue("Missing test notification string $piece", strings.contains(piece)) }
+        val manifest = File("lawnchair/AndroidManifest.xml").readText()
+        assertTrue(manifest.contains("android.permission.POST_NOTIFICATIONS"))
+    }
 }

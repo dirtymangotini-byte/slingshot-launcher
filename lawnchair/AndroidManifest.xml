@@ -20,6 +20,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Slingshot 2.0.32: the Message centre posts a test notification when asked. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Slingshot 2.0.18: debug-only crash upload checks the network; normal permission. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Slingshot 2.0.19: custom prediction rule signals; normal permissions, no scanning. -->
