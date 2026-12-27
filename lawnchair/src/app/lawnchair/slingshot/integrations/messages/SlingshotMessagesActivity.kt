@@ -15,14 +15,20 @@
  */
 package app.lawnchair.slingshot.integrations.messages
 
+import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -172,6 +178,8 @@ fun MessageCentreScreen(
     var stashTick by remember { mutableStateOf(0) }
     var stashStatus by remember { mutableStateOf("") }
     var showRetention by remember { mutableStateOf(false) }
+    // 2.0.32: result line for the "Send test notification" button.
+    var testStatus by remember { mutableStateOf("") }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -224,6 +232,41 @@ fun MessageCentreScreen(
     fun refresh() {
         revision = MessageStore.revision.get()
         resumeTick++
+    }
+
+    fun postTestNotification() {
+        // Make sure the listener is connected, then post the test notification. The normal
+        // listener path reads it like any other message notification and adds a row.
+        MessageCentreListenerWatchdog.sync(context, rebindNow = true)
+        val posted = MessageTestNotification.post(context)
+        if (posted) {
+            MessageStore.reloadFromActive(context)
+            testStatus = context.getString(R.string.slingshot_mc_test_sent)
+        } else {
+            testStatus = context.getString(R.string.slingshot_mc_test_failed)
+        }
+        refresh()
+    }
+
+    val testPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            postTestNotification()
+        } else {
+            testStatus = context.getString(R.string.slingshot_mc_test_failed)
+        }
+    }
+
+    fun sendTestNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            testPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            postTestNotification()
+        }
     }
 
     fun openConversation(row: ConversationRow) {
@@ -345,6 +388,28 @@ fun MessageCentreScreen(
                 if (onClose != null) {
                     IconButton(onClick = onClose) {
                         Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.slingshot_mc_close))
+                    }
+                }
+            }
+
+            if (enabled && access && !showArchive) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(onClick = { sendTestNotification() }) {
+                        Text(stringResource(R.string.slingshot_mc_send_test))
+                    }
+                    if (testStatus.isNotEmpty()) {
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = testStatus,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

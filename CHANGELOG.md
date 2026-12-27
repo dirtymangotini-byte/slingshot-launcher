@@ -1,3 +1,23 @@
+## [2.0.32] - 2026-12-27
+
+Slingshot 2.0.32 is one bundled release built on 2.0.31. It makes folders work like Nova (fixes issue #27) and adds a Send test notification button to the Message centre. Launcher database schema is still 39. The slingshot backup format is still 1. One normal permission is added: notifications, so the Message centre can post the test notification.
+
+### Folders
+- **Window shrinks to its icons**: the folder grid now sizes to the number of icons it holds. It is about square and never wider than the configured folder columns. There are no empty rows of padding below the icons and no extra empty columns beside them.
+- **All icons, one page, no paging**: every icon in a folder shows at once. A folder with more icons than the configured folder rows allow grows taller instead of making a second page. Folder page dots, page arrows and folder scrolling are gone; the folder stays on one page.
+- **Opens next to its icon**: a dock folder opens just above the dock icon that opened it, with its bottom edge 8dp from the icon top, and grows upward. A home screen folder opens just below its icon, with its top edge 8dp from the icon bottom, and grows downward. Both stay inside the folder area and keep the edge nearest the icon close to it.
+- **Folder icon size is kept**: a folder icon stays the same visible size as an app icon, as in 2.0.30.
+
+### Message centre
+- **Send test notification**: the Message centre has a Send test notification button. It posts a test message notification from Slingshot, and the normal message listener reads it and shows it as a row. If Android notifications are not allowed for Slingshot, the button asks for that permission first. A test notification is not saved to the on-phone archive.
+- **Clear notice when access is off**: when notification access is off, the screen says Notification access is off and that Slingshot cannot read messages until it is turned on. Its button opens the notification access setting.
+
+### Tests
+- Added tests for the folder grid sizing, one-page layout and folder anchoring next to the icon, and for the Message centre test notification and access notice. Replaced the 2.0.30 fixed-grid paging checks.
+
+versionCode: 46
+build: 46
+
 ## [2.0.31] - 2026-12-27
 
 Slingshot 2.0.31 is one bundled release built on 2.0.30. It fixes the missing images on the News page. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

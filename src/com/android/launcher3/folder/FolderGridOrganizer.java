@@ -42,8 +42,6 @@ public class FolderGridOrganizer {
     private int mCountX;
     private int mCountY;
     private boolean mDisplayingUpperLeftQuadrant = false;
-    // Slingshot 2.0.30: keep one fixed folder window grid instead of growing with the contents.
-    private boolean mFixedGrid = false;
     private static final int PREVIEW_MAX_ROWS = 2;
     private static final int PREVIEW_MAX_COLUMNS = 2;
 
@@ -71,15 +69,6 @@ public class FolderGridOrganizer {
     }
 
     /**
-     * Slingshot 2.0.30: makes the open folder keep the full configured grid (a separate folder
-     * window that pages), so its size stays the same as apps are added or removed.
-     */
-    public FolderGridOrganizer setFixedGrid(boolean fixedGrid) {
-        mFixedGrid = fixedGrid;
-        return this;
-    }
-
-    /**
      * Updates the organizer to reflect the content size
      */
     public FolderGridOrganizer setContentSize(int contentSize) {
@@ -101,60 +90,27 @@ public class FolderGridOrganizer {
     }
 
     public int getMaxItemsPerPage() {
-        return mMaxItemsPerPage;
+        // Slingshot 2.0.32: one page holds the whole grid. The grid is sized to the contents,
+        // so every icon in the folder is on page 0.
+        int gridItems = mCountX * mCountY;
+        return gridItems > 0 ? gridItems : Math.max(1, mMaxItemsPerPage);
     }
 
     /**
-     * Calculates the grid size such that {@param count} items can fit in the grid.
-     * The grid size is calculated such that countY <= countX and countX = ceil(sqrt(count)) while
-     * maintaining the restrictions of {@link #mMaxCountX} &amp; {@link #mMaxCountY}.
+     * Slingshot 2.0.32: sizes the grid to the icons the folder holds. The grid is balanced
+     * (about square), never wider than the configured columns, and grows taller instead of
+     * making a second page. Every icon is visible at once and no empty row is added.
      */
     private void calculateGridSize(int count) {
-        if (mFixedGrid) {
-            mCountX = Math.max(1, mMaxCountX);
-            mCountY = Math.max(1, mMaxCountY);
+        if (count <= 0) {
+            mCountX = 0;
+            mCountY = 0;
             return;
         }
-        boolean done;
-        int gridCountX = mCountX;
-        int gridCountY = mCountY;
-
-        if (count >= mMaxItemsPerPage) {
-            gridCountX = mMaxCountX;
-            gridCountY = mMaxCountY;
-            done = true;
-        } else {
-            done = false;
-        }
-
-        while (!done) {
-            int oldCountX = gridCountX;
-            int oldCountY = gridCountY;
-            if (gridCountX * gridCountY < count) {
-                // Current grid is too small, expand it
-                if ((gridCountX <= gridCountY || gridCountY == mMaxCountY)
-                        && gridCountX < mMaxCountX) {
-                    gridCountX++;
-                } else if (gridCountY < mMaxCountY) {
-                    gridCountY++;
-                }
-                if (gridCountY == 0) gridCountY++;
-            } else if ((gridCountY - 1) * gridCountX >= count && gridCountY >= gridCountX) {
-                gridCountY = Math.max(0, gridCountY - 1);
-            } else if ((gridCountX - 1) * gridCountY >= count) {
-                gridCountX = Math.max(0, gridCountX - 1);
-            }
-            done = gridCountX == oldCountX && gridCountY == oldCountY;
-        }
-
-        // LC-Note: A single-app folder (app drawer, "Hide single-app folders" off) would be one
-        // cell wide, too narrow to show its title. Keep it as wide as a two-app folder.
-        if (count == 1 && mMaxCountX >= 2) {
-            gridCountX = 2;
-        }
-
-        mCountX = gridCountX;
-        mCountY = gridCountY;
+        mCountX = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                .gridColumns(count, mMaxCountX);
+        mCountY = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                .gridRows(count, mCountX);
     }
 
     /**
@@ -174,7 +130,8 @@ public class FolderGridOrganizer {
      * Returns the position of the item in the grid
      */
     public Point getPosForRank(int rank) {
-        int pagePos = rank % mMaxItemsPerPage;
+        // Slingshot 2.0.32: all icons live on the one page, so the rank is the grid position.
+        int pagePos = rank;
         if (mCountX == 0) {
             mPoint.x = 0;
             mPoint.y = 0;

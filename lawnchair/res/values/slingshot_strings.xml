@@ -694,8 +694,14 @@
     <string name="slingshot_mc_snoozed_count">Snoozed: %1$d</string>
     <string name="slingshot_mc_off">Message centre is off. Turn it on in Slingshot settings → Message centre.</string>
     <string name="slingshot_mc_needs_access_title">Notification access is off</string>
-    <string name="slingshot_mc_needs_access">Slingshot needs notification access to read messages. Turn it on in Android settings: Slingshot → allow notification access. Messages stay on this phone.</string>
-    <string name="slingshot_mc_grant_access">Allow notification access</string>
+    <string name="slingshot_mc_needs_access">Notification access is off. Slingshot cannot read messages until you turn it on in Android settings: Slingshot → allow notification access. Messages stay on this phone.</string>
+    <string name="slingshot_mc_grant_access">Open notification access settings</string>
+    <string name="slingshot_mc_send_test">Send test notification</string>
+    <string name="slingshot_mc_test_sent">Test notification sent. It should show in the list below.</string>
+    <string name="slingshot_mc_test_failed">Could not send the test notification. Allow notifications for Slingshot in Android settings.</string>
+    <string name="slingshot_mc_test_channel_name">Message centre test</string>
+    <string name="slingshot_mc_test_title">Test message</string>
+    <string name="slingshot_mc_test_text">This is a test message from Slingshot. If this row shows in Message centre, message capture works.</string>
     <string name="slingshot_mc_empty">No recent messages. New messages from WhatsApp, Telegram, SMS and other included apps will show here.</string>
     <string name="slingshot_mc_empty_search">No messages match your search.</string>
     <string name="slingshot_mc_empty_snoozed">All conversations are snoozed. They will come back when the snooze time ends.</string>
