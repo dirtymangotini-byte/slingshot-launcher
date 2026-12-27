@@ -15,7 +15,6 @@
  */
 package app.lawnchair.slingshot.integrations.messages
 
-import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import app.lawnchair.slingshot.integrations.IntegrationPrefs
@@ -37,8 +36,9 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
             MessageStore.clearAll(app)
             return
         }
-        // Existing notifications were posted before Slingshot connected; read the active set now.
-        refreshActive()
+        // 2.0.30: existing notifications and the on-phone archive are read as soon as the
+        // listener connects, so the Message centre shows rows even after a restart.
+        MessageStore.reloadFromActive(app)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -56,9 +56,8 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
         instance = null
         // Access was revoked or the system unbound the listener. Clear rows so stale text is gone.
         MessageStore.clearAll(applicationContext)
-        if (IntegrationPrefs.messagesEnabled(applicationContext)) {
-            runCatching { requestRebind(ComponentName(this, SlingshotMessagesListenerService::class.java)) }
-        }
+        // 2.0.30: ask for a rebind and arm the watchdog so the listener comes back on its own.
+        MessageCentreListenerWatchdog.sync(applicationContext, rebindNow = true)
     }
 
     override fun onDestroy() {
@@ -69,14 +68,6 @@ class SlingshotMessagesListenerService : NotificationListenerService() {
     fun activeNotificationsSafely(): Array<StatusBarNotification>? =
         runCatching { activeNotifications }.getOrNull()
 
-    private fun refreshActive() {
-        val app = applicationContext
-        val notifications = activeNotificationsSafely() ?: return
-        val extra = IntegrationPrefs.extraMessagePackages(app)
-        for (sbn in notifications) {
-            MessageStore.onPosted(app, sbn)
-        }
-    }
 
     companion object {
         @Volatile

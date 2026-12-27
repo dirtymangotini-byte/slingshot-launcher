@@ -24,6 +24,7 @@ import androidx.core.app.NotificationManagerCompat
 import app.lawnchair.slingshot.home.SlingshotSettingsShortcut
 import app.lawnchair.slingshot.integrations.messages.CannedReplies
 import app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm
+import app.lawnchair.slingshot.integrations.messages.MessageCentreListenerWatchdog
 import app.lawnchair.slingshot.integrations.messages.MessageStore
 import app.lawnchair.slingshot.integrations.messages.StashRetention
 import app.lawnchair.slingshot.integrations.messages.SnoozeChoice
@@ -105,8 +106,11 @@ object IntegrationPrefs {
                 }
             }
             MessageStore.reloadFromActive(appCtx)
+            // 2.0.30: arm the listener watchdog as soon as the switch is on with access.
+            MessageCentreListenerWatchdog.sync(appCtx, rebindNow = true)
         } else {
             MessageStore.clearAll(appCtx)
+            MessageCentreListenerWatchdog.cancel(appCtx)
         }
         app.lawnchair.slingshot.home.SlingshotHomePages.onMessagesEnabledChanged(appCtx)
         MessageCentreAlarm.sync(appCtx)

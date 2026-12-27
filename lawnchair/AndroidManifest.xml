@@ -375,6 +375,36 @@
             android:name="app.lawnchair.slingshot.integrations.messages.MessageCentreAlarmReceiver"
             android:exported="false" />
 
+        <!-- Slingshot 2.0.30: keeps the message listener bound and re-seeds rows after restart or reboot. -->
+        <receiver
+            android:name="app.lawnchair.slingshot.integrations.messages.MessageListenerWatchdogReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="app.lawnchair.slingshot.integrations.messages.MessageCentreBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Slingshot 2.0.30: background News refresh job and boot receiver. -->
+        <service
+            android:name="app.lawnchair.slingshot.news.NewsRefreshJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name="app.lawnchair.slingshot.news.NewsRefreshBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name="app.lawnchair.slingshot.update.UpdateCheckReceiver"
             android:exported="false" />

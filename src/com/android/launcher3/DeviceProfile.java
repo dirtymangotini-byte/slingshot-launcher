@@ -1445,8 +1445,9 @@ public class DeviceProfile {
 
         updateHotseatSizes(iconSizePx);
 
-        // Folder icon
-        folderIconSizePx = Math.round(iconSizePx * ICON_VISIBLE_AREA_FACTOR);
+        // Folder icon: Slingshot 2.0.30 keeps it the same size as an app icon, never larger.
+        folderIconSizePx = app.lawnchair.slingshot.grid.FolderWindowPolicy.INSTANCE
+                .iconPreviewSizePx(iconSizePx, ICON_VISIBLE_AREA_FACTOR);
         folderIconOffsetYPx = (iconSizePx - folderIconSizePx) / 2;
 
         // Update widget padding:

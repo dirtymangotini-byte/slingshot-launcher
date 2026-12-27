@@ -195,7 +195,11 @@ fun MessageCentreScreen(
     // 2.0.29: on open and after returning from Android settings, pick up messages that are
     // already active or archived so the list is not empty while the listener catches up.
     LaunchedEffect(enabled, access, resumeTick) {
-        if (enabled) MessageStore.reloadFromActive(context)
+        if (enabled) {
+            MessageStore.reloadFromActive(context)
+            // 2.0.30: rebind a lost listener and arm the watchdog every time the page shows.
+            MessageCentreListenerWatchdog.sync(context)
+        }
     }
     val rows = remember(revision, resumeTick) {
         if (enabled && access) MessageStore.conversations(context) else emptyList()

@@ -42,6 +42,8 @@ public class FolderGridOrganizer {
     private int mCountX;
     private int mCountY;
     private boolean mDisplayingUpperLeftQuadrant = false;
+    // Slingshot 2.0.30: keep one fixed folder window grid instead of growing with the contents.
+    private boolean mFixedGrid = false;
     private static final int PREVIEW_MAX_ROWS = 2;
     private static final int PREVIEW_MAX_COLUMNS = 2;
 
@@ -66,6 +68,15 @@ public class FolderGridOrganizer {
      */
     public FolderGridOrganizer setFolderInfo(FolderInfo info) {
         return setContentSize(info.getContents().size());
+    }
+
+    /**
+     * Slingshot 2.0.30: makes the open folder keep the full configured grid (a separate folder
+     * window that pages), so its size stays the same as apps are added or removed.
+     */
+    public FolderGridOrganizer setFixedGrid(boolean fixedGrid) {
+        mFixedGrid = fixedGrid;
+        return this;
     }
 
     /**
@@ -99,6 +110,11 @@ public class FolderGridOrganizer {
      * maintaining the restrictions of {@link #mMaxCountX} &amp; {@link #mMaxCountY}.
      */
     private void calculateGridSize(int count) {
+        if (mFixedGrid) {
+            mCountX = Math.max(1, mMaxCountX);
+            mCountY = Math.max(1, mMaxCountY);
+            return;
+        }
         boolean done;
         int gridCountX = mCountX;
         int gridCountY = mCountY;

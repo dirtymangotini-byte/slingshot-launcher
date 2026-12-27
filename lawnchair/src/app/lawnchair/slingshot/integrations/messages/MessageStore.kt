@@ -151,7 +151,7 @@ fun interface MessageStoreListener {
 object MessageStore {
 
     /** How far back archived messages show in the recent list when the message centre opens. */
-    private const val ARCHIVE_LIST_AGE_MS = 48L * 60L * 60L * 1000L
+    private const val ARCHIVE_LIST_AGE_MS = 7L * 24L * 60L * 60L * 1000L
     private val entries = LinkedHashMap<String, ParsedMessage>()
     private val listeners = CopyOnWriteArraySet<MessageStoreListener>()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -233,6 +233,28 @@ object MessageStore {
             entries.entries.removeAll { it.value.record.isGroupSummary }
         }
         // 2. Fill in threads that have no active notification from the on-phone archive.
+        seedFromArchive(app, recentCutoff, activeThreads)
+        changed(app)
+    }
+
+    /**
+     * Loads archived messages into memory when nothing is loaded yet. The badge, the widgets
+     * and the Message centre call this so rows show right after a launcher restart, before the
+     * listener has connected again. Archive text stays only in memory here.
+     */
+    @Synchronized
+    fun seedFromArchiveIfEmpty(context: Context) {
+        if (entries.isNotEmpty()) return
+        val app = context.applicationContext
+        if (!IntegrationPrefs.messagesEnabled(app)) return
+        seedFromArchive(app, System.currentTimeMillis() - ARCHIVE_LIST_AGE_MS, emptySet())
+    }
+
+    private fun seedFromArchive(
+        app: Context,
+        recentCutoff: Long,
+        activeThreads: Set<String>,
+    ) {
         for (saved in runCatching { MessageStashStore.messages(app) }.getOrDefault(emptyList())) {
             if (saved.time < recentCutoff) continue
             if (saved.text.isBlank()) continue
@@ -257,7 +279,6 @@ object MessageStore {
                 replyTarget = null,
             )
         }
-        changed(app)
     }
 
     private fun threadKey(record: NotificationRecord): String =
@@ -266,6 +287,7 @@ object MessageStore {
     @Synchronized
     fun conversations(context: Context): List<ConversationRow> {
         val app = context.applicationContext
+        seedFromArchiveIfEmpty(app)
         val hidden = IntegrationPrefs.mutedPackages(app) +
             IntegrationPrefs.excludedMessagePackages(app)
         val grouped = MessageGrouper.group(entries.values.map { it.record }, hidden)
@@ -287,8 +309,10 @@ object MessageStore {
 
     /** All conversations before mute, snooze and app exclusion, used for labels and counts. */
     @Synchronized
-    fun allConversations(context: Context): List<Conversation> =
-        MessageGrouper.group(entries.values.map { it.record })
+    fun allConversations(context: Context): List<Conversation> {
+        seedFromArchiveIfEmpty(context.applicationContext)
+        return MessageGrouper.group(entries.values.map { it.record })
+    }
 
     @Synchronized
     fun unreadCount(context: Context): Int =

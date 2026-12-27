@@ -117,6 +117,11 @@ class LawnchairApp : LauncherApplication() {
             PredictionRuntime.sync(this)
             // 2.0.20: one alarm for the next snooze end, or none.
             app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm.sync(this)
+            // 2.0.30: rebind the message listener and reload rows after a launcher restart.
+            app.lawnchair.slingshot.integrations.messages.MessageCentreListenerWatchdog.sync(this)
+            // 2.0.30: warm the News cache in the background so the News page opens at once.
+            app.lawnchair.slingshot.news.NewsBackgroundRefresh.schedule(this)
+            app.lawnchair.slingshot.news.NewsBackgroundRefresh.refreshNow(this)
         }
     }
 

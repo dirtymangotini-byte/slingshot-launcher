@@ -34,8 +34,8 @@ import kotlinx.coroutines.withContext
 /**
  * Settings and cache for the news panel. Everything stays on the phone:
  * settings in one SharedPreferences file, one small cache file per source in filesDir.
- * Nothing runs in the background: a fetch only starts while the panel is open, or when the
- * user taps refresh.
+ * Slingshot 2.0.30: feeds are also loaded and refreshed in the background (JobScheduler) and
+ * saved here, so the panel shows the cached stories at once and updates when the fetch ends.
  */
 object NewsStore {
 
@@ -141,7 +141,11 @@ object NewsStore {
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
 
     fun setEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+        val app = context.applicationContext
+        prefs(app).edit().putBoolean(KEY_ENABLED, enabled).apply()
+        // 2.0.30: keep the background cache fresh while News is on; stop it when off.
+        NewsBackgroundRefresh.schedule(app)
+        if (enabled) NewsBackgroundRefresh.refreshNow(app)
     }
 
     fun refreshMinutes(context: Context): Int {
@@ -151,7 +155,9 @@ object NewsStore {
 
     fun setRefreshMinutes(context: Context, minutes: Int) {
         if (minutes !in NewsCache.REFRESH_CHOICES) return
-        prefs(context).edit().putInt(KEY_REFRESH_MINUTES, minutes).apply()
+        val app = context.applicationContext
+        prefs(app).edit().putInt(KEY_REFRESH_MINUTES, minutes).apply()
+        NewsBackgroundRefresh.schedule(app)
     }
 
     fun allSources(context: Context): List<NewsSource> =
@@ -346,6 +352,22 @@ object NewsStore {
             )
         }
         result
+    }
+
+    /**
+     * Slingshot 2.0.30: loads every enabled source in the background. Fresh cache is kept; a
+     * source older than the chosen refresh interval is fetched again and saved. Never throws.
+     * Returns how many sources were fetched again.
+     */
+    suspend fun refreshAll(context: Context, force: Boolean = false): Int = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        var fetched = 0
+        for (source in enabledSources(app)) {
+            val result = runCatching { fetch(app, source, force = force) }.getOrNull() ?: continue
+            if (result.error == null && !result.fromCache) fetched++
+        }
+        Log.i(TAG, "Background refresh done: $fetched source(s) updated")
+        fetched
     }
 
     /**
