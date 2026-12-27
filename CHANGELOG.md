@@ -1,3 +1,20 @@
+## [2.0.31] - 2026-12-27
+
+Slingshot 2.0.31 is one bundled release built on 2.0.30. It fixes the missing images on the News page. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### News images
+- **Cause fixed (Google News)**: story page requests sent a made-up consent cookie to Google. Google kept those requests on its consent page ("Before you continue to Google"), which has no article parameters. Every Google News story (Top stories, the topic pages and the "via Google News" sources) failed to resolve to the publisher page, so those cards had no image. Slingshot now does not send that cookie to Google hosts, and a consent page is logged as such instead of being read as an article page.
+- **Blocked story pages**: some publishers (for example Sky News) answer the browser user agent with HTTP 403. A blocked story page is now tried once more with the Slingshot user agent.
+- **Images for more stories**: the first 8 stories without a feed image are looked up from their story page (Open Graph image, Twitter image, itemprop image, JSON-LD image, then the best large image tag). Lookups run on 3 worker threads so cards get images sooner, and story order stays the same. Feeds that carry images (BBC, The Guardian, Sky News and others) keep using them at once.
+- **Background refresh stays light**: the background job now refreshes the feeds only. Story page lookups run when the News page shows that source, so Google News pages are not fetched for every source in the background. Older image caches (version 2 and below) are fetched again with the new resolver (version 3), so 2.0.30 caches without images refill on the next refresh.
+- **Debug failure reasons**: debug builds log a short reason under the `SlingshotNews` tag with `Image missing: reason=...`, for example `google-consent-wall`, `blocked (HTTP 403)`, `rate-limited (HTTP 429)`, `timeout`, `offline`, `no-image-tag` or `decode-failed`. This tells a missing image apart from a blocked one. Release builds do not write these lines.
+
+### Tests
+- Added tests for the Google cookie rule, consent page detection, app user agent retry, failure reason text, parallel story image lookup, and background/panel image cache flow.
+
+versionCode: 45
+build: 45
+
 ## [2.0.30] - 2026-12-27
 
 Slingshot 2.0.30 is one bundled release built on 2.0.29. It fixes the three issues Mango filed from his Samsung SM-S918B phone test (issues #23, #24 and #25 in the bug report repo). Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
