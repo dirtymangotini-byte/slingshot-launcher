@@ -22,7 +22,9 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -173,20 +175,20 @@ object SlingshotHomePages {
 
         var leftCount = 0
         if (showNow) {
-            if (addNowPage(workspace, leftCount)) leftCount++
+            if (addNowPage(workspace, launcher, leftCount)) leftCount++
         }
         if (showMessages && messagesSide == SIDE_LEFT) {
-            if (addMessagesPage(workspace, leftCount)) leftCount++
+            if (addMessagesPage(workspace, launcher, leftCount)) leftCount++
         }
         if (showNews && newsSide == SIDE_LEFT) {
-            if (addNewsPage(workspace, leftCount)) leftCount++
+            if (addNewsPage(workspace, launcher, leftCount)) leftCount++
         }
         var rightIndex = leftCount + baseCount
         if (showMessages && messagesSide == SIDE_RIGHT) {
-            if (addMessagesPage(workspace, rightIndex)) rightIndex++
+            if (addMessagesPage(workspace, launcher, rightIndex)) rightIndex++
         }
         if (showNews && newsSide == SIDE_RIGHT) {
-            if (addNewsPage(workspace, rightIndex)) rightIndex++
+            if (addNewsPage(workspace, launcher, rightIndex)) rightIndex++
         }
 
         p.edit().putInt(KEY_LEFT_COUNT, leftCount).apply()
@@ -223,31 +225,31 @@ object SlingshotHomePages {
         workspace.requestLayout()
     }
 
-    private fun addMessagesPage(workspace: Workspace<*>, index: Int): Boolean {
+    private fun addMessagesPage(workspace: Workspace<*>, launcher: Launcher, index: Int): Boolean {
         if (workspace.containsScreenId(MESSAGES_SCREEN_ID)) return false
         val insert = index.coerceIn(0, workspace.screenOrder.size())
         val page = workspace.addSlingshotPage(MESSAGES_SCREEN_ID, insert)
-        addComposePage(page, MESSAGES_TAG) {
+        addComposePage(page, launcher, MESSAGES_TAG) {
             MessageCentreScreen(onClose = null, showPrivacy = false)
         }
         return true
     }
 
-    private fun addNowPage(workspace: Workspace<*>, index: Int): Boolean {
+    private fun addNowPage(workspace: Workspace<*>, launcher: Launcher, index: Int): Boolean {
         if (workspace.containsScreenId(NOW_SCREEN_ID)) return false
         val insert = index.coerceIn(0, workspace.screenOrder.size())
         val page = workspace.addSlingshotPage(NOW_SCREEN_ID, insert)
-        addComposePage(page, NOW_TAG) {
+        addComposePage(page, launcher, NOW_TAG) {
             NowPanel(modifier = Modifier.fillMaxSize())
         }
         return true
     }
 
-    private fun addNewsPage(workspace: Workspace<*>, index: Int): Boolean {
+    private fun addNewsPage(workspace: Workspace<*>, launcher: Launcher, index: Int): Boolean {
         if (workspace.containsScreenId(NEWS_SCREEN_ID)) return false
         val insert = index.coerceIn(0, workspace.screenOrder.size())
         val page = workspace.addSlingshotPage(NEWS_SCREEN_ID, insert)
-        addComposePage(page, NEWS_TAG) {
+        addComposePage(page, launcher, NEWS_TAG) {
             NewsPanel(
                 onClose = {},
                 showClose = false,
@@ -332,13 +334,36 @@ object SlingshotHomePages {
         override val lifecycle: Lifecycle = PageLifecycle
     }
 
-    private fun addComposePage(page: CellLayout, tag: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+    /**
+     * Supplies the launcher's own activity result registry and back dispatcher to every Compose
+     * home page. Without the registry owner, rememberLauncherForActivityResult throws while the
+     * launcher installs its pages on start.
+     */
+    @androidx.compose.runtime.Composable
+    fun SlingshotHomePageProviders(
+        resultOwner: ActivityResultRegistryOwner,
+        content: @androidx.compose.runtime.Composable () -> Unit,
+    ) {
+        CompositionLocalProvider(
+            LocalOnBackPressedDispatcherOwner provides PageBackOwner,
+            LocalActivityResultRegistryOwner provides resultOwner,
+            content = content,
+        )
+    }
+
+    private fun addComposePage(
+        page: CellLayout,
+        launcher: Launcher,
+        tag: String,
+        content: @androidx.compose.runtime.Composable () -> Unit,
+    ) {
         if (page.findViewWithTag<ComposeView>(tag) != null) return
+        val resultOwner = SlingshotActivityResults.ownerFor(launcher)
         val compose = ComposeView(page.context).apply {
             this.tag = tag
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
-                CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides PageBackOwner) {
+                SlingshotHomePageProviders(resultOwner) {
                     LawnchairTheme {
                         content()
                     }
