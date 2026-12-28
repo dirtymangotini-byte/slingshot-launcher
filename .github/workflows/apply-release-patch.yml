@@ -1,0 +1,31 @@
+name: apply-script-fix
+
+on:
+  push:
+    branches: [release-2.0.35]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: startsWith(github.event.head_commit.message, 'Temporary fix')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release-2.0.35
+          fetch-depth: 0
+      - name: Fix journey rename field clear
+        run: |
+          python3 - <<'PY'
+          p = 'scripts/ci-feature-journey.py'
+          s = open(p).read()
+          old = '''    if clear_first:\n        box = bounds(field)\n        if box:\n            x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2\n            adb("shell", "input", "tap", str(box[2] - 20), str(y))\n            time.sleep(0.3)\n        for _ in range(24):\n            adb("shell", "input", "keyevent", "KEYCODE_DEL")\n        time.sleep(0.3)'''
+          new = '''    if clear_first:\n        # Move to the end and delete the old text. Do not tap the right edge of the field:\n        # on the Rename dialog that tap hits the dialog button row and closes the dialog.\n        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")\n        for _ in range(24):\n            adb("shell", "input", "keyevent", "KEYCODE_DEL")\n        time.sleep(0.3)'''
+          assert old in s
+          open(p, 'w').write(s.replace(old, new, 1))
+          PY
+          git add scripts/ci-feature-journey.py
+          git -c user.name='Slingshot Release' -c user.email='release@users.noreply.github.com' commit -m 'Clear rename field without tapping dialog button row'
+          git push origin HEAD:release-2.0.35
