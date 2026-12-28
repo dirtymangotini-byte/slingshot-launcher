@@ -668,6 +668,11 @@ class LawnchairLauncher : QuickstepLauncher() {
         super.onResume()
         restartIfPending()
         app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
+        // 2.0.35: refresh the Messages home page after returning from Android settings so a
+        // changed notification-access grant updates the page without a restart.
+        if (app.lawnchair.slingshot.integrations.IntegrationPrefs.messagesEnabled(this)) {
+            app.lawnchair.slingshot.integrations.messages.MessageStore.refresh(this)
+        }
         val perfToken = SlingshotPerf.onResumeStarted()
         smallWinsThemeJob?.cancel()
         smallWinsThemeJob = lifecycleScope.launch {

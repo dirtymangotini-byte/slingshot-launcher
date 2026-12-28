@@ -15,6 +15,7 @@
  */
 package app.lawnchair.slingshot.categories
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -266,6 +267,22 @@ class AppCategoriesTest {
         assertEquals(emptyList<String>(), AppCategories.sortApps(emptyList<FakeApp>(), CategorySort.NAME, { it.key }, { it.label }).map { it.key })
         val one = listOf(FakeApp("x", "X", "p.x"))
         assertEquals(listOf("x"), AppCategories.sortApps(one, CategorySort.MOST_USED, { it.key }, { it.label }).map { it.key })
+    }
+
+    @Test
+    fun categoryOrderKeepsStoredOrderAndDropsDuplicates() {
+        val all = listOf("a", "b", "user:mine")
+        assertEquals(
+            listOf("b", "a", "user:mine"),
+            AppCategoryStore.mergeOrder(listOf("b", "a", "b", "gone"), all),
+        )
+        assertEquals(
+            listOf("a", "b", "user:mine"),
+            AppCategoryStore.mergeOrder(listOf("a", "b", "user:mine", "user:mine"), all),
+        )
+        assertEquals(all, AppCategoryStore.mergeOrder(emptyList(), all))
+        val source = File("lawnchair/src/app/lawnchair/slingshot/categories/AppCategoryStore.kt").readText()
+        assertTrue(!source.contains("order(context) + id"))
     }
 
     @Test

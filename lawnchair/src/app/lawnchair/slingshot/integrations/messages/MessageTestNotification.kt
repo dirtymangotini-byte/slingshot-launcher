@@ -19,11 +19,17 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import androidx.core.content.ContextCompat
+import app.lawnchair.slingshot.perf.SlingshotDebugReceiver
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 
 /**
@@ -38,6 +44,7 @@ object MessageTestNotification {
     const val NOTIFICATION_TAG = "slingshot_test_message"
     const val NOTIFICATION_ID = 0x5A35
     const val EXTRA_IS_TEST = "app.lawnchair.slingshot.TEST_MESSAGE"
+    const val REPLY_RESULT_KEY = "slingshot_test_reply"
 
     /** True when Android allows Slingshot to post notifications. */
     fun canPost(context: Context): Boolean {
@@ -66,7 +73,7 @@ object MessageTestNotification {
             val title = app.getString(R.string.slingshot_mc_test_title)
             val text = app.getString(R.string.slingshot_mc_test_text)
             val extras = Bundle().apply { putBoolean(EXTRA_IS_TEST, true) }
-            val notification = Notification.Builder(app, CHANNEL_ID)
+            val builder = Notification.Builder(app, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_message)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -76,7 +83,27 @@ object MessageTestNotification {
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
                 .addExtras(extras)
-                .build()
+            if (BuildConfig.DEBUG) {
+                // Debug builds only: a reply action so the emulator journey can open Quick reply.
+                val replyIntent = Intent(app, SlingshotDebugReceiver::class.java).apply {
+                    action = SlingshotDebugReceiver.ACTION
+                    putExtra("command", "test_reply")
+                }
+                val replyPending = PendingIntent.getBroadcast(
+                    app,
+                    0,
+                    replyIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+                val remoteInput = RemoteInput.Builder(REPLY_RESULT_KEY).setLabel("Reply").build()
+                builder.addAction(
+                    Notification.Action.Builder(Icon.createWithResource(app, R.drawable.ic_message), "Reply", replyPending)
+                        .addRemoteInput(remoteInput)
+                        .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
+                        .build(),
+                )
+            }
+            val notification = builder.build()
             manager.notify(NOTIFICATION_TAG, NOTIFICATION_ID, notification)
             true
         }.getOrDefault(false)

@@ -509,6 +509,13 @@ class MessageCentreTest {
         ).readText()
         assertFalse(activity.contains("while (true)"))
         assertFalse(activity.contains("delay("))
+        // The store listener must not bump resumeTick, or the page reloads in a loop.
+        val storeListener = activity.substringAfter("MessageStoreListener {")
+            .substringBefore("MessageStore.addListener")
+        assertFalse(storeListener.contains("resumeTick"))
+        // Returning from Android settings refreshes the home page through the launcher resume.
+        val launcher = File("lawnchair/src/app/lawnchair/LawnchairLauncher.kt").readText()
+        assertTrue(launcher.contains("MessageStore.refresh(this)"))
         // The listener only keeps rows while enabled; the store is memory only.
         val store = File(
             "lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageStore.kt",

@@ -1,12 +1,13 @@
-# CI launch and UI smoke test (2.0.15)
+# CI launch and UI smoke test (2.0.35)
 
 Slingshot 2.0.4 added a launch test that runs on an Android emulator in GitHub Actions **before**
 the GitHub release is published and the `android-latest` branch is updated with text files only
-(no APK). 2.0.15 expands it into a UI smoke
-test: it opens every Slingshot settings screen, the settings search, the news panel, an open
-folder, the icon group dialog and the icon group app picker, and fails on a crash or an empty
-screen. This is meant to catch the class of crash/blank screen Mango hit on his phone (a screen
-that is reachable but crashes or renders nothing), not only a startup crash.
+(no APK). 2.0.15 expanded it into a UI smoke test: it opens every Slingshot settings screen, the
+settings search, the news panel, an open folder, the icon group dialog and the icon group app
+picker, and fails on a crash or an empty screen. 2.0.35 adds a feature journey that turns on every
+optional home page and every feature switch through the real settings UI, then opens each page,
+panel and dialog once. This is meant to catch the class of crash/blank screen Mango hit on his
+phone (a screen that is reachable but crashes or renders nothing), not only a startup crash.
 
 ## How it runs
 
@@ -24,7 +25,7 @@ The workflow `.github/workflows/slingshot-build-release.yml` has these steps in 
    - `profile: pixel_6`
    - `ramsize: 2048M`, 2 cores
    - `-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot`
-   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.15-debug.apk`
+   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.35-debug.apk`
 4. Publish GitHub release and update `android-latest` (text files only: `version.txt`, no APK). These steps have the default
    `if: success()`, so they only run when the emulator test step passes.
 
@@ -76,14 +77,24 @@ Stages, in order:
    - Prints all `SlingshotPerf` `launch_to_usable_ms=` resume timing lines from logcat. Missing
      timing lines are a warning, not a hard failure, so the smoke test still covers older builds;
      the UI debug row and logcat hold the timings for the 300+ app fixture.
-5. **Every Slingshot settings screen (deep links)**
-   - Opens each route via `lawnchair://settings/<slug>` in
+4. **Every Slingshot settings screen (deep links)**
+   - Closes the previous settings activity first, then opens each route via
+     `lawnchair://settings/<slug>` in
      `com.mangotini.slingshot.debug/app.lawnchair.ui.preferences.PreferenceActivity` and checks
      non-empty UI, an expected plain label where stable, process, foreground and no crash.
+     Closing first is needed because Android can deliver a new deep link to the existing top
+     `PreferenceActivity` instance and keep the old screen.
 
    | Slug | Expected visible text |
    | --- | --- |
    | `slingshot` | Integrations |
+   | `slingshot-appearance` | Appearance |
+   | `slingshot-dock-drawer` | Dock and drawer |
+   | `slingshot-widgets` | Widgets |
+   | `slingshot-integrations-predictions` | Predictions |
+   | `slingshot-backup-data` | Backup and your data |
+   | `slingshot-advanced` | Advanced |
+   | `slingshot-about-area` | About |
    | `slingshot-simple-mode` | Simple mode |
    | `home-screen` | Home screen |
    | `app-drawer` | App drawer |
@@ -95,21 +106,74 @@ Stages, in order:
    | `slingshot-page-effects` | Page effects |
    | `slingshot-news` | News |
    | `slingshot-integrations` | Integrations |
+   | `slingshot-message-centre` | Message centre |
+   | `slingshot-feedback` | Feedback |
    | `slingshot-categories` | Categor |
    | `slingshot-dock-search` | Search |
    | `slingshot-backup` | Backup |
    | `slingshot-predictions` | Prediction |
-   | `slingshot-rules` | Prediction |
+   | `slingshot-rules` | First matching rule |
    | `slingshot-whats-new` | What |
    | `slingshot-update` | Update |
    | `slingshot-nova-help` | Switching from Nova |
    | `slingshot-your-data` | Your data |
    | `slingshot-oem-gestures` | Samsung |
+   | `slingshot-extras` | Local Now page |
+   | `slingshot-drawer-tabs` | Drawer tabs |
+   | `slingshot-bug-captures` | Bug upload token |
+   | `experimental-features` | Workspace |
+   | `predictions` | Predictions |
+   | `general` | Search settings |
+   | `search` | Dock |
+   | `quickstep` | Recents |
+   | `backup-restore` | Create backup |
+   | `smartspace` | Notification access needed |
+   | `home-screen-popup-editor` | Preview |
+   | `dock-search-provider` | App search |
+   | `app-drawer-hidden-apps` | Calendar |
+   | `app-drawer-folder` | Hide folder apps |
+   | `general-themedicons` | Home screen |
+   | `general-advanced-icons` | Always reload icons |
+   | `general-icon-shape-creator` | Sliders |
+   | `about-licenses` | Accompanist |
 
-6. **Settings search**
+5. **Settings search**
    - Opens `slingshot`, finds the `EditText` search field with `uiautomator`, taps its centre,
-     types `backup`, and requires a `Backup` result to render. Process, foreground and crash
-     checks run again.
+     types `nova`, and requires the `Switching from Nova` result to render. Process, foreground
+     and crash checks run again.
+6. **Feature journey (`scripts/ci-feature-journey.py`)**
+   - Runs after the deep-link/search stages and before the old debug-command stage, so the
+     default-off switches are still off and can be turned on through the real settings UI.
+   - Uses `uiautomator` XML bounds and taps (with waiting, scrolling, dialog detection and
+     process/crash checks) to:
+     - turn on **Message centre**, **News panel**, **Local Now page**, **Remember searches on
+       this phone**, **Search shortcut chips**, **Home screen image stickers**, **Separate cover,
+       inner and landscape layouts**, **Smart home**, **Live cards** and the **Message centre
+       unread badge** through their real switches; default-on switches are toggled off and back
+       on where safe;
+     - open every optional home page by real swipes: Messages, Now and News;
+     - open the standalone Message centre screen, its archive, its retention dialog, the test
+       notification row, Snooze, Mute, the app filter and the Quick reply sheet; send a quick
+       reply and require the debug reply action to receive it;
+     - open the News source picker (language menu, topic, search), add source by URL validation,
+       opening gesture, reader font size and refresh interval;
+     - open the Extras centre page dialog options, export theme through DocumentsUI, import it and
+       see the preview dialog, open the share theme, image sticker and share home picture pickers;
+     - open the Message centre permission page from the real switch, open notification access
+       settings, deny the optional contacts dialog and open the message centre settings;
+     - open Message centre settings dialogs (side, add app, edit reply, add reply, default
+       snooze, archive), Integrations switches and permission dialogs, dock search Contacts/Files
+       permission dialogs, search action switches, web provider dialog,
+       categories add/app picker/remove, drawer tabs add/assign/rename/remove, prediction data
+       delete/reset dialogs and the rule builder create/test/edit/delete flow, page effects,
+       dark theme schedule and time picker, simple mode, backup/restore/Nova pickers and reset
+       layout dialog, feedback checkboxes, bug capture actions and accessibility settings, and
+       the update screen;
+     - check `pidof`, `FATAL EXCEPTION` for the package and the crash buffer after each small
+       step; any crash, dead process, missing label, switch that did not change, picker or dialog
+       that did not open, or missing test reply delivery fails the script and CI.
+   - `MessageTestNotification.post()` adds a debug-only Reply action so the real Quick reply
+     sheet can be opened and sent; release builds do not add it.
 7. **Interactive UI surfaces**
    - Sends the debug commands `open_folder`, `open_icon_group_dialog`,
      `open_icon_group_picker` and `open_news`.
@@ -147,6 +211,7 @@ Commands and required log markers:
 | `open_icon_group_dialog` | Opens the icon group dialog | `SlingshotSmoke: open_icon_group_dialog shown` |
 | `open_icon_group_picker` | Opens the icon group app picker | `SlingshotSmoke: open_icon_group_picker shown` |
 | `open_news` | Opens the news panel | `SlingshotSmoke: open_news shown` |
+| `test_reply` | Logs a reply delivered from the debug test notification | `SlingshotSmoke: test_reply handled` |
 
 Performance log lines use tag `SlingshotPerf` with the text
 `launch_to_usable_ms=<number> cold=<true|false>`. The test prints them; it does not fail if they
