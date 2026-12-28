@@ -19,8 +19,8 @@ jobs:
       - name: Apply Slingshot 2.0.35 patch
         run: |
           cat .patch-part-* | base64 -d | gzip -d > /tmp/release.patch
-          git apply /tmp/release.patch
-          rm -f .patch-part-* .github/workflows/apply-release-patch.yml
+          git apply --exclude=.github/workflows/slingshot-build-release.yml /tmp/release.patch
+          rm -f .patch-part-*
           git add -A
           git -c user.name='Slingshot Release' -c user.email='release@users.noreply.github.com' commit -m 'Slingshot 2.0.35 (versionCode 49)'
           git push origin HEAD:release-2.0.35
