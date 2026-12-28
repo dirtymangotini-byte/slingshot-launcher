@@ -1,0 +1,26 @@
+name: apply-release-patch
+
+on:
+  push:
+    branches: [release-2.0.35]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: startsWith(github.event.head_commit.message, 'Temporary apply')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release-2.0.35
+          fetch-depth: 0
+      - name: Apply Slingshot 2.0.35 patch
+        run: |
+          cat .patch-part-* | base64 -d | gzip -d > /tmp/release.patch
+          git apply /tmp/release.patch
+          rm -f .patch-part-* .github/workflows/apply-release-patch.yml
+          git add -A
+          git -c user.name='Slingshot Release' -c user.email='release@users.noreply.github.com' commit -m 'Slingshot 2.0.35 (versionCode 49)'
+          git push origin HEAD:release-2.0.35
