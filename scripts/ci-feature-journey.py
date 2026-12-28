@@ -966,11 +966,9 @@ def click_edit_field(label_hint=None, clear_first=False, text="Journey"):
         raise JourneyFailure(f"edit field not found (hint {label_hint!r}); text={visible_texts(root)}")
     tap_node(field)
     if clear_first:
-        box = bounds(field)
-        if box:
-            x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
-            adb("shell", "input", "tap", str(box[2] - 20), str(y))
-            time.sleep(0.3)
+        # Move to the end and delete the old text. Do not tap the right edge of the field:
+        # on the Rename dialog that tap hits the dialog button row and closes the dialog.
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
         for _ in range(24):
             adb("shell", "input", "keyevent", "KEYCODE_DEL")
         time.sleep(0.3)
