@@ -1,3 +1,14 @@
+## [2.0.34] - 2026-12-28
+
+Slingshot 2.0.34 (versionCode 48) fixes the startup crash in 2.0.33 on the home screen. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **Startup crash fixed**: the Message centre's Send test notification button uses an activity result launcher. The Messages page is composed inside the launcher window, which had no activity result owner, so 2.0.33 crashed on start. Every Compose home page now gets an activity result owner from the launcher, and the launcher sends permission and activity results back to it. The Message centre still works on its own Activity.
+- **Regression test**: a new unit test composes the home page provider path and registers the notification permission launcher, so a missing result owner fails CI before a release.
+
+versionCode: 48
+build: 48
+
 ## [2.0.33] - 2026-12-27
 
 Slingshot 2.0.33 is one bundled release built on 2.0.32 with 13 optional local features. No account, no cloud, no wake lock, no ads and no tracking. Launcher database schema is still 39. The slingshot backup format is still 1. No new runtime permission: Private Space uses the normal ACCESS_HIDDEN_PROFILES permission that the Android 15 base already merges, and notification previews reuse the existing notification access.

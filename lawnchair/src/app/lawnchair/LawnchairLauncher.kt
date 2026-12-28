@@ -388,6 +388,33 @@ class LawnchairLauncher : QuickstepLauncher() {
         AppDatabase.INSTANCE.get(this).checkpointSync()
     }
 
+    /** Slingshot 2.0.34: send results for launchers started by home page Compose code. */
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        app.lawnchair.slingshot.home.SlingshotActivityResults.dispatchActivityResult(
+            this,
+            requestCode,
+            resultCode,
+            data,
+        )
+        // Also let Launcher clear its pending request flag for Quickstep's proxy result path.
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    /** Slingshot 2.0.34: send permission results for home page Compose code. */
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        app.lawnchair.slingshot.home.SlingshotActivityResults.dispatchPermissionResult(
+            this,
+            requestCode,
+            permissions,
+            grantResults,
+        )
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun onNewIntent(intent: Intent?) {
         if (intent != null && intent.action == LawnchairShortcutActivity.START_ACTION) {
             val handlerString = intent.getStringExtra(LawnchairShortcutActivity.EXTRA_HANDLER)
