@@ -148,7 +148,8 @@ object AppCategoryStore {
             suffix++
         }
         saveUserCategories(context, existing + UserCategory(id, name))
-        val order = order(context) + id
+        // order(context) already adds the new category once; adding id again made a duplicate.
+        val order = order(context)
         saveOrder(context, order)
         notifyChanged()
         return UserCategory(id, name)
@@ -180,11 +181,17 @@ object AppCategoryStore {
         val stored = prefs(context).getString(KEY_ORDER, null)
             ?.split(',')
             ?.map { it.trim() }
-            ?.filter { it.isNotEmpty() && it in all }
             .orEmpty()
+        return mergeOrder(stored, all)
+    }
+
+    /** Keeps the stored order, drops duplicates and unknown ids, and adds new ids once at the end. */
+    internal fun mergeOrder(stored: List<String>, all: List<String>): List<String> {
         val result = ArrayList<String>(all.size)
-        result.addAll(stored)
-        all.forEach { if (it !in result) result.add(it) }
+        stored.forEach { id ->
+            if (id.isNotEmpty() && id in all && id !in result) result.add(id)
+        }
+        all.forEach { id -> if (id !in result) result.add(id) }
         return result
     }
 

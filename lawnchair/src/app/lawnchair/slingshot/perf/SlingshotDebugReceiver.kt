@@ -64,6 +64,7 @@ class SlingshotDebugReceiver : BroadcastReceiver() {
                 "open_icon_group_dialog" -> openIconGroupDialog(context)
                 "open_icon_group_picker" -> openIconGroupPicker(context)
                 "open_news" -> openNews(context)
+                "test_reply" -> Log.i(TAG, "SlingshotSmoke: test_reply handled")
                 else -> throw IllegalArgumentException("unknown command: $command")
             }
         } catch (t: Throwable) {

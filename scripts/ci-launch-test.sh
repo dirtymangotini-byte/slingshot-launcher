@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.34: emulator UI smoke test for the Android emulator in CI.
+# Slingshot 2.0.35: emulator UI smoke test for the Android emulator in CI.
 # Runs before the release and android-latest steps. Exits 1 on any failure.
 #
 # Usage: bash scripts/ci-launch-test.sh [path-to-apk]
@@ -9,7 +9,7 @@ PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
 SETTINGS_COMPONENT="${PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
 DEBUG_RECEIVER="${PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver"
-APK="${1:-out/slingshot-2.0.34-debug.apk}"
+APK="${1:-out/slingshot-2.0.35-debug.apk}"
 FAIL=0
 UI_XML="/sdcard/slingshot-smoke-ui.xml"
 UI_DUMP="$(mktemp)"
@@ -204,9 +204,23 @@ wake_device() {
     adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 }
 
+close_settings() {
+    local i
+    for i in 1 2 3 4 5; do
+        if ! resumed_activity | grep -qF "PreferenceActivity"; then
+            return
+        fi
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+        sleep 1
+    done
+}
+
 open_settings_slug() {
     local slug="$1"
     wake_device
+    # Close the previous settings screen first. Otherwise Android can deliver the new
+    # deep link to the top-most PreferenceActivity instance and keep the old screen.
+    close_settings
     adb shell am start -W -n "$SETTINGS_COMPONENT" \
         -a android.intent.action.VIEW -d "lawnchair://settings/$slug" | tail -n 3
 }
@@ -426,6 +440,24 @@ slingshot-update|Update
 slingshot-nova-help|Switching from Nova
 slingshot-your-data|Your data
 slingshot-oem-gestures|Samsung
+slingshot-extras|Local Now page
+slingshot-drawer-tabs|Drawer tabs
+slingshot-bug-captures|Bug upload token
+experimental-features|Workspace
+predictions|Predictions
+general|Search settings
+search|Dock
+quickstep|Recents
+backup-restore|Create backup
+smartspace|Notification access needed
+home-screen-popup-editor|Preview
+dock-search-provider|App search
+app-drawer-hidden-apps|Calendar
+app-drawer-folder|Hide folder apps
+general-themedicons|Home screen
+general-advanced-icons|Always reload icons
+general-icon-shape-creator|Sliders
+about-licenses|Accompanist
 "
 run_settings_search_test() {
     echo "== 4b. Test the Slingshot settings search (on the main Slingshot settings screen)"
@@ -518,6 +550,13 @@ while IFS='|' read -r slug expected; do
     [ -z "$slug" ] && continue
     open_and_verify_settings "$slug" "$expected" </dev/null
 done <<< "$SETTINGS_SCREENS"
+
+echo "== 4c. Feature journey: optional home pages, settings panels, dialogs and pickers"
+if python3 scripts/ci-feature-journey.py; then
+    pass "feature journey: all optional pages, settings screens, panels, dialogs and pickers passed"
+else
+    fail "feature journey failed (see FEATURE JOURNEY RESULT above)"
+fi
 
 echo "== 5. Open folder, icon group dialog, icon group picker and news panel"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true

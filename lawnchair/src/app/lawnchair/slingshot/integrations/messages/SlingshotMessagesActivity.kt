@@ -190,16 +190,19 @@ fun MessageCentreScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     DisposableEffect(Unit) {
+        // 2.0.35: the store listener only updates the list state. It must not bump the resume
+        // counter, or the LaunchedEffect keyed on it reloads the store after every change.
         val listener = MessageStoreListener {
             revision = MessageStore.revision.get()
-            resumeTick++
         }
         MessageStore.addListener(listener)
         onDispose { MessageStore.removeListener(listener) }
     }
 
     val enabled = remember(resumeTick) { IntegrationPrefs.messagesEnabled(context) }
-    val access = remember(resumeTick) { IntegrationPrefs.notificationAccessGranted(context) }
+    // 2.0.35: also refresh on MessageStore.revision. The home page has no Activity resume event,
+    // so granting notification access in Android settings must refresh through the listener.
+    val access = remember(resumeTick, revision) { IntegrationPrefs.notificationAccessGranted(context) }
     // 2.0.29: on open and after returning from Android settings, pick up messages that are
     // already active or archived so the list is not empty while the listener catches up.
     LaunchedEffect(enabled, access, resumeTick) {

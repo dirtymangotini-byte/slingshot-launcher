@@ -27,12 +27,17 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Recomposer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleObserver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.slingshot.extras.CentrePage
 import app.lawnchair.slingshot.extras.ExtrasPrefs
@@ -362,13 +367,6 @@ object SlingshotHomePages {
         val compose = ComposeView(page.context).apply {
             this.tag = tag
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent {
-                SlingshotHomePageProviders(resultOwner) {
-                    LawnchairTheme {
-                        content()
-                    }
-                }
-            }
         }
         // Keep the Compose page outside the shortcut container: that container only holds
         // ItemInfo-tagged icons and widgets. CellLayout measures and lays out this overlay.
@@ -376,6 +374,44 @@ object SlingshotHomePages {
             compose,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
+        // 2.0.35: give each page its own recomposer. The launcher window is relaunched
+        // during startup; a ComposeView that takes the window recomposer then stops
+        // recomposing while its buttons still receive clicks. An own recomposer, running
+        // while the page is attached, keeps every page live across launcher relaunches.
+        var installed = false
+        var pageRecomposer: Recomposer? = null
+        val installContent = {
+            if (!installed) {
+                installed = true
+                val recomposerContext = AndroidUiDispatcher.Main + SupervisorJob()
+                val recomposer = Recomposer(recomposerContext)
+                pageRecomposer = recomposer
+                compose.setParentCompositionContext(recomposer)
+                CoroutineScope(recomposerContext).launch {
+                    recomposer.runRecomposeAndApplyChanges()
+                }
+                compose.setContent {
+                    SlingshotHomePageProviders(resultOwner) {
+                        LawnchairTheme {
+                            content()
+                        }
+                    }
+                }
+            }
+        }
+        if (compose.isAttachedToWindow) {
+            installContent()
+        }
+        compose.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                installContent()
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {
+                pageRecomposer?.cancel()
+                pageRecomposer = null
+            }
+        })
     }
 
     /** Jump straight to the news page. Returns false when the page is not on the home screen. */
