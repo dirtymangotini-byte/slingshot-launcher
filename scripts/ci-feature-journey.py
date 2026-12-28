@@ -1048,7 +1048,9 @@ def stage_drawer_tabs():
     tap_node(app_nodes[0])
     wait_text("Choose tabs for Chrome", contains=True)
     tap_text("JourneyTab", exact=True)
-    time.sleep(0.7)
+    time.sleep(0.4)
+    tap_text("OK", exact=True)
+    time.sleep(0.8)
     check_health("drawer tabs app picker")
 
     # Rename the tab.
