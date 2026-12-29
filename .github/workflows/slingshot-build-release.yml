@@ -144,7 +144,7 @@ jobs:
         with:
           name: slingshot-emulator-screenshots
           path: out/screenshots
-          if-no-files-found: warning
+          if-no-files-found: warn
 
       - name: Read release notes from CHANGELOG.md
         run: |
