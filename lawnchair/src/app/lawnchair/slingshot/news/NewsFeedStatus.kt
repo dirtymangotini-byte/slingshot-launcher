@@ -140,18 +140,7 @@ fun NewsFeedStatusScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = if (fetchedAt > 0L) {
-                                    stringResource(
-                                        R.string.slingshot_news_feed_updated,
-                                        DateUtils.getRelativeTimeSpanString(
-                                            fetchedAt,
-                                            System.currentTimeMillis(),
-                                            DateUtils.MINUTE_IN_MILLIS,
-                                        ).toString(),
-                                    )
-                                } else {
-                                    stringResource(R.string.slingshot_news_feed_not_updated)
-                                },
+                                text = feedUpdatedText(fetchedAt),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -176,6 +165,22 @@ fun NewsFeedStatusScreen(
             }
         }
     }
+}
+
+/**
+ * Update time that reads naturally: "Updated just now" under one minute, then "Updated 5
+ * minutes ago" and so on. Shared by Feed status and Sort feeds.
+ */
+@Composable
+internal fun feedUpdatedText(updatedAt: Long): String {
+    if (updatedAt <= 0L) return stringResource(R.string.slingshot_news_feed_not_updated)
+    val now = System.currentTimeMillis()
+    val relative = if (now - updatedAt < DateUtils.MINUTE_IN_MILLIS) {
+        stringResource(R.string.time_just_now)
+    } else {
+        DateUtils.getRelativeTimeSpanString(updatedAt, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    }
+    return stringResource(R.string.slingshot_news_feed_updated, relative)
 }
 
 @Composable

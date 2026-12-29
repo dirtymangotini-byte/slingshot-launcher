@@ -124,6 +124,8 @@ class NewsFollowupsTest {
         assertTrue(status.contains("NewsStore.feedErrors(context)"))
         assertTrue(status.contains("NewsStore.refreshAll(context, force = true)"))
         assertTrue(status.contains("slingshot_news_feed_status_retry"))
+        assertTrue(status.contains("slingshot_news_feed_updated"))
+        assertTrue(status.contains("time_just_now"))
 
         val sort = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSourceSort.kt")
         listOf(
@@ -133,7 +135,7 @@ class NewsFollowupsTest {
             "NewsStore.removeUserSource",
             "detectDragGestures",
             "slingshot_news_drag_feed",
-            "slingshot_news_feed_updated",
+            "feedUpdatedText(updatedAt)",
         ).forEach { needle -> assertTrue("Missing $needle in NewsSourceSort", sort.contains(needle)) }
 
         val settings = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotNewsSettings.kt")

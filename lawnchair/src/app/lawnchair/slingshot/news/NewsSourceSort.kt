@@ -15,7 +15,6 @@
  */
 package app.lawnchair.slingshot.news
 
-import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -296,18 +295,7 @@ private fun SortRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = if (updatedAt > 0L) {
-                    stringResource(
-                        R.string.slingshot_news_feed_updated,
-                        DateUtils.getRelativeTimeSpanString(
-                            updatedAt,
-                            System.currentTimeMillis(),
-                            DateUtils.MINUTE_IN_MILLIS,
-                        ).toString(),
-                    )
-                } else {
-                    stringResource(R.string.slingshot_news_feed_not_updated)
-                },
+                text = feedUpdatedText(updatedAt),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
