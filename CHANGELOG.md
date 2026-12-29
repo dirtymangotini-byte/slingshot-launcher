@@ -15,6 +15,9 @@ Slingshot 2.0.38 (versionCode 52) brings back all news stories, including text-o
 - **Feed status**: one page shows the last update time and last error for each feed, with one button to retry failed feeds.
 - **News widget**: the news card shows the first two headlines and lets you pick the feed in the widget setup.
 
+### Fixed
+- **Feed update time**: Sort feeds and Feed status now say "Updated just now" or "Updated 5 minutes ago" instead of "Updated 0 minutes". A feed that is not loaded yet says "Not loaded yet".
+
 versionCode: 52
 build: 52
 
