@@ -221,6 +221,7 @@
     <string name="slingshot_news_off">The news panel is off. Turn it on in Slingshot settings → News panel.</string>
     <string name="slingshot_news_open_browser_failed">No browser app found.</string>
     <string name="slingshot_news_saved">Saved</string>
+    <string name="slingshot_news_back_to_news">Back to news</string>
     <string name="slingshot_news_saved_empty">No saved stories yet. Tap the bookmark beside a story to keep it here.</string>
     <string name="slingshot_news_save">Save story</string>
     <string name="slingshot_news_unsave">Remove saved story</string>
@@ -792,17 +793,22 @@
     <string name="slingshot_mc_settings_privacy">Everything stays on this phone. There is no account and no server. Message text in the live list stays in memory only. The separate on-phone archive keeps seen messages only on this phone and is not in launcher backups. Snooze, mute, included apps, canned replies and archive retention are saved on this phone and go into your launcher backup. Contacts are optional and only used to show a name and picture for a phone number.</string>
 
     <!-- Slingshot 2.0.23: custom app drawer tabs. -->
-    <string name="slingshot_drawer_tabs_title">Drawer tabs</string>
-    <string name="slingshot_drawer_tabs_desc">Add tabs, rename, reorder or delete them, assign apps, and pick the default tab.</string>
+    <string name="slingshot_drawer_tabs_title">App groups</string>
+    <string name="slingshot_drawer_tabs_desc">Group apps, choose Folder or Tab for each group, choose if its apps stay in the main list, and pick the default tab.</string>
     <string name="slingshot_drawer_tab_all">All</string>
-    <string name="slingshot_drawer_tabs_add">Add tab</string>
-    <string name="slingshot_drawer_tabs_add_desc">Give the new tab a short name. It is shown in the app drawer tab bar.</string>
+    <string name="slingshot_drawer_tabs_add">Add group</string>
+    <string name="slingshot_drawer_tabs_add_desc">Give the new group a short name. Choose Folder or Tab, then assign apps.</string>
+    <string name="slingshot_app_group_style">Shown as</string>
+    <string name="slingshot_app_group_folder">Folder</string>
+    <string name="slingshot_app_group_tab">Tab</string>
+    <string name="slingshot_app_group_show_main">Show apps in main list</string>
+    <string name="slingshot_app_group_show_main_desc">On: its apps also stay in the normal app list. Off: they show only in this group.</string>
     <string name="slingshot_drawer_tabs_rename">Rename</string>
-    <string name="slingshot_drawer_tabs_name_hint">Tab name</string>
-    <string name="slingshot_drawer_tabs_apps_heading">Apps in tabs</string>
-    <string name="slingshot_drawer_tabs_no_tabs">Add a tab first, then assign apps to it here.</string>
-    <string name="slingshot_drawer_tabs_app_all_only">Only in All</string>
-    <string name="slingshot_drawer_tabs_pick_title">Choose tabs for %1$s</string>
+    <string name="slingshot_drawer_tabs_name_hint">Group name</string>
+    <string name="slingshot_drawer_tabs_apps_heading">Apps in groups</string>
+    <string name="slingshot_drawer_tabs_no_tabs">Add a group first, then assign apps to it here.</string>
+    <string name="slingshot_drawer_tabs_app_all_only">Main list only</string>
+    <string name="slingshot_drawer_tabs_pick_title">Choose groups for %1$s</string>
 
     <!-- Slingshot 2.0.23: on-phone message archive (stash). -->
     <string name="slingshot_mc_archive">Archive</string>

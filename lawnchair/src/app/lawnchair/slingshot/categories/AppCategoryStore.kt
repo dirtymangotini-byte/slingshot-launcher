@@ -62,8 +62,16 @@ object AppCategoryStore {
         notifyChanged()
     }
 
+    /**
+     * Slingshot 2.0.35: no stored choice means Pages, so turning categories on actually filters
+     * the drawer (a category tab bar) instead of leaving a flat A to Z list. An explicit Flat
+     * choice is still honored.
+     */
+    fun defaultGrouping(): DrawerGrouping = DrawerGrouping.PAGES
+
     fun grouping(context: Context): DrawerGrouping =
-        DrawerGrouping.fromId(prefs(context).getString(KEY_GROUPING, null))
+        prefs(context).getString(KEY_GROUPING, null)?.let { DrawerGrouping.fromId(it) }
+            ?: defaultGrouping()
 
     fun setGrouping(context: Context, grouping: DrawerGrouping) {
         prefs(context).edit().putString(KEY_GROUPING, grouping.id).apply()

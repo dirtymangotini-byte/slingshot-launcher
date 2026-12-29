@@ -335,7 +335,8 @@ fun NewsPanel(
                                     SourceChip(
                                         label = stringResource(R.string.slingshot_news_saved),
                                         selected = savedMode,
-                                        onClick = { savedMode = true },
+                                        // 2.0.35: tap Saved again to go back to the news feed.
+                                        onClick = { savedMode = !savedMode },
                                     )
                                 }
                                 items(sources, key = { it.id }) { source ->
@@ -358,14 +359,27 @@ fun NewsPanel(
                             } else {
                                 active?.name ?: stringResource(R.string.slingshot_news_title)
                             }
-                            Text(
-                                text = topic,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = topic,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(top = 2.dp, bottom = 2.dp),
+                                )
+                                if (savedMode) {
+                                    // 2.0.35: a clear way out of Saved, even if no source chip is near.
+                                    TextButton(onClick = { savedMode = false }) {
+                                        Text(stringResource(R.string.slingshot_news_back_to_news))
+                                    }
+                                }
+                            }
                         }
                         itemsIndexed(items, key = { _, item -> item.link }) { index, item ->
                             if (index == 0) {

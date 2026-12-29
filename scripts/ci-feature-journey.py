@@ -281,11 +281,18 @@ def swipe_right():
     time.sleep(1.5)
 
 
-def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=5):
+def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=8):
     """Swipe the home pager until the wanted page shows its text. The base home layout can
     have more than one page, so the side pages are not always one swipe from the home page."""
     swiper = swipe_right if direction == "right" else swipe_left
-    for _ in range(max_swipes):
+    for attempt in range(max_swipes):
+        # A launcher relaunch or a just-closed settings screen can drop the first swipe.
+        # Return to the home page halfway through and try again from a known state.
+        if attempt == max_swipes // 2:
+            press_home()
+            wait_resumed("LawnchairLauncher", 15, "home while looking for " + label)
+            wait_launcher_ui(15)
+            time.sleep(1.0)
         swiper()
         for _ in range(2):
             root = dump_ui()
@@ -293,6 +300,7 @@ def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=5):
             if nodes:
                 return root, nodes
             time.sleep(0.6)
+        time.sleep(0.4)
     raise JourneyFailure(
         f"page {label!r} not found after {max_swipes} swipes {direction}; visible={visible_texts(dump_ui())}"
     )
@@ -842,7 +850,11 @@ def stage_home_pages():
     if find_nodes(dump_ui(), "Saved", exact=True):
         tap_text("Saved", exact=True)
         time.sleep(1.0)
-        if find_nodes(dump_ui(), "Top stories", exact=True):
+        # 2.0.35: there must be a clear way out of the Saved view.
+        if find_nodes(dump_ui(), "Back to news", exact=True):
+            tap_text("Back to news", exact=True)
+            time.sleep(1.0)
+        elif find_nodes(dump_ui(), "Top stories", exact=True):
             tap_text("Top stories", exact=True)
             time.sleep(1.0)
     check_health("News page refresh and saved views")
@@ -977,7 +989,7 @@ def click_edit_field(label_hint=None, clear_first=False, text="Journey"):
 
 
 def stage_categories():
-    log("== Feature journey: Categories add, picker and remove (duplicate fix check)")
+    log("== Feature journey: Categories add, picker, drawer filter and remove (duplicate fix check)")
     open_settings("slingshot-categories", "Add category")
     tap_text("Add category", scroll=True)
     wait_text("Category name")
@@ -1027,43 +1039,64 @@ def stage_categories():
     log("custom category removed")
     check_health("categories remove")
 
+    # 2.0.35: categories must filter the real app drawer. Default grouping is Pages, so the
+    # category bar with All apps appears instead of a flat list.
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=25)
+    wait_resumed("LawnchairLauncher", 15, "app drawer for categories")
+    wait_text("All apps", exact=True, timeout=12)
+    check_health("categories filter app drawer")
+    press_back()
+    wait_resumed("LawnchairLauncher", 15, "home after category drawer check")
+
 
 def stage_drawer_tabs():
-    log("== Feature journey: Drawer tabs add, assign, rename and remove")
-    open_settings("slingshot-drawer-tabs", "Drawer tabs")
-    tap_text("Add tab", scroll=True)
-    wait_text("Tab name")
-    click_edit_field("Tab name", text="JourneyTab")
+    log("== Feature journey: App groups folder, tab, show in main list, assign, rename and remove")
+    open_settings("slingshot-drawer-tabs", "App groups")
+    tap_text("Add group", scroll=True)
+    wait_text("Group name")
+    click_edit_field("Group name", text="JourneyTab")
     hide_keyboard()
     tap_text("OK", exact=True)
     time.sleep(0.8)
     wait_text("JourneyTab", exact=True)
-    check_health("drawer tabs add")
+    check_health("app groups add")
 
-    # Assign an app to the new tab through the real app row.
+    # 2.0.35: choose Folder, then Tab, and toggle show-in-main-list twice.
+    tap_text("Folder", exact=True, scroll=True)
+    time.sleep(0.5)
+    tap_text("Tab", exact=True, scroll=True)
+    time.sleep(0.5)
+    tap_text("Show apps in main list", exact=True, scroll=True)
+    time.sleep(0.5)
+    if not find_nodes(dump_ui(), "Show apps in main list", exact=True):
+        tap_text("Show apps in main list", exact=True, scroll=True)
+    time.sleep(0.5)
+    check_health("app groups style and main list")
+
+    # Assign an app to the new group through the real app row.
     scroll_to_top()
     root, app_nodes = wait_text("Chrome", exact=True, scroll=True)
     tap_node(app_nodes[0])
-    wait_text("Choose tabs for Chrome", contains=True)
+    wait_text("Choose groups for Chrome", contains=True)
     tap_text("JourneyTab", exact=True)
     time.sleep(0.6)
-    # The picker can close on its own when the only tab is picked; older builds show OK.
+    # The picker can close on its own when the only group is picked; older builds show OK.
     if find_nodes(dump_ui(), "OK", exact=True):
         tap_text("OK", exact=True)
         time.sleep(0.8)
-    check_health("drawer tabs app picker")
+    check_health("app groups app picker")
 
-    # Rename the tab.
+    # Rename the group.
     tap_text("Rename", exact=True, scroll=True)
-    wait_text("Tab name")
-    click_edit_field("Tab name", clear_first=True, text="JourneyTab2")
+    wait_text("Group name")
+    click_edit_field("Group name", clear_first=True, text="JourneyTab2")
     hide_keyboard()
     tap_text("Save", exact=True)
     time.sleep(0.8)
     wait_text("JourneyTab2", exact=True)
-    check_health("drawer tabs rename")
+    check_health("app groups rename")
 
-    # Remove the tab using the button on its own row.
+    # Remove the group using the button on its own row.
     root, nodes = scroll_find("JourneyTab2", exact=True)
     parents = parent_map(root)
     remove_button = None
@@ -1080,8 +1113,8 @@ def stage_drawer_tabs():
     time.sleep(0.7)
     if find_nodes(dump_ui(), "JourneyTab2", exact=True):
         raise JourneyFailure("JourneyTab2 still present after Remove")
-    log("drawer tab removed")
-    check_health("drawer tabs remove")
+    log("app group removed")
+    check_health("app groups remove")
 
 
 def stage_predictions():

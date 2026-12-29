@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.lawnchair.slingshot.categories.AppGroupStyle
 import app.lawnchair.slingshot.categories.DrawerTabStore
 import app.lawnchair.slingshot.categories.DrawerTabs
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -52,8 +53,9 @@ import com.android.launcher3.util.ComponentKey
 private data class TabLaunchableApp(val key: String, val label: String)
 
 /**
- * 2.0.23: custom app drawer tabs. Add, rename, reorder, delete, choose the default tab and
- * assign apps to each tab. All of it is saved in `slingshot_drawer_tabs.xml` and backed up.
+ * 2.0.35: one App groups setting for folders and tabs, like Nova. Add, rename, reorder or
+ * delete a group, choose Folder or Tab, choose if its apps also stay in the main list, pick the
+ * default tab and assign apps. All of it is saved in `slingshot_drawer_tabs.xml` and backed up.
  */
 @Composable
 fun SlingshotDrawerTabsPreference(modifier: Modifier = Modifier) {
@@ -106,36 +108,96 @@ fun SlingshotDrawerTabsPreference(modifier: Modifier = Modifier) {
                 )
             }
             tabs.forEachIndexed { index, tab ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        selected = defaultId == tab.id,
-                        onClick = { DrawerTabStore.setDefaultTab(context, tab.id); version++ },
-                    )
-                    Text(
-                        text = tab.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    )
-                    if (index > 0) {
-                        TextButton(onClick = { DrawerTabStore.moveTab(context, tab.id, -1); version++ }) {
-                            Text(stringResource(R.string.slingshot_categories_move_up))
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = defaultId == tab.id,
+                            enabled = tab.style == AppGroupStyle.TAB,
+                            onClick = { DrawerTabStore.setDefaultTab(context, tab.id); version++ },
+                        )
+                        Text(
+                            text = tab.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        )
+                        if (index > 0) {
+                            TextButton(onClick = { DrawerTabStore.moveTab(context, tab.id, -1); version++ }) {
+                                Text(stringResource(R.string.slingshot_categories_move_up))
+                            }
+                        }
+                        if (index < tabs.size - 1) {
+                            TextButton(onClick = { DrawerTabStore.moveTab(context, tab.id, 1); version++ }) {
+                                Text(stringResource(R.string.slingshot_categories_move_down))
+                            }
+                        }
+                        TextButton(onClick = { renameTarget = tab.id to tab.name }) {
+                            Text(stringResource(R.string.slingshot_drawer_tabs_rename))
+                        }
+                        TextButton(onClick = { DrawerTabStore.deleteTab(context, tab.id); version++ }) {
+                            Text(stringResource(R.string.slingshot_categories_remove))
                         }
                     }
-                    if (index < tabs.size - 1) {
-                        TextButton(onClick = { DrawerTabStore.moveTab(context, tab.id, 1); version++ }) {
-                            Text(stringResource(R.string.slingshot_categories_move_down))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 40.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.slingshot_app_group_style),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = {
+                            DrawerTabStore.setGroupStyle(context, tab.id, AppGroupStyle.FOLDER)
+                            version++
+                        }) {
+                            Text(
+                                text = stringResource(R.string.slingshot_app_group_folder),
+                                color = if (tab.style == AppGroupStyle.FOLDER) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                        TextButton(onClick = {
+                            DrawerTabStore.setGroupStyle(context, tab.id, AppGroupStyle.TAB)
+                            version++
+                        }) {
+                            Text(
+                                text = stringResource(R.string.slingshot_app_group_tab),
+                                color = if (tab.style == AppGroupStyle.TAB) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
                         }
                     }
-                    TextButton(onClick = { renameTarget = tab.id to tab.name }) {
-                        Text(stringResource(R.string.slingshot_drawer_tabs_rename))
-                    }
-                    TextButton(onClick = { DrawerTabStore.deleteTab(context, tab.id); version++ }) {
-                        Text(stringResource(R.string.slingshot_categories_remove))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                DrawerTabStore.setShowInMainList(context, tab.id, !tab.showInMainList)
+                                version++
+                            }
+                            .padding(start = 40.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = tab.showInMainList, onCheckedChange = null)
+                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                            Text(
+                                text = stringResource(R.string.slingshot_app_group_show_main),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                text = stringResource(R.string.slingshot_app_group_show_main_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
