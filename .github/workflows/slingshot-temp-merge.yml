@@ -1,0 +1,23 @@
+name: Temp land 2.0.36 news fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/2.0.36-news-saved
+          fetch-depth: 0
+      - name: Commit clean change on main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset --soft origin/main
+          git checkout origin/main -- .github/workflows/slingshot-build-release.yml
+          git status --short
+          git commit -m "Slingshot 2.0.36: revamp news Saved view and fix exit"
+          git show --stat --oneline HEAD
+          git push origin HEAD:main
