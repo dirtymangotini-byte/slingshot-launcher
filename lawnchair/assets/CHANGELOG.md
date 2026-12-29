@@ -1,3 +1,17 @@
+## [2.0.36] - 2026-12-29
+
+Slingshot 2.0.36 (versionCode 50) fixes the news Saved view and gives it a new design. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **News Saved view exit**: Saved is now its own screen with a fixed Back to news button at the top, a system Back action, and a Browse news button in the empty state. It no longer shares the loading or chip-row layout of the news feed, so the Saved view can always be closed, even when it is empty or the feed is still loading.
+- **Saved view design**: A clear Saved stories header shows how many stories are kept on the phone. Source chips and refresh controls are hidden in Saved, and the empty state has a bookmark icon and a short guide.
+
+### Changed
+- **Emulator screenshots**: the emulator feature journey now saves screenshots of the news feed and the Saved view, and CI uploads them as the slingshot-emulator-screenshots artifact.
+
+versionCode: 50
+build: 50
+
 ## [2.0.35] - 2026-12-29
 
 Slingshot 2.0.35 (versionCode 49) adds a broad emulator feature journey that uses the real settings UI, and fixes the bugs it found plus four reports (#34 to #37). Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

@@ -222,7 +222,13 @@
     <string name="slingshot_news_open_browser_failed">No browser app found.</string>
     <string name="slingshot_news_saved">Saved</string>
     <string name="slingshot_news_back_to_news">Back to news</string>
-    <string name="slingshot_news_saved_empty">No saved stories yet. Tap the bookmark beside a story to keep it here.</string>
+    <string name="slingshot_news_saved_title">Saved stories</string>
+    <string name="slingshot_news_saved_subtitle_empty">Bookmark a story to keep it here.</string>
+    <string name="slingshot_news_saved_subtitle_one">1 story kept on this phone</string>
+    <string name="slingshot_news_saved_subtitle_many">%1$d stories kept on this phone</string>
+    <string name="slingshot_news_saved_empty_title">No saved stories yet</string>
+    <string name="slingshot_news_saved_empty">Tap the bookmark beside a story to keep it here. Saved stories stay on this phone, even offline.</string>
+    <string name="slingshot_news_browse_news">Browse news</string>
     <string name="slingshot_news_save">Save story</string>
     <string name="slingshot_news_unsave">Remove saved story</string>
 

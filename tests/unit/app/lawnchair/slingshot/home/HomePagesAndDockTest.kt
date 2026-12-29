@@ -158,13 +158,34 @@ class HomePagesAndDockTest {
     @Test
     fun `news saved view has a clear way back to the news feed`() {
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
-        assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))
+        // Saved is its own screen with a fixed back control, not a state of the feed list.
+        assertTrue(panel.contains("SavedHeader("))
+        assertTrue(panel.contains("onBack = exitSaved"))
+        assertTrue(panel.contains("val exitSaved: () -> Unit = { savedMode = false }"))
         assertTrue(panel.contains("R.string.slingshot_news_back_to_news"))
-        assertTrue(panel.contains("TextButton(onClick = { savedMode = false })"))
+        assertTrue(panel.contains("SavedEmpty(onBrowse = exitSaved)"))
+        assertTrue(panel.contains("R.string.slingshot_news_browse_news"))
+        assertTrue(panel.contains("BackHandler { savedMode = false }"))
+        // The Saved chip still toggles back to the feed, and chips are hidden in Saved.
+        assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))
+        assertTrue(panel.contains("if (!savedMode) {"))
+        // Saved handles the empty list before the feed loading or empty blocks, so a fresh
+        // Saved view or a slow feed can never hide the way out.
+        val savedEmpty = panel.indexOf("savedMode && items.isEmpty() ->")
+        val loading = panel.indexOf("loading && items.isEmpty() ->")
+        assertTrue("Saved empty branch must come before the feed loading branch", savedEmpty in 1 until loading)
+        assertFalse(panel.contains("item(key = \"topic_header\") {\n                            val topic = if (savedMode)"))
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
         assertTrue(strings.contains("name=\"slingshot_news_back_to_news\">Back to news</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_saved_title\">Saved stories</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_saved_empty_title\">No saved stories yet</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_browse_news\">Browse news</string>"))
         val journey = text("scripts/ci-feature-journey.py")
         assertTrue(journey.contains("Back to news"))
+        assertTrue(journey.contains("Saved stories"))
+        assertTrue(journey.contains("news-saved-empty.png"))
+        assertTrue(journey.contains("news-saved.png"))
+        assertTrue(journey.contains("screencap"))
     }
 
     @Test
