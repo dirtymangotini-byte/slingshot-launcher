@@ -18,11 +18,11 @@ jobs:
         run: |
           git reset --hard origin/main
           git clean -fd .github/workflows
-          curl -fsSL https://envs.sh/i0dy8Cpj.patch -o /tmp/news-2038.patch
-          git apply /tmp/news-2038.patch
+          curl -fsSL https://envs.sh/rqwLUBci.patch -o /tmp/tests-2038.patch
+          git apply /tmp/tests-2038.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Slingshot 2.0.38: restore all news stories and add news follow-ups"
+          git commit -m "Slingshot 2.0.38: update news search and scroll tests"
           git show --stat --oneline HEAD
           git push origin HEAD:main
