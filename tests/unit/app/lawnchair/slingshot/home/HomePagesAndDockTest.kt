@@ -172,6 +172,9 @@ class HomePagesAndDockTest {
         assertTrue(pages.contains("fun dispatchBack(): Boolean"))
         assertTrue(pages.contains("if (!dispatcher.hasEnabledCallbacks()) return false"))
         assertTrue(pages.contains("dispatcher.onBackPressed()"))
+        // Saved has its own list state, so leaving Saved keeps the feed at its chip row.
+        assertTrue(panel.contains("val savedListState = rememberLazyListState()"))
+        assertTrue(panel.contains("state = if (savedMode) savedListState else feedListState"))
         val launcher = text("lawnchair/src/app/lawnchair/LawnchairLauncher.kt")
         assertTrue(launcher.contains("if (app.lawnchair.slingshot.home.SlingshotHomePages.dispatchBack()) return"))
         // The Saved chip still toggles back to the feed, and chips are hidden in Saved.

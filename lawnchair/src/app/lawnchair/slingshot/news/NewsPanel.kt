@@ -126,6 +126,9 @@ fun NewsPanel(
     // Opened story stays inside the panel; the feed scroll state lives here so Back restores it.
     var articleItem by remember { mutableStateOf<NewsItem?>(null) }
     val feedListState = rememberLazyListState()
+    // Slingshot 2.0.36: Saved keeps its own scroll state. With the shared state, leaving Saved
+    // kept the first saved story in view and scrolled the feed past its chip row.
+    val savedListState = rememberLazyListState()
     val lastExtracts = remember { mutableStateMapOf<String, ReaderArticle>() }
 
     fun toggleSaved(item: NewsItem) {
@@ -325,7 +328,7 @@ fun NewsPanel(
                         }
                     }
                     LazyColumn(
-                        state = feedListState,
+                        state = if (savedMode) savedListState else feedListState,
                         modifier = Modifier.fillMaxSize(),
                         // The list scrolls to its last card and stops above the dock on the
                         // home page, and above the gesture bar in the standalone panel.
