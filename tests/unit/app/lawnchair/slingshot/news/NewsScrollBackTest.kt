@@ -86,7 +86,7 @@ class NewsScrollBackTest {
         assertFalse(panel.contains("slingshot_news_search_hint"))
         assertFalse(panel.contains("Icons.Rounded.Search"))
         assertTrue(panel.contains("NewsSearchScreen("))
-        assertTrue(panel.contains("OutlinedTextField(")
+        assertTrue(panel.contains("OutlinedTextField("))
         // Cards keep their tap action and the save action still has its own button.
         assertTrue(panel.contains(".clickable(onClick = onClick)"))
         assertTrue(panel.contains("SaveButton("))
