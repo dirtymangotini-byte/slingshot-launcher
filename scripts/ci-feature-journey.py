@@ -316,11 +316,13 @@ def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=8):
                 wait_launcher_ui(15)
                 time.sleep(1.0)
             swiper(1740 if attempt % 2 == 0 else 1500)
-            for _ in range(2):
+            for check in range(2):
                 root = dump_ui()
                 nodes = find_nodes(root, label, exact=exact, contains=contains)
                 if nodes:
                     return root, nodes
+                if check == 0 and attempt < 3:
+                    log(f"swipe {dir} {attempt + 1} looking for {label}: {visible_texts(root, limit=4)}")
                 time.sleep(0.6)
             time.sleep(0.4)
         if dir_index == 0:
