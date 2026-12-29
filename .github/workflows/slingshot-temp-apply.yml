@@ -1,5 +1,6 @@
 name: Temp apply 2.0.36 news fix
 on:
+  workflow_dispatch:
   push:
     branches:
       - fix/2.0.36-news-saved
