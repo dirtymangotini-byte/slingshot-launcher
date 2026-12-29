@@ -19,6 +19,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
@@ -134,6 +135,21 @@ fun NewsPanel(
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
     DisposableEffect(Unit) {
         onDispose { SlingshotHomePages.clearNewsChipBarBounds() }
+    }
+    // Slingshot 2.0.38: a home page NewsPanel can be made before the first Add news source
+    // page is finished elsewhere. When that page is done, close any first-use picker still open.
+    DisposableEffect(context) {
+        val prefs = context.applicationContext.getSharedPreferences(
+            NewsStore.PREFS_NAME,
+            Context.MODE_PRIVATE,
+        )
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == NewsStore.KEY_SOURCE_PICKER_SEEN && !startWithSourcePicker) {
+                showSourcePicker = false
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     var error by remember { mutableStateOf<FeedError?>(null) }
     var errorDetail by remember { mutableStateOf<String?>(null) }

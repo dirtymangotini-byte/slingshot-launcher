@@ -929,21 +929,27 @@ def stage_home_pages():
         press_back()
         wait_text("Refresh", exact=True)
         log("Sort feeds page closed with system Back")
-    # 2.0.38: Search news and Feed status open and close with system Back.
-    if find_nodes(dump_ui(), "Search news", exact=True):
-        tap_text("Search news", exact=True)
-        wait_text("Search news", exact=True)
-        wait_text("Search this feed and Saved", exact=True)
-        press_back()
-        wait_text("Refresh", exact=True)
-        log("Search news page closed with system Back")
-    if find_nodes(dump_ui(), "Feed status", exact=True):
-        tap_text("Feed status", exact=True)
-        wait_text("Feed status", exact=True)
-        wait_text("Retry failed feeds", exact=True)
-        press_back()
-        wait_text("Refresh", exact=True)
-        log("Feed status page closed with system Back")
+    # 2.0.38: Search news and Feed status open and close with system Back when their
+    # chips are on screen (the chip row scrolls sideways).
+    for chip, title, marker in (
+        ("Search news", "Search news", "Search this feed and Saved"),
+        ("Feed status", "Feed status", "Retry failed feeds"),
+    ):
+        node = None
+        for candidate in find_nodes(dump_ui(), chip, exact=True):
+            box = bounds(candidate)
+            if box:
+                cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+                if 40 <= cx <= 1040 and 250 <= cy <= 2250:
+                    node = candidate
+                    break
+        if node is not None:
+            tap_node(node)
+            wait_text(title, exact=True)
+            wait_text(marker, exact=True)
+            press_back()
+            wait_text("Refresh", exact=True)
+            log(f"{title} page closed with system Back")
     check_health("News page refresh, saved views, sort feeds, search and status")
 
     # Open the standalone Message centre activity through its real launcher component.
