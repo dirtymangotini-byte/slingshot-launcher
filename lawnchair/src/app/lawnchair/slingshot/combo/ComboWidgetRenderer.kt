@@ -27,6 +27,7 @@ import android.os.BatteryManager
 import android.provider.CalendarContract
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import app.lawnchair.slingshot.news.NewsSources
 import app.lawnchair.slingshot.news.NewsStore
 import com.android.launcher3.R
 import java.text.SimpleDateFormat
@@ -57,7 +58,7 @@ object ComboWidgetRenderer {
 
         fillClock(views)
         fillWeather(app, views)
-        fillNews(app, views)
+        fillNews(app, views, widgetId)
         fillCalendar(app, views)
         fillBattery(app, views)
         fillMusic(app, views)
@@ -114,14 +115,27 @@ object ComboWidgetRenderer {
         }
     }
 
-    private fun fillNews(context: Context, views: RemoteViews) {
-        val headline = NewsStore.lastHeadline(context)
-        if (headline != null) {
-            views.setTextViewText(R.id.combo_news_title, headline.first)
-            views.setTextViewText(R.id.combo_news_source, headline.second.ifBlank { "Top stories" })
+    private fun fillNews(context: Context, views: RemoteViews, widgetId: Int) {
+        // Slingshot 2.0.38: the card shows the first two headlines from the chosen feed.
+        val sourceId = ComboWidgetStore.newsSourceId(context, widgetId) ?: NewsSources.topStories.id
+        val sourceName = NewsStore.allSources(context).firstOrNull { it.id == sourceId }?.name
+            ?: NewsSources.topStories.name
+        val headlines = NewsStore.headlinesFor(context, sourceId, 2)
+        if (headlines.isNotEmpty()) {
+            views.setTextViewText(R.id.combo_news_title, headlines[0].title)
+            views.setTextViewText(R.id.combo_news_second, headlines.getOrNull(1)?.title.orEmpty())
+            views.setTextViewText(R.id.combo_news_source, sourceName)
         } else {
-            views.setTextViewText(R.id.combo_news_title, "No headlines yet")
-            views.setTextViewText(R.id.combo_news_source, "Open the news panel to load them")
+            val headline = NewsStore.lastHeadline(context)
+            if (headline != null) {
+                views.setTextViewText(R.id.combo_news_title, headline.first)
+                views.setTextViewText(R.id.combo_news_second, "")
+                views.setTextViewText(R.id.combo_news_source, headline.second.ifBlank { sourceName })
+            } else {
+                views.setTextViewText(R.id.combo_news_title, "No headlines yet")
+                views.setTextViewText(R.id.combo_news_second, "")
+                views.setTextViewText(R.id.combo_news_source, "Open the news panel to load them")
+            }
         }
     }
 

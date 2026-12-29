@@ -59,6 +59,17 @@ object ComboWidgetStore {
         prefs(context).edit().putString("size_$widgetId", size.key).apply()
     }
 
+    /** Slingshot 2.0.38: the news feed shown in the widget's news card. */
+    fun newsSourceId(context: Context, widgetId: Int): String? =
+        prefs(context).getString("news_source_$widgetId", null)?.takeIf { it.isNotBlank() }
+
+    fun setNewsSource(context: Context, widgetId: Int, sourceId: String?) {
+        val editor = prefs(context).edit()
+        if (sourceId.isNullOrBlank()) editor.remove("news_source_$widgetId")
+        else editor.putString("news_source_$widgetId", sourceId)
+        editor.apply()
+    }
+
     fun index(context: Context, widgetId: Int): Int {
         val count = ComboStack.enabledCards(cards(context, widgetId)).size
         return ComboStack.normalizeIndex(prefs(context).getInt("index_$widgetId", 0), count)
@@ -74,6 +85,7 @@ object ComboWidgetStore {
             .remove("cards_$widgetId")
             .remove("size_$widgetId")
             .remove("index_$widgetId")
+            .remove("news_source_$widgetId")
             .apply()
         CardConditions.removeWidget(context, widgetId)
     }

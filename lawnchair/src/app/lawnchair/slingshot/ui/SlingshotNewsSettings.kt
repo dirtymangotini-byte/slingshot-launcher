@@ -78,6 +78,9 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
     var pickRefresh by remember { mutableStateOf(false) }
     var pickFont by remember { mutableStateOf(false) }
     var pickGesture by remember { mutableStateOf(false) }
+    var showWords by remember { mutableStateOf(false) }
+    val mutedWords = remember(version) { NewsStore.blockedWords(context) }
+    val mutedSources = remember(version) { NewsStore.blockedSources(context) }
     var showHomePage by remember { mutableStateOf(SlingshotHomePages.newsVisible(context)) }
 
     PreferenceLayout(
@@ -158,6 +161,29 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
                 label = stringResource(R.string.slingshot_news_add_custom_source),
                 subtitle = stringResource(R.string.slingshot_news_add_custom_source_desc),
                 onClick = { showAdd = true },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_muted_words),
+                subtitle = if (mutedWords.isEmpty()) {
+                    stringResource(R.string.slingshot_news_muted_words_none)
+                } else {
+                    mutedWords.joinToString(", ")
+                },
+                onClick = { showWords = true },
+            )
+            ClickablePreference(
+                label = stringResource(R.string.slingshot_news_muted_sources),
+                subtitle = if (mutedSources.isEmpty()) {
+                    stringResource(R.string.slingshot_news_muted_sources_none)
+                } else {
+                    mutedSources.joinToString(", ") + " · " + stringResource(R.string.slingshot_news_tap_to_clear)
+                },
+                onClick = {
+                    if (mutedSources.isNotEmpty()) {
+                        NewsStore.clearBlockedSources(context)
+                        version++
+                    }
+                },
             )
             if (addedSources.isEmpty()) {
                 Text(
@@ -378,6 +404,57 @@ fun SlingshotNewsPreference(modifier: Modifier = Modifier) {
             dismissButton = {
                 TextButton(onClick = { pickRefresh = false }) {
                     Text(stringResource(R.string.slingshot_news_cancel))
+                }
+            },
+        )
+    }
+
+    if (showWords) {
+        var wordsText by remember { mutableStateOf(mutedWords.joinToString(", ")) }
+        AlertDialog(
+            onDismissRequest = { showWords = false },
+            title = { Text(stringResource(R.string.slingshot_news_muted_words)) },
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.slingshot_news_muted_words_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = wordsText,
+                        onValueChange = { wordsText = it },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.slingshot_news_muted_words_label)) },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        NewsStore.setBlockedWords(context, wordsText.split(',', '\n'))
+                        version++
+                        showWords = false
+                    },
+                ) {
+                    Text(stringResource(R.string.slingshot_news_save_words))
+                }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        onClick = {
+                            NewsStore.clearBlockedWords(context)
+                            wordsText = ""
+                            version++
+                        },
+                    ) {
+                        Text(stringResource(R.string.slingshot_news_clear_words))
+                    }
+                    TextButton(onClick = { showWords = false }) {
+                        Text(stringResource(R.string.slingshot_news_cancel))
+                    }
                 }
             },
         )

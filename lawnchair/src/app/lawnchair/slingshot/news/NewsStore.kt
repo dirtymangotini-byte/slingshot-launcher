@@ -59,6 +59,13 @@ object NewsStore {
     const val KEY_READER_FONT_SIZE = "news_reader_font_size"
     const val KEY_OPEN_GESTURE = "news_open_gesture"
     const val KEY_SOURCE_ORDER = "news_source_order"
+    const val KEY_READ_LINKS = "news_read_links"
+    const val KEY_HIDE_READ = "news_hide_read"
+    const val KEY_BLOCKED_WORDS = "news_blocked_words"
+    const val KEY_BLOCKED_SOURCES = "news_blocked_sources"
+    const val KEY_FEED_ERRORS = "news_feed_errors"
+    const val KEY_SAVED_FOLDERS = "news_saved_folders"
+    const val KEY_SAVED_FOLDER_MAP = "news_saved_folder_map"
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
@@ -109,8 +116,121 @@ object NewsStore {
     fun toggleSaved(context: Context, item: NewsItem): List<NewsItem> {
         val (updated, saved) = SavedStories.toggle(savedStories(context), item)
         prefs(context).edit().putString(KEY_SAVED, SavedStories.encode(updated)).apply()
-        if (!saved) SavedArticles.remove(context, item.link)
+        if (!saved) {
+            SavedArticles.remove(context, item.link)
+            clearSavedFolder(context, item.link)
+        }
         return updated
+    }
+
+    /** Slingshot 2.0.38: read story links, saved as a string set on the phone. */
+    fun readLinks(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_READ_LINKS, emptySet())?.toSet() ?: emptySet()
+
+    fun markRead(context: Context, link: String): Set<String> {
+        val current = readLinks(context).toMutableSet()
+        if (current.add(link)) {
+            prefs(context).edit().putStringSet(KEY_READ_LINKS, current).apply()
+        }
+        return current
+    }
+
+    fun markAllRead(context: Context, links: Collection<String>): Set<String> {
+        val current = readLinks(context).toMutableSet()
+        current.addAll(links)
+        prefs(context).edit().putStringSet(KEY_READ_LINKS, current).apply()
+        return current
+    }
+
+    fun hideRead(context: Context): Boolean = prefs(context).getBoolean(KEY_HIDE_READ, false)
+
+    fun setHideRead(context: Context, hide: Boolean) {
+        prefs(context).edit().putBoolean(KEY_HIDE_READ, hide).apply()
+    }
+
+    /** Slingshot 2.0.38: muted words (one per line) and muted source names. */
+    fun blockedWords(context: Context): List<String> =
+        splitLines(prefs(context).getString(KEY_BLOCKED_WORDS, "") ?: "")
+
+    fun setBlockedWords(context: Context, words: List<String>) {
+        prefs(context).edit().putString(KEY_BLOCKED_WORDS, splitLines(words.joinToString("\n")).joinToString("\n")).apply()
+    }
+
+    fun blockedSources(context: Context): List<String> =
+        splitLines(prefs(context).getString(KEY_BLOCKED_SOURCES, "") ?: "")
+
+    fun addBlockedSource(context: Context, sourceName: String) {
+        val name = sourceName.trim()
+        if (name.isEmpty()) return
+        val next = (blockedSources(context) + name).distinctBy { it.lowercase(Locale.US) }
+        prefs(context).edit().putString(KEY_BLOCKED_SOURCES, next.joinToString("\n")).apply()
+    }
+
+    fun clearBlockedSources(context: Context) {
+        prefs(context).edit().remove(KEY_BLOCKED_SOURCES).apply()
+    }
+
+    fun clearBlockedWords(context: Context) {
+        prefs(context).edit().remove(KEY_BLOCKED_WORDS).apply()
+    }
+
+    private fun splitLines(raw: String): List<String> =
+        raw.split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase(Locale.US) }
+
+    /** Slingshot 2.0.38: saved story folders. */
+    fun savedFolderNames(context: Context): List<String> =
+        SavedFolders.decodeNames(prefs(context).getString(KEY_SAVED_FOLDERS, "") ?: "")
+
+    fun savedFolderMap(context: Context): Map<String, String> =
+        SavedFolders.decodeMap(prefs(context).getString(KEY_SAVED_FOLDER_MAP, "") ?: "")
+
+    fun addSavedFolder(context: Context, name: String): String? {
+        val clean = name.trim()
+        if (clean.isEmpty()) return null
+        val names = (savedFolderNames(context) + clean).distinctBy { it.lowercase(Locale.US) }
+        prefs(context).edit().putString(KEY_SAVED_FOLDERS, SavedFolders.encodeNames(names)).apply()
+        return clean
+    }
+
+    fun moveSavedToFolder(context: Context, link: String, folder: String?) {
+        val map = SavedFolders.assign(savedFolderMap(context), link, folder)
+        prefs(context).edit().putString(KEY_SAVED_FOLDER_MAP, SavedFolders.encodeMap(map)).apply()
+    }
+
+    fun clearSavedFolder(context: Context, link: String) {
+        moveSavedToFolder(context, link, null)
+    }
+
+    /** Slingshot 2.0.38: last error for each feed, for the Feed status page. */
+    fun feedErrors(context: Context): Map<String, Pair<FeedError, String?>> =
+        decodeFeedErrors(prefs(context).getString(KEY_FEED_ERRORS, "") ?: "")
+
+    internal fun decodeFeedErrors(raw: String): Map<String, Pair<FeedError, String?>> {
+        val out = LinkedHashMap<String, Pair<FeedError, String?>>()
+        raw.split('\n').forEach { line ->
+            if (line.isBlank()) return@forEach
+            val parts = line.split('\t')
+            if (parts.size < 2) return@forEach
+            val id = parts[0].trim()
+            if (id.isEmpty()) return@forEach
+            val error = runCatching { FeedError.valueOf(parts[1].trim()) }.getOrNull() ?: return@forEach
+            out[id] = error to parts.getOrNull(2)?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        return out
+    }
+
+    fun recordFeedResult(context: Context, sourceId: String, error: FeedError?, detail: String?) {
+        val current = feedErrors(context).toMutableMap()
+        if (error == null) {
+            current.remove(sourceId)
+        } else {
+            val cleanDetail = detail.orEmpty().replace('\t', ' ').replace('\n', ' ').trim()
+            current[sourceId] = error to cleanDetail.takeIf { it.isNotEmpty() }
+        }
+        val encoded = current.entries.joinToString("\n") { (id, value) ->
+            "$id\t${value.first.name}\t${value.second.orEmpty()}"
+        }
+        prefs(context).edit().putString(KEY_FEED_ERRORS, encoded).apply()
     }
 
     /** Open stories inside the Slingshot news panel. On by default. */
@@ -267,6 +387,17 @@ object NewsStore {
         deleteCache(context, id)
     }
 
+    /** Slingshot 2.0.38: renames one custom feed. Returns false when the name is empty. */
+    fun renameUserSource(context: Context, id: String, newName: String): Boolean {
+        val name = newName.trim()
+        if (name.isEmpty()) return false
+        val current = userSources(context)
+        if (current.none { it.id == id }) return false
+        val updated = current.map { if (it.id == id) it.copy(name = name) else it }
+        prefs(context).edit().putString(KEY_USER_SOURCES, NewsSources.encodeUserSources(updated)).apply()
+        return true
+    }
+
     /** Source shown when the panel opens: top stories, or the first source that is on. */
     fun defaultSource(context: Context): NewsSource {
         val sources = enabledSources(context)
@@ -309,6 +440,17 @@ object NewsStore {
             allSources(context).filter { isSourceEnabled(context, it.id) },
             sourceOrder(context),
         )
+
+    /** Slingshot 2.0.38: every feed, on or off, in the saved Sort feeds order. */
+    fun allSourcesOrdered(context: Context): List<NewsSource> =
+        orderSources(allSources(context), sourceOrder(context))
+
+    /** First headlines from one feed's cache, for the home screen widget. */
+    fun headlinesFor(context: Context, sourceId: String, limit: Int = 2): List<NewsItem> {
+        val id = sourceId.ifBlank { NewsSources.topStories.id }
+        val feed = cached(context, id) ?: cached(context, NewsSources.topStories.id)
+        return feedStories(feed?.items.orEmpty()).take(limit)
+    }
 
     fun lastHeadline(context: Context): Pair<String, String>? {
         val p = prefs(context)
@@ -403,6 +545,7 @@ object NewsStore {
                 },
             ) { httpGet(source.url) }
             if (result.error == null && !result.fromCache) save(context, result.feed)
+            recordFeedResult(context, source.id, result.error, result.errorDetail)
             if (result.error != null) {
                 Log.w(
                     TAG,

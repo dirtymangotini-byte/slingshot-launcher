@@ -31,17 +31,18 @@ class NewsFeedSortTest {
     )
 
     @Test
-    fun `feed stories keep only stories with an image and keep their order`() {
+    fun `feed stories keep text only stories and group the same headline`() {
         val items = listOf(
             story("No image", "https://example.org/1"),
             story("Blank image", "https://example.org/2", "  "),
             story("Has image", "https://example.org/3", "https://example.org/3.jpg"),
             story("Duplicate", "https://example.org/3", "https://example.org/3.jpg"),
-            story("Second image", "https://example.org/4", "https://example.org/4.jpg"),
+            story("Has image!", "https://example.org/4", "https://example.org/4.jpg"),
+            story("Second image", "https://example.org/5", "https://example.org/5.jpg"),
         )
         val shown = feedStories(items)
-        assertEquals(listOf("Has image", "Second image"), shown.map { it.title })
-        assertEquals(5, items.size)
+        assertEquals(listOf("No image", "Blank image", "Has image", "Second image"), shown.map { it.title })
+        assertEquals(6, items.size)
     }
 
     @Test
@@ -58,19 +59,19 @@ class NewsFeedSortTest {
     }
 
     @Test
-    fun `news panel shows only image stories and has a sort feeds page`() {
+    fun `news panel shows all stories and has a sort feeds page`() {
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
-        assertTrue(panel.contains("feedStories(feed?.items.orEmpty())"))
+        assertTrue(panel.contains("NewsFilters.visibleFeed(allFeedItems, readLinks, hideRead, blockedWords, blockedSources)"))
         assertTrue(panel.contains("uniqueStories(savedStories)"))
-        assertTrue(panel.contains("slingshot_news_feed_no_images"))
         assertTrue(panel.contains("slingshot_news_sort_feeds"))
         assertTrue(panel.contains("NewsSourceSort("))
         assertTrue(panel.contains("showSortSources = true"))
 
         val sort = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSourceSort.kt")
-        assertTrue(sort.contains("NewsStore.enabledSources(context)"))
+        assertTrue(sort.contains("NewsStore.allSourcesOrdered(context)"))
         assertTrue(sort.contains("NewsStore.setSourceOrder(context"))
         assertTrue(sort.contains("NewsStore.resetSourceOrder(context)"))
+        assertTrue(sort.contains("NewsStore.cached(context, source.id)"))
         assertTrue(sort.contains("Icons.Filled.KeyboardArrowUp"))
         assertTrue(sort.contains("Icons.Filled.KeyboardArrowDown"))
 
@@ -82,20 +83,19 @@ class NewsFeedSortTest {
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
         assertTrue(strings.contains("name=\"slingshot_news_sort_feeds\">Sort feeds</string>"))
         assertTrue(strings.contains("name=\"slingshot_news_sort_reset\">Reset order</string>"))
-        assertTrue(strings.contains("name=\"slingshot_news_feed_no_images\">No stories with images in this feed. Try again later.</string>"))
 
         val schema = text("docs/slingshot-extra-settings.schema.json")
         assertTrue(schema.contains("slingshot_news.news_source_order"))
     }
 
     @Test
-    fun `version 2 0 37 is set in the build and release workflow`() {
+    fun `version 2 0 38 is set in the build and release workflow`() {
         val gradle = text("build.gradle")
-        assertTrue(gradle.contains("version = \"2.0.37\""))
-        assertTrue(gradle.contains("versionCode 51"))
+        assertTrue(gradle.contains("version = \"2.0.38\""))
+        assertTrue(gradle.contains("versionCode 52"))
         val workflow = text(".github/workflows/slingshot-build-release.yml")
-        assertTrue(workflow.contains("VERSION: 2.0.37"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 51"))
-        assertTrue(workflow.contains("out/slingshot-2.0.37-debug.apk"))
+        assertTrue(workflow.contains("VERSION: 2.0.38"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 52"))
+        assertTrue(workflow.contains("out/slingshot-2.0.38-debug.apk"))
     }
 }

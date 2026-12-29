@@ -1,3 +1,23 @@
+## [2.0.38] - 2026-12-29
+
+Slingshot 2.0.38 (versionCode 52) brings back all news stories, including text-only cards, and adds the news follow-ups. Sort feeds stays. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Changed
+- **All stories are back**: the news feeds show every story again, with or without an image. Text-only stories use clean text cards. The same headline from more than one feed is grouped so it shows once.
+- **Sort feeds**: still in the chip row. It now lists every feed, including feeds that are off. Drag the handle or use the arrows to move a feed, turn a feed on or off, rename or remove your own feeds, and see when each feed last updated. Reset order restores the default order.
+
+### Added
+- **Read and unread**: opening a story marks it read. Hide read hides read stories, and Mark all read marks every story in the open feed.
+- **Search news**: searches the open feed and Saved stories by word in the title, summary or source.
+- **Story actions**: each story has a menu to share it, copy its link, or mute its source.
+- **Saved folders**: make folders such as Read later or Tech, move saved stories into them, and filter Saved by folder.
+- **Muted words**: hide stories with words you choose in News settings. Muted sources can be cleared there too.
+- **Feed status**: one page shows the last update time and last error for each feed, with one button to retry failed feeds.
+- **News widget**: the news card shows the first two headlines and lets you pick the feed in the widget setup.
+
+versionCode: 52
+build: 52
+
 ## [2.0.37] - 2026-12-29
 
 Slingshot 2.0.37 (versionCode 51) cleans up the news feeds and lets you sort them. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.lawnchair.slingshot.extras.CardConditionButton
+import app.lawnchair.slingshot.news.NewsSources
+import app.lawnchair.slingshot.news.NewsStore
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
@@ -90,9 +92,10 @@ class ComboWidgetConfigureActivity : ComponentActivity() {
                 ComboConfigScreen(
                     appWidgetId = appWidgetId,
                     onCancel = { finish() },
-                    onSave = { cards, size ->
+                    onSave = { cards, size, newsSourceId ->
                         ComboWidgetStore.setCards(this, appWidgetId, cards)
                         ComboWidgetStore.setSize(this, appWidgetId, size)
+                        ComboWidgetStore.setNewsSource(this, appWidgetId, newsSourceId)
                         ComboWidgetStore.setIndex(this, appWidgetId, 0)
                         SlingshotComboWidgetProvider.updateWidget(this, appWidgetId)
                         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
@@ -108,11 +111,15 @@ class ComboWidgetConfigureActivity : ComponentActivity() {
 private fun ComboConfigScreen(
     appWidgetId: Int,
     onCancel: () -> Unit,
-    onSave: (Set<ComboCard>, ComboSize) -> Unit,
+    onSave: (Set<ComboCard>, ComboSize, String?) -> Unit,
 ) {
     val context = LocalContext.current
     var cards by remember { mutableStateOf(ComboWidgetStore.cards(context, appWidgetId)) }
     var size by remember { mutableStateOf(ComboWidgetStore.size(context, appWidgetId)) }
+    var newsSourceId by remember {
+        mutableStateOf(ComboWidgetStore.newsSourceId(context, appWidgetId) ?: NewsSources.topStories.id)
+    }
+    val newsSources = remember { NewsStore.enabledSources(context).ifEmpty { listOf(NewsStore.defaultSource(context)) } }
     var calendarGranted by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) ==
@@ -223,6 +230,35 @@ private fun ComboConfigScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
+            if (ComboCard.NEWS in cards) {
+                Text(
+                    text = stringResource(R.string.slingshot_combo_news_source_heading),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                )
+                Text(
+                    text = stringResource(R.string.slingshot_combo_news_source_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                newsSources.forEach { source ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { newsSourceId = source.id }
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = newsSourceId == source.id, onClick = null)
+                        Text(
+                            text = source.name,
+                            modifier = Modifier.padding(start = 8.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.height(12.dp))
             Text(
@@ -256,7 +292,7 @@ private fun ComboConfigScreen(
                     Text(stringResource(R.string.slingshot_combo_cancel))
                 }
                 Spacer(Modifier.padding(horizontal = 4.dp))
-                Button(onClick = { onSave(cards, size) }) {
+                Button(onClick = { onSave(cards, size, newsSourceId) }) {
                     Text(stringResource(R.string.slingshot_combo_save))
                 }
             }

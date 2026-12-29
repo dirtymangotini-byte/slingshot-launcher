@@ -15,6 +15,8 @@
  */
 package app.lawnchair.slingshot.news
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -48,13 +50,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -113,6 +120,17 @@ fun NewsPanel(
     }
     var selected by remember { mutableStateOf<NewsSource?>(null) }
     var showSortSources by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var showFeedStatus by remember { mutableStateOf(false) }
+    var hideRead by remember { mutableStateOf(NewsStore.hideRead(context)) }
+    var readLinks by remember { mutableStateOf(NewsStore.readLinks(context)) }
+    var blockedWords by remember { mutableStateOf(NewsStore.blockedWords(context)) }
+    var blockedSources by remember { mutableStateOf(NewsStore.blockedSources(context)) }
+    var savedFolderNames by remember { mutableStateOf(NewsStore.savedFolderNames(context)) }
+    var savedFolderMap by remember { mutableStateOf(NewsStore.savedFolderMap(context)) }
+    var selectedFolder by remember { mutableStateOf<String?>(null) }
+    var newFolderDialog by remember { mutableStateOf(false) }
+    var folderForItem by remember { mutableStateOf<NewsItem?>(null) }
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
     DisposableEffect(Unit) {
         onDispose { SlingshotHomePages.clearNewsChipBarBounds() }
@@ -140,6 +158,16 @@ fun NewsPanel(
     }
 
     val active: NewsSource? = selected ?: sources.firstOrNull { it.id == NewsSources.topStories.id } ?: sources.firstOrNull()
+
+    // Slingshot 2.0.38: opening a story marks it read. Saved and Search use this too.
+    fun openStory(item: NewsItem) {
+        readLinks = NewsStore.markRead(context, item.link)
+        if (NewsStore.storyOpenTarget(context) == StoryOpenTarget.SLINGSHOT) {
+            articleItem = item
+        } else {
+            openInBrowser(context, item.link)
+        }
+    }
 
     LaunchedEffect(active?.id, reloadToken, savedMode) {
         if (savedMode) return@LaunchedEffect
@@ -196,6 +224,25 @@ fun NewsPanel(
         return
     }
 
+    if (showSearch) {
+        NewsSearchScreen(
+            feedItems = uniqueStories(feed?.items.orEmpty()),
+            savedStories = savedStories,
+            onOpen = { item ->
+                showSearch = false
+                openStory(item)
+            },
+            onDone = { showSearch = false },
+            modifier = modifier,
+        )
+        return
+    }
+
+    if (showFeedStatus) {
+        NewsFeedStatusScreen(onDone = { showFeedStatus = false }, modifier = modifier)
+        return
+    }
+
     articleItem?.let { openItem ->
         ArticleScreen(
             item = openItem,
@@ -211,11 +258,14 @@ fun NewsPanel(
         BackHandler { savedMode = false }
     }
 
+    val allFeedItems = uniqueStories(feed?.items.orEmpty())
+    val savedItemsAll = uniqueStories(savedStories)
     val items = if (savedMode) {
-        uniqueStories(savedStories)
+        savedItemsAll.filter { selectedFolder == null || savedFolderMap[it.link] == selectedFolder }
     } else {
-        // Slingshot 2.0.37: the feeds show only stories that have an image.
-        feedStories(feed?.items.orEmpty())
+        // Slingshot 2.0.38: all stories show, with or without an image. Group the same
+        // headline, drop muted words and sources, and hide read stories when asked.
+        NewsFilters.visibleFeed(allFeedItems, readLinks, hideRead, blockedWords, blockedSources)
     }
     val exitSaved: () -> Unit = { savedMode = false }
 
@@ -230,7 +280,7 @@ fun NewsPanel(
                 // Slingshot 2.0.36: Saved is its own screen. The back control stays at the top,
                 // so the user can always leave, even when the list is empty or still loading.
                 SavedHeader(
-                    count = items.size,
+                    count = savedItemsAll.size,
                     showClose = showClose,
                     onBack = exitSaved,
                     onClose = onClose,
@@ -271,6 +321,18 @@ fun NewsPanel(
                 }
             }
 
+            if (savedMode) {
+                SavedFolderBar(
+                    folders = savedFolderNames,
+                    selected = selectedFolder,
+                    onSelect = { selectedFolder = it },
+                    onNewFolder = {
+                        folderForItem = null
+                        newFolderDialog = true
+                    },
+                )
+            }
+
             val currentError = error
             val retry: () -> Unit = {
                 forceNext = true
@@ -283,8 +345,11 @@ fun NewsPanel(
             when {
                 // Saved comes first: the feed loading state or a missing source must never
                 // cover the Saved list or its way out.
+                savedMode && savedStories.isEmpty() -> {
+                    SavedEmpty(onBrowse = exitSaved, folderEmpty = false)
+                }
                 savedMode && items.isEmpty() -> {
-                    SavedEmpty(onBrowse = exitSaved)
+                    SavedEmpty(onBrowse = { selectedFolder = null }, folderEmpty = true)
                 }
                 active == null && !savedMode -> {
                     Box(
@@ -296,7 +361,7 @@ fun NewsPanel(
                         Text(stringResource(R.string.slingshot_news_no_source))
                     }
                 }
-                loading && items.isEmpty() -> {
+                loading && items.isEmpty() && !savedMode -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator()
@@ -324,11 +389,11 @@ fun NewsPanel(
                                 }
                             }
                             else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                val feedHadStories = !savedMode && feed?.items?.isNotEmpty() == true
+                                val feedHadStories = !savedMode && allFeedItems.isNotEmpty()
                                 Text(
                                     stringResource(
                                         if (feedHadStories) {
-                                            R.string.slingshot_news_feed_no_images
+                                            R.string.slingshot_news_all_hidden
                                         } else {
                                             R.string.slingshot_news_empty
                                         },
@@ -343,13 +408,6 @@ fun NewsPanel(
                     }
                 }
                 else -> {
-                    val openStory: (NewsItem) -> Unit = { item ->
-                        if (NewsStore.storyOpenTarget(context) == StoryOpenTarget.SLINGSHOT) {
-                            articleItem = item
-                        } else {
-                            openInBrowser(context, item.link)
-                        }
-                    }
                     LazyColumn(
                         state = if (savedMode) savedListState else feedListState,
                         modifier = Modifier.fillMaxSize(),
@@ -401,6 +459,43 @@ fun NewsPanel(
                                             onClick = { savedMode = !savedMode },
                                         )
                                     }
+                                    item(key = "search_news") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_search_title),
+                                            selected = false,
+                                            onClick = { showSearch = true },
+                                        )
+                                    }
+                                    item(key = "hide_read") {
+                                        val next = !hideRead
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_hide_read),
+                                            selected = hideRead,
+                                            onClick = {
+                                                hideRead = next
+                                                NewsStore.setHideRead(context, next)
+                                            },
+                                        )
+                                    }
+                                    item(key = "mark_all_read") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_mark_all_read),
+                                            selected = false,
+                                            onClick = {
+                                                readLinks = NewsStore.markAllRead(
+                                                    context,
+                                                    allFeedItems.map { it.link },
+                                                )
+                                            },
+                                        )
+                                    }
+                                    item(key = "feed_status") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_feed_status),
+                                            selected = false,
+                                            onClick = { showFeedStatus = true },
+                                        )
+                                    }
                                     items(sources, key = { it.id }) { source ->
                                         val isSelected = !savedMode && active?.id == source.id
                                         SourceChip(
@@ -427,19 +522,51 @@ fun NewsPanel(
                             }
                         }
                         itemsIndexed(items, key = { _, item -> item.link }) { index, item ->
+                            val read = item.link in readLinks
+                            val saved = SavedStories.isSaved(savedStories, item.link)
+                            val mute: (() -> Unit)? = if (item.source.isNotBlank()) {
+                                {
+                                    NewsStore.addBlockedSource(context, item.source)
+                                    blockedSources = NewsStore.blockedSources(context)
+                                }
+                            } else {
+                                null
+                            }
                             if (index == 0 && !savedMode) {
                                 LeadStoryCard(
                                     item = item,
-                                    saved = SavedStories.isSaved(savedStories, item.link),
+                                    saved = saved,
+                                    read = read,
                                     onClick = { openStory(item) },
                                     onToggleSaved = { toggleSaved(item) },
+                                    onMuteSource = mute,
                                 )
                             } else {
                                 NewsRow(
                                     item = item,
-                                    saved = SavedStories.isSaved(savedStories, item.link),
+                                    saved = saved,
+                                    read = read,
                                     onClick = { openStory(item) },
                                     onToggleSaved = { toggleSaved(item) },
+                                    folderNames = savedFolderNames,
+                                    currentFolder = savedFolderMap[item.link],
+                                    onMoveFolder = if (savedMode) {
+                                        { folder ->
+                                            NewsStore.moveSavedToFolder(context, item.link, folder)
+                                            savedFolderMap = NewsStore.savedFolderMap(context)
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onNewFolder = if (savedMode) {
+                                        {
+                                            folderForItem = item
+                                            newFolderDialog = true
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onMuteSource = mute,
                                 )
                             }
                         }
@@ -447,6 +574,30 @@ fun NewsPanel(
                 }
             }
         }
+    }
+
+    if (newFolderDialog) {
+        NewFolderDialog(
+            onDismiss = {
+                newFolderDialog = false
+                folderForItem = null
+            },
+            onCreate = { rawName ->
+                val clean = NewsStore.addSavedFolder(context, rawName)
+                if (clean != null) {
+                    savedFolderNames = NewsStore.savedFolderNames(context)
+                    val target = folderForItem
+                    if (target != null) {
+                        NewsStore.moveSavedToFolder(context, target.link, clean)
+                        savedFolderMap = NewsStore.savedFolderMap(context)
+                    } else {
+                        selectedFolder = clean
+                    }
+                }
+                newFolderDialog = false
+                folderForItem = null
+            },
+        )
     }
 }
 
@@ -504,7 +655,7 @@ private fun SavedHeader(count: Int, showClose: Boolean, onBack: () -> Unit, onCl
 
 /** Slingshot 2.0.36: the empty Saved screen. It always offers a way back to the feed. */
 @Composable
-private fun SavedEmpty(onBrowse: () -> Unit) {
+private fun SavedEmpty(onBrowse: () -> Unit, folderEmpty: Boolean) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -528,13 +679,17 @@ private fun SavedEmpty(onBrowse: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.slingshot_news_saved_empty_title),
+                text = stringResource(
+                    if (folderEmpty) R.string.slingshot_news_saved_folder_empty_title else R.string.slingshot_news_saved_empty_title,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.slingshot_news_saved_empty),
+                text = stringResource(
+                    if (folderEmpty) R.string.slingshot_news_saved_folder_empty else R.string.slingshot_news_saved_empty,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -545,6 +700,72 @@ private fun SavedEmpty(onBrowse: () -> Unit) {
             }
         }
     }
+}
+
+/** Slingshot 2.0.38: Saved folder chips. All shows every saved story. */
+@Composable
+private fun SavedFolderBar(
+    folders: List<String>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+    onNewFolder: () -> Unit,
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp, bottom = 8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "folder_all") {
+            SourceChip(
+                label = stringResource(R.string.slingshot_news_saved_all),
+                selected = selected == null,
+                onClick = { onSelect(null) },
+            )
+        }
+        items(folders, key = { "folder:$it" }) { folder ->
+            SourceChip(
+                label = folder,
+                selected = selected == folder,
+                onClick = { onSelect(folder) },
+            )
+        }
+        item(key = "folder_new") {
+            SourceChip(
+                label = stringResource(R.string.slingshot_news_saved_new_folder),
+                selected = false,
+                onClick = onNewFolder,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NewFolderDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.slingshot_news_saved_new_folder_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                label = { Text(stringResource(R.string.slingshot_news_saved_folder_name)) },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.slingshot_news_saved_create_folder))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.slingshot_news_cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -641,7 +862,14 @@ private fun storyMeta(item: NewsItem): String {
 
 /** Large top-story card with a wide image, used at the top of the news page. */
 @Composable
-private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
+private fun LeadStoryCard(
+    item: NewsItem,
+    saved: Boolean,
+    read: Boolean,
+    onClick: () -> Unit,
+    onToggleSaved: () -> Unit,
+    onMuteSource: (() -> Unit)?,
+) {
     val meta = storyMeta(item)
     Column(
         modifier = Modifier
@@ -667,6 +895,7 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
                 text = item.title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
+                color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -682,6 +911,7 @@ private fun LeadStoryCard(item: NewsItem, saved: Boolean, onClick: () -> Unit, o
                         modifier = Modifier.weight(1f),
                     )
                     SaveButton(saved = saved, onToggleSaved = onToggleSaved)
+                    StoryMenu(item = item, onMuteSource = onMuteSource)
                 }
             }
         }
@@ -702,7 +932,18 @@ private fun SaveButton(saved: Boolean, onToggleSaved: () -> Unit) {
 }
 
 @Composable
-private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggleSaved: () -> Unit) {
+private fun NewsRow(
+    item: NewsItem,
+    saved: Boolean,
+    read: Boolean,
+    onClick: () -> Unit,
+    onToggleSaved: () -> Unit,
+    folderNames: List<String> = emptyList(),
+    currentFolder: String? = null,
+    onMoveFolder: ((String?) -> Unit)? = null,
+    onNewFolder: (() -> Unit)? = null,
+    onMuteSource: (() -> Unit)? = null,
+) {
     val meta = storyMeta(item)
     Row(
         modifier = Modifier
@@ -731,6 +972,7 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
                 text = item.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                color = if (read) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -746,6 +988,117 @@ private fun NewsRow(item: NewsItem, saved: Boolean, onClick: () -> Unit, onToggl
             }
         }
         SaveButton(saved = saved, onToggleSaved = onToggleSaved)
+        StoryMenu(
+            item = item,
+            folderNames = folderNames,
+            currentFolder = currentFolder,
+            onMoveFolder = onMoveFolder,
+            onNewFolder = onNewFolder,
+            onMuteSource = onMuteSource,
+        )
+    }
+}
+
+/** Slingshot 2.0.38: share, copy link, mute source and Saved folder moves for one story. */
+@Composable
+private fun StoryMenu(
+    item: NewsItem,
+    folderNames: List<String> = emptyList(),
+    currentFolder: String? = null,
+    onMoveFolder: ((String?) -> Unit)? = null,
+    onNewFolder: (() -> Unit)? = null,
+    onMuteSource: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
+            Icon(
+                imageVector = Icons.Filled.MoreVert,
+                contentDescription = stringResource(R.string.slingshot_news_story_menu),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.slingshot_news_share)) },
+                onClick = {
+                    open = false
+                    shareStory(context, item)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.slingshot_news_copy_link)) },
+                onClick = {
+                    open = false
+                    copyLink(context, item)
+                },
+            )
+            if (onMuteSource != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.slingshot_news_mute_source)) },
+                    onClick = {
+                        open = false
+                        onMuteSource()
+                    },
+                )
+            }
+            if (onMoveFolder != null) {
+                folderNames.forEach { folder ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.slingshot_news_move_to_folder, folder)) },
+                        onClick = {
+                            open = false
+                            onMoveFolder(folder)
+                        },
+                    )
+                }
+                if (currentFolder != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.slingshot_news_remove_from_folder)) },
+                        onClick = {
+                            open = false
+                            onMoveFolder(null)
+                        },
+                    )
+                }
+                if (onNewFolder != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.slingshot_news_new_folder)) },
+                        onClick = {
+                            open = false
+                            onNewFolder()
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun shareStory(context: Context, item: NewsItem) {
+    try {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, item.title)
+            putExtra(Intent.EXTRA_TEXT, item.title + "\n" + item.link)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.slingshot_news_share)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        })
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.slingshot_news_share_failed), Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun copyLink(context: Context, item: NewsItem) {
+    try {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(item.title, item.link))
+        Toast.makeText(context, context.getString(R.string.slingshot_news_link_copied), Toast.LENGTH_SHORT).show()
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.slingshot_news_share_failed), Toast.LENGTH_SHORT).show()
     }
 }
 

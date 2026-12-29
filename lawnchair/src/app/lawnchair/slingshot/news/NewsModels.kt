@@ -76,11 +76,11 @@ data class NewsSource(
 fun uniqueStories(items: List<NewsItem>): List<NewsItem> = items.distinctBy { it.link }
 
 /**
- * Slingshot 2.0.37: stories shown in the news feeds. A story without an image is left out of
- * the feed list. The cache still keeps it, and Saved still shows every saved story.
+ * Slingshot 2.0.38: stories shown in the news feeds. All stories stay, with or without an
+ * image. The same headline from more than one feed is grouped so it shows once.
  */
 fun feedStories(items: List<NewsItem>): List<NewsItem> =
-    uniqueStories(items).filter { !it.imageUrl.isNullOrBlank() }
+    uniqueStories(items).distinctBy { NewsFilters.headlineKey(it.title) }
 
 /** Why a feed fetch failed. The panel shows a plain reason and the saved headlines. */
 enum class FeedError {

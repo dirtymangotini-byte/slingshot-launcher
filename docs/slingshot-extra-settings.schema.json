@@ -70,6 +70,42 @@
       "type": "string",
       "default": "",
       "description": "Comma-separated news source ids in the user's Sort feeds order (2.0.37). Empty or missing uses the bundled order. New sources not listed here stay at the end."
+    },
+    "slingshot_news.news_read_links": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Story links marked as read (2.0.38)."
+    },
+    "slingshot_news.news_hide_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the news feed hides stories that are marked read (2.0.38)."
+    },
+    "slingshot_news.news_blocked_words": {
+      "type": "string",
+      "default": "",
+      "description": "Muted words, one per line or comma separated (2.0.38)."
+    },
+    "slingshot_news.news_blocked_sources": {
+      "type": "string",
+      "default": "",
+      "description": "Muted source names, one per line (2.0.38)."
+    },
+    "slingshot_news.news_feed_errors": {
+      "type": "string",
+      "default": "",
+      "description": "Last error for each feed, in the Feed status page format (2.0.38)."
+    },
+    "slingshot_news.news_saved_folders": {
+      "type": "string",
+      "default": "",
+      "description": "JSON list of Saved folder names (2.0.38)."
+    },
+    "slingshot_news.news_saved_folder_map": {
+      "type": "string",
+      "default": "",
+      "description": "JSON map from saved story link to folder name (2.0.38)."
     }
   }
 }

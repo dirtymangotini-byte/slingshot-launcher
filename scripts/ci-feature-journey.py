@@ -929,7 +929,22 @@ def stage_home_pages():
         press_back()
         wait_text("Refresh", exact=True)
         log("Sort feeds page closed with system Back")
-    check_health("News page refresh, saved views and sort feeds")
+    # 2.0.38: Search news and Feed status open and close with system Back.
+    if find_nodes(dump_ui(), "Search news", exact=True):
+        tap_text("Search news", exact=True)
+        wait_text("Search news", exact=True)
+        wait_text("Search this feed and Saved", exact=True)
+        press_back()
+        wait_text("Refresh", exact=True)
+        log("Search news page closed with system Back")
+    if find_nodes(dump_ui(), "Feed status", exact=True):
+        tap_text("Feed status", exact=True)
+        wait_text("Feed status", exact=True)
+        wait_text("Retry failed feeds", exact=True)
+        press_back()
+        wait_text("Refresh", exact=True)
+        log("Feed status page closed with system Back")
+    check_health("News page refresh, saved views, sort feeds, search and status")
 
     # Open the standalone Message centre activity through its real launcher component.
     press_home()

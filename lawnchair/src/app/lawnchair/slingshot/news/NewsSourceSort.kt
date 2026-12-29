@@ -15,8 +15,10 @@
  */
 package app.lawnchair.slingshot.news
 
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,21 +37,27 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,9 +66,10 @@ import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
 
 /**
- * Slingshot 2.0.37: "Sort feeds" page. Lists the feeds that are on, in the order of the news
- * chip row. The up and down buttons move one feed, and every change is saved at once. Reset
- * order brings back the default bundled order.
+ * Slingshot 2.0.38: "Sort feeds" page. Lists every feed, on or off, in the order of the news
+ * chip row. Drag the handle or use the arrows to move a feed. A feed that is off can be turned
+ * on here, and a custom feed can be renamed or removed. Every change saves at once. Reset order
+ * brings back the default bundled order.
  */
 @Composable
 fun NewsSourceSort(
@@ -68,7 +77,10 @@ fun NewsSourceSort(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var sources by remember { mutableStateOf(NewsStore.enabledSources(context)) }
+    var version by remember { mutableIntStateOf(0) }
+    var sources by remember { mutableStateOf(NewsStore.allSourcesOrdered(context)) }
+    var renameSource by remember { mutableStateOf<NewsSource?>(null) }
+    var renameText by remember { mutableStateOf("") }
 
     fun save(updated: List<NewsSource>) {
         sources = updated
@@ -82,6 +94,11 @@ fun NewsSourceSort(
         val item = updated.removeAt(index)
         updated.add(target, item)
         save(updated)
+    }
+
+    fun refresh() {
+        sources = NewsStore.allSourcesOrdered(context)
+        version++
     }
 
     BackHandler(onBack = onDone)
@@ -113,7 +130,7 @@ fun NewsSourceSort(
                 TextButton(
                     onClick = {
                         NewsStore.resetSourceOrder(context)
-                        sources = NewsStore.enabledSources(context)
+                        refresh()
                     },
                     enabled = sources.isNotEmpty(),
                 ) {
@@ -138,37 +155,122 @@ fun NewsSourceSort(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
                 ) {
-                    itemsIndexed(sources, key = { _, source -> source.id }) { index, source ->
+                    itemsIndexed(sources, key = { _, source -> "${source.id}:$version" }) { index, source ->
+                        val enabled = NewsStore.isSourceEnabled(context, source.id)
                         SortRow(
                             source = source,
+                            enabled = enabled,
+                            updatedAt = NewsStore.cached(context, source.id)?.fetchedAt ?: 0L,
                             canMoveUp = index > 0,
                             canMoveDown = index < sources.lastIndex,
                             onMoveUp = { move(index, -1) },
                             onMoveDown = { move(index, 1) },
+                            onDragStep = { delta -> move(index, delta) },
+                            onToggleEnabled = {
+                                NewsStore.setSourceEnabled(context, source.id, !enabled)
+                                version++
+                            },
+                            onRename = {
+                                renameSource = source
+                                renameText = source.name
+                            },
+                            onRemove = {
+                                NewsStore.removeUserSource(context, source.id)
+                                refresh()
+                            },
                         )
                     }
                 }
             }
         }
     }
+
+    renameSource?.let { source ->
+        AlertDialog(
+            onDismissRequest = { renameSource = null },
+            title = { Text(stringResource(R.string.slingshot_news_rename_feed)) },
+            text = {
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.slingshot_news_feed_name)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (NewsStore.renameUserSource(context, source.id, renameText)) {
+                            renameSource = null
+                            refresh()
+                        }
+                    },
+                    enabled = renameText.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.slingshot_news_save_name))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameSource = null }) {
+                    Text(stringResource(R.string.slingshot_news_cancel))
+                }
+            },
+        )
+    }
 }
 
 @Composable
 private fun SortRow(
     source: NewsSource,
+    enabled: Boolean,
+    updatedAt: Long,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
+    onDragStep: (Int) -> Unit,
+    onToggleEnabled: () -> Unit,
+    onRename: () -> Unit,
+    onRemove: () -> Unit,
 ) {
+    val background = Color(NewsSources.colorOf(source))
+    val foreground = Color(NewsSources.markTextColor(NewsSources.colorOf(source)))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .alpha(if (enabled) 1f else 0.62f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val background = Color(NewsSources.colorOf(source))
-        val foreground = Color(NewsSources.markTextColor(NewsSources.colorOf(source)))
+        // Drag handle: slide up or down to move the feed one place at a time.
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .pointerInput(source.id, canMoveUp, canMoveDown) {
+                    var total = 0f
+                    detectDragGestures(
+                        onDragStart = { total = 0f },
+                        onDrag = { change, dragAmount ->
+                            change.consume()
+                            total += dragAmount.y
+                            if (total > 48f && canMoveDown) {
+                                onDragStep(1)
+                                total = 0f
+                            } else if (total < -48f && canMoveUp) {
+                                onDragStep(-1)
+                                total = 0f
+                            }
+                        },
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Menu,
+                contentDescription = stringResource(R.string.slingshot_news_drag_feed),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Box(
             modifier = Modifier
                 .size(40.dp)
@@ -184,15 +286,54 @@ private fun SortRow(
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = source.name,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = source.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (updatedAt > 0L) {
+                    stringResource(
+                        R.string.slingshot_news_feed_updated,
+                        DateUtils.getRelativeTimeSpanString(
+                            updatedAt,
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                        ).toString(),
+                    )
+                } else {
+                    stringResource(R.string.slingshot_news_feed_not_updated)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            if (source.userAdded) {
+                Row {
+                    TextButton(
+                        onClick = onRename,
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    ) {
+                        Text(stringResource(R.string.slingshot_news_rename_feed_short))
+                    }
+                    TextButton(
+                        onClick = onRemove,
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    ) {
+                        Text(stringResource(R.string.slingshot_news_remove_feed_short))
+                    }
+                }
+            }
+        }
+        TextButton(onClick = onToggleEnabled) {
+            Text(
+                stringResource(if (enabled) R.string.slingshot_news_feed_on else R.string.slingshot_news_feed_off),
+            )
+        }
         IconButton(onClick = onMoveUp, enabled = canMoveUp) {
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowUp,

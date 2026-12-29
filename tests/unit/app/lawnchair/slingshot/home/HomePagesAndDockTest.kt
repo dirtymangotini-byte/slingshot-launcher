@@ -163,7 +163,7 @@ class HomePagesAndDockTest {
         assertTrue(panel.contains("onBack = exitSaved"))
         assertTrue(panel.contains("val exitSaved: () -> Unit = { savedMode = false }"))
         assertTrue(panel.contains("R.string.slingshot_news_back_to_news"))
-        assertTrue(panel.contains("SavedEmpty(onBrowse = exitSaved)"))
+        assertTrue(panel.contains("SavedEmpty(onBrowse = exitSaved, folderEmpty = false)"))
         assertTrue(panel.contains("R.string.slingshot_news_browse_news"))
         assertTrue(panel.contains("BackHandler { savedMode = false }"))
         // System Back reaches the home page Compose back dispatcher, and the launcher asks the
@@ -183,7 +183,7 @@ class HomePagesAndDockTest {
         // Saved handles the empty list before the feed loading or empty blocks, so a fresh
         // Saved view or a slow feed can never hide the way out.
         val savedEmpty = panel.indexOf("savedMode && items.isEmpty() ->")
-        val loading = panel.indexOf("loading && items.isEmpty() ->")
+        val loading = panel.indexOf("loading && items.isEmpty() && !savedMode ->")
         assertTrue("Saved empty branch must come before the feed loading branch", savedEmpty in 1 until loading)
         assertFalse(panel.contains("item(key = \"topic_header\") {\n                            val topic = if (savedMode)"))
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
