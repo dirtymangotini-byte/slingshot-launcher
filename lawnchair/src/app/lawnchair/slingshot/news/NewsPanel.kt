@@ -20,6 +20,7 @@ import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,11 +43,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +76,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import app.lawnchair.slingshot.home.SlingshotHomePages
 import androidx.compose.ui.unit.Dp
@@ -184,6 +190,18 @@ fun NewsPanel(
         return
     }
 
+    // Slingshot 2.0.36: system Back leaves Saved before it leaves the News page.
+    if (savedMode) {
+        BackHandler { savedMode = false }
+    }
+
+    val items = if (savedMode) {
+        uniqueStories(savedStories)
+    } else {
+        uniqueStories(feed?.items.orEmpty())
+    }
+    val exitSaved: () -> Unit = { savedMode = false }
+
     Surface(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -191,46 +209,52 @@ fun NewsPanel(
                 .statusBarsPadding()
                 .navigationBarsPadding(),
         ) {
-            // One clear header: the page name, the privacy line and the refresh action.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 8.dp, top = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.slingshot_news_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.slingshot_news_privacy),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(onClick = {
-                    forceNext = true
-                    reloadToken++
-                }) {
-                    Text(stringResource(R.string.slingshot_news_refresh))
-                }
-                if (showClose) {
-                    TextButton(onClick = onClose) {
-                        Text(stringResource(R.string.slingshot_news_close))
+            if (savedMode) {
+                // Slingshot 2.0.36: Saved is its own screen. The back control stays at the top,
+                // so the user can always leave, even when the list is empty or still loading.
+                SavedHeader(
+                    count = items.size,
+                    showClose = showClose,
+                    onBack = exitSaved,
+                    onClose = onClose,
+                )
+            } else {
+                // One clear header: the page name, the privacy line and the refresh action.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 8.dp, top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.slingshot_news_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.slingshot_news_privacy),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    TextButton(onClick = {
+                        forceNext = true
+                        reloadToken++
+                    }) {
+                        Text(stringResource(R.string.slingshot_news_refresh))
+                    }
+                    if (showClose) {
+                        TextButton(onClick = onClose) {
+                            Text(stringResource(R.string.slingshot_news_close))
+                        }
                     }
                 }
             }
 
             val currentError = error
-            val items = if (savedMode) {
-                uniqueStories(savedStories)
-            } else {
-                uniqueStories(feed?.items.orEmpty())
-            }
             val retry: () -> Unit = {
                 forceNext = true
                 reloadToken++
@@ -240,6 +264,11 @@ fun NewsPanel(
             }
 
             when {
+                // Saved comes first: the feed loading state or a missing source must never
+                // cover the Saved list or its way out.
+                savedMode && items.isEmpty() -> {
+                    SavedEmpty(onBrowse = exitSaved)
+                }
                 active == null && !savedMode -> {
                     Box(
                         modifier = Modifier
@@ -267,7 +296,6 @@ fun NewsPanel(
                         contentAlignment = Alignment.Center,
                     ) {
                         when {
-                            savedMode -> Text(stringResource(R.string.slingshot_news_saved_empty))
                             currentError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = feedErrorText(currentError, errorDetail),
@@ -304,85 +332,69 @@ fun NewsPanel(
                         contentPadding = PaddingValues(
                             start = 20.dp,
                             end = 20.dp,
-                            top = 0.dp,
+                            top = if (savedMode) 4.dp else 0.dp,
                             bottom = bottomContentPadding,
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        item(key = "chips") {
-                            LazyRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .onGloballyPositioned { coords ->
-                                        val bounds = coords.boundsInWindow()
-                                        SlingshotHomePages.setNewsChipBarBounds(
-                                            bounds.left,
-                                            bounds.top,
-                                            bounds.right,
-                                            bounds.bottom,
-                                        )
-                                    },
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                item(key = "add_source") {
-                                    SourceChip(
-                                        label = stringResource(R.string.slingshot_news_add_source_chip),
-                                        selected = false,
-                                        onClick = { showSourcePicker = true },
-                                    )
-                                }
-                                item(key = "saved") {
-                                    SourceChip(
-                                        label = stringResource(R.string.slingshot_news_saved),
-                                        selected = savedMode,
-                                        // 2.0.35: tap Saved again to go back to the news feed.
-                                        onClick = { savedMode = !savedMode },
-                                    )
-                                }
-                                items(sources, key = { it.id }) { source ->
-                                    val isSelected = !savedMode && active?.id == source.id
-                                    SourceChip(
-                                        label = source.name,
-                                        selected = isSelected,
-                                        onClick = {
-                                            savedMode = false
-                                            selected = source
-                                            forceNext = false
+                        if (!savedMode) {
+                            item(key = "chips") {
+                                LazyRow(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .onGloballyPositioned { coords ->
+                                            val bounds = coords.boundsInWindow()
+                                            SlingshotHomePages.setNewsChipBarBounds(
+                                                bounds.left,
+                                                bounds.top,
+                                                bounds.right,
+                                                bounds.bottom,
+                                            )
                                         },
-                                    )
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    item(key = "add_source") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_add_source_chip),
+                                            selected = false,
+                                            onClick = { showSourcePicker = true },
+                                        )
+                                    }
+                                    item(key = "saved") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_saved),
+                                            selected = savedMode,
+                                            // 2.0.35: tap Saved again to go back to the news feed.
+                                            onClick = { savedMode = !savedMode },
+                                        )
+                                    }
+                                    items(sources, key = { it.id }) { source ->
+                                        val isSelected = !savedMode && active?.id == source.id
+                                        SourceChip(
+                                            label = source.name,
+                                            selected = isSelected,
+                                            onClick = {
+                                                savedMode = false
+                                                selected = source
+                                                forceNext = false
+                                            },
+                                        )
+                                    }
                                 }
                             }
-                        }
-                        item(key = "topic_header") {
-                            val topic = if (savedMode) {
-                                stringResource(R.string.slingshot_news_saved)
-                            } else {
-                                active?.name ?: stringResource(R.string.slingshot_news_title)
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                            item(key = "topic_header") {
                                 Text(
-                                    text = topic,
+                                    text = active?.name ?: stringResource(R.string.slingshot_news_title),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(top = 2.dp, bottom = 2.dp),
+                                    modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
                                 )
-                                if (savedMode) {
-                                    // 2.0.35: a clear way out of Saved, even if no source chip is near.
-                                    TextButton(onClick = { savedMode = false }) {
-                                        Text(stringResource(R.string.slingshot_news_back_to_news))
-                                    }
-                                }
                             }
                         }
                         itemsIndexed(items, key = { _, item -> item.link }) { index, item ->
-                            if (index == 0) {
+                            if (index == 0 && !savedMode) {
                                 LeadStoryCard(
                                     item = item,
                                     saved = SavedStories.isSaved(savedStories, item.link),
@@ -400,6 +412,103 @@ fun NewsPanel(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Slingshot 2.0.36: the Saved screen header with a fixed way back to the news feed. */
+@Composable
+private fun SavedHeader(count: Int, showClose: Boolean, onBack: () -> Unit, onClose: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.slingshot_news_back_to_news))
+            }
+            Spacer(Modifier.weight(1f))
+            if (showClose) {
+                TextButton(onClick = onClose) {
+                    Text(stringResource(R.string.slingshot_news_close))
+                }
+            }
+        }
+        Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 10.dp)) {
+            Text(
+                text = stringResource(R.string.slingshot_news_saved_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            val subtitle = when (count) {
+                0 -> stringResource(R.string.slingshot_news_saved_subtitle_empty)
+                1 -> stringResource(R.string.slingshot_news_saved_subtitle_one)
+                else -> stringResource(R.string.slingshot_news_saved_subtitle_many, count)
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Slingshot 2.0.36: the empty Saved screen. It always offers a way back to the feed. */
+@Composable
+private fun SavedEmpty(onBrowse: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.BookmarkBorder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(34.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.slingshot_news_saved_empty_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.slingshot_news_saved_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            FilledTonalButton(onClick = onBrowse) {
+                Text(stringResource(R.string.slingshot_news_browse_news))
             }
         }
     }

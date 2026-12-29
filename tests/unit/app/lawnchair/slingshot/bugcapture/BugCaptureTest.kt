@@ -162,8 +162,10 @@ class BugCaptureTest {
     @Test
     fun `release workflow keeps APKs out of git and android-latest text only`() {
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
-        assertTrue(workflow.contains("VERSION: 2.0.35"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 49"))
+        assertTrue(workflow.contains("VERSION: 2.0.36"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 50"))
+        assertTrue(workflow.contains("Upload emulator screenshots"))
+        assertTrue(workflow.contains("name: slingshot-emulator-screenshots"))
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("git rev-list --all --objects"))
         assertTrue(workflow.contains("apkUrl=%s"))
@@ -187,8 +189,8 @@ class BugCaptureTest {
         val gradle = File("build.gradle").readText()
         assertFalse(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT"))
         assertFalse(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT"))
-        assertTrue(gradle.contains("version = \"2.0.35\""))
-        assertTrue(gradle.contains("versionCode 49"))
+        assertTrue(gradle.contains("version = \"2.0.36\""))
+        assertTrue(gradle.contains("versionCode 50"))
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))

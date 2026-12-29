@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slingshot 2.0.35 feature journey for the Android emulator.
+"""Slingshot 2.0.36 feature journey for the Android emulator.
 
 This runs after the settings deep-link stage and before the old debug-command stage.
 It uses the real settings UI to turn on every optional home page and every feature switch
@@ -23,12 +23,29 @@ NEWS_ACTIVITY = f"{PKG}/app.lawnchair.slingshot.news.SlingshotNewsActivity"
 PERMISSION_ACTIVITY = f"{PKG}/app.lawnchair.slingshot.integrations.messages.MessageCentrePermissionActivity"
 LISTENER_COMPONENT = f"{PKG}/app.lawnchair.slingshot.integrations.messages.SlingshotMessagesListenerService"
 UI_XML = "/sdcard/slingshot-feature-ui.xml"
+SHOTS_DIR = os.environ.get("SLINGSHOT_SHOTS_DIR") or "out/screenshots"
 
 ADB = os.environ.get("ADB") or shutil.which("adb") or "adb"
 
 
 class JourneyFailure(Exception):
     pass
+
+
+def screenshot(name):
+    """Save a PNG of the emulator screen. CI uploads these as an artifact."""
+    try:
+        os.makedirs(SHOTS_DIR, exist_ok=True)
+        result = subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True, timeout=30)
+        if result.returncode == 0 and result.stdout.startswith(b"\x89PNG"):
+            path = os.path.join(SHOTS_DIR, name)
+            with open(path, "wb") as handle:
+                handle.write(result.stdout)
+            log(f"screenshot saved: {path}")
+        else:
+            log(f"screenshot skipped (no PNG data): {name}")
+    except Exception as exc:
+        log(f"screenshot failed: {name}: {exc}")
 
 
 def log(message):
@@ -855,16 +872,38 @@ def stage_home_pages():
     if find_nodes(dump_ui(), "Refresh", exact=True):
         tap_text("Refresh", exact=True)
         time.sleep(1.0)
+    screenshot("news-feed.png")
+    # 2.0.36: Saved is its own screen. Check the empty Saved screen with no saved stories,
+    # leave it with the Back to news button, save a story, then leave Saved with system Back.
     if find_nodes(dump_ui(), "Saved", exact=True):
         tap_text("Saved", exact=True)
-        time.sleep(1.0)
-        # 2.0.35: there must be a clear way out of the Saved view.
-        if find_nodes(dump_ui(), "Back to news", exact=True):
+        wait_text("Saved stories", exact=True)
+        wait_text("Back to news", exact=True)
+        time.sleep(0.6)
+        screenshot("news-saved-empty.png")
+        tap_text("Back to news", exact=True)
+        wait_text("Refresh", exact=True)
+        log("News Saved empty view closed with Back to news")
+        if find_nodes(dump_ui(), "Save story", exact=True):
+            tap_text("Save story", exact=True)
+            time.sleep(1.0)
+            tap_text("Saved", exact=True)
+            wait_text("Saved stories", exact=True)
+            wait_text("Back to news", exact=True)
+            time.sleep(0.6)
+            screenshot("news-saved.png")
+            # System Back leaves Saved and returns to the news feed.
+            press_back()
+            wait_text("Refresh", exact=True)
+            log("News Saved list closed with system Back")
+            # Open Saved once more and leave with the visible Back to news button.
+            tap_text("Saved", exact=True)
+            wait_text("Saved stories", exact=True)
             tap_text("Back to news", exact=True)
-            time.sleep(1.0)
-        elif find_nodes(dump_ui(), "Top stories", exact=True):
-            tap_text("Top stories", exact=True)
-            time.sleep(1.0)
+            wait_text("Refresh", exact=True)
+            log("News Saved list closed with Back to news")
+        else:
+            log("News feed had no Save story control; skipped the populated Saved screenshot")
     check_health("News page refresh and saved views")
 
     # Open the standalone Message centre activity through its real launcher component.
