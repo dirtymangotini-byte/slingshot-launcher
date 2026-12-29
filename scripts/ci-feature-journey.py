@@ -288,38 +288,49 @@ def wake():
     time.sleep(0.3)
 
 
-def swipe_left():
-    adb("shell", "input", "swipe", "850", "1400", "400", "1400", "350")
+def swipe_left(y=1740):
+    # Swipe in the empty band above the dock, not across the app icon rows: a swipe that
+    # starts on a folder or icon can be consumed as a drag and leave the pager on its page.
+    adb("shell", "input", "swipe", "850", str(y), "400", str(y), "300")
     time.sleep(1.5)
 
 
-def swipe_right():
-    adb("shell", "input", "swipe", "400", "1400", "850", "1400", "350")
+def swipe_right(y=1740):
+    adb("shell", "input", "swipe", "400", str(y), "850", str(y), "300")
     time.sleep(1.5)
 
 
 def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=8):
     """Swipe the home pager until the wanted page shows its text. The base home layout can
-    have more than one page, so the side pages are not always one swipe from the home page."""
-    swiper = swipe_right if direction == "right" else swipe_left
-    for attempt in range(max_swipes):
-        # A launcher relaunch or a just-closed settings screen can drop the first swipe.
-        # Return to the home page halfway through and try again from a known state.
-        if attempt == max_swipes // 2:
+    have more than one page, so the side pages are not always one swipe from the home page.
+    If one direction misses (for example a side setting moved the page), try the other."""
+    directions = [direction, "left" if direction == "right" else "right"]
+    for dir_index, dir in enumerate(directions):
+        swiper = swipe_right if dir == "right" else swipe_left
+        for attempt in range(max_swipes):
+            # A launcher relaunch or a just-closed settings screen can drop the first swipe.
+            # Return to the home page halfway through and try again from a known state.
+            if attempt == max_swipes // 2:
+                press_home()
+                wait_resumed("LawnchairLauncher", 15, "home while looking for " + label)
+                wait_launcher_ui(15)
+                time.sleep(1.0)
+            swiper(1740 if attempt % 2 == 0 else 1500)
+            for _ in range(2):
+                root = dump_ui()
+                nodes = find_nodes(root, label, exact=exact, contains=contains)
+                if nodes:
+                    return root, nodes
+                time.sleep(0.6)
+            time.sleep(0.4)
+        if dir_index == 0:
+            # Try the other side from the home page.
             press_home()
-            wait_resumed("LawnchairLauncher", 15, "home while looking for " + label)
+            wait_resumed("LawnchairLauncher", 15, "home before retrying " + label)
             wait_launcher_ui(15)
-            time.sleep(1.0)
-        swiper()
-        for _ in range(2):
-            root = dump_ui()
-            nodes = find_nodes(root, label, exact=exact, contains=contains)
-            if nodes:
-                return root, nodes
-            time.sleep(0.6)
-        time.sleep(0.4)
+            time.sleep(0.8)
     raise JourneyFailure(
-        f"page {label!r} not found after {max_swipes} swipes {direction}; visible={visible_texts(dump_ui())}"
+        f"page {label!r} not found after {max_swipes} swipes each way from {direction}; visible={visible_texts(dump_ui())}"
     )
 
 
