@@ -113,9 +113,6 @@ fun AppDrawerPreferences(
         val drawerListAdapter = prefs.drawerList.getAdapter()
         Column {
             DrawerLayoutPreference(drawerListAdapter)
-            ExpandAndShrink(visible = drawerListAdapter.state.value) {
-                AppDrawerFolderPreferenceItem()
-            }
         }
         PreferenceGroup(heading = stringResource(id = R.string.slingshot_categories_heading)) {
             SwitchPreference(

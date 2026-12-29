@@ -441,7 +441,7 @@ slingshot-nova-help|Switching from Nova
 slingshot-your-data|Your data
 slingshot-oem-gestures|Samsung
 slingshot-extras|Local Now page
-slingshot-drawer-tabs|Drawer tabs
+slingshot-drawer-tabs|App groups
 slingshot-bug-captures|Bug upload token
 experimental-features|Workspace
 predictions|Predictions
@@ -449,7 +449,7 @@ general|Search settings
 search|Dock
 quickstep|Recents
 backup-restore|Create backup
-smartspace|Notification access needed
+smartspace|Home screen
 home-screen-popup-editor|Preview
 dock-search-provider|App search
 app-drawer-hidden-apps|Calendar

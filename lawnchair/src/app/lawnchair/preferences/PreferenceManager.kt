@@ -122,7 +122,11 @@ class PreferenceManager @Inject constructor(
     val dockPages = IntPref("pref_dockPages", 1, reloadGrid)
     val dockSideMargin = IntPref("pref_dockSideMargin", 0, reloadGrid)
     val pageIndicatorStyle = StringPref("pref_pageIndicatorStyle", "dots")
-    val homeSearchBar = StringPref("pref_homeSearchBar", "off")
+    /**
+     * Home search bar position, like Nova: off hides both bars, top shows the workspace bar,
+     * bottom shows the dock bar above the dock icons. Bottom keeps the 2.0.22 default look.
+     */
+    val homeSearchBar = StringPref("pref_homeSearchBar", "bottom", recreate)
 
     /** 2.0.22: the dock search bar has its own show switch, independent of the workspace bar. */
     val dockSearchBar = BoolPref("pref_dockSearchBar", true, recreate)

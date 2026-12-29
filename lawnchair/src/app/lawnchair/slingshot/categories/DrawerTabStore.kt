@@ -20,14 +20,32 @@ import android.content.SharedPreferences
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** One custom app drawer tab. [appKeys] holds component keys of apps assigned to it. */
+/** How an app group is shown in the app drawer. */
+enum class AppGroupStyle(val id: String) {
+    FOLDER("folder"),
+    TAB("tab"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): AppGroupStyle =
+            entries.firstOrNull { it.id == id } ?: TAB
+    }
+}
+
+/**
+ * One app group, shown as a folder or as a tab in the app drawer. [appKeys] holds component
+ * keys of apps assigned to it. [showInMainList] keeps those apps in the normal app list too.
+ * The name DrawerTab is kept so old `slingshot_drawer_tabs.xml` data loads without a migration.
+ */
 data class DrawerTab(
     val id: String,
     val name: String,
     val appKeys: Set<String> = emptySet(),
+    val style: AppGroupStyle = AppGroupStyle.TAB,
+    val showInMainList: Boolean = true,
 )
 
-/** Pure rules for custom drawer tabs: add, rename, reorder, delete, app assignment and default. */
+/** Pure rules for app groups: add, rename, reorder, delete, style, main list and app assignment. */
 object DrawerTabs {
     const val ALL = "all"
     const val MAX_NAME_LENGTH = 32
@@ -41,10 +59,10 @@ object DrawerTabs {
         for (ch in name.lowercase()) {
             if (ch.isLetterOrDigit()) sb.append(ch) else if (sb.isNotEmpty() && sb.last() != '-') sb.append('-')
         }
-        return sb.toString().trim('-').ifEmpty { "tab" }
+        return sb.toString().trim('-').ifEmpty { "group" }
     }
 
-    /** Returns the tab list with the new tab at the end, or the same list when the name is bad. */
+    /** Returns the group list with the new group at the end, or the same list when the name is bad. */
     fun add(tabs: List<DrawerTab>, rawName: String): List<DrawerTab> {
         if (tabs.size >= MAX_TABS) return tabs
         val name = cleanName(rawName)
@@ -80,7 +98,15 @@ object DrawerTabs {
 
     fun remove(tabs: List<DrawerTab>, id: String): List<DrawerTab> = tabs.filterNot { it.id == id }
 
-    /** Assigns or removes one app on one tab. The same app can be on more than one tab. */
+    /** Chooses Folder or Tab for one group. */
+    fun setStyle(tabs: List<DrawerTab>, id: String, style: AppGroupStyle): List<DrawerTab> =
+        tabs.map { if (it.id == id) it.copy(style = style) else it }
+
+    /** Chooses whether the apps of one group also show in the main app list. */
+    fun setShowInMainList(tabs: List<DrawerTab>, id: String, show: Boolean): List<DrawerTab> =
+        tabs.map { if (it.id == id) it.copy(showInMainList = show) else it }
+
+    /** Assigns or removes one app on one group. The same app can be in more than one group. */
     fun setApp(tabs: List<DrawerTab>, tabId: String, appKey: String, assigned: Boolean): List<DrawerTab> {
         if (appKey.isEmpty()) return tabs
         return tabs.map { tab ->
@@ -94,10 +120,16 @@ object DrawerTabs {
         }
     }
 
-    fun ids(tabs: List<DrawerTab>): Set<String> = setOf(ALL) + tabs.map { it.id }
+    /** Tab ids plus the All entry. Folder groups do not have a tab page. */
+    fun ids(tabs: List<DrawerTab>): Set<String> =
+        setOf(ALL) + tabs.filter { it.style == AppGroupStyle.TAB }.map { it.id }
 
     fun safeDefault(defaultId: String, tabs: List<DrawerTab>): String =
         if (defaultId in ids(tabs)) defaultId else ALL
+
+    /** Component keys that are hidden from the main app list by groups that turn that off. */
+    fun hiddenFromMainList(tabs: List<DrawerTab>): Set<String> =
+        tabs.filterNot { it.showInMainList }.flatMap { it.appKeys }.toSet()
 
     private fun b64(value: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(Charsets.UTF_8))
@@ -106,12 +138,12 @@ object DrawerTabs {
         String(Base64.getUrlDecoder().decode(value), Charsets.UTF_8)
     }.getOrNull()
 
-    /** Text form for SharedPreferences. Every line is one tab. */
+    /** Text form for SharedPreferences. Every line is one group. */
     fun encode(tabs: List<DrawerTab>, defaultId: String): String = buildString {
         appendLine("default\t" + safeDefault(defaultId, tabs))
         for (tab in tabs.take(MAX_TABS)) {
             val keys = tab.appKeys.joinToString(",") { b64(it) }
-            appendLine("${tab.id}\t${b64(tab.name)}\t$keys")
+            appendLine("${tab.id}\t${b64(tab.name)}\t$keys\t${tab.style.id}\t${if (tab.showInMainList) "1" else "0"}")
         }
     }.trimEnd()
 
@@ -136,7 +168,12 @@ object DrawerTabs {
                 .filter { it.isNotBlank() }
                 .mapNotNull { unb64(it) }
                 .toSet()
-            if (tabs.none { it.id == id }) tabs += DrawerTab(id, name, keys)
+            // Old rows have no style or main list columns: behave as a tab that keeps apps in All.
+            val style = AppGroupStyle.fromId(parts.getOrNull(3))
+            val showInMainList = parts.getOrNull(4)?.let { it != "0" } ?: true
+            if (tabs.none { it.id == id }) {
+                tabs += DrawerTab(id, name, keys, style, showInMainList)
+            }
         }
         val limited = tabs.take(MAX_TABS)
         return limited to safeDefault(defaultId, limited)
@@ -144,8 +181,8 @@ object DrawerTabs {
 }
 
 /**
- * Custom app drawer tabs kept in `slingshot_drawer_tabs.xml`. The file is a setting, so it goes
- * into launcher backups and restores with the other Slingshot preferences.
+ * App groups kept in `slingshot_drawer_tabs.xml`. The file is a setting, so it goes into
+ * launcher backups and restores with the other Slingshot preferences.
  */
 object DrawerTabStore {
     const val PREFS_NAME = "slingshot_drawer_tabs"
@@ -215,6 +252,18 @@ object DrawerTabStore {
     fun setAppTab(context: Context, tabId: String, appKey: String, assigned: Boolean) {
         val (tabs, defaultId) = load(context)
         val next = DrawerTabs.setApp(tabs, tabId, appKey, assigned)
+        if (next != tabs) save(context, next, defaultId)
+    }
+
+    fun setGroupStyle(context: Context, id: String, style: AppGroupStyle) {
+        val (tabs, defaultId) = load(context)
+        val next = DrawerTabs.setStyle(tabs, id, style)
+        if (next != tabs) save(context, next, defaultId)
+    }
+
+    fun setShowInMainList(context: Context, id: String, show: Boolean) {
+        val (tabs, defaultId) = load(context)
+        val next = DrawerTabs.setShowInMainList(tabs, id, show)
         if (next != tabs) save(context, next, defaultId)
     }
 }

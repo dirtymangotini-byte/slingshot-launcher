@@ -206,39 +206,49 @@ class LawnchairAlphabeticalAppsList<T>(
         val grouping = if (catsEnabled) AppCategoryStore.grouping(context) else DrawerGrouping.FLAT
         val orderedApps = sortedApps(validApps)
 
-        // 2.0.23: custom drawer tabs take the whole app list while at least one tab exists.
-        val customTabs = if (isMainList && !hasSearchResults()) DrawerTabStore.tabs(context) else emptyList()
-        if (customTabs.isNotEmpty()) {
-            return addDrawerTabPages(orderedApps, position, customTabs)
-        }
+        // Slingshot 2.0.35: app groups (folders or tabs) and categories work together. An app in
+        // a group that turns off "show in main list" leaves the main list, but still shows in its
+        // folder or tab. Categories still filter the main list when they are turned on. 2.0.23
+        // let custom tabs replace the whole list, so categories did nothing while a tab existed.
+        val groups = if (isMainList && !hasSearchResults()) DrawerTabStore.tabs(context) else emptyList()
+        val hiddenKeys = DrawerTabs.hiddenFromMainList(groups)
+        val mainApps = orderedApps.filterNot { keyOf(it) in hiddenKeys }
+        val tabGroups = groups.filter { it.style == app.lawnchair.slingshot.categories.AppGroupStyle.TAB }
+        val groupFolders = resolveGroupFolders(groups, orderedApps)
+        val foldersFirst = prefs.drawerFoldersBeforeApps.get()
 
-        if (grouping != DrawerGrouping.FLAT) {
-            val foldersFirst = prefs.drawerFoldersBeforeApps.get()
-            val (pendingFolders, remainingApps) = resolveDrawerFolders(orderedApps)
+        if (catsEnabled && grouping != DrawerGrouping.FLAT) {
+            val (existingFolders, categoryApps) = resolveDrawerFolders(mainApps)
+            val allFolders = existingFolders.map { it.first } + groupFolders
             var pos = position
             if (foldersFirst) {
-                pendingFolders.forEach { (folderInfo, _) ->
-                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                    pos++
-                }
+                pos = addFolderTiles(allFolders, pos)
             }
-            pos = if (grouping == DrawerGrouping.SECTIONS) {
-                addCategorySections(remainingApps, pos)
-            } else {
-                addCategoryPages(remainingApps, pos)
+            pos = when {
+                grouping == DrawerGrouping.PAGES ->
+                    addCategoryPages(categoryApps, orderedApps, pos, tabGroups)
+                tabGroups.isNotEmpty() ->
+                    addGroupTabsWithSections(categoryApps, orderedApps, pos, tabGroups)
+                else -> addCategorySections(categoryApps, pos)
             }
             if (!foldersFirst) {
-                pendingFolders.forEach { (folderInfo, _) ->
-                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                    pos++
-                }
+                pos = addFolderTiles(allFolders, pos)
             }
             return pos
         }
 
-        if (!drawerListDefault) {
-            val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(orderedApps, context)
+        // Flat list or categories off: custom groups still work. Tabs filter the list; folder
+        // groups show as folder tiles and hide their apps when show-in-main-list is off.
+        if (tabGroups.isNotEmpty()) {
+            val (existingFolders, remainingApps) = resolveDrawerFolders(mainApps)
+            val allFolders = existingFolders.map { it.first } + groupFolders
+            return addGroupTabPages(remainingApps, orderedApps, position, tabGroups, allFolders, foldersFirst)
+        }
 
+        if (!drawerListDefault) {
+            var pos = position
+            if (foldersFirst) pos = addFolderTiles(groupFolders, pos)
+            val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(mainApps, context)
             finalCategorizedApps.forEach { (category, apps) ->
                 if (apps.size == 1) {
                     mAdapterItems.add(AdapterItem.asApp(apps.first()))
@@ -249,13 +259,51 @@ class LawnchairAlphabeticalAppsList<T>(
                     }
                     mAdapterItems.add(AdapterItem.asFolder(folderInfo))
                 }
-                position++
+                pos++
             }
-        } else {
-            position = addDrawerFoldersAndApps(orderedApps, position)
+            if (!foldersFirst) pos = addFolderTiles(groupFolders, pos)
+            return pos
         }
 
-        return position
+        val (existingFolders, remainingApps) = resolveDrawerFolders(mainApps)
+        val allFolders = existingFolders.map { it.first } + groupFolders
+        var pos = position
+        if (foldersFirst) {
+            pos = addFolderTiles(allFolders, pos)
+            pos = super.addAppsWithSections(remainingApps, pos)
+        } else {
+            pos = super.addAppsWithSections(remainingApps, pos)
+            pos = addFolderTiles(allFolders, pos)
+        }
+        return pos
+    }
+
+    /** Folder tiles for custom folder groups, using apps in display order. */
+    private fun resolveGroupFolders(
+        groups: List<app.lawnchair.slingshot.categories.DrawerTab>,
+        orderedApps: List<AppInfo>,
+    ): List<FolderInfo> {
+        val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
+        val result = ArrayList<FolderInfo>()
+        groups.filter { it.style == app.lawnchair.slingshot.categories.AppGroupStyle.FOLDER }.forEach { group ->
+            val resolvedApps = orderedApps.filter { keyOf(it) in group.appKeys }
+            if (resolvedApps.size >= minFolderSize) {
+                result += FolderInfo().apply {
+                    title = group.name
+                    resolvedApps.forEach { add(it) }
+                }
+            }
+        }
+        return result
+    }
+
+    private fun addFolderTiles(folders: List<FolderInfo>, startPosition: Int): Int {
+        var pos = startPosition
+        folders.forEach { folderInfo ->
+            mAdapterItems.add(AdapterItem.asFolder(folderInfo))
+            pos++
+        }
+        return pos
     }
 
     /** Drawer folders resolved to apps in display order and the apps left outside folders. */
@@ -281,26 +329,6 @@ class LawnchairAlphabeticalAppsList<T>(
         }
         val remainingApps = orderedApps.filterNot { app -> folderMembers.contains(app) && prefs.folderApps.get() }
         return pendingFolders to remainingApps
-    }
-
-    private fun addDrawerFoldersAndApps(orderedApps: List<AppInfo>, startPosition: Int): Int {
-        val (pendingFolders, remainingApps) = resolveDrawerFolders(orderedApps)
-        // Slingshot: Drawer folder order setting. Folders before apps is the default.
-        var pos = startPosition
-        if (prefs.drawerFoldersBeforeApps.get()) {
-            pendingFolders.forEach { (folderInfo, _) ->
-                mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                pos++
-            }
-            pos = super.addAppsWithSections(remainingApps, pos)
-        } else {
-            pos = super.addAppsWithSections(remainingApps, pos)
-            pendingFolders.forEach { (folderInfo, _) ->
-                mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                pos++
-            }
-        }
-        return pos
     }
 
     private fun addCategorySections(apps: List<AppInfo>, startPosition: Int): Int {
@@ -332,11 +360,8 @@ class LawnchairAlphabeticalAppsList<T>(
         return position
     }
 
-    private fun addCategoryPages(apps: List<AppInfo>, startPosition: Int): Int {
-        if (apps.isEmpty()) return startPosition
-        var position = startPosition
+    private fun categoryMap(apps: List<AppInfo>): HashMap<AppInfo, String> {
         val order = AppCategoryStore.order(context)
-        val labels = AppCategoryStore.labels(context)
         val overrides = AppCategoryStore.overrides(context)
         val catOf = HashMap<AppInfo, String>()
         apps.forEach { app ->
@@ -347,6 +372,41 @@ class LawnchairAlphabeticalAppsList<T>(
             )
             catOf[app] = if (chosen in order) chosen else AppCategories.OTHER
         }
+        return catOf
+    }
+
+    private fun addGroupTabEntries(
+        entries: ArrayList<Pair<String, String>>,
+        tabs: List<app.lawnchair.slingshot.categories.DrawerTab>,
+    ) {
+        tabs.forEach { tab -> entries.add(tab.id to tab.name) }
+    }
+
+    /** Group tab apps show all assigned apps, even when they are hidden from the main list. */
+    private fun addGroupApps(
+        orderedApps: List<AppInfo>,
+        tab: app.lawnchair.slingshot.categories.DrawerTab,
+        startPosition: Int,
+    ): Int {
+        var pos = startPosition
+        orderedApps.filter { keyOf(it) in tab.appKeys }.forEach { app ->
+            mAdapterItems.add(AdapterItem.asApp(app))
+            pos++
+        }
+        return pos
+    }
+
+    private fun addCategoryPages(
+        apps: List<AppInfo>,
+        allApps: List<AppInfo>,
+        startPosition: Int,
+        tabs: List<app.lawnchair.slingshot.categories.DrawerTab>,
+    ): Int {
+        if (apps.isEmpty() && tabs.isEmpty()) return startPosition
+        var position = startPosition
+        val order = AppCategoryStore.order(context)
+        val labels = AppCategoryStore.labels(context)
+        val catOf = categoryMap(apps)
         val entries = ArrayList<Pair<String, String>>()
         entries.add(AppCategories.ALL to AppCategoryStore.label(context, AppCategories.ALL))
         order.forEach { id ->
@@ -354,11 +414,16 @@ class LawnchairAlphabeticalAppsList<T>(
                 entries.add(id to (labels[id] ?: id))
             }
         }
-        if (selectedCategoryId != AppCategories.ALL && entries.none { it.first == selectedCategoryId }) {
+        addGroupTabEntries(entries, tabs)
+        if (entries.none { it.first == selectedCategoryId }) {
             selectedCategoryId = AppCategories.ALL
         }
         mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
         position++
+        val selectedTab = tabs.firstOrNull { it.id == selectedCategoryId }
+        if (selectedTab != null) {
+            return addGroupApps(allApps, selectedTab, position)
+        }
         val shown = if (selectedCategoryId == AppCategories.ALL) {
             apps
         } else {
@@ -371,29 +436,53 @@ class LawnchairAlphabeticalAppsList<T>(
         return position
     }
 
-    /** Drawer tabs chosen by the user: All plus each custom tab, with apps assigned to it. */
-    private fun addDrawerTabPages(
+    /** Custom tabs above category sections. The All tab shows the category sections. */
+    private fun addGroupTabsWithSections(
         apps: List<AppInfo>,
+        allApps: List<AppInfo>,
         startPosition: Int,
         tabs: List<app.lawnchair.slingshot.categories.DrawerTab>,
     ): Int {
         var position = startPosition
         val entries = ArrayList<Pair<String, String>>()
         entries.add(DrawerTabs.ALL to context.getString(R.string.slingshot_drawer_tab_all))
-        tabs.forEach { tab -> entries.add(tab.id to tab.name) }
+        addGroupTabEntries(entries, tabs)
         selectedCategoryId = DrawerTabs.safeDefault(selectedCategoryId, tabs)
         mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
         position++
         val selectedTab = tabs.firstOrNull { it.id == selectedCategoryId }
-        val shown = if (selectedTab == null) {
-            apps
-        } else {
-            apps.filter { keyOf(it) in selectedTab.appKeys }
+        if (selectedTab != null) {
+            return addGroupApps(allApps, selectedTab, position)
         }
-        shown.forEach { app ->
+        return addCategorySections(apps, position)
+    }
+
+    /** Group tabs in a flat drawer: All keeps the main list and folder tiles. */
+    private fun addGroupTabPages(
+        apps: List<AppInfo>,
+        allApps: List<AppInfo>,
+        startPosition: Int,
+        tabs: List<app.lawnchair.slingshot.categories.DrawerTab>,
+        folders: List<FolderInfo>,
+        foldersFirst: Boolean,
+    ): Int {
+        var position = startPosition
+        val entries = ArrayList<Pair<String, String>>()
+        entries.add(DrawerTabs.ALL to context.getString(R.string.slingshot_drawer_tab_all))
+        addGroupTabEntries(entries, tabs)
+        selectedCategoryId = DrawerTabs.safeDefault(selectedCategoryId, tabs)
+        mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
+        position++
+        val selectedTab = tabs.firstOrNull { it.id == selectedCategoryId }
+        if (selectedTab != null) {
+            return addGroupApps(allApps, selectedTab, position)
+        }
+        if (foldersFirst) position = addFolderTiles(folders, position)
+        apps.forEach { app ->
             mAdapterItems.add(AdapterItem.asApp(app))
             position++
         }
+        if (!foldersFirst) position = addFolderTiles(folders, position)
         return position
     }
 

@@ -286,6 +286,25 @@ class AppCategoriesTest {
     }
 
     @Test
+    fun `categories default to pages and still filter the drawer when app groups exist`() {
+        assertEquals(DrawerGrouping.PAGES, AppCategoryStore.defaultGrouping())
+        val store = File("lawnchair/src/app/lawnchair/slingshot/categories/AppCategoryStore.kt").readText()
+        assertTrue(store.contains("drawerGroupingDefault" ).not())
+        assertTrue(store.contains("fun grouping(context: Context): DrawerGrouping"))
+        assertTrue(store.contains("?: defaultGrouping()"))
+        val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
+        // Custom groups must no longer return early before the category grouping code runs.
+        assertTrue(list.contains("catsEnabled && grouping != DrawerGrouping.FLAT"))
+        assertTrue(list.contains("addCategoryPages(categoryApps, orderedApps, pos, tabGroups)"))
+        assertTrue(list.contains("DrawerTabs.hiddenFromMainList(groups)"))
+        assertTrue(list.contains("addGroupTabEntries(entries, tabs)"))
+        val journey = File("scripts/ci-feature-journey.py").readText()
+        assertTrue(journey.contains("categories filter app drawer"))
+        assertTrue(journey.contains("ALL_APPS"))
+        assertTrue(journey.contains("wait_text(\"All apps\""))
+    }
+
+    @Test
     fun enumIdsRoundTrip() {
         assertEquals(DrawerGrouping.FLAT, DrawerGrouping.fromId("flat"))
         assertEquals(DrawerGrouping.SECTIONS, DrawerGrouping.fromId("sections"))

@@ -183,9 +183,10 @@ public class Hotseat extends FrameLayout implements Insettable {
         }
 
         addView(mQsb);
-        // Slingshot 2.0.22: the dock search bar has its own show switch. The workspace search
-        // bar position no longer hides it, so the dock bar is back by default.
-        if (!PreferenceManager.getInstance(context).getDockSearchBar().get()) {
+        // Slingshot 2.0.35: Nova-style home search bar position. The dock bar shows only when
+        // the position is Bottom (above the dock icons) and the dock bar switch is on. Top
+        // shows the workspace bar in Workspace; Off hides both bars.
+        if (!shouldShowDockSearchBar()) {
             mQsb.setVisibility(GONE);
         }
 
@@ -206,6 +207,12 @@ public class Hotseat extends FrameLayout implements Insettable {
         setUpBackground();
         setClipChildren(false);
         setClipToPadding(false);
+    }
+
+    private boolean shouldShowDockSearchBar() {
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        return "bottom".equals(prefs.getHomeSearchBar().get())
+                && prefs.getDockSearchBar().get();
     }
 
     private void setUpBackground() {
@@ -454,9 +461,7 @@ public class Hotseat extends FrameLayout implements Insettable {
                 lp.width = grid.hotseatBarSizePx + insets.right;
             }
         } else {
-            mQsb.setVisibility(
-                    PreferenceManager.getInstance(getContext()).getDockSearchBar().get()
-                            ? View.VISIBLE : View.GONE);
+            mQsb.setVisibility(shouldShowDockSearchBar() ? View.VISIBLE : View.GONE);
             lp.gravity = Gravity.BOTTOM;
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = grid.hotseatBarSizePx;

@@ -119,14 +119,23 @@ class HomePagesAndDockTest {
     }
 
     @Test
-    fun `dock search bar is shown by default with show hide and width settings`() {
+    fun `home search bar position moves between top bottom and off with live reload`() {
         val prefs = text("lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt")
-        assertTrue(prefs.contains("val dockSearchBar = BoolPref(\"pref_dockSearchBar\", true"))
+        assertTrue(prefs.contains("val homeSearchBar = StringPref(\"pref_homeSearchBar\", \"bottom\", recreate)"))
+        assertTrue(prefs.contains("val dockSearchBar = BoolPref(\"pref_dockSearchBar\", true, recreate)"))
         assertTrue(prefs.contains("val dockSearchBarWidth = IntPref(\"pref_dockSearchBarWidth\", 100"))
         val hotseat = text("src/com/android/launcher3/Hotseat.java")
-        assertTrue(hotseat.contains("getDockSearchBar().get()"))
+        // Bottom shows the dock bar only when the dock switch is also on; top and off hide it.
+        assertTrue(hotseat.contains("shouldShowDockSearchBar()"))
+        assertTrue(hotseat.contains("\"bottom\".equals(prefs.getHomeSearchBar().get())"))
+        assertTrue(hotseat.contains("prefs.getDockSearchBar().get()"))
         assertTrue(hotseat.contains("getDockSearchBarWidth().get()"))
-        assertFalse(hotseat.contains("mQsb.setVisibility(\"bottom\".equals("))
+        val workspace = text("src/com/android/launcher3/Workspace.java")
+        // Top shows the workspace bar; bottom and off hide it.
+        assertTrue(workspace.contains("\"top\".equals(PreferenceManager.getInstance(getContext()).getHomeSearchBar().get())"))
+        val home = text("lawnchair/src/app/lawnchair/ui/preferences/destinations/HomeScreenPreferences.kt")
+        assertTrue(home.contains("ListPreferenceEntry(\"bottom\")"))
+        assertTrue(home.contains("R.string.slingshot_search_bar_bottom"))
         val settings = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotDockSearchSettings.kt")
         assertTrue(settings.contains("prefs.dockSearchBar.getAdapter()"))
         assertTrue(settings.contains("prefs.dockSearchBarWidth.getAdapter()"))
@@ -135,6 +144,18 @@ class HomePagesAndDockTest {
         val algorithm = text("lawnchair/src/app/lawnchair/search/algorithms/LawnchairLocalSearchAlgorithm.kt")
         assertTrue(algorithm.contains("messageCentreResults(query)"))
         assertTrue(algorithm.contains("R.string.slingshot_dock_search_message_centre_title"))
+    }
+
+    @Test
+    fun `news saved view has a clear way back to the news feed`() {
+        val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
+        assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))
+        assertTrue(panel.contains("R.string.slingshot_news_back_to_news"))
+        assertTrue(panel.contains("TextButton(onClick = { savedMode = false })"))
+        val strings = text("lawnchair/res/values/slingshot_strings.xml")
+        assertTrue(strings.contains("name=\"slingshot_news_back_to_news\">Back to news</string>"))
+        val journey = text("scripts/ci-feature-journey.py")
+        assertTrue(journey.contains("Back to news"))
     }
 
     @Test

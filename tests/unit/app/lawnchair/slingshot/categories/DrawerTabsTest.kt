@@ -86,28 +86,69 @@ class DrawerTabsTest {
     }
 
     @Test
-    fun `drawer tabs are edited in settings shown in the drawer and included in backup`() {
+    fun `each group chooses folder or tab and whether apps stay in the main list`() {
+        var tabs = DrawerTabs.add(emptyList(), "Chat")
+        val id = tabs[0].id
+        assertEquals(AppGroupStyle.TAB, tabs[0].style)
+        assertTrue(tabs[0].showInMainList)
+        tabs = DrawerTabs.setApp(tabs, id, "com.example.chat/.Main#0", true)
+        tabs = DrawerTabs.setShowInMainList(tabs, id, false)
+        assertFalse(tabs[0].showInMainList)
+        assertTrue("com.example.chat/.Main#0" in DrawerTabs.hiddenFromMainList(tabs))
+        tabs = DrawerTabs.setStyle(tabs, id, AppGroupStyle.FOLDER)
+        assertEquals(AppGroupStyle.FOLDER, tabs[0].style)
+        assertEquals(setOf(DrawerTabs.ALL), DrawerTabs.ids(tabs))
+        assertEquals(DrawerTabs.ALL, DrawerTabs.safeDefault(id, tabs))
+        // Style, main-list choice and apps survive encode and decode.
+        val (decoded, defaultId) = DrawerTabs.decode(DrawerTabs.encode(tabs, id))
+        assertEquals(tabs, decoded)
+        assertEquals(DrawerTabs.ALL, defaultId)
+        // Old rows without style columns load as a tab that keeps apps in the main list.
+        val old = DrawerTabs.encode(listOf(DrawerTab(id, "Old", setOf("k"))), DrawerTabs.ALL)
+            .lineSequence().filterNot { it.startsWith("default") }
+            .map { it.split('\t').take(3).joinToString("\t") }
+            .joinToString("\n")
+        val (oldDecoded, _) = DrawerTabs.decode(old)
+        assertEquals(AppGroupStyle.TAB, oldDecoded[0].style)
+        assertTrue(oldDecoded[0].showInMainList)
+    }
+
+    @Test
+    fun `drawer groups are edited in settings shown in the drawer and included in backup`() {
         val store = File("lawnchair/src/app/lawnchair/slingshot/categories/DrawerTabStore.kt").readText()
         assertTrue(store.contains("\"slingshot_drawer_tabs\""))
-        listOf("addTab", "renameTab", "moveTab", "deleteTab", "setDefaultTab", "setAppTab").forEach {
+        listOf("addTab", "renameTab", "moveTab", "deleteTab", "setDefaultTab", "setAppTab", "setGroupStyle", "setShowInMainList").forEach {
             assertTrue("Missing store operation $it", store.contains("fun $it("))
         }
         val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotDrawerTabsSettings.kt").readText()
-        listOf("DrawerTabStore.addTab", "DrawerTabStore.renameTab", "DrawerTabStore.moveTab", "DrawerTabStore.deleteTab", "DrawerTabStore.setDefaultTab", "DrawerTabStore.setAppTab").forEach {
+        listOf("DrawerTabStore.addTab", "DrawerTabStore.renameTab", "DrawerTabStore.moveTab", "DrawerTabStore.deleteTab", "DrawerTabStore.setDefaultTab", "DrawerTabStore.setAppTab", "DrawerTabStore.setGroupStyle", "DrawerTabStore.setShowInMainList").forEach {
             assertTrue("Missing UI operation $it", ui.contains(it))
         }
+        assertTrue(ui.contains("AppGroupStyle.FOLDER"))
+        assertTrue(ui.contains("AppGroupStyle.TAB"))
+        assertTrue(ui.contains("R.string.slingshot_app_group_show_main"))
+        val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
+        assertTrue(strings.contains("name=\"slingshot_drawer_tabs_title\">App groups</string>"))
+        assertTrue(strings.contains("name=\"slingshot_app_group_show_main\">Show apps in main list</string>"))
         val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
         assertTrue(list.contains("DrawerTabStore.tabs(context)"))
-        assertTrue(list.contains("addDrawerTabPages"))
+        assertTrue(list.contains("addGroupTabPages"))
+        assertTrue(list.contains("resolveGroupFolders"))
+        assertTrue(list.contains("DrawerTabs.hiddenFromMainList(groups)"))
         assertTrue(list.contains("CategoryBarAdapterItem(entries, selectedCategoryId)"))
         assertTrue(list.contains("appKeys"))
         val appDrawer = File("lawnchair/src/app/lawnchair/ui/preferences/destinations/AppDrawerPreferences.kt").readText()
         assertTrue(appDrawer.contains("destination = SlingshotDrawerTabs"))
+        // One App groups setting replaces the separate folder and drawer tab rows.
+        assertFalse(appDrawer.contains("AppDrawerFolderPreferenceItem()"))
         val nav = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceNavigation.kt").readText()
         assertTrue(nav.contains("SlingshotDrawerTabsPreference()"))
         val backup = File("lawnchair/src/app/lawnchair/backup/LawnchairBackup.kt").readText()
         assertTrue(backup.contains("slingshot_drawer_tabs.xml"))
         val preview = File("lawnchair/src/app/lawnchair/backup/BackupPreview.kt").readText()
         assertTrue(preview.contains("slingshot_drawer_tabs.xml"))
+        val journey = File("scripts/ci-feature-journey.py").readText()
+        assertTrue(journey.contains("App groups"))
+        assertTrue(journey.contains("Show apps in main list"))
     }
 }
