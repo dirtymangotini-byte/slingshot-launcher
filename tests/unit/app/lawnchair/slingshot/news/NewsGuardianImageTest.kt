@@ -202,14 +202,16 @@ class NewsGuardianImageTest {
     }
 
     @Test
-    fun `news search is gone and the chip row owns its horizontal drags`() {
+    fun `news search has its own page and the chip row owns its horizontal drags`() {
         val panel = File("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt").readText()
-        assertFalse(panel.contains("slingshot_news_search_hint"))
-        assertFalse(panel.contains("slingshot_news_search\""))
-        assertFalse(panel.contains("runSearch"))
-        assertFalse(panel.contains("OutlinedTextField"))
-        assertFalse(panel.contains("Icons.Rounded.Search"))
-        assertFalse(panel.contains("searchSource"))
+        // 2.0.38: Search news is a separate page, opened from its chip.
+        assertTrue(panel.contains("NewsSearchScreen("))
+        assertTrue(panel.contains("showSearch = true"))
+        val search = File("lawnchair/src/app/lawnchair/slingshot/news/NewsSearch.kt").readText()
+        assertTrue(search.contains("OutlinedTextField"))
+        assertTrue(search.contains("NewsFilters.search(all, query)"))
+        assertTrue(search.contains("uniqueStories(feedItems + savedStories)"))
+        assertFalse(search.contains("Icons.Rounded.Search"))
         // Kept: chips, Saved, Refresh, feed loading and reading view.
         assertTrue(panel.contains("slingshot_news_saved"))
         assertTrue(panel.contains("slingshot_news_refresh"))
@@ -218,8 +220,8 @@ class NewsGuardianImageTest {
         val sources = File("lawnchair/src/app/lawnchair/slingshot/news/NewsSources.kt").readText()
         assertFalse(sources.contains("fun searchSource("))
         val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
-        assertFalse(strings.contains("name=\"slingshot_news_search_hint\""))
-        assertFalse(strings.contains("name=\"slingshot_news_search\""))
+        assertTrue(strings.contains("name=\"slingshot_news_search_hint\""))
+        assertTrue(strings.contains("name=\"slingshot_news_search_title\""))
         assertFalse(strings.contains("name=\"slingshot_news_no_image\""))
         // The chip row is a list item and registers its window bounds for the workspace touch lock.
         assertTrue(panel.contains("item(key = \"chips\")"))

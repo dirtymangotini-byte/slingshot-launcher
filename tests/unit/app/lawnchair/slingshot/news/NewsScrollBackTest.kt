@@ -81,10 +81,12 @@ class NewsScrollBackTest {
         assertTrue(panel.contains("horizontal = 20.dp"))
         assertTrue(panel.contains("RoundedCornerShape(24.dp)"))
         assertTrue(panel.contains("RoundedCornerShape(18.dp)"))
-        // 2.0.29: no News search box or Search button on the News page.
+        // 2.0.38: Search news has its own page; the panel itself only has the folder dialog
+        // text field and no search box inline.
         assertFalse(panel.contains("slingshot_news_search_hint"))
         assertFalse(panel.contains("Icons.Rounded.Search"))
-        assertFalse(panel.contains("OutlinedTextField"))
+        assertTrue(panel.contains("NewsSearchScreen("))
+        assertTrue(panel.contains("OutlinedTextField(")
         // Cards keep their tap action and the save action still has its own button.
         assertTrue(panel.contains(".clickable(onClick = onClick)"))
         assertTrue(panel.contains("SaveButton("))
