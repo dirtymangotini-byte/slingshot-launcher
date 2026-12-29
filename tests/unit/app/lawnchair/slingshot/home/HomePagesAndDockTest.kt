@@ -166,6 +166,14 @@ class HomePagesAndDockTest {
         assertTrue(panel.contains("SavedEmpty(onBrowse = exitSaved)"))
         assertTrue(panel.contains("R.string.slingshot_news_browse_news"))
         assertTrue(panel.contains("BackHandler { savedMode = false }"))
+        // System Back reaches the home page Compose back dispatcher, and the launcher asks the
+        // page first before it handles Back itself.
+        val pages = text("lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt")
+        assertTrue(pages.contains("fun dispatchBack(): Boolean"))
+        assertTrue(pages.contains("if (!dispatcher.hasEnabledCallbacks()) return false"))
+        assertTrue(pages.contains("dispatcher.onBackPressed()"))
+        val launcher = text("lawnchair/src/app/lawnchair/LawnchairLauncher.kt")
+        assertTrue(launcher.contains("if (app.lawnchair.slingshot.home.SlingshotHomePages.dispatchBack()) return"))
         // The Saved chip still toggles back to the feed, and chips are hidden in Saved.
         assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))
         assertTrue(panel.contains("if (!savedMode) {"))

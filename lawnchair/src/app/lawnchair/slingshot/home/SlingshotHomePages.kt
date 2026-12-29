@@ -344,6 +344,18 @@ object SlingshotHomePages {
     }
 
     /**
+     * Slingshot 2.0.36: sends system Back to the active Compose home page callback (for example
+     * the News Saved view). Returns true when a page callback handled Back.
+     */
+    @JvmStatic
+    fun dispatchBack(): Boolean {
+        val dispatcher = PageBackOwner.onBackPressedDispatcher
+        if (!dispatcher.hasEnabledCallbacks()) return false
+        dispatcher.onBackPressed()
+        return true
+    }
+
+    /**
      * Supplies the launcher's own activity result registry and back dispatcher to every Compose
      * home page. Without the registry owner, rememberLauncherForActivityResult throws while the
      * launcher installs its pages on start.

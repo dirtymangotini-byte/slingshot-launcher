@@ -483,6 +483,8 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun onStateBack() {
+        // Slingshot 2.0.36: a Compose home page (for example News Saved) can handle Back first.
+        if (app.lawnchair.slingshot.home.SlingshotHomePages.dispatchBack()) return
         val searchInput = mAppsView?.searchUiManager?.editText
         val isSearching = mAppsView?.isSearching == true || searchInput?.hasFocus() == true
         if (isSearching) {
