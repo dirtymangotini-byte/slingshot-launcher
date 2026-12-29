@@ -112,6 +112,7 @@ fun NewsPanel(
         mutableStateOf(startWithSourcePicker || !NewsStore.hasSeenSourcePicker(context))
     }
     var selected by remember { mutableStateOf<NewsSource?>(null) }
+    var showSortSources by remember { mutableStateOf(false) }
     var feed by remember { mutableStateOf<CachedFeed?>(null) }
     DisposableEffect(Unit) {
         onDispose { SlingshotHomePages.clearNewsChipBarBounds() }
@@ -183,6 +184,18 @@ fun NewsPanel(
         return
     }
 
+    // Slingshot 2.0.37: custom feed order. Changes save at once; the chip row refreshes here.
+    if (showSortSources) {
+        NewsSourceSort(
+            onDone = {
+                showSortSources = false
+                sourcesVersion++
+            },
+            modifier = modifier,
+        )
+        return
+    }
+
     articleItem?.let { openItem ->
         ArticleScreen(
             item = openItem,
@@ -201,7 +214,8 @@ fun NewsPanel(
     val items = if (savedMode) {
         uniqueStories(savedStories)
     } else {
-        uniqueStories(feed?.items.orEmpty())
+        // Slingshot 2.0.37: the feeds show only stories that have an image.
+        feedStories(feed?.items.orEmpty())
     }
     val exitSaved: () -> Unit = { savedMode = false }
 
@@ -310,7 +324,16 @@ fun NewsPanel(
                                 }
                             }
                             else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(stringResource(R.string.slingshot_news_empty))
+                                val feedHadStories = !savedMode && feed?.items?.isNotEmpty() == true
+                                Text(
+                                    stringResource(
+                                        if (feedHadStories) {
+                                            R.string.slingshot_news_no_image_stories
+                                        } else {
+                                            R.string.slingshot_news_empty
+                                        },
+                                    ),
+                                )
                                 Spacer(Modifier.height(8.dp))
                                 TextButton(onClick = retry) {
                                     Text(stringResource(R.string.slingshot_news_try_again))
@@ -361,6 +384,13 @@ fun NewsPanel(
                                             label = stringResource(R.string.slingshot_news_add_source_chip),
                                             selected = false,
                                             onClick = { showSourcePicker = true },
+                                        )
+                                    }
+                                    item(key = "sort_sources") {
+                                        SourceChip(
+                                            label = stringResource(R.string.slingshot_news_sort_feeds),
+                                            selected = false,
+                                            onClick = { showSortSources = true },
                                         )
                                     }
                                     item(key = "saved") {

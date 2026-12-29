@@ -65,6 +65,11 @@
       ],
       "default": "EN-GB",
       "description": "Language and edition picked in Add news source (2.0.17). It sets the Google News edition for news searches and the Most popular order. Unknown or missing values fall back to EN-GB."
+    },
+    "slingshot_news.news_source_order": {
+      "type": "string",
+      "default": "",
+      "description": "Comma-separated news source ids in the user's Sort feeds order (2.0.37). Empty or missing uses the bundled order. New sources not listed here stay at the end."
     }
   }
 }

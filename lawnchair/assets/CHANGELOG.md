@@ -1,3 +1,14 @@
+## [2.0.37] - 2026-12-29
+
+Slingshot 2.0.37 (versionCode 51) cleans up the news feeds and lets you sort them. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Changed
+- **Stories without images**: the news feeds now hide stories that have no image. The cache still keeps them, and Saved still shows every saved story. If a feed has no stories with images, the panel says so.
+- **Sort feeds**: a new Sort feeds chip opens a page where you can move each feed up or down. The order is saved on the phone, and Reset order brings back the default order.
+
+versionCode: 51
+build: 51
+
 ## [2.0.36] - 2026-12-29
 
 Slingshot 2.0.36 (versionCode 50) fixes the news Saved view and gives it a new design. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

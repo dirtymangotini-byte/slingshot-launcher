@@ -211,6 +211,7 @@
     <string name="slingshot_news_close">Close</string>
     <string name="slingshot_news_loading">Loading headlines…</string>
     <string name="slingshot_news_empty">No headlines in this feed.</string>
+    <string name="slingshot_news_no_image_stories">No stories with images in this feed. Try again later.</string>
     <string name="slingshot_news_no_source">No sources are on. Tap + Add source to pick some.</string>
     <string name="slingshot_news_err_no_network">No internet connection.</string>
     <string name="slingshot_news_err_slow">The feed took too long to answer.</string>
@@ -229,6 +230,11 @@
     <string name="slingshot_news_saved_empty_title">No saved stories yet</string>
     <string name="slingshot_news_saved_empty">Tap the bookmark beside a story to keep it here. Saved stories stay on this phone, even offline.</string>
     <string name="slingshot_news_browse_news">Browse news</string>
+    <string name="slingshot_news_sort_feeds">Sort feeds</string>
+    <string name="slingshot_news_sort_feeds_hint">Use the arrows to change the feed order. The order stays on this phone.</string>
+    <string name="slingshot_news_sort_up">Move feed up</string>
+    <string name="slingshot_news_sort_down">Move feed down</string>
+    <string name="slingshot_news_sort_reset">Reset order</string>
     <string name="slingshot_news_save">Save story</string>
     <string name="slingshot_news_unsave">Remove saved story</string>
 

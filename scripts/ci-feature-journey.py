@@ -915,7 +915,21 @@ def stage_home_pages():
             log("News Saved list closed with Back to news")
         else:
             log("News feed had no Save story control; skipped the populated Saved screenshot")
-    check_health("News page refresh and saved views")
+    # 2.0.37: Sort feeds page moves a feed, saves the order, and closes with system Back.
+    if find_nodes(dump_ui(), "Sort feeds", exact=True):
+        tap_text("Sort feeds", exact=True)
+        wait_text("Sort feeds", exact=True)
+        wait_text("Reset order", exact=True)
+        if find_nodes(dump_ui(), "Move feed down", exact=True):
+            tap_text("Move feed down", exact=True)
+            time.sleep(0.5)
+            log("Sort feeds moved a feed down")
+        tap_text("Reset order", exact=True)
+        time.sleep(0.5)
+        press_back()
+        wait_text("Refresh", exact=True)
+        log("Sort feeds page closed with system Back")
+    check_health("News page refresh, saved views and sort feeds")
 
     # Open the standalone Message centre activity through its real launcher component.
     press_home()

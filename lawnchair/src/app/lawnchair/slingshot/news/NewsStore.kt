@@ -58,6 +58,7 @@ object NewsStore {
     const val KEY_OPEN_STORIES_IN_SLINGSHOT = "news_open_stories_in_slingshot"
     const val KEY_READER_FONT_SIZE = "news_reader_font_size"
     const val KEY_OPEN_GESTURE = "news_open_gesture"
+    const val KEY_SOURCE_ORDER = "news_source_order"
 
     private const val CONNECT_TIMEOUT_MS = 7_000
     private const val READ_TIMEOUT_MS = 9_000
@@ -274,8 +275,40 @@ object NewsStore {
             ?: NewsSources.topStories
     }
 
+    /** Slingshot 2.0.37: feed ids in the user's own chip order. Empty means the default order. */
+    fun sourceOrder(context: Context): List<String> =
+        prefs(context).getString(KEY_SOURCE_ORDER, "").orEmpty()
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+    fun setSourceOrder(context: Context, ids: List<String>) {
+        prefs(context).edit()
+            .putString(KEY_SOURCE_ORDER, ids.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(","))
+            .apply()
+    }
+
+    fun resetSourceOrder(context: Context) {
+        prefs(context).edit().remove(KEY_SOURCE_ORDER).apply()
+    }
+
+    /**
+     * Applies the saved feed order. Feeds in the saved order come first; a new feed that is
+     * not in the saved order yet stays at the end in the default order.
+     */
+    internal fun orderSources(sources: List<NewsSource>, order: List<String>): List<NewsSource> {
+        val byId = sources.associateBy { it.id }
+        val ordered = order.mapNotNull { byId[it] }
+        val seen = ordered.map { it.id }.toSet()
+        return ordered + sources.filterNot { it.id in seen }
+    }
+
     fun enabledSources(context: Context): List<NewsSource> =
-        allSources(context).filter { isSourceEnabled(context, it.id) }
+        orderSources(
+            allSources(context).filter { isSourceEnabled(context, it.id) },
+            sourceOrder(context),
+        )
 
     fun lastHeadline(context: Context): Pair<String, String>? {
         val p = prefs(context)

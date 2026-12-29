@@ -1,4 +1,4 @@
-# CI launch and UI smoke test (2.0.36)
+# CI launch and UI smoke test (2.0.37)
 
 Slingshot 2.0.4 added a launch test that runs on an Android emulator in GitHub Actions **before**
 the GitHub release is published and the `android-latest` branch is updated with text files only
@@ -25,7 +25,7 @@ The workflow `.github/workflows/slingshot-build-release.yml` has these steps in 
    - `profile: pixel_6`
    - `ramsize: 2048M`, 2 cores
    - `-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot`
-   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.36-debug.apk`
+   - the script `scripts/ci-launch-test.sh out/slingshot-2.0.37-debug.apk`
 4. Upload emulator screenshots (`out/screenshots`) as the `slingshot-emulator-screenshots` artifact.
 5. Publish GitHub release and update `android-latest` (text files only: `version.txt`, no APK). These steps have the default
    `if: success()`, so they only run when the emulator test step passes.
