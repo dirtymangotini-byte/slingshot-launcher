@@ -1,3 +1,17 @@
+## [2.0.39] - 2026-12-29
+
+Slingshot 2.0.39 puts the app drawer tabs in one scrollable row and keeps the folders inside their tab. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Changed
+- **One tab row**: Personal, Work, All apps, the categories and your app group tabs now share one row. Scroll the row sideways when the tabs do not fit. The second category bar is gone.
+- **Most used and Predicted stay on top**: the Most used and Predicted rows sit above the tab row. Folders no longer move above it.
+- **Folders stay in their tab**: a folder belongs to the Personal tab or the Work tab. It only shows when its tab is selected.
+- **Tab order**: long-press a tab and drag it onto another tab in the drawer to move it. App drawer > Tab order has Up, Down and Reset tab order. Personal, Work and categories share one order.
+- **Selected tab is remembered**: the drawer opens on the tab you used last, also after a restart.
+
+versionCode: 53
+build: 53
+
 ## [2.0.38] - 2026-12-29
 
 Slingshot 2.0.38 (versionCode 52) brings back all news stories, including text-only cards, and adds the news follow-ups. Sort feeds stays. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

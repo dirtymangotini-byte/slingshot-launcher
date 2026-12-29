@@ -79,6 +79,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotPredictionData
 import app.lawnchair.ui.preferences.navigation.SlingshotPredictionRules
 import app.lawnchair.ui.preferences.navigation.SlingshotCategories
 import app.lawnchair.ui.preferences.navigation.SlingshotDrawerTabs
+import app.lawnchair.ui.preferences.navigation.SlingshotTabOrder
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.lifecycleState
 import com.android.launcher3.InvariantDeviceProfile
@@ -159,6 +160,11 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.slingshot_drawer_tabs_title),
                 subtitle = stringResource(id = R.string.slingshot_drawer_tabs_desc),
                 destination = SlingshotDrawerTabs,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.slingshot_tab_order_title),
+                subtitle = stringResource(id = R.string.slingshot_tab_order_desc),
+                destination = SlingshotTabOrder,
             )
             val flowerAdapter = prefs.flowerGrid.getAdapter()
             SwitchPreference(

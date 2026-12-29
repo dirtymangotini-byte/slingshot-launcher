@@ -20,22 +20,28 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.DragEvent
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.slingshot.categories.AppCategories
 import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.slingshot.categories.CategoryDrop
+import app.lawnchair.slingshot.categories.DrawerTabOrder
+import app.lawnchair.slingshot.categories.DrawerTabOrderStore
 import app.lawnchair.slingshot.categories.SlingshotFlowerLayoutManager
 import app.lawnchair.slingshot.extras.AppStates
 import com.android.launcher3.BubbleTextView
@@ -80,6 +86,83 @@ class SlingshotAllAppsAdapter<T>(
 
     /** Slingshot: drag apps onto a category header or tab to move them (2.0.1). */
     private var categoryMoveMode = false
+
+    /** Last tab id the tab row scrolled to, so refreshes do not move the row while the user scrolls it. */
+    private var lastScrolledTabId: String? = null
+
+    /** Moves one tab chip to the place of another chip in the shared tab order. */
+    private fun startTabDrag(view: View, tabId: String, title: String) {
+        val clip = ClipData.newPlainText(TAB_DRAG_LABEL, tabId)
+        view.startDragAndDrop(clip, View.DragShadowBuilder(view), title, 0)
+        Toast.makeText(mActivityContext, R.string.slingshot_tab_drag_hint, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Drop target for a tab chip: a dragged tab moves here; a dragged app changes category here. */
+    private fun attachTabDropListener(view: View, tabId: String, label: String, categoryId: String?) {
+        view.setOnDragListener { _, event ->
+            when (event.action) {
+                DragEvent.ACTION_DRAG_STARTED -> {
+                    val clipLabel = event.clipData?.description?.label?.toString()
+                    clipLabel == TAB_DRAG_LABEL || clipLabel == CATEGORY_DRAG_LABEL
+                }
+                DragEvent.ACTION_DRAG_ENTERED -> {
+                    view.alpha = 0.6f
+                    true
+                }
+                DragEvent.ACTION_DRAG_EXITED -> {
+                    view.alpha = 1f
+                    true
+                }
+                DragEvent.ACTION_DROP -> {
+                    view.alpha = 1f
+                    val which = event.clipData?.description?.label?.toString()
+                    val itemText = event.clipData?.getItemAt(0)?.text?.toString()
+                    when {
+                        which == TAB_DRAG_LABEL -> {
+                            if (!itemText.isNullOrBlank() && itemText != tabId &&
+                                DrawerTabOrderStore.moveTabTo(mActivityContext, itemText, tabId)
+                            ) {
+                                @Suppress("NotifyDataSetChanged")
+                                notifyDataSetChanged()
+                                Toast.makeText(
+                                    mActivityContext,
+                                    mActivityContext.getString(R.string.slingshot_tab_moved, label),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                            true
+                        }
+                        which == CATEGORY_DRAG_LABEL -> {
+                            if (categoryId != null && CategoryDrop.applyDrop(mActivityContext, itemText, categoryId)) {
+                                val appTitle = (event.localState as? String)?.takeIf { it.isNotBlank() }
+                                    ?: itemText.orEmpty()
+                                val categoryLabel = AppCategoryStore.label(mActivityContext, categoryId)
+                                Toast.makeText(
+                                    mActivityContext,
+                                    mActivityContext.getString(
+                                        R.string.slingshot_category_drag_moved,
+                                        appTitle,
+                                        categoryLabel,
+                                    ),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                                categoryMoveMode = false
+                                @Suppress("NotifyDataSetChanged")
+                                notifyDataSetChanged()
+                            }
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                DragEvent.ACTION_DRAG_ENDED -> {
+                    view.alpha = 1f
+                    true
+                }
+                else -> true
+            }
+        }
+    }
 
     private fun toggleCategoryMoveMode() {
         categoryMoveMode = !categoryMoveMode
@@ -340,21 +423,34 @@ class SlingshotAllAppsAdapter<T>(
         val context = mActivityContext
         val accent = resolveColor(context, android.R.attr.colorAccent, Color.WHITE)
         val textColor = resolveColor(context, android.R.attr.textColorPrimary, Color.WHITE)
+        val density = context.resources.displayMetrics.density
+        val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+        var selectedChip: View? = null
         item.entries.forEach { (id, label) ->
             val selected = id == item.selectedId
             val chip = TextView(context)
             chip.text = label
             chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             chip.setTextColor(if (selected) Color.WHITE else textColor)
+            // Selected state uses bold text and a screen reader label as well as colour.
+            chip.typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             chip.gravity = Gravity.CENTER
+            chip.isSelected = selected
+            chip.contentDescription = if (selected) {
+                context.getString(R.string.slingshot_tab_selected, label)
+            } else {
+                label
+            }
             chip.setPadding(
-                (14 * context.resources.displayMetrics.density).toInt(),
-                (7 * context.resources.displayMetrics.density).toInt(),
-                (14 * context.resources.displayMetrics.density).toInt(),
-                (7 * context.resources.displayMetrics.density).toInt(),
+                (14 * density).toInt(),
+                (10 * density).toInt(),
+                (14 * density).toInt(),
+                (10 * density).toInt(),
             )
+            chip.minimumHeight = (48 * density).toInt()
+            chip.minimumWidth = (48 * density).toInt()
             val bg = GradientDrawable().apply {
-                cornerRadius = 20f * context.resources.displayMetrics.density
+                cornerRadius = 20f * density
                 setColor(if (selected) accent else 0x22FFFFFF)
             }
             chip.background = bg
@@ -362,19 +458,75 @@ class SlingshotAllAppsAdapter<T>(
             chip.setOnClickListener {
                 if (!selected) categoryPager?.selectCategory(id)
             }
-            if (id != app.lawnchair.slingshot.categories.AppCategories.ALL) {
-                chip.setOnLongClickListener {
-                    toggleCategoryMoveMode()
-                    true
+            val categoryId = if (id == AppCategories.ALL || id == DrawerTabOrder.PERSONAL ||
+                id == DrawerTabOrder.WORK || id.startsWith("tab:")
+            ) {
+                null
+            } else {
+                id
+            }
+            attachTabDropListener(chip, id, label, categoryId)
+            // Long-press and release keeps the old "drag apps onto a category" mode.
+            // Long-press and drag moves the tab to a new place in the shared tab order.
+            var downX = 0f
+            var downY = 0f
+            var longPressed = false
+            var dragging = false
+            chip.setOnLongClickListener {
+                longPressed = true
+                dragging = false
+                chip.parent?.requestDisallowInterceptTouchEvent(true)
+                true
+            }
+            chip.setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        downX = event.rawX
+                        downY = event.rawY
+                        longPressed = false
+                        dragging = false
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        if (longPressed && !dragging) {
+                            val dx = event.rawX - downX
+                            val dy = event.rawY - downY
+                            if (dx * dx + dy * dy > touchSlop * touchSlop) {
+                                dragging = true
+                                longPressed = false
+                                view.isPressed = false
+                                view.parent?.requestDisallowInterceptTouchEvent(false)
+                                startTabDrag(view, id, label)
+                            }
+                        }
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                        if (longPressed && !dragging && event.actionMasked == MotionEvent.ACTION_UP) {
+                            toggleCategoryMoveMode()
+                        }
+                        longPressed = false
+                    }
                 }
-                attachCategoryDropListener(chip, id, label)
+                false
             }
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             )
-            lp.marginEnd = (8 * context.resources.displayMetrics.density).toInt()
+            lp.marginEnd = (8 * density).toInt()
             container.addView(chip, lp)
+            if (selected) selectedChip = chip
+        }
+        if (item.selectedId != lastScrolledTabId) {
+            lastScrolledTabId = item.selectedId
+            val scroller = holder.itemView as? android.widget.HorizontalScrollView
+            val target = selectedChip
+            if (scroller != null && target != null) {
+                scroller.post {
+                    val left = target.left - (scroller.width - target.width) / 2
+                    scroller.smoothScrollTo(left.coerceAtLeast(0), 0)
+                }
+            }
         }
     }
 
@@ -454,6 +606,7 @@ class SlingshotAllAppsAdapter<T>(
         const val VIEW_TYPE_CATEGORY_BAR = 1 shl 15
 
         private const val CATEGORY_DRAG_LABEL = "slingshot_category"
+        private const val TAB_DRAG_LABEL = "slingshot_tab"
         private const val MANUAL_DRAG_LABEL = "slingshot_manual_drawer_order"
     }
 }

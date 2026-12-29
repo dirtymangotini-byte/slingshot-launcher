@@ -148,6 +148,11 @@ data object SlingshotDrawerTabs : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object SlingshotTabOrder : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-tab-order"
+}
+
+@Serializable
 data object SlingshotSimpleMode : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/slingshot-simple-mode"
 }

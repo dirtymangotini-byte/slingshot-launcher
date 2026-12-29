@@ -1,0 +1,207 @@
+/*
+ * Copyright 2026 Slingshot contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package app.lawnchair.slingshot.categories
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DrawerTabOrderTest {
+
+    private val categories = listOf(AppCategories.COMMUNICATION, AppCategories.MEDIA, AppCategories.OTHER)
+
+    @Test
+    fun `default order puts main tabs first then all apps categories and group tabs`() {
+        val order = DrawerTabOrder.defaultOrder(
+            hasWork = true,
+            categoryOrder = categories,
+            groupTabIds = listOf("tab:chat"),
+        )
+        assertEquals(
+            listOf(
+                DrawerTabOrder.PERSONAL,
+                DrawerTabOrder.WORK,
+                AppCategories.ALL,
+                AppCategories.COMMUNICATION,
+                AppCategories.MEDIA,
+                AppCategories.OTHER,
+                "tab:chat",
+            ),
+            order,
+        )
+        val noWork = DrawerTabOrder.defaultOrder(false, categories, emptyList())
+        assertFalse(DrawerTabOrder.WORK in noWork)
+        assertEquals(DrawerTabOrder.PERSONAL, noWork.first())
+        assertEquals(AppCategories.ALL, noWork[1])
+    }
+
+    @Test
+    fun `saved order is kept and missing tabs are added at the end`() {
+        val available = DrawerTabOrder.defaultOrder(true, categories, listOf("tab:chat"))
+        val stored = listOf("gone", "tab:chat", AppCategories.ALL, DrawerTabOrder.WORK, DrawerTabOrder.WORK)
+        val merged = DrawerTabOrder.merge(stored, available)
+        assertEquals("tab:chat", merged[0])
+        assertEquals(AppCategories.ALL, merged[1])
+        assertEquals(DrawerTabOrder.WORK, merged[2])
+        assertEquals(DrawerTabOrder.PERSONAL, merged[3])
+        assertEquals(available.size, merged.size)
+        // Unknown ids are dropped and a saved order with nothing valid gives the default order.
+        assertFalse("bogus" in DrawerTabOrder.merge(listOf("bogus"), available))
+        assertEquals(available, DrawerTabOrder.merge(emptyList(), available))
+        // A new tab shows up once at the end.
+        assertEquals(
+            listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.NEWS),
+            DrawerTabOrder.merge(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.NEWS)),
+        )
+    }
+
+    @Test
+    fun `drag move puts a tab at the place of another tab`() {
+        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.COMMUNICATION)
+        val moved = DrawerTabOrder.moveTo(order, AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL)
+        assertEquals(listOf(AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), moved)
+        val back = DrawerTabOrder.moveTo(moved, DrawerTabOrder.WORK, AppCategories.ALL)
+        assertEquals(listOf(AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL, AppCategories.ALL, DrawerTabOrder.WORK), back)
+        // Same tab, missing tab and no movement keep the order.
+        assertEquals(order, DrawerTabOrder.moveTo(order, AppCategories.ALL, AppCategories.ALL))
+        assertEquals(order, DrawerTabOrder.moveTo(order, "missing", DrawerTabOrder.WORK))
+        assertEquals(order, DrawerTabOrder.moveTo(order, DrawerTabOrder.WORK, "missing"))
+    }
+
+    @Test
+    fun `move by one step stays inside the list`() {
+        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL)
+        assertEquals(listOf(AppCategories.ALL, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK), DrawerTabOrder.move(order, AppCategories.ALL, -2))
+        assertEquals(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), DrawerTabOrder.move(order, DrawerTabOrder.PERSONAL, -1))
+        assertEquals(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), DrawerTabOrder.move(order, AppCategories.ALL, 5))
+        assertEquals(order, DrawerTabOrder.move(order, "missing", 1))
+    }
+
+    @Test
+    fun `category order changes inside the shared order and keeps the main tabs in place`() {
+        val all = categories.toSet()
+        val order = listOf(
+            DrawerTabOrder.PERSONAL,
+            AppCategories.COMMUNICATION,
+            DrawerTabOrder.WORK,
+            AppCategories.MEDIA,
+            "tab:chat",
+            AppCategories.OTHER,
+        )
+        val moved = DrawerTabOrder.withCategoryOrder(
+            order,
+            all,
+            listOf(AppCategories.OTHER, AppCategories.COMMUNICATION, AppCategories.MEDIA).filter { it in all },
+        )
+        assertEquals(
+            listOf(
+                DrawerTabOrder.PERSONAL,
+                AppCategories.OTHER,
+                DrawerTabOrder.WORK,
+                AppCategories.COMMUNICATION,
+                "tab:chat",
+                AppCategories.MEDIA,
+            ),
+            moved,
+        )
+    }
+
+    @Test
+    fun `a folder belongs to work only when every app in it is a work app`() {
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.folderOwner(listOf(true, true)))
+        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(listOf(true, false)))
+        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(listOf(false)))
+        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(emptyList()))
+    }
+
+    @Test
+    fun `drawer shows one saved scrollable tab row with 48dp targets and a reset`() {
+        val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
+        listOf(
+            "DrawerTabOrder.PERSONAL to context.getString(R.string.all_apps_personal_tab)",
+            "DrawerTabOrder.WORK to context.getString(R.string.all_apps_work_tab)",
+            "DrawerTabOrderStore.order(context, hasWork = hasWorkTab(), groupTabs = tabs)",
+            "DrawerTabOrder.folderOwner(resolvedApps.map { isWorkUser(it) })",
+            "DrawerTabOrderStore.selectedTab(context)",
+            "DrawerTabOrderStore.setSelectedTab(context, categoryId)",
+            "DrawerTabOrderStore.setSelectedTab(context, target)",
+            "fun getStartDrawerPage(hasPager: Boolean): Int",
+            "fun onProfilePageChanged(isWorkPage: Boolean, hasPager: Boolean)",
+        ).forEach { assertTrue("Missing drawer tab code: $it", list.contains(it)) }
+        // Usage rows are added before the tab row; folders are only added inside a main tab.
+        val usageIndex = list.indexOf("position = addUsageRows(appList, position)")
+        val rowIndex = list.indexOf("mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))")
+        assertTrue(usageIndex in 0 until rowIndex)
+        val folderIndex = list.indexOf("position = addFolderTiles(owned, position)")
+        assertTrue(folderIndex > rowIndex)
+
+        val adapter = File("lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt").readText()
+        listOf(
+            "DrawerTabOrderStore.moveTabTo(mActivityContext, itemText, tabId)",
+            "private const val TAB_DRAG_LABEL = \"slingshot_tab\"",
+            "chip.minimumHeight = (48 * density).toInt()",
+            "chip.minimumWidth = (48 * density).toInt()",
+            "chip.isSelected = selected",
+            "R.string.slingshot_tab_selected",
+            "R.string.slingshot_tab_drag_hint",
+            "R.string.slingshot_tab_moved",
+            "chip.typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT",
+        ).forEach { assertTrue("Missing tab chip code: $it", adapter.contains(it)) }
+
+        val bar = File("lawnchair/res/layout/slingshot_category_bar.xml").readText()
+        assertTrue(bar.contains("HorizontalScrollView"))
+
+        val store = File("lawnchair/src/app/lawnchair/slingshot/categories/DrawerTabOrder.kt").readText()
+        listOf("KEY_TAB_ORDER", "KEY_SELECTED_TAB", "fun resetOrder(context: Context)", "fun moveTabTo(context: Context, fromId: String, toId: String)", "AppCategoryStore.PREFS_NAME").forEach {
+            assertTrue("Missing tab order store code: $it", store.contains(it))
+        }
+        val categories = File("lawnchair/src/app/lawnchair/slingshot/categories/AppCategoryStore.kt").readText()
+        assertTrue(categories.contains("DrawerTabOrderStore.storedOrder(context)"))
+        assertTrue(categories.contains("DrawerTabOrderStore.saveOrder(context, next)"))
+
+        val container = File("src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java").readText()
+        listOf(
+            "DrawerTabHost, ScrimView.ScrimDrawingController",
+            "boolean tabsHidden = true;",
+            "public void showDrawerTab(String tabId)",
+            ".onProfilePageChanged(currentActivePage == AdapterHolder.WORK, mUsingTabs)",
+            ".getStartDrawerPage(true)",
+            ".setDrawerHost(this)",
+        ).forEach { assertTrue("Missing drawer container code: $it", container.contains(it)) }
+
+        val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotTabOrderSettings.kt").readText()
+        listOf("DrawerTabOrderStore.order(context)", "DrawerTabOrderStore.moveTab(context, id, -1)", "DrawerTabOrderStore.moveTab(context, id, 1)", "DrawerTabOrderStore.resetOrder(context)", "R.string.slingshot_tab_order_reset").forEach {
+            assertTrue("Missing tab order UI code: $it", ui.contains(it))
+        }
+        val drawer = File("lawnchair/src/app/lawnchair/ui/preferences/destinations/AppDrawerPreferences.kt").readText()
+        assertTrue(drawer.contains("destination = SlingshotTabOrder"))
+        val nav = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceNavigation.kt").readText()
+        assertTrue(nav.contains("SlingshotTabOrderPreference()"))
+        val routes = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceRoutes.kt").readText()
+        assertTrue(routes.contains("slingshot-tab-order"))
+
+        val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
+        listOf(
+            "name=\"slingshot_tab_selected\"",
+            "name=\"slingshot_tab_drag_hint\"",
+            "name=\"slingshot_tab_moved\"",
+            "name=\"slingshot_tab_order_title\">Tab order</string>",
+            "name=\"slingshot_tab_order_reset\">Reset tab order</string>",
+        ).forEach { assertTrue("Missing tab string: $it", strings.contains(it)) }
+    }
+}

@@ -71,6 +71,7 @@ import app.lawnchair.slingshot.ui.SlingshotWidgetsAreaPreference
 import app.lawnchair.slingshot.ui.SlingshotIconStylePreference
 import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
 import app.lawnchair.slingshot.ui.SlingshotDrawerTabsPreference
+import app.lawnchair.slingshot.ui.SlingshotTabOrderPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
 import app.lawnchair.slingshot.ui.SlingshotMessageCentrePreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
@@ -265,6 +266,9 @@ fun PreferenceNavigation(
         composable<SlingshotDrawerTabs>(
             deepLinks = getDeepLink(SlingshotDrawerTabs),
         ) { SlingshotDrawerTabsPreference() }
+        composable<SlingshotTabOrder>(
+            deepLinks = getDeepLink(SlingshotTabOrder),
+        ) { SlingshotTabOrderPreference() }
         composable<SlingshotSimpleMode>(
             deepLinks = getDeepLink(SlingshotSimpleMode),
         ) { SlingshotSimpleModePreference() }

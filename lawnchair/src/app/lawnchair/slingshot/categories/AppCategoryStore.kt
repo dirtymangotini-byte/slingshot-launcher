@@ -182,15 +182,26 @@ object AppCategoryStore {
         notifyChanged()
     }
 
-    /** All category ids in the order the user set: built-in plus user-added. */
-    fun order(context: Context): List<String> {
-        val user = userCategories(context).map { it.id }
-        val all = AppCategories.BUILT_IN_ORDER + user
+    /** Every category id: built-in plus user-added. */
+    fun allCategories(context: Context): List<String> =
+        AppCategories.BUILT_IN_ORDER + userCategories(context).map { it.id }
+
+    /** Category ids in their own saved order (before the shared drawer tab order). */
+    fun baseOrder(context: Context): List<String> {
+        val all = allCategories(context)
         val stored = prefs(context).getString(KEY_ORDER, null)
             ?.split(',')
             ?.map { it.trim() }
             .orEmpty()
         return mergeOrder(stored, all)
+    }
+
+    /** All category ids in the order the user set: built-in plus user-added. */
+    fun order(context: Context): List<String> {
+        val base = baseOrder(context)
+        val storedTabs = DrawerTabOrderStore.storedOrder(context)
+        if (storedTabs.isEmpty()) return base
+        return mergeOrder(storedTabs.filter { it in base }, base)
     }
 
     /** Keeps the stored order, drops duplicates and unknown ids, and adds new ids once at the end. */
@@ -207,17 +218,30 @@ object AppCategoryStore {
         prefs(context).edit().putString(KEY_ORDER, order.joinToString(",")).apply()
     }
 
-    /** Moves a category one step up (delta = -1) or down (delta = +1) in the user's order. */
-    fun moveCategory(context: Context, id: String, delta: Int): Boolean {
-        val order = order(context).toMutableList()
-        val index = order.indexOf(id)
-        if (index < 0) return false
-        val target = (index + delta).coerceIn(0, order.size - 1)
-        if (target == index) return false
-        val item = order.removeAt(index)
-        order.add(target, item)
-        saveOrder(context, order)
+    /** Removes the saved category order so the categories go back to the default order. */
+    fun resetOrder(context: Context) {
+        prefs(context).edit().remove(KEY_ORDER).apply()
         notifyChanged()
+    }
+
+    /**
+     * Moves a category one step up (delta = -1) or down (delta = +1). 2.0.39: the categories and
+     * the main tabs share one order, so the move is saved in the shared drawer tab order.
+     */
+    fun moveCategory(context: Context, id: String, delta: Int): Boolean {
+        val categories = order(context)
+        val index = categories.indexOf(id)
+        if (index < 0) return false
+        val target = (index + delta).coerceIn(0, categories.size - 1)
+        if (target == index) return false
+        val moved = categories.toMutableList()
+        val item = moved.removeAt(index)
+        moved.add(target, item)
+        val all = allCategories(context)
+        val current = DrawerTabOrderStore.order(context)
+        val next = DrawerTabOrder.withCategoryOrder(current, all.toSet(), moved)
+        if (next == current) return false
+        DrawerTabOrderStore.saveOrder(context, next)
         return true
     }
 

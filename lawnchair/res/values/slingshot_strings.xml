@@ -1033,4 +1033,12 @@
     <string name="slingshot_extras_private_space">Private Space</string>
     <string name="slingshot_extras_cards_info">Combo and Live cards can each get a When condition in their setup screen. A card with no condition works as before.</string>
     <string name="slingshot_extras_no_ads">No ads, no tracking, no upsells, no cloud account.</string>
+    <string name="slingshot_tab_selected">%1$s, selected</string>
+    <string name="slingshot_tab_drag_hint">Drag the tab onto another tab to move it.</string>
+    <string name="slingshot_tab_moved">Moved %1$s</string>
+    <string name="slingshot_tab_order_title">Tab order</string>
+    <string name="slingshot_tab_order_desc">Drag tabs in the app drawer or use the arrows here. Personal, Work, All apps and categories share one order.</string>
+    <string name="slingshot_tab_order_reset">Reset tab order</string>
+    <string name="slingshot_tab_order_reset_desc">Bring back the default order: Personal, Work, All apps, categories, then your tabs.</string>
+    <string name="slingshot_tab_order_reset_done">Tab order reset</string>
 </resources>

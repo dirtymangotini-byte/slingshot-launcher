@@ -115,7 +115,9 @@ import java.util.stream.Stream;
 
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import static com.topjohnwu.superuser.internal.Utils.context;
+import app.lawnchair.allapps.DrawerTabHost;
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList;
+import app.lawnchair.slingshot.categories.DrawerTabOrder;
 import app.lawnchair.font.FontManager;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
@@ -131,7 +133,7 @@ import app.lawnchair.ui.StretchRecyclerViewContainer;
 public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         extends SpringRelativeLayout implements DragSource, Insettable,
         OnDeviceProfileChangeListener, PersonalWorkSlidingTabStrip.OnActivePageChangedListener,
-        ScrimView.ScrimDrawingController {
+        DrawerTabHost, ScrimView.ScrimDrawingController {
 
 
     private static final String TAG = "ActivityAllAppsContainerView";
@@ -308,6 +310,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 new LawnchairAlphabeticalAppsList<>(mActivityContext, mAllAppsStore, mWorkManager, null, false)));
         mAH.set(SEARCH, new AdapterHolder(SEARCH,
                 new LawnchairAlphabeticalAppsList<>(mActivityContext, mAllAppsStore, null, null, false)));
+        // Slingshot 2.0.39: the drawer tab row lives in the list; it asks the container to switch
+        // between the Personal and Work pages.
+        if (mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
+            ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
+                    .setDrawerHost(this);
+            ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.WORK).mAppsList)
+                    .setDrawerHost(this);
+        }
 
         getLayoutInflater().inflate(R.layout.all_apps_content, this);
         mHeader = findViewById(R.id.all_apps_header);
@@ -678,6 +688,28 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         reset(true /* animate */, !isSearching() && !keepSearchFocus /* exitSearch */);
 
         mWorkManager.onActivePageChanged(currentActivePage);
+        if ((currentActivePage == AdapterHolder.MAIN || currentActivePage == AdapterHolder.WORK)
+                && mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
+            ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
+                    .onProfilePageChanged(currentActivePage == AdapterHolder.WORK, mUsingTabs);
+        }
+    }
+
+    @Override
+    public void showDrawerTab(String tabId) {
+        if (!mUsingTabs) {
+            return;
+        }
+        int page = DrawerTabOrder.WORK.equals(tabId) && shouldShowTabs()
+                ? AdapterHolder.WORK : AdapterHolder.MAIN;
+        if (mViewPager.getNextPage() != page) {
+            switchToTab(page);
+        }
+    }
+
+    @Override
+    public boolean hasWorkTab() {
+        return shouldShowTabs();
     }
 
     protected void rebindAdapters() {
@@ -710,6 +742,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         final AllAppsRecyclerView mainRecyclerView;
         final AllAppsRecyclerView workRecyclerView;
+        int startDrawerPage = AdapterHolder.MAIN;
         if (mUsingTabs) {
             mainRecyclerView = (AllAppsRecyclerView) mViewPager.getChildAt(0);
             workRecyclerView = (AllAppsRecyclerView) mViewPager.getChildAt(1);
@@ -739,6 +772,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                         }
                     });
             setDeviceManagementResources();
+            if (mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
+                startDrawerPage = ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
+                        .getStartDrawerPage(true);
+            }
             if (mHeader.isSetUp()) {
                 onActivePageChanged(mViewPager.getNextPage());
             }
@@ -753,6 +790,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mAllAppsStore.getRecyclerViewPool());
         setupHeader();
+        // Remember the selected drawer tab: open on the Work page when Work is selected.
+        if (mUsingTabs && startDrawerPage == AdapterHolder.WORK) {
+            mViewPager.setCurrentPage(AdapterHolder.WORK);
+        }
 
         if (isSearchBarFloating()) {
             // Keep the scroller above the search bar.
@@ -831,14 +872,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         removeCustomRules(rvContainer);
         removeCustomRules(getSearchRecyclerView());
+        // Slingshot 2.0.39: the tab strip lives in the list, so no header tab margin is needed.
         if (isAppDrawerSearchBarHidden()) {
-            layoutWithoutSearchContainer(rvContainer, showTabs);
+            layoutWithoutSearchContainer(rvContainer, /* tabs= */ false);
             layoutWithoutSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
         } else if (isSearchBarFloating()) {
-            alignParentTop(rvContainer, showTabs);
+            alignParentTop(rvContainer, /* tabs= */ false);
             alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
         } else {
-            layoutBelowSearchContainer(rvContainer, showTabs);
+            layoutBelowSearchContainer(rvContainer, /* tabs= */ false);
             layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
         }
 
@@ -849,7 +891,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginDisconnected(row));
 
         boolean hideSearchBar = isAppDrawerSearchBarHidden();
-        boolean tabsHidden = !mUsingTabs;
+        // Slingshot 2.0.39: one tab row lives in the drawer list under Most used and Predicted,
+        // so the old personal/work strip in the header stays hidden.
+        boolean tabsHidden = true;
         mHeader.setup(
                 mAH.get(AdapterHolder.MAIN).mRecyclerView,
                 mAH.get(AdapterHolder.WORK).mRecyclerView,
@@ -857,8 +901,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 getCurrentPage(),
                 tabsHidden);
 
-        // Keep personal/work tabs or visible rows active; hide the empty header shell.
-        boolean hasHeaderContent = mUsingTabs || (!hideSearchBar && mHeader.hasVisibleContent());
+        // Keep visible rows active; hide the empty header shell.
+        boolean hasHeaderContent = !hideSearchBar && mHeader.hasVisibleContent();
         mHeader.setVisibility(hasHeaderContent ? View.VISIBLE : View.GONE);
 
         int padding = hasHeaderContent ? mHeader.getMaxTranslation() : 0;
@@ -1472,9 +1516,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         } else {
             getSearchRecyclerView().setVisibility(GONE);
             getAppsRecyclerViewContainer().setVisibility(VISIBLE);
-            // Keep personal/work tabs or visible rows active; hide the empty header shell.
-            boolean hasHeaderContent = mUsingTabs
-                    || (!isAppDrawerSearchBarHidden() && mHeader.hasVisibleContent());
+            // Keep visible rows active; hide the empty header shell.
+            boolean hasHeaderContent = !isAppDrawerSearchBarHidden() && mHeader.hasVisibleContent();
             mHeader.setVisibility(hasHeaderContent ? View.VISIBLE : View.GONE);
         }
         if (mHeader.isSetUp()) {
