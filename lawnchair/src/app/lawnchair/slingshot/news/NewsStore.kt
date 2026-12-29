@@ -299,7 +299,7 @@ object NewsStore {
      */
     internal fun orderSources(sources: List<NewsSource>, order: List<String>): List<NewsSource> {
         val byId = sources.associateBy { it.id }
-        val ordered = order.mapNotNull { byId[it] }
+        val ordered = order.mapNotNull { byId[it] }.distinctBy { it.id }
         val seen = ordered.map { it.id }.toSet()
         return ordered + sources.filterNot { it.id in seen }
     }

@@ -211,7 +211,7 @@
     <string name="slingshot_news_close">Close</string>
     <string name="slingshot_news_loading">Loading headlines…</string>
     <string name="slingshot_news_empty">No headlines in this feed.</string>
-    <string name="slingshot_news_no_image_stories">No stories with images in this feed. Try again later.</string>
+    <string name="slingshot_news_feed_no_images">No stories with images in this feed. Try again later.</string>
     <string name="slingshot_news_no_source">No sources are on. Tap + Add source to pick some.</string>
     <string name="slingshot_news_err_no_network">No internet connection.</string>
     <string name="slingshot_news_err_slow">The feed took too long to answer.</string>

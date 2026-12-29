@@ -328,7 +328,7 @@ fun NewsPanel(
                                 Text(
                                     stringResource(
                                         if (feedHadStories) {
-                                            R.string.slingshot_news_no_image_stories
+                                            R.string.slingshot_news_feed_no_images
                                         } else {
                                             R.string.slingshot_news_empty
                                         },

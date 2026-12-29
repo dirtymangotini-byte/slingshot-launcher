@@ -62,7 +62,7 @@ class NewsFeedSortTest {
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
         assertTrue(panel.contains("feedStories(feed?.items.orEmpty())"))
         assertTrue(panel.contains("uniqueStories(savedStories)"))
-        assertTrue(panel.contains("slingshot_news_no_image_stories"))
+        assertTrue(panel.contains("slingshot_news_feed_no_images"))
         assertTrue(panel.contains("slingshot_news_sort_feeds"))
         assertTrue(panel.contains("NewsSourceSort("))
         assertTrue(panel.contains("showSortSources = true"))
@@ -82,7 +82,7 @@ class NewsFeedSortTest {
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
         assertTrue(strings.contains("name=\"slingshot_news_sort_feeds\">Sort feeds</string>"))
         assertTrue(strings.contains("name=\"slingshot_news_sort_reset\">Reset order</string>"))
-        assertTrue(strings.contains("name=\"slingshot_news_no_image_stories\">No stories with images in this feed. Try again later.</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_feed_no_images\">No stories with images in this feed. Try again later.</string>"))
 
         val schema = text("docs/slingshot-extra-settings.schema.json")
         assertTrue(schema.contains("slingshot_news.news_source_order"))
