@@ -762,6 +762,14 @@ def stage_home_pages():
     press_home()
     wait_resumed("LawnchairLauncher", 15, "home after enabling pages")
     wait_launcher_ui(15)
+    # The Centre page test just visited App drawer and Search. Make sure we are not still in
+    # the drawer before swiping the home pages.
+    root = dump_ui()
+    if find_nodes(root, "All apps", exact=True) or find_nodes(root, "Search settings", exact=True):
+        press_back()
+        wait_resumed("LawnchairLauncher", 15, "home after closing the drawer")
+        wait_launcher_ui(15)
+        time.sleep(0.8)
     log("home frontmost")
     check_health("home with optional pages enabled")
 
@@ -1068,8 +1076,7 @@ def stage_drawer_tabs():
     time.sleep(0.5)
     tap_text("Show apps in main list", exact=True, scroll=True)
     time.sleep(0.5)
-    if not find_nodes(dump_ui(), "Show apps in main list", exact=True):
-        tap_text("Show apps in main list", exact=True, scroll=True)
+    tap_text("Show apps in main list", exact=True, scroll=True)
     time.sleep(0.5)
     check_health("app groups style and main list")
 

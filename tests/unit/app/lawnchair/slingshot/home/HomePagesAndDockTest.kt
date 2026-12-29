@@ -147,6 +147,15 @@ class HomePagesAndDockTest {
     }
 
     @Test
+    fun `choosing centre page Home closes the app drawer state`() {
+        val pages = text("lawnchair/src/app/lawnchair/slingshot/home/SlingshotHomePages.kt")
+        assertTrue(pages.contains("launcher.isInState(LauncherState.ALL_APPS)"))
+        assertTrue(pages.contains("launcher.stateManager.goToState(LauncherState.NORMAL)"))
+        val journey = text("scripts/ci-feature-journey.py")
+        assertTrue(journey.contains("home after closing the drawer"))
+    }
+
+    @Test
     fun `news saved view has a clear way back to the news feed`() {
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
         assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))

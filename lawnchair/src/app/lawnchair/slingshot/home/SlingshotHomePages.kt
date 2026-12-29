@@ -215,11 +215,15 @@ object SlingshotHomePages {
         }
         if (force) {
             workspace.setCurrentPage(targetDefault)
-            if (centre == CentrePage.APP_DRAWER || centre == CentrePage.SEARCH) {
-                workspace.post {
+            workspace.post {
+                if (centre == CentrePage.APP_DRAWER || centre == CentrePage.SEARCH) {
                     if (launcher.isInState(LauncherState.NORMAL)) {
                         runCatching { launcher.stateManager.goToState(LauncherState.ALL_APPS) }
                     }
+                } else if (launcher.isInState(LauncherState.ALL_APPS)) {
+                    // 2.0.35: changing Centre page from Search or App drawer back to Home (or a
+                    // page) closes the drawer instead of leaving the launcher stuck in it.
+                    runCatching { launcher.stateManager.goToState(LauncherState.NORMAL) }
                 }
             }
         }
