@@ -53,6 +53,7 @@ class DebugBugAccessibilityService : AccessibilityService() {
             runCatching { disableSelf() }
             return
         }
+        Log.i("SlingshotBugCapture", "Floating bug button service connected")
         showButton()
     }
 
@@ -122,7 +123,11 @@ class DebugBugAccessibilityService : AccessibilityService() {
         }
         params = lp
         overlay = button
-        runCatching { wm.addView(button, lp) }
+        val added = runCatching { wm.addView(button, lp) }
+        if (added.isFailure) {
+            overlay = null
+            Log.w("SlingshotBugCapture", "Could not show the floating bug button", added.exceptionOrNull())
+        }
     }
 
     private fun capture() {

@@ -68,13 +68,17 @@ adb shell "run-as $PKG sh -c 'chmod 600 shared_prefs/slingshot_bug_token.xml'" >
 echo "== Start the launcher, then enable the floating bug accessibility service"
 adb shell am start -W -n "$LAUNCHER_COMPONENT" | tail -n 3
 sleep 6
+adb logcat -c >/dev/null 2>&1 || true
 adb shell settings put secure accessibility_enabled 1
 adb shell settings put secure enabled_accessibility_services "$BUG_SERVICE"
 sleep 4
 echo "enabled_accessibility_services=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')"
 echo "accessibility_enabled=$(adb shell settings get secure accessibility_enabled | tr -d '\r')"
 adb shell dumpsys accessibility 2>/dev/null | grep -i "slingshot" | head -n 6 || true
-adb logcat -c >/dev/null 2>&1 || true
+echo "--- windows for the bug button ---"
+adb shell dumpsys window windows 2>/dev/null | grep -iB 2 -A 6 "bug button" | head -n 30 || true
+echo "--- bug capture logcat after enable ---"
+adb logcat -d 2>/dev/null | grep -iE "SlingshotBugCapture|SlingshotBugUpload" | tail -n 20 || true
 
 echo "== Run the multi-screenshot bug capture flow"
 if python3 scripts/ci-bug-capture-flow.py; then
@@ -86,7 +90,7 @@ else
     adb exec-out cat /sdcard/bugflow-ui.xml 2>/dev/null | head -c 4000 || true
     echo
     echo "----- app logcat (bug capture) -----"
-    adb logcat -d -s SlingshotBugCapture:* SlingshotBugUpload:* 2>/dev/null | tail -n 40 || true
+    adb logcat -d 2>/dev/null | grep -iE "SlingshotBugCapture|SlingshotBugUpload" | tail -n 40 || true
     adb logcat -d 2>/dev/null | grep -A 8 "FATAL EXCEPTION" | tail -n 60 || true
     exit 1
 fi
