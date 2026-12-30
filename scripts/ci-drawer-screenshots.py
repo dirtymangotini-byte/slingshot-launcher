@@ -227,6 +227,7 @@ def bring_tab(label, attempts=8):
 
 
 def drag_tab(from_label, to_label):
+    """Long-press a tab chip, then drag it with separate touch events onto another chip."""
     src = bring_tab(from_label)
     if src is None:
         raise RuntimeError(f"tab {from_label} not visible")
@@ -236,7 +237,15 @@ def drag_tab(from_label, to_label):
     x1, y1 = j.center(src)
     x2, y2 = j.center(dst)
     j.log(f"DRAG {from_label} ({x1},{y1}) -> {to_label} ({x2},{y2})")
-    out = j.adb("shell", "input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "1800", timeout=30)
+    steps = 12
+    cmds = [f"input motionevent DOWN {x1} {y1}", "sleep 1.0"]
+    for k in range(1, steps + 1):
+        x = x1 + (x2 - x1) * k // steps
+        y = y1 + (y2 - y1) * k // steps
+        cmds.append(f"input motionevent MOVE {x} {y}")
+        cmds.append("sleep 0.08")
+    cmds += ["sleep 0.4", f"input motionevent UP {x2} {y2}"]
+    out = j.adb("shell", "; ".join(cmds), timeout=40)
     j.log("DRAG_OUT " + j.short(out))
     time.sleep(2.0)
 
@@ -290,6 +299,7 @@ def main():
         root = j.dump_ui()
         after = pref_text("slingshot_app_categories.xml")
         j.log("ORDER_AFTER_RETRY " + j.short(after.replace("\n", " "), 500))
+        j.log("CUSTOM_TABS_RETRY " + " | ".join(tab_labels(root)))
     shot("drawer-custom-order.png")
 
     for _ in range(4):
