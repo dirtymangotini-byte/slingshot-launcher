@@ -153,7 +153,7 @@ fun SlingshotBugCapturesPreference(modifier: Modifier = Modifier) {
             )
             Text(
                 text = stringResource(
-                    if (canUpload) R.string.slingshot_bug_upload_on
+                    if (canUpload) R.string.slingshot_bug_upload_on_multi
                     else R.string.slingshot_bug_upload_off,
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -213,6 +213,16 @@ fun SlingshotBugCapturesPreference(modifier: Modifier = Modifier) {
                     )
                     if (item.note.isNotBlank()) {
                         Text(text = item.note, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (item.screenshotPaths.size > 1) {
+                        Text(
+                            text = stringResource(
+                                R.string.slingshot_bug_multi_screens,
+                                item.screenshotPaths.size,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     Text(
                         text = item.device + " · " + item.appVersion,
