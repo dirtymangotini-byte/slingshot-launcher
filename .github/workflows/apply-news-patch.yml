@@ -1,0 +1,42 @@
+name: Apply news fixes patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: news-fixes-2.0.40
+          fetch-depth: 0
+
+      - name: Apply pending news fixes patch
+        run: |
+          set -euo pipefail
+          sha256sum -c <<'EOF'
+          b4f7de464159209102cb2199667514b9e41ee90eeda6b67afdf2a797bb44dcec  ci/news-chunk-00
+          3fed7290a55599780fed3ea63bcfa662a63aa6d896daa02c070ddc719dae6f77  ci/news-chunk-01
+          1ebdf7b6fdf0011334a58072de631ea6a6064b7e60b2ff1edcfc5d71264ab8af  ci/news-chunk-02
+          a692893ee631beb2407173fdc03a4ddba8d5398019cb979186baa97e08a32cb1  ci/news-chunk-03
+          EOF
+          cat ci/news-chunk-00 ci/news-chunk-01 ci/news-chunk-02 ci/news-chunk-03 | base64 -d | gunzip > /tmp/news-fixes.patch
+          if git apply --reverse --check /tmp/news-fixes.patch >/dev/null 2>&1; then
+            echo "Patch is already applied."
+          else
+            git apply /tmp/news-fixes.patch
+            echo "Patch applied."
+          fi
+          rm -f ci/news-chunk-00 ci/news-chunk-01 ci/news-chunk-02 ci/news-chunk-03
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Apply news fixes 2.0.40 patch"
+          git push origin HEAD:news-fixes-2.0.40
