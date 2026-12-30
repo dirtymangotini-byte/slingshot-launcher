@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Slingshot 2.0.39: visual check of the single drawer tab row, folders and saved order.
+
+Captures four screenshots on the emulator:
+1. drawer-default-order.png: Most used and Predicted rows above the default tab row.
+2. drawer-folder-in-personal.png: a folder opened inside the Personal tab.
+3. drawer-custom-order.png: a real drag of the Media tab onto All apps, with the saved order.
+4. drawer-selected-tab-restart.png: after picking Media and restarting, the drawer opens on Media.
+"""
+
+import base64
+import datetime
+import html
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPEC = __import__("importlib.util").util.spec_from_file_location(
+    "journey", os.path.join(HERE, "ci-feature-journey.py")
+)
+j = __import__("importlib.util").util.module_from_spec(SPEC)
+SPEC.loader.exec_module(j)
+
+PKG = j.PKG
+LAUNCHER_COMPONENT = f"{PKG}/app.lawnchair.LawnchairLauncher"
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else "out/screenshots"
+os.makedirs(SHOTS, exist_ok=True)
+
+
+def sh(*args):
+    return j.adb("shell", *args)
+
+
+def shot(name):
+    path = os.path.join(SHOTS, name)
+    result = subprocess.run(
+        [j.ADB, "exec-out", "screencap", "-p"], capture_output=True, timeout=40
+    )
+    if result.returncode != 0 or not result.stdout.startswith(b"\x89PNG"):
+        raise RuntimeError(f"screencap failed for {name}: {result.stderr[:200]!r}")
+    with open(path, "wb") as handle:
+        handle.write(result.stdout)
+    j.log(f"SHOT {name} {len(result.stdout)} bytes")
+
+
+def b64url(text):
+    return base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def write_pref(filename, body):
+    local = os.path.join("/tmp", filename)
+    with open(local, "w", encoding="utf-8") as handle:
+        handle.write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n")
+        handle.write("<map>\n" + body + "\n</map>\n")
+    j.adb("push", local, f"/data/local/tmp/{filename}")
+    sh("run-as", PKG, "sh", "-c", f"'mkdir -p shared_prefs && cp /data/local/tmp/{filename} shared_prefs/{filename} && chmod 600 shared_prefs/{filename}'")
+
+
+def xml_string(name, value):
+    escaped = html.escape(value, quote=False)
+    escaped = escaped.replace("\t", "&#9;").replace("\n", "&#10;")
+    return f'    <string name="{name}">{escaped}</string>'
+
+
+def pref_text(name):
+    out = sh("run-as", PKG, "cat", f"shared_prefs/{name}")
+    return out.strip()
+
+
+def resolve(pkg):
+    out = sh(
+        "cmd", "package", "resolve-activity", "--brief",
+        "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", pkg,
+    )
+    for line in out.splitlines():
+        line = line.strip()
+        if "/" in line and " " not in line:
+            left, act = line.split("/", 1)
+            if act.startswith("."):
+                act = left + act
+            elif "." not in act:
+                act = left + "." + act
+            return f"{left}/{act}#0"
+    return None
+
+
+def seed_data():
+    packages = {
+        "chrome": "com.android.chrome",
+        "gmail": "com.google.android.gm",
+        "maps": "com.google.android.apps.maps",
+        "youtube": "com.google.android.youtube",
+        "photos": "com.google.android.apps.photos",
+        "calendar": "com.google.android.calendar",
+        "camera": "com.android.camera2",
+        "clock": "com.android.deskclock",
+        "contacts": "com.android.contacts",
+        "messages": "com.google.android.apps.messaging",
+        "files": "com.google.android.documentsui",
+        "music": "com.google.android.apps.youtube.music",
+    }
+    keys = {}
+    for name, pkg in packages.items():
+        key = resolve(pkg)
+        if key:
+            keys[name] = key
+            j.log(f"APP {name} {key}")
+    if len(keys) < 8:
+        raise RuntimeError(f"too few apps resolved: {list(keys)}")
+
+    def pick(*names):
+        return [keys[name] for name in names if name in keys]
+
+    folders = [
+        ("Social", pick("chrome", "gmail", "messages")),
+        ("Travel", pick("maps", "calendar", "youtube")),
+        ("Fun", pick("photos", "camera", "music")),
+        ("Banking", pick("clock", "files", "contacts")),
+    ]
+    lines = ["default\tall"]
+    for index, (name, members) in enumerate(folders):
+        if len(members) >= 2:
+            encoded = ",".join(b64url(key) for key in members)
+            lines.append(f"tab:folder{index}\t{b64url(name)}\t{encoded}\tfolder\t1")
+    tab_apps = pick("youtube", "photos", "camera")
+    if len(tab_apps) >= 2:
+        lines.append(
+            "tab:pinned\t" + b64url("Favorites") + "\t"
+            + ",".join(b64url(key) for key in tab_apps) + "\ttab\t1"
+        )
+    tabs_data = "\n".join(lines)
+    j.log("TABS_DATA " + tabs_data.replace("\n", " | ").replace("\t", " / "))
+    write_pref("slingshot_drawer_tabs.xml", xml_string("tabs_data", tabs_data))
+
+    now = int(time.time() * 1000)
+    hour = 3600 * 1000
+    day = 24 * hour
+    most_used = [("chrome", 24), ("gmail", 18), ("youtube", 15), ("photos", 12), ("messages", 9)]
+    apps_json = {}
+    for name, count in most_used:
+        if name in keys:
+            apps_json[keys[name]] = {"count": count, "last": now - 2 * hour}
+    predicted_names = ["maps", "camera", "calendar", "clock"]
+    events = []
+    for name in predicted_names:
+        if name in keys:
+            key = keys[name]
+            if key not in apps_json:
+                apps_json[key] = {"count": 1, "last": now - 20 * 60 * 1000}
+            for days_ago in (0, 1, 2, 3):
+                ts = now - days_ago * day - (25 * 60 * 1000 if days_ago == 0 else 0)
+                events.append({"key": key, "ts": ts})
+    usage = json.dumps({"apps": apps_json, "events": events})
+    write_pref("slingshot_usage.xml", xml_string("data", usage))
+    j.log(f"SEED {len(keys)} apps, {len(events)} events, now={datetime.datetime.utcnow().isoformat()}")
+
+
+def open_drawer():
+    j.adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER_COMPONENT)
+    deadline = time.time() + 25
+    while time.time() < deadline:
+        root = j.dump_ui()
+        if j.find_nodes(root, "Personal", exact=True) and j.find_nodes(root, "All apps", exact=True):
+            time.sleep(1.0)
+            return j.dump_ui()
+        time.sleep(1.0)
+    j.adb("shell", "input", "swipe", "540", "1900", "540", "700", "300")
+    time.sleep(1.5)
+    return j.dump_ui()
+
+
+def tab_labels(root):
+    found = []
+    for node in root.iter("node"):
+        if node.get("package") != PKG:
+            continue
+        box = j.bounds(node)
+        text = node.get("text") or ""
+        desc = node.get("content-desc") or ""
+        if not box or not (text or desc):
+            continue
+        x1, y1, x2, y2 = box
+        h = y2 - y1
+        w = x2 - x1
+        if 80 <= y1 <= 1000 and 100 <= h <= 260 and 60 <= w <= 420:
+            found.append((y1, x1, text, desc))
+    found.sort()
+    return [(t or d) for _, _, t, d in found]
+
+
+def scroll_tab_row_left():
+    root = j.dump_ui()
+    box = None
+    for label in ("Personal", "All apps"):
+        for node in j.find_nodes(root, label, exact=True):
+            candidate = j.bounds(node)
+            if candidate and 80 <= candidate[1] <= 1000:
+                box = candidate
+                break
+        if box:
+            break
+    if not box:
+        return False
+    y = (box[1] + box[3]) // 2
+    j.adb("shell", "input", "swipe", "950", str(y), "180", str(y), "350")
+    time.sleep(1.0)
+    return True
+
+
+def bring_tab(label, attempts=10):
+    for _ in range(attempts):
+        root = j.dump_ui()
+        for node in j.find_nodes(root, label, exact=True):
+            box = j.bounds(node)
+            if box and 40 <= (box[0] + box[2]) // 2 <= 1040 and 80 <= (box[1] + box[3]) // 2 <= 1000:
+                return node
+        scroll_tab_row_left()
+    return None
+
+
+def drag_tab(from_label, to_label):
+    src = bring_tab(from_label)
+    if src is None:
+        raise RuntimeError(f"tab {from_label} not visible")
+    dst = bring_tab(to_label)
+    if dst is None:
+        raise RuntimeError(f"tab {to_label} not visible")
+    x1, y1 = j.center(src)
+    x2, y2 = j.center(dst)
+    j.log(f"DRAG {from_label} ({x1},{y1}) -> {to_label} ({x2},{y2})")
+    out = j.adb("shell", "input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "1800", timeout=30)
+    j.log("DRAG_OUT " + j.short(out))
+    time.sleep(2.0)
+
+
+def main():
+    seed_data()
+    sh("am", "force-stop", PKG)
+    time.sleep(1)
+    j.adb("shell", "am", "start", "-W", "-n", LAUNCHER_COMPONENT)
+    time.sleep(8)
+
+    root = open_drawer()
+    j.log("DEFAULT_TABS " + " | ".join(tab_labels(root)))
+    j.log("DEFAULT_TEXTS " + " | ".join(j.visible_texts(root, limit=45)))
+    shot("drawer-default-order.png")
+
+    folder_node = None
+    for node in j.find_nodes(root, "Social", exact=False):
+        box = j.bounds(node)
+        if box and box[1] > 600:
+            folder_node = node
+            break
+    if folder_node is None:
+        for node in j.find_nodes(root, "Social", exact=True):
+            folder_node = node
+            break
+    if folder_node is None:
+        raise RuntimeError("Social folder not found: " + " | ".join(j.visible_texts(root, limit=45)))
+    j.tap_node(folder_node)
+    time.sleep(2.0)
+    root = j.dump_ui()
+    j.log("FOLDER_TEXTS " + " | ".join(j.visible_texts(root, limit=45)))
+    shot("drawer-folder-in-personal.png")
+    j.press_back()
+    time.sleep(1.2)
+    root = j.dump_ui()
+    if not j.find_nodes(root, "Personal", exact=True):
+        root = open_drawer()
+
+    before = pref_text("slingshot_app_categories.xml")
+    drag_tab("Media", "All apps")
+    root = j.dump_ui()
+    after = pref_text("slingshot_app_categories.xml")
+    j.log("ORDER_BEFORE " + j.short(before.replace("\n", " "), 500))
+    j.log("ORDER_AFTER " + j.short(after.replace("\n", " "), 500))
+    j.log("CUSTOM_TABS " + " | ".join(tab_labels(root)))
+    if "media" not in after:
+        j.log("DRAG_RETRY with longer hold")
+        drag_tab("Media", "All apps")
+        time.sleep(1.5)
+        root = j.dump_ui()
+        after = pref_text("slingshot_app_categories.xml")
+        j.log("ORDER_AFTER_RETRY " + j.short(after.replace("\n", " "), 500))
+    shot("drawer-custom-order.png")
+
+    for _ in range(4):
+        scroll_tab_row_left()
+    root = j.dump_ui()
+    j.log("END_TABS " + " | ".join(tab_labels(root)))
+    shot("drawer-tabs-end.png")
+
+    media = bring_tab("Media")
+    if media is None:
+        raise RuntimeError("Media tab not found after drag")
+    j.tap_node(media)
+    time.sleep(2.0)
+    root = j.dump_ui()
+    selected = [n.get("content-desc") for n in j.find_nodes(root, "Media", exact=False)]
+    j.log("SELECTED_DESC " + " | ".join(str(value) for value in selected))
+    j.log("SELECTED_PREFS " + j.short(pref_text("slingshot_app_categories.xml").replace("\n", " "), 500))
+    time.sleep(1.5)
+
+    sh("am", "force-stop", PKG)
+    time.sleep(1.5)
+    j.adb("shell", "am", "start", "-W", "-n", LAUNCHER_COMPONENT)
+    time.sleep(8)
+    root = open_drawer()
+    j.log("AFTER_RESTART_TABS " + " | ".join(tab_labels(root)))
+    j.log("AFTER_RESTART_TEXTS " + " | ".join(j.visible_texts(root, limit=45)))
+    selected_nodes = j.find_nodes(root, "Media, selected", exact=True)
+    j.log(f"AFTER_RESTART_SELECTED_NODES {len(selected_nodes)}")
+    shot("drawer-selected-tab-restart.png")
+    j.log("DONE")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        j.log(f"SCREENSHOT_FAILED: {exc}")
+        raise
