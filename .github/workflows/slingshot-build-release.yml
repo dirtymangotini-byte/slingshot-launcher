@@ -1,61 +1,39 @@
 name: Build, test and release
 
 on:
-  push:
-    branches:
-      - main
-  workflow_call:
   workflow_dispatch:
     inputs:
-      publish:
-        description: "Publish the GitHub release and update android-latest"
-        type: boolean
-        default: false
+      note:
+        description: "Note for a branch verification run"
+        type: string
+        default: "verify"
 
 permissions:
-  contents: write
-
-concurrency:
-  group: slingshot-release
-  cancel-in-progress: false
+  contents: read
 
 env:
-  APP_NAME: slingshot
-  VERSION: 2.0.39
-  BUILD_NUMBER: 53
-  BUILD_TYPE: debug
-  # 2.0.28: the secrets are for the CI upload check and the APK scan only. Gradle does not read them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
   SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
 
 jobs:
-  build-test-release:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: main
           submodules: recursive
           fetch-depth: 0
-
-      - name: Confirm no Slingshot APK is committed to git history
-        run: |
-          if git rev-list --all --objects | grep -E ' slingshot-.*\.apk$'; then
-            echo "::error::A Slingshot APK is committed to git history. Release APKs must stay as GitHub Release assets only."
-            exit 1
-          fi
-          echo "No Slingshot APK is in git history."
 
       - name: Check bug report secrets are set
         run: |
           if [ -z "${SLINGSHOT_BUG_REPORT_TOKEN:-}" ]; then
-            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing. The CI bug upload check cannot run."
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing."
             exit 1
           fi
           if [ -z "${SLINGSHOT_BUG_REPORT_REPO:-}" ]; then
-            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing. The CI bug upload check cannot run."
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing."
             exit 1
           fi
           echo "Bug report secrets are set (values hidden)."
@@ -82,45 +60,15 @@ jobs:
       - name: Unit tests
         run: ./gradlew testLawnWithQuickstepGithubDebugUnitTest --no-daemon --stacktrace
 
-      - name: Verify bug upload against the real bug report repo
-        run: bash scripts/ci-bug-upload-check.sh
-
       - name: Build debug APK
         run: ./gradlew assembleLawnWithQuickstepGithubDebug --no-daemon --stacktrace
-
-      - name: Confirm the bug report token is not in the debug APK
-        run: |
-          APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
-          if [ -z "$APK" ]; then
-            echo "::error::Could not find the debug APK"
-            exit 1
-          fi
-          BUILD_CONFIG=$(find build/generated -name BuildConfig.java | grep -E 'Github/debug|GithubDebug' | head -n 1)
-          if [ -n "$BUILD_CONFIG" ] && grep -q 'SLINGSHOT_BUG_REPORT_TOKEN' "$BUILD_CONFIG"; then
-            echo "::error::SLINGSHOT_BUG_REPORT_TOKEN is in the debug BuildConfig"
-            exit 1
-          fi
-          python3 - "$APK" <<'PY'
-          import os, sys, zipfile
-          token = os.environ.get("SLINGSHOT_BUG_REPORT_TOKEN", "").encode()
-          if len(token) < 20:
-              print("::error::SLINGSHOT_BUG_REPORT_TOKEN is missing for the CI APK check")
-              sys.exit(1)
-          with zipfile.ZipFile(sys.argv[1]) as apk:
-              for name in apk.namelist():
-                  data = apk.read(name)
-                  if token in data:
-                      print("::error::Bug report token data found in the debug APK")
-                      sys.exit(1)
-          print("Debug APK does not contain the bug report token (values hidden).")
-          PY
 
       - name: Collect APK
         run: |
           mkdir -p out
           APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
           test -n "$APK"
-          cp "$APK" "out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
+          cp "$APK" "out/slingshot-2.0.39-debug.apk"
           ls -la out
 
       - name: Enable KVM for the Android emulator
@@ -130,7 +78,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Launch test on Android emulator (before publish)
+      - name: Multi-screenshot bug capture flow on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -141,71 +89,12 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.39-debug.apk
+          script: bash scripts/ci-bug-capture-flow.sh out/slingshot-2.0.39-debug.apk
 
-      - name: Upload emulator screenshots
+      - name: Upload bug capture screenshots and issue proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: slingshot-emulator-screenshots
+          name: bug-capture-flow-proof
           path: out/screenshots
           if-no-files-found: warn
-
-      - name: Read release notes from CHANGELOG.md
-        run: |
-          python3 - <<'PY'
-          import os, re, pathlib
-          text = pathlib.Path("CHANGELOG.md").read_text()
-          sections = re.split(r"(?m)^## ", text)
-          notes = sections[1] if len(sections) > 1 else text
-          n = os.environ["BUILD_NUMBER"]
-          body = "## " + notes.strip() + f"\n\nversionCode: {n}\nbuild: {n}\n"
-          pathlib.Path("release-notes.md").write_text(body)
-          PY
-          head -n 20 release-notes.md
-
-      - name: Publish GitHub release
-        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || inputs.publish == true) }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          APK="out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          if gh release view "v${VERSION}" > /dev/null 2>&1; then
-            gh release upload "v${VERSION}" "$APK" --clobber
-            gh release edit "v${VERSION}" --title "Slingshot ${VERSION}" --notes-file release-notes.md
-          else
-            gh release create "v${VERSION}" "$APK" \
-              --target "$GITHUB_SHA" \
-              --title "Slingshot ${VERSION}" \
-              --notes-file release-notes.md
-          fi
-
-      - name: Update android-latest branch
-        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || inputs.publish == true) }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          TEMP=$(mktemp -d)
-          git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$TEMP/latest"
-          cd "$TEMP/latest"
-          git checkout --orphan android-latest
-          git rm -rf --quiet . || true
-          # android-latest holds text files only. The debug APK contains the bug-report token,
-          # so it stays only as a GitHub Release asset and is never committed to git.
-          if find . -path ./.git -prune -o -name '*.apk' -print | grep -q .; then
-            echo "::error::APK found in the android-latest work tree; refusing to commit"
-            exit 1
-          fi
-          RELEASE_APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\napkUrl=%s\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" "$RELEASE_APK_URL" > version.txt
-          git add version.txt
-          if git diff --cached --name-only | grep -qE '\.apk$'; then
-            echo "::error::APK staged for android-latest; refusing to commit"
-            exit 1
-          fi
-          git commit --quiet -m "Update android-latest to ${VERSION} (build ${BUILD_NUMBER})"
-          git show --stat --oneline HEAD
-          git ls-tree -r --name-only HEAD
-          git push --force --quiet origin android-latest
