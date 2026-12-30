@@ -80,6 +80,77 @@ object BugCaptureStore {
 }
 
 /**
+ * Debug-only pending capture session. The floating bug button adds one screenshot path per
+ * tap. The note sheet shows them as thumbnails, lets the user remove screens, and sends all
+ * kept screens in one issue. A session older than [STALE_AFTER_MS] is dropped on the next tap.
+ */
+object BugCapturePending {
+    const val PREFS_NAME = "slingshot_bug_pending"
+    private const val KEY_PATHS = "pending_screenshot_paths"
+    private const val KEY_TIME = "pending_last_time"
+    const val STALE_AFTER_MS = 10 * 60 * 1000L
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun paths(context: Context): List<String> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        val text = prefs(context).getString(KEY_PATHS, "").orEmpty()
+        return text.split("\n").filter { it.isNotBlank() }
+    }
+
+    fun lastTime(context: Context): Long {
+        if (!BuildConfig.DEBUG) return 0L
+        return prefs(context).getLong(KEY_TIME, 0L)
+    }
+
+    /** Starts a new session when the old one is stale, then adds one screenshot path. */
+    fun add(context: Context, path: String, timeMillis: Long): List<String> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        if (path.isBlank()) return paths(context)
+        val current = paths(context)
+        val stale = timeMillis - lastTime(context) > STALE_AFTER_MS
+        val base = if (stale) {
+            current.forEach { old -> runCatching { File(old).delete() } }
+            emptyList()
+        } else {
+            current
+        }
+        val next = (base + path).distinct()
+        save(context, next, timeMillis)
+        return next
+    }
+
+    /** Drops one screenshot from the session and deletes its file. */
+    fun remove(context: Context, path: String, timeMillis: Long = lastTime(context)): List<String> {
+        if (!BuildConfig.DEBUG) return emptyList()
+        runCatching { File(path).delete() }
+        val next = paths(context).filter { it != path }
+        save(context, next, timeMillis)
+        return next
+    }
+
+    fun clear(context: Context, deleteFiles: Boolean = true) {
+        if (!BuildConfig.DEBUG) return
+        if (deleteFiles) paths(context).forEach { runCatching { File(it).delete() } }
+        prefs(context).edit().remove(KEY_PATHS).remove(KEY_TIME).apply()
+    }
+
+    private fun save(context: Context, paths: List<String>, timeMillis: Long) {
+        prefs(context).edit()
+            .putString(KEY_PATHS, paths.joinToString("\n"))
+            .putLong(KEY_TIME, timeMillis)
+            .apply()
+    }
+}
+
+/** Debug-only flag so the floating button does not screenshot its own open note sheet. */
+object BugCaptureUiState {
+    @Volatile
+    var sheetVisible: Boolean = false
+}
+
+/**
  * Debug-only token typed by hand in the debug settings. It lives only in private
  * SharedPreferences on this phone, is excluded from backups and is never logged.
  */
@@ -116,9 +187,9 @@ object BugCaptureTokenStore {
 
 /**
  * Debug-only: sends a capture to the private bug report repo as a GitHub issue when a
- * token is saved in the debug settings. The screenshot is attached to the issue body. No
- * token means no upload; any failure is caught and the capture stays on the phone with the
- * Downloads file.
+ * token is saved in the debug settings. Every kept screenshot is attached to the issue
+ * body in capture order. No token means no upload; any failure is caught and the capture
+ * stays on the phone with the Downloads file.
  */
 object DebugBugUploader {
     private const val TAG = "SlingshotBugUpload"
@@ -131,18 +202,25 @@ object DebugBugUploader {
         BugCapturePolicy.canUpload(BuildConfig.DEBUG, token(context), repo())
 
     /** Runs on a worker thread. Returns the new issue URL, or null on any failure. */
-    fun upload(context: Context, item: BugCaptureItem): String? {
+    fun upload(
+        context: Context,
+        item: BugCaptureItem,
+        screenshotPaths: List<String> = item.screenshotPaths,
+    ): String? {
         if (!canUpload(context)) return null
         val auth = "Bearer " + token(context)
         val repo = repo()
-        val screenshotFile = File(item.screenshotPath)
         return try {
-            var screenshotUrl = ""
-            if (screenshotFile.exists()) {
-                screenshotUrl = uploadAttachment(auth, repo, screenshotFile)
-                    ?: uploadToRepoContents(auth, repo, screenshotFile).orEmpty()
+            val urls = screenshotPaths.map { path ->
+                val screenshotFile = File(path)
+                if (!screenshotFile.exists()) {
+                    ""
+                } else {
+                    uploadAttachment(auth, repo, screenshotFile)
+                        ?: uploadToRepoContents(auth, repo, screenshotFile).orEmpty()
+                }
             }
-            val body = BugCapturePolicy.issueBody(item, screenshotUrl)
+            val body = BugCapturePolicy.issueBody(item, urls)
             val payload = org.json.JSONObject()
                 .put("title", BugCapturePolicy.title(item.note))
                 .put("body", body)
@@ -167,7 +245,7 @@ object DebugBugUploader {
     }
 
     /**
-     * Uploads the screenshot with the same user-attachments endpoint that gh --attach uses.
+     * Uploads one screenshot with the same user-attachments endpoint that gh --attach uses.
      * Returns the asset URL, or null when the upload fails.
      */
     private fun uploadAttachment(auth: String, repo: String, file: File): String? {
@@ -263,25 +341,27 @@ object DebugBugUploader {
         false
     }
 
-    /** Saves one finished capture: always on the phone, uploaded when a token exists. */
+    /** Saves one finished capture (one or more screenshots): always on the phone, uploaded when a token exists. */
     fun finishCapture(
         context: Context,
         note: String,
-        screenshotPath: String,
+        screenshotPaths: List<String>,
         timeMillis: Long = System.currentTimeMillis(),
     ): BugCaptureItem {
         val app = context.applicationContext
+        val paths = screenshotPaths.filter { it.isNotBlank() }
         val item = BugCaptureItem(
             id = "bug-$timeMillis",
             timeMillis = timeMillis,
             note = BugCapturePolicy.note(note),
             device = BugCapturePolicy.deviceInfo(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT),
             appVersion = "Slingshot ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            screenshotPath = screenshotPath,
+            screenshotPath = paths.firstOrNull().orEmpty(),
+            extraScreenshotPaths = paths.drop(1),
         )
         var saved = item
         if (canUpload(app) && hasNetwork(app)) {
-            val url = upload(app, item)
+            val url = upload(app, item, paths)
             if (url != null) {
                 saved = item.copy(uploaded = true, issueUrl = url)
             }
@@ -292,6 +372,14 @@ object DebugBugUploader {
         }
         return saved
     }
+
+    /** Single-screenshot entry point kept for callers that capture one screen. */
+    fun finishCapture(
+        context: Context,
+        note: String,
+        screenshotPath: String,
+        timeMillis: Long = System.currentTimeMillis(),
+    ): BugCaptureItem = finishCapture(context, note, listOf(screenshotPath), timeMillis)
 }
 
 /** Writes the local capture list to Downloads, so a capture is never lost without a token. */
