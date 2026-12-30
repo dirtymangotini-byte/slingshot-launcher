@@ -291,19 +291,22 @@ def wake():
 def swipe_left(y=1740):
     # Swipe in the empty band above the dock, not across the app icon rows: a swipe that
     # starts on a folder or icon can be consumed as a drag and leave the pager on its page.
-    adb("shell", "input", "swipe", "850", str(y), "400", str(y), "300")
+    # Drag slowly over more than half the screen width so the pager always snaps to exactly
+    # one neighbouring page. A short fast swipe depends on fling speed: it can stay on the
+    # same page or skip a page, which made the Messages page check flaky.
+    adb("shell", "input", "swipe", "900", str(y), "180", str(y), "700")
     time.sleep(1.5)
 
 
 def swipe_right(y=1740):
-    adb("shell", "input", "swipe", "400", str(y), "850", str(y), "300")
+    adb("shell", "input", "swipe", "180", str(y), "900", str(y), "700")
     time.sleep(1.5)
 
 
 def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=8):
-    """Swipe the home pager until the wanted page shows its text. The base home layout can
-    have more than one page, so the side pages are not always one swipe from the home page.
-    If one direction misses (for example a side setting moved the page), try the other."""
+    """Swipe the home pager one page at a time until the wanted page shows its text. Each
+    swipe moves exactly one page, so no side page is skipped. If one direction misses (for
+    example a side setting moved the page), return to the home page and try the other."""
     directions = [direction, "left" if direction == "right" else "right"]
     for dir_index, dir in enumerate(directions):
         swiper = swipe_right if dir == "right" else swipe_left
@@ -315,16 +318,18 @@ def swipe_to_page(direction, label, exact=True, contains=False, max_swipes=8):
                 wait_resumed("LawnchairLauncher", 15, "home while looking for " + label)
                 wait_launcher_ui(15)
                 time.sleep(1.0)
-            swiper(1740 if attempt % 2 == 0 else 1500)
-            for check in range(2):
+            swiper(1740)
+            found = None
+            for _ in range(3):
                 root = dump_ui()
                 nodes = find_nodes(root, label, exact=exact, contains=contains)
                 if nodes:
-                    return root, nodes
-                if check == 0 and attempt < 3:
-                    log(f"swipe {dir} {attempt + 1} looking for {label}: {visible_texts(root, limit=4)}")
-                time.sleep(0.6)
-            time.sleep(0.4)
+                    found = nodes
+                    break
+                log(f"swipe {dir} {attempt + 1} looking for {label}: {visible_texts(root, limit=4)}")
+                time.sleep(0.7)
+            if found:
+                return root, found
         if dir_index == 0:
             # Try the other side from the home page.
             press_home()
