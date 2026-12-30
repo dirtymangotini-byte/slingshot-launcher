@@ -226,8 +226,17 @@ def bring_tab(label, attempts=8):
     return None
 
 
-def drag_tab(from_label, to_label):
-    """Long-press a tab chip, then drag it with separate touch events onto another chip."""
+def drag_log(tag):
+    """Log drag events written by the app, to check the gesture reached the tab chip."""
+    result = subprocess.run(
+        [j.ADB, "logcat", "-d", "-s", "SlingshotTabDrag:D", "*:S"],
+        capture_output=True, text=True, timeout=30,
+    )
+    lines = [line.split("SlingshotTabDrag: ", 1)[-1] for line in result.stdout.splitlines() if "SlingshotTabDrag" in line]
+    j.log(f"DRAGLOG {tag} " + " || ".join(lines[-40:]))
+
+
+def drag_points(from_label, to_label):
     src = bring_tab(from_label)
     if src is None:
         raise RuntimeError(f"tab {from_label} not visible")
@@ -237,6 +246,23 @@ def drag_tab(from_label, to_label):
     x1, y1 = j.center(src)
     x2, y2 = j.center(dst)
     j.log(f"DRAG {from_label} ({x1},{y1}) -> {to_label} ({x2},{y2})")
+    return x1, y1, x2, y2
+
+
+def drag_tab(from_label, to_label):
+    """Drag a tab chip with the input draganddrop gesture (holds down, then moves)."""
+    x1, y1, x2, y2 = drag_points(from_label, to_label)
+    sh("logcat", "-c")
+    out = j.adb("shell", "input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "2500", timeout=30)
+    j.log("DRAG_OUT " + j.short(out))
+    time.sleep(1.5)
+    drag_log("draganddrop")
+
+
+def drag_tab_motion(from_label, to_label):
+    """Drag a tab chip with a held DOWN, then MOVE steps and UP."""
+    x1, y1, x2, y2 = drag_points(from_label, to_label)
+    sh("logcat", "-c")
     steps = 12
     cmds = [f"input motionevent DOWN {x1} {y1}", "sleep 1.0"]
     for k in range(1, steps + 1):
@@ -247,7 +273,8 @@ def drag_tab(from_label, to_label):
     cmds += ["sleep 0.4", f"input motionevent UP {x2} {y2}"]
     out = j.adb("shell", "; ".join(cmds), timeout=40)
     j.log("DRAG_OUT " + j.short(out))
-    time.sleep(2.0)
+    time.sleep(1.5)
+    drag_log("motionevent")
 
 
 def main():
@@ -293,8 +320,8 @@ def main():
     j.log("ORDER_AFTER " + j.short(after.replace("\n", " "), 500))
     j.log("CUSTOM_TABS " + " | ".join(tab_labels(root)))
     if "media" not in after:
-        j.log("DRAG_RETRY with longer hold")
-        drag_tab("Media", "All apps")
+        j.log("DRAG_RETRY with motionevent")
+        drag_tab_motion("Media", "All apps")
         time.sleep(1.5)
         root = j.dump_ui()
         after = pref_text("slingshot_app_categories.xml")
