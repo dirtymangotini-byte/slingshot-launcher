@@ -10,9 +10,11 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
+import zlib
 import xml.etree.ElementTree as ET
 
 PKG = os.environ.get("PKG", "com.mangotini.slingshot.debug")
@@ -176,23 +178,82 @@ def bug_button_point():
     return int(width - (8 + 28) * density), int((280 + 28) * density)
 
 
-def bug_button_window_frame():
-    """Reads the real frame of the floating bug overlay window from the window manager."""
-    out = adb("shell", "dumpsys", "window", "windows")
-    for block in re.split(r"\n  Window #", out):
-        if "bug button" not in block.lower():
-            continue
-        frames = re.findall(r"(?<![A-Za-z])frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]", block)
-        if frames:
-            x1, y1, x2, y2 = map(int, frames[-1])
-            return (x1 + x2) // 2, (y1 + y2) // 2
-    return None
+def decode_png(data):
+    """Decode an 8-bit RGB/RGBA non-interlaced PNG (screencap -p output)."""
+    pos = 8
+    idat = b""
+    w = h = 0
+    color_type = 6
+    while pos < len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        kind = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if kind == b"IHDR":
+            w, h, _, color_type, _, _, _ = struct.unpack(">IIBBBBB", chunk)
+        elif kind == b"IDAT":
+            idat += chunk
+    channels = 4 if color_type == 6 else 3
+    raw = zlib.decompress(idat)
+    stride = w * channels
+    rows = []
+    prev = bytearray(stride)
+    i = 0
+    for _ in range(h):
+        kind = raw[i]
+        i += 1
+        line = bytearray(raw[i:i + stride])
+        i += stride
+        if kind == 1:
+            for x in range(channels, stride):
+                line[x] = (line[x] + line[x - channels]) & 255
+        elif kind == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 255
+        elif kind == 3:
+            for x in range(stride):
+                a = line[x - channels] if x >= channels else 0
+                line[x] = (line[x] + ((a + prev[x]) >> 1)) & 255
+        elif kind == 4:
+            for x in range(stride):
+                a = line[x - channels] if x >= channels else 0
+                b = prev[x]
+                c = prev[x - channels] if x >= channels else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[x] = (line[x] + pr) & 255
+        rows.append(line)
+        prev = line
+    return w, h, channels, rows
+
+
+def bug_button_point_from_screen():
+    """Finds the orange floating BUG button on the screenshot (it is not in UI dumps)."""
+    data = adb("exec-out", "screencap", "-p", timeout=30, binary=True)
+    if not data.startswith(b"\x89PNG"):
+        return None
+    try:
+        w, h, channels, rows = decode_png(data)
+    except Exception as exc:
+        log(f"could not read the screenshot: {exc}")
+        return None
+    points = []
+    for y in range(0, int(h * 0.6), 2):
+        row = rows[y]
+        for x in range(w // 2, w, 2):
+            r, g, b = row[x * channels], row[x * channels + 1], row[x * channels + 2]
+            if r > 200 and 60 < g < 120 and b < 40:
+                points.append((x, y))
+    if not points:
+        return None
+    return sum(p[0] for p in points) // len(points), sum(p[1] for p in points) // len(points)
 
 
 def tap_bug_button():
-    point = bug_button_window_frame()
+    point = bug_button_point_from_screen()
     if point:
-        log(f"floating bug overlay window frame centre {point[0]},{point[1]}")
+        log(f"floating bug button at {point[0]},{point[1]} (from the screen)")
         adb("shell", "input", "tap", str(point[0]), str(point[1]))
         time.sleep(0.4)
     else:
@@ -207,7 +268,7 @@ def tap_bug_button():
             tap_node(nodes[0], wait=0.4)
         else:
             x, y = bug_button_point()
-            log(f"floating bug button is an overlay window; tapping its expected position {x},{y}")
+            log(f"floating bug button not on screen; tapping its expected position {x},{y}")
             adb("shell", "input", "tap", str(x), str(y))
             time.sleep(0.4)
     wait_text("New bug capture", timeout=25)
