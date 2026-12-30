@@ -89,7 +89,11 @@ class NewsSourcePickerTest {
         assertTrue(panel.contains("startWithSourcePicker || !NewsStore.hasSeenSourcePicker(context)"))
         assertTrue(panel.contains("NewsSourcePicker(onDone"))
         assertTrue(panel.contains("NewsStore.setSourcePickerSeen(context)"))
-        assertTrue(panel.contains("slingshot_news_add_source_chip"))
+        // 2.0.40: Add news source moved off the news chip row into News settings.
+        assertTrue(panel.contains("NewsSettingsScreen("))
+        val newsSettings = sourceText("news/NewsSettings.kt")
+        assertTrue(newsSettings.contains("slingshot_news_add_source_title"))
+        assertFalse(panel.contains("slingshot_news_add_source_chip"))
         val activity = sourceText("news/SlingshotNewsActivity.kt")
         assertTrue(activity.contains("EXTRA_ADD_SOURCE"))
         assertTrue(activity.contains("addSource: Boolean = false"))

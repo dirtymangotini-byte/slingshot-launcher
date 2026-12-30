@@ -94,8 +94,9 @@ class HomePagesAndDockTest {
         assertTrue(workspace.contains("mOverlayDragLock = 3"))
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
         assertTrue(panel.contains("setNewsChipBarBounds("))
-        assertTrue(panel.contains("item(key = \"chips\")"))
-        val chipIndex = panel.indexOf("item(key = \"chips\")")
+        // 2.0.40: the chip row is a sticky header, so the pills stay pinned while stories scroll.
+        assertTrue(panel.contains("stickyHeader(key = \"chips\")"))
+        val chipIndex = panel.indexOf("stickyHeader(key = \"chips\")")
         val headerIndex = panel.indexOf("item(key = \"topic_header\")")
         assertTrue("Chips must sit inside the story list before the topic header", chipIndex in 1 until headerIndex)
     }
@@ -178,7 +179,7 @@ class HomePagesAndDockTest {
         val launcher = text("lawnchair/src/app/lawnchair/LawnchairLauncher.kt")
         assertTrue(launcher.contains("if (app.lawnchair.slingshot.home.SlingshotHomePages.dispatchBack()) return"))
         // The Saved chip still toggles back to the feed, and chips are hidden in Saved.
-        assertTrue(panel.contains("onClick = { savedMode = !savedMode }"))
+        assertTrue(panel.contains("savedMode = !savedMode"))
         assertTrue(panel.contains("if (!savedMode) {"))
         // Saved handles the empty list before the feed loading or empty blocks, so a fresh
         // Saved view or a slow feed can never hide the way out.

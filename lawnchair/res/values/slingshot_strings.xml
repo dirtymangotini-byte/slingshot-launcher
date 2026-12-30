@@ -206,8 +206,8 @@
     <string name="slingshot_news">News panel</string>
     <string name="slingshot_news_desc">Top stories, topics and your own RSS or Atom feeds</string>
     <string name="slingshot_news_title">News</string>
-    <string name="slingshot_news_privacy">Only the feed addresses leave your phone. No account, no ads, no tracking.</string>
     <string name="slingshot_news_refresh">Refresh</string>
+    <string name="slingshot_news_settings">News settings</string>
     <string name="slingshot_news_close">Close</string>
     <string name="slingshot_news_loading">Loading headlines…</string>
     <string name="slingshot_news_empty">No headlines in this feed.</string>
@@ -245,8 +245,6 @@
     <string name="slingshot_news_feed_name">Feed name</string>
     <string name="slingshot_news_save_name">Save</string>
     <string name="slingshot_news_drag_feed">Drag to move feed</string>
-    <string name="slingshot_news_feed_on">On</string>
-    <string name="slingshot_news_feed_off">Off</string>
     <string name="slingshot_news_rename_feed_short">Rename</string>
     <string name="slingshot_news_remove_feed_short">Remove</string>
     <string name="slingshot_news_muted_words">Muted words</string>
@@ -279,9 +277,10 @@
     <string name="slingshot_news_saved_empty">Tap the bookmark beside a story to keep it here. Saved stories stay on this phone, even offline.</string>
     <string name="slingshot_news_browse_news">Browse news</string>
     <string name="slingshot_news_sort_feeds">Sort feeds</string>
-    <string name="slingshot_news_sort_feeds_hint">Drag the handle or use the arrows to change the feed order. Every feed is here, including feeds that are off. The order stays on this phone.</string>
-    <string name="slingshot_news_sort_up">Move feed up</string>
-    <string name="slingshot_news_sort_down">Move feed down</string>
+    <string name="slingshot_news_sort_feeds_hint">Drag a feed by its handle, or use the top and bottom buttons. Only feeds that are on are shown. The order stays on this phone.</string>
+    <string name="slingshot_news_sort_feeds_desc">Change the order of the feeds</string>
+    <string name="slingshot_news_sort_top">Move to top</string>
+    <string name="slingshot_news_sort_bottom">Move to bottom</string>
     <string name="slingshot_news_sort_reset">Reset order</string>
     <string name="slingshot_news_save">Save story</string>
     <string name="slingshot_news_unsave">Remove saved story</string>
@@ -306,7 +305,6 @@
     <string name="slingshot_news_add_custom_source">Add a source by URL</string>
     <string name="slingshot_news_add_custom_source_desc">Any RSS or Atom feed address</string>
     <string name="slingshot_news_add_source_title">Add news source</string>
-    <string name="slingshot_news_add_source_chip">+ Add source</string>
     <string name="slingshot_news_search_sources_hint">Search sources</string>
     <string name="slingshot_news_most_popular">Most popular</string>
     <string name="slingshot_news_done">Done</string>

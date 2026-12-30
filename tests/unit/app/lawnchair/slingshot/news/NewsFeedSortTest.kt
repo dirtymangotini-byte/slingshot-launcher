@@ -17,6 +17,7 @@ package app.lawnchair.slingshot.news
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -59,21 +60,66 @@ class NewsFeedSortTest {
     }
 
     @Test
+    fun `move to top bottom and drag reorder change the feed order`() {
+        fun src(id: String) = NewsSource(id = id, name = id.uppercase(), url = "https://$id.example/rss")
+        val sources = listOf(src("a"), src("b"), src("c"), src("d"))
+        fun ids(list: List<NewsSource>) = list.map { it.id }
+
+        assertEquals(listOf("c", "a", "b", "d"), ids(moveSourceToTop(sources, "c")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(moveSourceToTop(sources, "a")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(moveSourceToTop(sources, "missing")))
+        assertEquals(listOf("b", "c", "d", "a"), ids(moveSourceToBottom(sources, "a")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(moveSourceToBottom(sources, "d")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(moveSourceToBottom(sources, "missing")))
+        // Drag and drop: the dragged feed takes the place of the feed it lands on.
+        assertEquals(listOf("b", "c", "a", "d"), ids(reorderSources(sources, "a", "c")))
+        assertEquals(listOf("d", "a", "b", "c"), ids(reorderSources(sources, "d", "a")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(reorderSources(sources, "a", "a")))
+        assertEquals(listOf("a", "b", "c", "d"), ids(reorderSources(sources, "a", "missing")))
+    }
+
+    @Test
     fun `news panel shows all stories and has a sort feeds page`() {
         val panel = text("lawnchair/src/app/lawnchair/slingshot/news/NewsPanel.kt")
         assertTrue(panel.contains("NewsFilters.visibleFeed(allFeedItems, readLinks, hideRead, blockedWords, blockedSources)"))
         assertTrue(panel.contains("uniqueStories(savedStories)"))
-        assertTrue(panel.contains("slingshot_news_sort_feeds"))
         assertTrue(panel.contains("NewsSourceSort("))
         assertTrue(panel.contains("showSortSources = true"))
+        // 2.0.40: Sort feeds and Add news source moved off the chip row into News settings.
+        assertTrue(panel.contains("NewsSettingsScreen("))
+        assertFalse(panel.contains("slingshot_news_sort_feeds"))
+        assertFalse(panel.contains("slingshot_news_add_source_chip"))
+        // 2.0.40: smaller header with a Refresh icon and a Settings icon; no privacy subtext.
+        assertTrue(panel.contains("Icons.Filled.Refresh"))
+        assertTrue(panel.contains("Icons.Filled.Settings"))
+        assertTrue(panel.contains("slingshot_news_settings"))
+        assertFalse(panel.contains("slingshot_news_privacy"))
+
+        val settings = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSettings.kt")
+        assertTrue(settings.contains("fun NewsSettingsScreen("))
+        assertTrue(settings.contains("slingshot_news_settings"))
+        assertTrue(settings.contains("slingshot_news_sort_feeds"))
+        assertTrue(settings.contains("slingshot_news_add_source_title"))
 
         val sort = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSourceSort.kt")
-        assertTrue(sort.contains("NewsStore.allSourcesOrdered(context)"))
+        assertTrue(sort.contains("NewsStore.enabledSources(context)"))
+        assertFalse(sort.contains("allSourcesOrdered"))
         assertTrue(sort.contains("NewsStore.setSourceOrder(context"))
         assertTrue(sort.contains("NewsStore.resetSourceOrder(context)"))
         assertTrue(sort.contains("NewsStore.cached(context, source.id)"))
-        assertTrue(sort.contains("Icons.Filled.KeyboardArrowUp"))
-        assertTrue(sort.contains("Icons.Filled.KeyboardArrowDown"))
+        // 2.0.40: Move to top and Move to bottom buttons replace the up and down arrows.
+        assertTrue(sort.contains("moveSourceToTop("))
+        assertTrue(sort.contains("moveSourceToBottom("))
+        assertTrue(sort.contains("Icons.Filled.VerticalAlignTop"))
+        assertTrue(sort.contains("Icons.Filled.VerticalAlignBottom"))
+        assertTrue(sort.contains("slingshot_news_sort_top"))
+        assertTrue(sort.contains("slingshot_news_sort_bottom"))
+        // 2.0.40: real drag and drop through the reorderable list library.
+        assertTrue(sort.contains("rememberReorderableLazyListState"))
+        assertTrue(sort.contains("ReorderableItem("))
+        assertTrue(sort.contains("longPressDraggableHandle("))
+        assertFalse(sort.contains("detectDragGestures"))
+        assertFalse(sort.contains("onToggleEnabled"))
 
         val store = text("lawnchair/src/app/lawnchair/slingshot/news/NewsStore.kt")
         assertTrue(store.contains("KEY_SOURCE_ORDER = \"news_source_order\""))
@@ -83,6 +129,12 @@ class NewsFeedSortTest {
         val strings = text("lawnchair/res/values/slingshot_strings.xml")
         assertTrue(strings.contains("name=\"slingshot_news_sort_feeds\">Sort feeds</string>"))
         assertTrue(strings.contains("name=\"slingshot_news_sort_reset\">Reset order</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_sort_top\">Move to top</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_sort_bottom\">Move to bottom</string>"))
+        assertTrue(strings.contains("name=\"slingshot_news_settings\">News settings</string>"))
+        assertFalse(strings.contains("name=\"slingshot_news_privacy\""))
+        assertFalse(strings.contains("name=\"slingshot_news_sort_up\""))
+        assertFalse(strings.contains("name=\"slingshot_news_sort_down\""))
 
         val schema = text("docs/slingshot-extra-settings.schema.json")
         assertTrue(schema.contains("slingshot_news.news_source_order"))
