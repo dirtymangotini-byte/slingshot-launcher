@@ -2,14 +2,9 @@ name: Verify multi-screenshot bug capture
 
 on:
   workflow_dispatch:
-    inputs:
-      note:
-        description: "Note for a verification run"
-        type: string
-        default: "verify"
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
@@ -98,3 +93,21 @@ jobs:
           name: bug-capture-flow-proof
           path: out/screenshots
           if-no-files-found: warn
+
+      - name: Save screenshots to proof branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -d out/screenshots ]; then echo "no screenshots"; exit 0; fi
+          rm -rf /tmp/proof && mkdir -p /tmp/proof
+          cp -r out/screenshots /tmp/proof/screenshots
+          cd /tmp/proof
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b bug-multi-proof
+          git add -A
+          git commit -q -m "Bug capture flow screenshots run ${GITHUB_RUN_NUMBER}" || true
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/bug-multi-proof
+          echo "screenshots pushed to bug-multi-proof"
