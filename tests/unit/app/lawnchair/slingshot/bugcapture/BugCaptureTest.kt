@@ -79,6 +79,49 @@ class BugCaptureTest {
     }
 
     @Test
+    fun `multiple screenshots go into one issue body in capture order`() {
+        val multi = item().copy(
+            extraScreenshotPaths = listOf("/data/two.png", "/data/three.png"),
+        )
+        assertEquals(3, multi.screenshotPaths.size)
+        val urls = listOf(
+            "https://github.com/user-attachments/assets/one",
+            "https://github.com/user-attachments/assets/two",
+            "https://github.com/user-attachments/assets/three",
+        )
+        val body = BugCapturePolicy.issueBody(multi, urls)
+        assertTrue(body.contains("Screenshots: 3"))
+        assertTrue(body.contains("![Screenshot 1](https://github.com/user-attachments/assets/one)"))
+        assertTrue(body.contains("![Screenshot 2](https://github.com/user-attachments/assets/two)"))
+        assertTrue(body.contains("![Screenshot 3](https://github.com/user-attachments/assets/three)"))
+        assertTrue(body.indexOf("Screenshot 1]") < body.indexOf("Screenshot 2]"))
+        assertTrue(body.indexOf("Screenshot 2]") < body.indexOf("Screenshot 3]"))
+        assertTrue(body.contains("Note: Drawer froze on swipe"))
+        assertTrue(body.contains("Screenshot files on phone:"))
+        assertTrue(body.contains("- /data/three.png"))
+        assertTrue(body.contains(item().screenshotPath))
+        val partial = BugCapturePolicy.issueBody(multi, listOf(urls[0], "", urls[2]))
+        assertTrue(partial.contains("![Screenshot 1]("))
+        assertFalse(partial.contains("![Screenshot 2]("))
+        assertTrue(partial.contains("![Screenshot 3]("))
+        assertTrue(partial.contains("- /data/two.png (not uploaded)"))
+        val none = BugCapturePolicy.issueBody(multi, emptyList())
+        assertFalse(none.contains("!["))
+        assertTrue(none.contains("Screenshots: 3"))
+    }
+
+    @Test
+    fun `capture codec keeps extra screenshot paths and reads old lines`() {
+        val multi = item().copy(extraScreenshotPaths = listOf("/data/two.png", "/data/three.png"))
+        assertEquals(listOf(multi), BugCaptureCodec.decode(BugCaptureCodec.encode(listOf(multi))))
+        val old = BugCaptureCodec.encode(listOf(item())).split("|").take(8).joinToString("|")
+        assertEquals(listOf(item()), BugCaptureCodec.decode(old))
+        val text = BugCapturePolicy.exportText(listOf(multi))
+        assertTrue(text.contains("Screenshots:"))
+        assertTrue(text.contains("- /data/three.png"))
+    }
+
+    @Test
     fun `capture list round trip and export contain sent and local items`() {
         val local = item()
         val sent = item().copy(id = "bug-200", timeMillis = 1_790_100_000_000L, uploaded = true, issueUrl = "https://github.com/example/repo/issues/1")
@@ -116,7 +159,17 @@ class BugCaptureTest {
         assertTrue(store.contains("BugCapturePolicy.USER_ASSET_UPLOAD_URL"))
         assertTrue(store.contains("uploadAttachment("))
         assertTrue(store.contains("uploadToRepoContents("))
-        assertTrue(store.contains("BugCapturePolicy.issueBody(item, screenshotUrl)"))
+        assertTrue(store.contains("BugCapturePolicy.issueBody(item, urls)"))
+        assertTrue(store.contains("object BugCapturePending"))
+        assertTrue(store.contains("object BugCaptureUiState"))
+        assertTrue(activity.contains("BugCapturePending.paths(context)"))
+        assertTrue(activity.contains("slingshot_bug_sheet_add_another"))
+        assertTrue(activity.contains("slingshot_bug_sheet_one_screen"))
+        assertTrue(activity.contains("slingshot_bug_sheet_send"))
+        assertTrue(activity.contains("ContentScale.Crop"))
+        assertTrue(activity.contains("ScreenshotThumb"))
+        assertTrue(service.contains("BugCapturePending.add("))
+        assertTrue(service.contains("BugCaptureUiState.sheetVisible"))
         assertTrue(store.contains("BugCaptureFile.saveDownloads(app, BugCapturePolicy.exportText(BugCaptureStore.items(app)))"))
         assertTrue(store.contains("TYPE_ACCESSIBILITY_OVERLAY").not())
         val settings = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/SlingshotBugCaptureSettings.kt").readText()
@@ -134,6 +187,7 @@ class BugCaptureTest {
         assertTrue(manifest.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"))
         assertTrue(manifest.contains("BugCaptureActivity"))
         assertTrue(File("lawnchair/res/xml/slingshot_debug_bug_service.xml").exists())
+        assertTrue(File("lawnchair/res/values/slingshot_bug_capture_strings.xml").exists())
         val gradle = File("build.gradle").readText()
         assertFalse(gradle.contains("SLINGSHOT_BUG_REPORT_TOKEN"))
         assertFalse(gradle.contains("SLINGSHOT_BUG_REPORT_REPO"))
@@ -152,7 +206,9 @@ class BugCaptureTest {
         assertTrue(File("scripts/ci-bug-upload-check.sh").readText().contains("uploads.github.com/user-attachments/assets"))
         assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_captures.xml"))
         assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_token.xml"))
+        assertFalse(BackupPreview.isSettingsEntry("slingshot_bug_pending.xml"))
         assertTrue(BackupPreview.EXCLUDED_PREFS_NAMES.contains("slingshot_bug_token.xml"))
+        assertTrue(BackupPreview.EXCLUDED_PREFS_NAMES.contains("slingshot_bug_pending.xml"))
         assertFalse(File("res/xml/backupscheme.xml").readText().contains("slingshot_bug_token"))
         val areas = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotSettingsAreas.kt").readText()
         assertTrue(areas.contains("BugCapturePolicy.available(BuildConfig.DEBUG)"))
