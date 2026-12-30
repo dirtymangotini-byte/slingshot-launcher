@@ -356,6 +356,30 @@ def crash_logs():
     return "\n".join(logs)
 
 
+def dump_launcher_state():
+    """Log the saved Slingshot switches and a screen picture after a journey failure."""
+    try:
+        screenshot("journey-failure.png")
+    except Exception as exc:
+        log("failure screenshot skipped: " + str(exc))
+    try:
+        names = adb("shell", "run-as", PKG, "ls", "shared_prefs", timeout=20)
+        log("shared prefs: " + short(names, 300))
+        for name in names.split():
+            if not name.endswith(".xml"):
+                continue
+            out = adb("shell", "run-as", PKG, "cat", "shared_prefs/" + name, timeout=20)
+            keep = [
+                line.strip()[:160] for line in out.splitlines()
+                if any(token in line.lower() for token in
+                       ("message", "centre", "now", "page", "workspace", "news"))
+            ]
+            if keep:
+                log(f"prefs {name}: " + " | ".join(keep[:40]))
+    except Exception as exc:
+        log("prefs dump failed: " + str(exc))
+
+
 def check_health(stage):
     pid = adb("shell", "pidof", PKG).strip()
     if not pid:
@@ -794,9 +818,13 @@ def wait_launcher_ui(timeout=15):
 
 def stage_home_pages():
     log("== Feature journey: Home pages (Messages, Now, News) and message panels")
+    # Rebuild the home pages from the saved switches: restart the launcher so it adds the
+    # Messages, Now and News pages from the settings again.
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(1.0)
     press_home()
-    wait_resumed("LawnchairLauncher", 15, "home after enabling pages")
-    wait_launcher_ui(15)
+    wait_resumed("LawnchairLauncher", 20, "home after enabling pages")
+    wait_launcher_ui(20)
     # The Centre page test just visited App drawer and Search. Make sure we are not still in
     # the drawer before swiping the home pages.
     root = dump_ui()
@@ -1409,6 +1437,7 @@ def main():
             log("visible texts: " + str(staged_launcher_texts()))
         except Exception:
             pass
+        dump_launcher_state()
         logs = crash_logs()
         if logs:
             log(logs)
