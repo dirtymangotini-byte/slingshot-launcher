@@ -173,31 +173,26 @@ def open_drawer():
 
 
 def tab_labels(root):
+    """Labels in the tab row, logged with bounds for debugging."""
     found = []
-    for node in root.iter("node"):
-        if node.get("package") != PKG:
-            continue
-        box = j.bounds(node)
-        text = node.get("text") or ""
-        desc = node.get("content-desc") or ""
-        if not box or not (text or desc):
-            continue
-        x1, y1, x2, y2 = box
-        h = y2 - y1
-        w = x2 - x1
-        if 80 <= y1 <= 1000 and 100 <= h <= 260 and 60 <= w <= 420:
-            found.append((y1, x1, text, desc))
+    for label in ("Personal", "Personal, selected", "All apps", "Communication", "Media", "Games", "Tools", "Other", "Favorites"):
+        for node in j.find_nodes(root, label, exact=True):
+            box = j.bounds(node)
+            if box and 0 <= (box[0] + box[2]) // 2 <= 1080 and 0 <= (box[1] + box[3]) // 2 <= 2200:
+                found.append((box[1], box[0], label, box))
     found.sort()
-    return [(t or d) for _, _, t, d in found]
+    return [f"{label}@{box}" for _, _, label, box in found]
 
 
 def scroll_tab_row_left():
+    """Swipe left on the tab row to bring later tabs into view."""
     root = j.dump_ui()
     box = None
-    for label in ("Personal", "All apps"):
-        for node in j.find_nodes(root, label, exact=True):
+    for label in ("Personal", "Personal, selected", "All apps", "Media"):
+        nodes = j.find_nodes(root, label, exact=True)
+        for node in nodes:
             candidate = j.bounds(node)
-            if candidate and 80 <= candidate[1] <= 1000:
+            if candidate and 100 <= (candidate[1] + candidate[3]) // 2 <= 2200:
                 box = candidate
                 break
         if box:
@@ -210,13 +205,23 @@ def scroll_tab_row_left():
     return True
 
 
-def bring_tab(label, attempts=10):
+def bring_tab(label, attempts=8):
+    """Find a tab chip on screen; swipe the tab row left when it is off screen."""
     for _ in range(attempts):
         root = j.dump_ui()
+        best = None
         for node in j.find_nodes(root, label, exact=True):
             box = j.bounds(node)
-            if box and 40 <= (box[0] + box[2]) // 2 <= 1040 and 80 <= (box[1] + box[3]) // 2 <= 1000:
-                return node
+            if not box:
+                continue
+            cx = (box[0] + box[2]) // 2
+            cy = (box[1] + box[3]) // 2
+            if 30 <= cx <= 1050 and 100 <= cy <= 2200:
+                area = (box[2] - box[0]) * (box[3] - box[1])
+                if best is None or area > best[0]:
+                    best = (area, node)
+        if best is not None:
+            return best[1]
         scroll_tab_row_left()
     return None
 
@@ -268,7 +273,7 @@ def main():
     j.press_back()
     time.sleep(1.2)
     root = j.dump_ui()
-    if not j.find_nodes(root, "Personal", exact=True):
+    if not j.find_nodes(root, "Personal", exact=True) and not j.find_nodes(root, "Personal, selected", exact=True):
         root = open_drawer()
 
     before = pref_text("slingshot_app_categories.xml")
