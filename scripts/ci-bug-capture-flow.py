@@ -341,11 +341,40 @@ def download_attachment(image_url, path):
     return (result.stdout or "").strip()
 
 
+def dns_ip(host="api.github.com"):
+    """Resolves a host on the emulator with ping; returns the IPv4 address or None."""
+    out = adb("shell", "ping", "-c", "1", "-W", "2", host, timeout=20)
+    match = re.search(r"PING " + re.escape(host) + r" \(([\d.]+)\)", out)
+    return match.group(1) if match else None
+
+
+def wait_device_network(label, timeout=100):
+    """The emulator DNS can be slow or stuck after boot. Wait until api.github.com resolves."""
+    deadline = time.time() + timeout
+    last = "no DNS answer"
+    kicks = 0
+    while time.time() < deadline:
+        ip = dns_ip()
+        if ip and not ip.startswith("127."):
+            log(f"device network ready {label}: api.github.com is {ip}")
+            return
+        last = ip or "no DNS answer"
+        if kicks < 3:
+            log(f"device network not ready {label}: api.github.com is {last}; cycle Wi-Fi")
+            adb("shell", "cmd", "connectivity", "airplane-mode", "disable", timeout=10)
+            adb("shell", "svc", "wifi", "disable", timeout=10)
+            time.sleep(1.5)
+            adb("shell", "svc", "wifi", "enable", timeout=10)
+            kicks += 1
+        time.sleep(5)
+    raise FlowFailure(f"device network is not ready {label}: api.github.com is {last}")
+
+
 def check_issue(note):
     url = f"https://api.github.com/repos/{REPO}/issues?state=all&per_page=30&sort=created&direction=desc"
     out = os.path.join(SHOTS, "bugflow-issues.json")
     os.makedirs(SHOTS, exist_ok=True)
-    deadline = time.time() + 120
+    deadline = time.time() + 180
     found = None
     while time.time() < deadline:
         code = github_get(url, out)
@@ -404,6 +433,7 @@ def check_issue(note):
 
 
 def main():
+    wait_device_network("after launch", timeout=90)
     log("== Step 1: capture the home screen")
     screenshot("bugflow-01-home.png")
     tap_bug_button()
@@ -446,6 +476,7 @@ def main():
     if note not in text:
         raise FlowFailure("note text is not visible in the note field")
     screenshot("bugflow-08-sheet-note.png")
+    wait_device_network("before send", timeout=100)
     tap_text("Send", exact=True)
     wait_gone("New bug capture", timeout=20)
     time.sleep(2)
