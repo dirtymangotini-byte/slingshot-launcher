@@ -20,8 +20,8 @@ for setting in window_animation_scale transition_animation_scale animator_durati
 done
 adb logcat -c >/dev/null 2>&1 || true
 
-python3 scripts/ci-news-fixes-check.py "$SHOTS"
-STATUS=$?
+python3 scripts/ci-news-fixes-check.py "$SHOTS" 2>&1 | tee "$SHOTS/check.log"
+STATUS=${PIPESTATUS[0]}
 echo "NEWS_CHECK_EXIT=$STATUS"
 ls -l "$SHOTS"
 if [ "$STATUS" -ne 0 ]; then

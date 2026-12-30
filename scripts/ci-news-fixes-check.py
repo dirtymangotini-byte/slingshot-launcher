@@ -356,7 +356,8 @@ def check_sort_feeds(tag, interactive):
             fail(f"feed that is off shows on the Sort feeds page: {off_feed}")
     if not visible_nodes(root, "Drag to move feed", exact=True):
         fail("drag handle not on the Sort feeds page")
-    j.log(f"{tag}_SORT_ONLY_ON_FEEDS order={row_order(root)}")
+    row_order_before = row_order(root)
+    j.log(f"{tag}_SORT_ONLY_ON_FEEDS order={row_order_before} saved={saved_order()}")
 
     if not interactive:
         j.press_back()
@@ -364,98 +365,113 @@ def check_sort_feeds(tag, interactive):
         return
 
     # --- Move to bottom on the first row.
-    order_before = row_order(root)
-    first = order_before[0]
+    order_before = saved_order()
+    if not order_before:
+        fail("seeded saved order is missing on the Sort feeds page")
+    first_id = order_before[0]
+    first_name = next((name for name, id in NAME_TO_ID.items() if id == first_id), first_id)
     bottom_buttons = enabled_buttons(root, "Move to bottom")
     if not bottom_buttons:
         fail("no enabled Move to bottom button")
     j.tap_node(bottom_buttons[0][0])
     time.sleep(1.0)
     root = j.dump_ui()
-    order_after = row_order(root)
-    ids = saved_order()
-    j.log(f"{tag}_MOVE_BOTTOM first={first} before={order_before} after={order_after} saved={ids}")
-    if ids and ids[-1] != NAME_TO_ID[first]:
-        fail(f"Move to bottom did not save {first} last: {ids}")
-    if order_after and order_after[0] == first:
-        fail(f"Move to bottom did not change the list order: {order_after}")
+    visible_after = row_order(root)
+    ids_after_bottom = saved_order()
+    all_enabled_ids = list(ids_after_bottom)
+    j.log(
+        f"{tag}_MOVE_BOTTOM first={first_id} visible_before={row_order_before} "
+        f"visible_after={visible_after} saved={ids_after_bottom}"
+    )
+    if not ids_after_bottom:
+        fail("Move to bottom did not save any feed order")
+    if ids_after_bottom == order_before:
+        fail(f"Move to bottom did not change the saved order: {ids_after_bottom}")
+    if ids_after_bottom[-1] != first_id:
+        fail(f"Move to bottom did not save {first_id} last: {ids_after_bottom}")
+    if visible_after and visible_after[0] == first_name:
+        fail(f"Move to bottom did not change the list order: {visible_after}")
 
     tap_label("Reset order")
     time.sleep(0.8)
     root = j.dump_ui()
-    reset_order = row_order(root)
-    j.log(f"{tag}_RESET_ORDER order={reset_order} saved={saved_order()}")
-    if reset_order and reset_order[0] != "Top stories":
-        fail(f"Reset order did not bring back the default order: {reset_order}")
+    if saved_order():
+        fail(f"Reset order did not clear the saved order: {saved_order()}")
+    top_box = story_box(root, "Top stories")
+    world_box = story_box(root, "World")
+    j.log(f"{tag}_RESET_ORDER top={top_box} world={world_box} saved={saved_order()}")
+    if not top_box:
+        fail("Top stories is not on screen after Reset order")
+    if world_box and world_box[1] <= top_box[1]:
+        fail(f"Reset order did not bring back the default order: top={top_box} world={world_box}")
 
-    # --- Move to top on the second row.
+    # --- Move to top on the second row. After Reset order the first row is Top stories,
+    # the second row is World, and its Move to top button is the first enabled one.
     top_buttons = enabled_buttons(root, "Move to top")
-    if len(top_buttons) < 2:
-        fail("fewer than two enabled Move to top buttons")
-    second = row_order(root)[1]
-    j.tap_node(top_buttons[1][0])
+    if not top_buttons:
+        fail("no enabled Move to top button")
+    j.tap_node(top_buttons[0][0])
     time.sleep(1.0)
     root = j.dump_ui()
-    order_top = row_order(root)
     ids_top = saved_order()
-    j.log(f"{tag}_MOVE_TOP second={second} order={order_top} saved={ids_top}")
-    if order_top[0] != second:
-        fail(f"Move to top did not put {second} first: {order_top}")
-    if ids_top and ids_top[0] != NAME_TO_ID[second]:
-        fail(f"Move to top did not save {second} first: {ids_top}")
+    top_after = story_box(root, "Top stories")
+    world_after = story_box(root, "World")
+    j.log(f"{tag}_MOVE_TOP saved={ids_top} top={top_after} world={world_after}")
+    if not ids_top:
+        fail("Move to top did not save any feed order")
+    if ids_top[0] == TOP_STORIES:
+        fail(f"Move to top did not move the second feed first: {ids_top}")
+    if world_after and top_after and world_after[1] >= top_after[1]:
+        fail(f"Move to top did not put World above Top stories: world={world_after} top={top_after}")
 
     tap_label("Reset order")
     time.sleep(0.8)
     root = j.dump_ui()
-    j.log(f"{tag}_RESET_ORDER_AGAIN order={row_order(root)} saved={saved_order()}")
+    if saved_order():
+        fail(f"Reset order did not clear the saved order: {saved_order()}")
+    j.log(f"{tag}_RESET_ORDER_AGAIN top={story_box(root, 'Top stories')} saved={saved_order()}")
 
     # --- Real drag and drop on the first row's handle, down to the third row.
-    order_before_drag = row_order(root)
-    ids_before = saved_order()
     handles = visible_nodes(root, "Drag to move feed", exact=True)
-    if not handles:
-        fail("drag handle not found")
+    if len(handles) < 3:
+        fail(f"fewer than three drag handles on screen: {len(handles)}")
+    before_drag_top = story_box(root, "Top stories")
     handle_box = handles[0][1]
+    target_box = handles[2][1]
     x1 = (handle_box[0] + handle_box[2]) // 2
     y1 = (handle_box[1] + handle_box[3]) // 2
-    # Drag the first feed down to the next named feed that is on screen below it.
-    target_box = None
-    for name in order_before_drag[1:]:
-        found = visible_nodes(root, name, exact=True)
-        if found and found[0][1][1] > y1 + 80:
-            target_box = found[0][1]
-            break
-    if target_box is None:
-        target_box = (x1, y1 + 420, x1, y1 + 420)
     x2 = x1
     y2 = (target_box[1] + target_box[3]) // 2
-    j.log(f"{tag}_DRAG from=({x1},{y1}) to=({x2},{y2}) order_before={order_before_drag} saved_before={ids_before}")
+    j.log(f"{tag}_DRAG from=({x1},{y1}) to=({x2},{y2}) top_before={before_drag_top}")
     long_press_drag(x1, y1, x2, y2)
     time.sleep(1.2)
     root = j.dump_ui()
-    order_after_drag = row_order(root)
-    ids_after = saved_order()
-    j.log(f"{tag}_DRAG_RESULT order_after={order_after_drag} saved_after={ids_after}")
-    if ids_after == ids_before or not ids_after:
+    ids_after_drag = saved_order()
+    j.log(f"{tag}_DRAG_RESULT saved_after={ids_after_drag} top_after={story_box(root, 'Top stories')}")
+    if not ids_after_drag or ids_after_drag[0] == TOP_STORIES:
         j.log(f"{tag}_DRAG_RETRY with input draganddrop")
         sh("input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "3000", timeout=30)
         time.sleep(1.2)
         root = j.dump_ui()
-        order_after_drag = row_order(root)
-        ids_after = saved_order()
-        j.log(f"{tag}_DRAG_RESULT_RETRY order_after={order_after_drag} saved_after={ids_after}")
-    if not ids_after or ids_after == ids_before:
-        fail(f"drag and drop did not change the saved order: {ids_before} -> {ids_after}")
-    if sorted(ids_after) != sorted(ids_before):
-        fail(f"drag and drop lost or added feeds: {ids_before} -> {ids_after}")
-    if ids_after[0] == ids_before[0]:
-        fail(f"drag and drop did not move the dragged feed: {ids_before} -> {ids_after}")
+        ids_after_drag = saved_order()
+        j.log(f"{tag}_DRAG_RESULT_RETRY saved_after={ids_after_drag} top_after={story_box(root, 'Top stories')}")
+    if not ids_after_drag:
+        fail("drag and drop did not save a feed order")
+    if sorted(ids_after_drag) != sorted(all_enabled_ids):
+        fail(f"drag and drop lost or added feeds: {all_enabled_ids} -> {ids_after_drag}")
+    if ids_after_drag[0] == TOP_STORIES:
+        fail(f"drag and drop did not move the dragged feed: {ids_after_drag}")
+    if TOP_STORIES not in ids_after_drag:
+        fail(f"drag and drop dropped the dragged feed: {ids_after_drag}")
+    after_drag_top = story_box(root, "Top stories")
+    if before_drag_top and after_drag_top and after_drag_top[1] <= before_drag_top[1] + 40:
+        fail(f"drag and drop did not move Top stories down: {before_drag_top} -> {after_drag_top}")
     shot(f"sort-feeds-dragged{tag}.png")
-    j.log(f"{tag}_DRAG_OK saved_before={ids_before} saved_after={ids_after}")
+    j.log(f"{tag}_DRAG_OK saved_after={ids_after_drag}")
 
     tap_label("Reset order")
     time.sleep(0.8)
-    j.log(f"{tag}_DRAG_RESET order={row_order(j.dump_ui())} saved={saved_order()}")
+    j.log(f"{tag}_DRAG_RESET top={story_box(j.dump_ui(), 'Top stories')} saved={saved_order()}")
     j.press_back()
     wait_visible("Refresh", stage=f"{tag} back from sort")
 
