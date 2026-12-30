@@ -184,30 +184,34 @@ def tab_labels(root):
     return [f"{label}@{box}" for _, _, label, box in found]
 
 
-def scroll_tab_row_left():
-    """Swipe left on the tab row to bring later tabs into view."""
+def tab_anchor_box(root):
+    for label in ("Personal", "Personal, selected", "All apps", "Media", "Tools", "Travel", "Other", "Favorites"):
+        for node in j.find_nodes(root, label, exact=True):
+            box = j.bounds(node)
+            if box and 100 <= (box[1] + box[3]) // 2 <= 2200:
+                return box
+    return None
+
+
+def scroll_tab_row(direction):
+    """Swipe the tab row sideways: 'left' shows later tabs, 'right' shows earlier tabs."""
     root = j.dump_ui()
-    box = None
-    for label in ("Personal", "Personal, selected", "All apps", "Media"):
-        nodes = j.find_nodes(root, label, exact=True)
-        for node in nodes:
-            candidate = j.bounds(node)
-            if candidate and 100 <= (candidate[1] + candidate[3]) // 2 <= 2200:
-                box = candidate
-                break
-        if box:
-            break
+    box = tab_anchor_box(root)
     if not box:
         return False
     y = (box[1] + box[3]) // 2
-    j.adb("shell", "input", "swipe", "950", str(y), "180", str(y), "350")
+    if direction == "left":
+        start_x, end_x = 950, 180
+    else:
+        start_x, end_x = 180, 950
+    j.adb("shell", "input", "swipe", str(start_x), str(y), str(end_x), str(y), "350")
     time.sleep(1.0)
     return True
 
 
-def bring_tab(label, attempts=8):
-    """Find a tab chip on screen; swipe the tab row left when it is off screen."""
-    for _ in range(attempts):
+def bring_tab(label, attempts=10):
+    """Find a tab chip on screen; swipe the row sideways when it is off screen."""
+    for index in range(attempts):
         root = j.dump_ui()
         best = None
         for node in j.find_nodes(root, label, exact=True):
@@ -222,7 +226,7 @@ def bring_tab(label, attempts=8):
                     best = (area, node)
         if best is not None:
             return best[1]
-        scroll_tab_row_left()
+        scroll_tab_row("left" if index < attempts // 2 else "right")
     return None
 
 
@@ -330,7 +334,7 @@ def main():
     shot("drawer-custom-order.png")
 
     for _ in range(4):
-        scroll_tab_row_left()
+        scroll_tab_row("left")
     root = j.dump_ui()
     j.log("END_TABS " + " | ".join(tab_labels(root)))
     shot("drawer-tabs-end.png")
