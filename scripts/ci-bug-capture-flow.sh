@@ -65,14 +65,15 @@ printf '%s' "$B64" | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && base
 }
 adb shell "run-as $PKG sh -c 'chmod 600 shared_prefs/slingshot_bug_token.xml'" >/dev/null 2>&1 || true
 
-echo "== Enable the floating bug accessibility service"
-adb shell settings put secure enabled_accessibility_services "$BUG_SERVICE"
-adb shell settings put secure accessibility_enabled 1
-sleep 2
-adb shell am force-stop "$PKG"
-sleep 1
+echo "== Start the launcher, then enable the floating bug accessibility service"
 adb shell am start -W -n "$LAUNCHER_COMPONENT" | tail -n 3
 sleep 6
+adb shell settings put secure accessibility_enabled 1
+adb shell settings put secure enabled_accessibility_services "$BUG_SERVICE"
+sleep 4
+echo "enabled_accessibility_services=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')"
+echo "accessibility_enabled=$(adb shell settings get secure accessibility_enabled | tr -d '\r')"
+adb shell dumpsys accessibility 2>/dev/null | grep -i "slingshot" | head -n 6 || true
 adb logcat -c >/dev/null 2>&1 || true
 
 echo "== Run the multi-screenshot bug capture flow"

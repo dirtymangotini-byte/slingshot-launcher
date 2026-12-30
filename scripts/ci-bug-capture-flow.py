@@ -165,10 +165,32 @@ def wait_gone(label, timeout=15):
     raise FlowFailure(f"sheet still shows {label!r}")
 
 
+def bug_button_point():
+    """Centre of the floating BUG button: 56dp circle, 8dp from the end, 280dp from the top."""
+    size = adb("shell", "wm", "size")
+    match = re.search(r"(\d+)x(\d+)", size)
+    width = int(match.group(1)) if match else 1080
+    density_text = adb("shell", "wm", "density")
+    density_match = re.search(r"(\d+)", density_text)
+    density = int(density_match.group(1)) / 160.0 if density_match else 2.625
+    return int(width - (8 + 28) * density), int((280 + 28) * density)
+
+
 def tap_bug_button():
-    root, nodes = wait_text("Slingshot bug button", timeout=20)
-    log(f"floating bug button found; visible={visible_texts(root, 12)}")
-    tap_node(nodes[0], wait=0.3)
+    deadline = time.time() + 12
+    nodes = []
+    while time.time() < deadline and not nodes:
+        nodes = find_nodes(dump_ui(), "Slingshot bug button")
+        if not nodes:
+            time.sleep(1.0)
+    if nodes:
+        log("floating bug button found in the UI dump")
+        tap_node(nodes[0], wait=0.4)
+    else:
+        x, y = bug_button_point()
+        log(f"floating bug button is an overlay window; tapping its position {x},{y}")
+        adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(0.4)
     wait_text("New bug capture", timeout=25)
 
 
