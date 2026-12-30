@@ -39,7 +39,8 @@ import com.android.launcher3.R
 /**
  * 2.0.23: debug-only floating bug button. The service does nothing in release builds.
  * When enabled in Android accessibility settings on a debug build, a small orange BUG button
- * sits above every app. A tap takes a screenshot and opens the small note sheet.
+ * sits above every app. A tap takes a screenshot and opens the small note sheet. Each tap adds
+ * the new screen to the pending capture session until the user sends or cancels it.
  */
 class DebugBugAccessibilityService : AccessibilityService() {
     private var overlay: TextView? = null
@@ -126,6 +127,8 @@ class DebugBugAccessibilityService : AccessibilityService() {
 
     private fun capture() {
         if (!BuildConfig.DEBUG) return
+        // The overlay sits above the note sheet. A tap there must not screenshot the sheet.
+        if (BugCaptureUiState.sheetVisible) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             Toast.makeText(this, "Bug screenshot needs Android 11 or newer", Toast.LENGTH_SHORT).show()
             return
@@ -157,12 +160,12 @@ class DebugBugAccessibilityService : AccessibilityService() {
                         }.getOrDefault(false)
                         bitmap.recycle()
                         if (!saved) return
-                        val intent = Intent(
-                            this@DebugBugAccessibilityService,
-                            BugCaptureActivity::class.java,
-                        ).apply {
+                        val context = this@DebugBugAccessibilityService
+                        // Add this screen to the pending capture session for one issue.
+                        val pending = BugCapturePending.add(context, file.absolutePath, time)
+                        if (pending.isEmpty()) return
+                        val intent = Intent(context, BugCaptureActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            putExtra(BugCaptureActivity.EXTRA_SCREENSHOT_PATH, file.absolutePath)
                             putExtra(BugCaptureActivity.EXTRA_TIME, time)
                         }
                         startActivity(intent)
