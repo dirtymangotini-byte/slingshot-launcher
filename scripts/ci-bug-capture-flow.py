@@ -176,21 +176,40 @@ def bug_button_point():
     return int(width - (8 + 28) * density), int((280 + 28) * density)
 
 
+def bug_button_window_frame():
+    """Reads the real frame of the floating bug overlay window from the window manager."""
+    out = adb("shell", "dumpsys", "window", "windows")
+    for block in re.split(r"\n  Window #", out):
+        if "bug button" not in block.lower():
+            continue
+        frames = re.findall(r"(?<![A-Za-z])frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]", block)
+        if frames:
+            x1, y1, x2, y2 = map(int, frames[-1])
+            return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
 def tap_bug_button():
-    deadline = time.time() + 12
-    nodes = []
-    while time.time() < deadline and not nodes:
-        nodes = find_nodes(dump_ui(), "Slingshot bug button")
-        if not nodes:
-            time.sleep(1.0)
-    if nodes:
-        log("floating bug button found in the UI dump")
-        tap_node(nodes[0], wait=0.4)
-    else:
-        x, y = bug_button_point()
-        log(f"floating bug button is an overlay window; tapping its position {x},{y}")
-        adb("shell", "input", "tap", str(x), str(y))
+    point = bug_button_window_frame()
+    if point:
+        log(f"floating bug overlay window frame centre {point[0]},{point[1]}")
+        adb("shell", "input", "tap", str(point[0]), str(point[1]))
         time.sleep(0.4)
+    else:
+        deadline = time.time() + 10
+        nodes = []
+        while time.time() < deadline and not nodes:
+            nodes = find_nodes(dump_ui(), "Slingshot bug button")
+            if not nodes:
+                time.sleep(1.0)
+        if nodes:
+            log("floating bug button found in the UI dump")
+            tap_node(nodes[0], wait=0.4)
+        else:
+            x, y = bug_button_point()
+            log(f"floating bug button is an overlay window; tapping its expected position {x},{y}")
+            adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(0.4)
     wait_text("New bug capture", timeout=25)
 
 
