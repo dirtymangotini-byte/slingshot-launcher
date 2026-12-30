@@ -514,7 +514,7 @@ def set_font_scale(scale):
 
 
 def set_arabic_locale():
-    out = sh("cmd", "locale", "set-app-locales", "0", PKG, "--locales", "ar-SA")
+    out = sh("cmd", "locale", "set-app-locales", PKG, "--user", "0", "--locales", "ar-SA")
     j.log("LOCALE ar-SA -> " + j.short(out, 200))
 
 
@@ -568,7 +568,7 @@ def main():
     check_sort_feeds("-ar-rtl", interactive=False)
 
     sh("setprop", "debug.force_rtl", "0")
-    sh("cmd", "locale", "set-app-locales", "0", PKG, "--locales", "")
+    sh("cmd", "locale", "set-app-locales", PKG, "--user", "0", "--locales", "")
     j.log("DONE")
 
 
