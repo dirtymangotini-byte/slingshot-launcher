@@ -1,0 +1,100 @@
+name: Verify multi-screenshot bug capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Note for a verification run"
+        type: string
+        default: "verify"
+
+permissions:
+  contents: read
+
+env:
+  SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
+  SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Check bug report secrets are set
+        run: |
+          if [ -z "${SLINGSHOT_BUG_REPORT_TOKEN:-}" ]; then
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_TOKEN is missing."
+            exit 1
+          fi
+          if [ -z "${SLINGSHOT_BUG_REPORT_REPO:-}" ]; then
+            echo "::error::Repository secret SLINGSHOT_BUG_REPORT_REPO is missing."
+            exit 1
+          fi
+          echo "Bug report secrets are set (values hidden)."
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER=$(command -v sdkmanager); fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+
+      - name: Unit tests
+        run: ./gradlew testLawnWithQuickstepGithubDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build debug APK
+        run: ./gradlew assembleLawnWithQuickstepGithubDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" "out/slingshot-2.0.39-debug.apk"
+          ls -la out
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          ls -l /dev/kvm || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Multi-screenshot bug capture flow on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          script: bash scripts/ci-bug-capture-flow.sh out/slingshot-2.0.39-debug.apk
+
+      - name: Upload bug capture screenshots and issue proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bug-capture-flow-proof
+          path: out/screenshots
+          if-no-files-found: warn
