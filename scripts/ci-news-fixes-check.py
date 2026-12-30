@@ -236,6 +236,21 @@ def enabled_buttons(root, label):
     return out
 
 
+def button_near_row(root, label, row_box):
+    """Find the icon button with [label] on the same row as [row_box]."""
+    if not row_box:
+        return None
+    row_cy = (row_box[1] + row_box[3]) // 2
+    found = visible_nodes(root, label, exact=True)
+    if not found:
+        return None
+    found.sort(key=lambda pair: abs(((pair[1][1] + pair[1][3]) // 2) - row_cy))
+    node, box = found[0]
+    if abs(((box[1] + box[3]) // 2) - row_cy) > max(140, (row_box[3] - row_box[1]) * 2):
+        return None
+    return node, box
+
+
 def header_direction(root):
     """LTR: Refresh sits to the right of the News title. RTL: Refresh sits to the left."""
     title = visible_nodes(root, "News", exact=True)
@@ -370,10 +385,14 @@ def check_sort_feeds(tag, interactive):
         fail("seeded saved order is missing on the Sort feeds page")
     first_id = order_before[0]
     first_name = next((name for name, id in NAME_TO_ID.items() if id == first_id), first_id)
-    bottom_buttons = enabled_buttons(root, "Move to bottom")
-    if not bottom_buttons:
-        fail("no enabled Move to bottom button")
-    j.tap_node(bottom_buttons[0][0])
+    first_box = story_box(root, first_name)
+    bottom_button = button_near_row(root, "Move to bottom", first_box)
+    if not bottom_button:
+        bottom_buttons = enabled_buttons(root, "Move to bottom")
+        if not bottom_buttons:
+            fail("no enabled Move to bottom button")
+        bottom_button = bottom_buttons[0]
+    j.tap_node(bottom_button[0])
     time.sleep(1.0)
     root = j.dump_ui()
     visible_after = row_order(root)
@@ -405,12 +424,12 @@ def check_sort_feeds(tag, interactive):
     if world_box and world_box[1] <= top_box[1]:
         fail(f"Reset order did not bring back the default order: top={top_box} world={world_box}")
 
-    # --- Move to top on the second row. After Reset order the first row is Top stories,
-    # the second row is World, and its Move to top button is the first enabled one.
-    top_buttons = enabled_buttons(root, "Move to top")
-    if not top_buttons:
-        fail("no enabled Move to top button")
-    j.tap_node(top_buttons[0][0])
+    # --- Move to top on the second row. After Reset order the first row is Top stories
+    # and the second row is World. Tap the Move to top button on World's row.
+    top_button = button_near_row(root, "Move to top", world_box)
+    if not top_button:
+        fail("no enabled Move to top button on the second row")
+    j.tap_node(top_button[0])
     time.sleep(1.0)
     root = j.dump_ui()
     ids_top = saved_order()
@@ -443,15 +462,15 @@ def check_sort_feeds(tag, interactive):
     x2 = x1
     y2 = (target_box[1] + target_box[3]) // 2
     j.log(f"{tag}_DRAG from=({x1},{y1}) to=({x2},{y2}) top_before={before_drag_top}")
-    long_press_drag(x1, y1, x2, y2)
-    time.sleep(1.2)
+    sh("input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "3000", timeout=30)
+    time.sleep(1.5)
     root = j.dump_ui()
     ids_after_drag = saved_order()
     j.log(f"{tag}_DRAG_RESULT saved_after={ids_after_drag} top_after={story_box(root, 'Top stories')}")
     if not ids_after_drag or ids_after_drag[0] == TOP_STORIES:
-        j.log(f"{tag}_DRAG_RETRY with input draganddrop")
-        sh("input", "draganddrop", str(x1), str(y1), str(x2), str(y2), "3000", timeout=30)
-        time.sleep(1.2)
+        j.log(f"{tag}_DRAG_RETRY with input motionevent")
+        long_press_drag(x1, y1, x2, y2)
+        time.sleep(1.5)
         root = j.dump_ui()
         ids_after_drag = saved_order()
         j.log(f"{tag}_DRAG_RESULT_RETRY saved_after={ids_after_drag} top_after={story_box(root, 'Top stories')}")
