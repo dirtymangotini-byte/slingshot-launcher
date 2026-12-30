@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slingshot debug-only floating bug button: multi-screenshot capture strings. -->
+<resources>
+    <string name="slingshot_bug_sheet_one_screen">1 screenshot added. Tap Add another screen to capture more.</string>
+    <string name="slingshot_bug_sheet_add_another">Add another screen</string>
+    <string name="slingshot_bug_sheet_screens_count">%1$d screenshots added. Remove any you do not want.</string>
+    <string name="slingshot_bug_sheet_no_screens">No screenshots added.</string>
+    <string name="slingshot_bug_sheet_remove">Remove</string>
+    <string name="slingshot_bug_sheet_thumb_desc">Screenshot %1$d</string>
+    <string name="slingshot_bug_sheet_thumb_missing">No preview</string>
+    <string name="slingshot_bug_sheet_send">Send</string>
+    <string name="slingshot_bug_multi_screens">%1$d screenshots</string>
+    <string name="slingshot_bug_upload_on_multi">GitHub upload is on. Captures go to the bug report repo as one issue with all kept screenshots. Failed uploads stay on this phone and are written to Downloads/slingshot-bug-report.txt.</string>
+</resources>
