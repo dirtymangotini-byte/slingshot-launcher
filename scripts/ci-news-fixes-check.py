@@ -190,8 +190,21 @@ def wait_visible(label, exact=True, timeout=25, stage=""):
 def open_panel():
     sh("am", "force-stop", PKG)
     time.sleep(1.0)
-    sh("am", "start", "-W", "-n", ACTIVITY, timeout=25)
-    j.wait_resumed("SlingshotNewsActivity", 20, "news panel")
+    # The news activity is not exported. Start the launcher as home, then use the debug
+    # receiver's open_news hook, which opens the panel by the normal app path.
+    sh("input", "keyevent", "KEYCODE_HOME")
+    deadline = time.time() + 25
+    while time.time() < deadline:
+        if "LawnchairLauncher" in j.resumed():
+            break
+        time.sleep(0.7)
+    sh(
+        "am", "broadcast", "-a", "app.lawnchair.slingshot.DEBUG",
+        "--es", "command", "open_news",
+        "-n", f"{PKG}/app.lawnchair.slingshot.perf.SlingshotDebugReceiver",
+        timeout=25,
+    )
+    j.wait_resumed("SlingshotNewsActivity", 25, "news panel")
     root, _ = wait_visible("Refresh", stage="news panel header")
     time.sleep(0.8)
     return j.dump_ui()
