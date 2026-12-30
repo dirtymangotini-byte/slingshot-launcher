@@ -102,7 +102,7 @@ class SlingshotAllAppsAdapter<T>(
         view.setOnDragListener { _, event ->
             when (event.action) {
                 DragEvent.ACTION_DRAG_STARTED -> {
-                    val clipLabel = event.clipData?.description?.label?.toString()
+                    val clipLabel = event.clipDescription?.label?.toString()
                     clipLabel == TAB_DRAG_LABEL || clipLabel == CATEGORY_DRAG_LABEL
                 }
                 DragEvent.ACTION_DRAG_ENTERED -> {
@@ -115,7 +115,7 @@ class SlingshotAllAppsAdapter<T>(
                 }
                 DragEvent.ACTION_DROP -> {
                     view.alpha = 1f
-                    val which = event.clipData?.description?.label?.toString()
+                    val which = event.clipDescription?.label?.toString()
                     val itemText = event.clipData?.getItemAt(0)?.text?.toString()
                     when {
                         which == TAB_DRAG_LABEL -> {
