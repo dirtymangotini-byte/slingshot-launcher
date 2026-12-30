@@ -6,6 +6,11 @@ on:
       - main
   workflow_call:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the GitHub release and update android-latest"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -160,6 +165,7 @@ jobs:
           head -n 20 release-notes.md
 
       - name: Publish GitHub release
+        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || inputs.publish == true) }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -175,6 +181,7 @@ jobs:
           fi
 
       - name: Update android-latest branch
+        if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || inputs.publish == true) }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
