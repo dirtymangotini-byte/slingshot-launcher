@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Slingshot multi-screenshot bug capture flow for the Android emulator.
+
+Opens the floating bug button, captures 3 different screens, removes 1 thumbnail, types a
+note, sends all kept screens in one GitHub issue, then reads the issue back from GitHub and
+checks that both images are in the body. Saves emulator and issue screenshots to out/screenshots.
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = os.environ.get("PKG", "com.mangotini.slingshot.debug")
+LAUNCHER = os.environ.get("LAUNCHER_COMPONENT", f"{PKG}/app.lawnchair.LawnchairLauncher")
+SETTINGS = f"{PKG}/app.lawnchair.ui.preferences.PreferenceActivity"
+REPO = os.environ.get("SLINGSHOT_BUG_REPORT_REPO", "dirtymangotini-byte/slingshot-bug-reports")
+TOKEN = os.environ.get("SLINGSHOT_BUG_REPORT_TOKEN", "")
+RUN = os.environ.get("GITHUB_RUN_NUMBER", "local")
+SHOTS = os.environ.get("SLINGSHOT_SHOTS_DIR") or "out/screenshots"
+ADB = os.environ.get("ADB") or shutil.which("adb") or "adb"
+UI_XML = "/sdcard/slingshot-bugflow-ui.xml"
+IMAGE_RE = re.compile(r"!\[Screenshot(?: \d+)?\]\((https://[^)]+)\)")
+
+
+class FlowFailure(Exception):
+    pass
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def adb(*args, timeout=40, binary=False):
+    result = subprocess.run([ADB, *args], capture_output=True, timeout=timeout)
+    if binary:
+        return result.stdout or b""
+    return (result.stdout or b"").decode("utf-8", "replace") + (result.stderr or b"").decode("utf-8", "replace")
+
+
+def screenshot(name):
+    try:
+        os.makedirs(SHOTS, exist_ok=True)
+        data = adb("exec-out", "screencap", "-p", timeout=30, binary=True)
+        if data.startswith(b"\x89PNG"):
+            path = os.path.join(SHOTS, name)
+            with open(path, "wb") as handle:
+                handle.write(data)
+            log(f"screenshot saved: {path}")
+        else:
+            log(f"screenshot skipped (no PNG data): {name}")
+    except Exception as exc:
+        log(f"screenshot failed: {name}: {exc}")
+
+
+def dump_ui(attempts=5):
+    last = ""
+    for _ in range(attempts):
+        try:
+            adb("shell", "uiautomator", "dump", UI_XML, timeout=25)
+            xml = adb("exec-out", "cat", UI_XML, timeout=25)
+            start = xml.find("<?xml")
+            if start > 0:
+                xml = xml[start:]
+            if "<hierarchy" in xml:
+                root = ET.fromstring(xml)
+                dismiss_anr(root)
+                return root
+            last = " ".join(xml.split())[:200]
+        except Exception as exc:
+            last = str(exc)
+        time.sleep(0.8)
+    raise FlowFailure(f"uiautomator dump failed: {last}")
+
+
+def bounds(node):
+    match = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.get("bounds") or "")
+    if not match:
+        return None
+    return tuple(map(int, match.groups()))
+
+
+def center(node):
+    x1, y1, x2, y2 = bounds(node)
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def tap_node(node, wait=0.8):
+    x, y = center(node)
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(wait)
+
+
+def find_nodes(root, label, exact=True, contains=False, package=PKG):
+    out = []
+    for node in root.iter("node"):
+        if package is not None and node.get("package") != package:
+            continue
+        values = [(node.get("text") or "").strip(), (node.get("content-desc") or "").strip()]
+        for value in values:
+            if not value:
+                continue
+            if contains and label in value:
+                out.append(node)
+                break
+            if exact and value == label:
+                out.append(node)
+                break
+    return out
+
+
+def visible_texts(root, limit=40):
+    texts = []
+    for node in root.iter("node"):
+        for value in ((node.get("text") or "").strip(), (node.get("content-desc") or "").strip()):
+            if value:
+                texts.append(value[:70])
+                if len(texts) >= limit:
+                    return texts
+    return texts
+
+
+def dismiss_anr(root):
+    texts = " ".join((n.get("text") or "") for n in root.iter("node"))
+    if "isn't responding" not in texts:
+        return
+    for node in root.iter("node"):
+        if (node.get("text") or "").strip() == "Wait":
+            tap_node(node)
+            time.sleep(1.0)
+            return
+
+
+def wait_text(label, exact=True, contains=False, timeout=20, package=PKG):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        root = dump_ui()
+        nodes = find_nodes(root, label, exact=exact, contains=contains, package=package)
+        if nodes:
+            return root, nodes
+        time.sleep(0.7)
+    raise FlowFailure(f"text {label!r} not found; visible={visible_texts(dump_ui())}")
+
+
+def tap_text(label, exact=True, contains=False, timeout=20, index=0):
+    _, nodes = wait_text(label, exact=exact, contains=contains, timeout=timeout)
+    tap_node(nodes[index])
+    time.sleep(0.6)
+
+
+def wait_gone(label, timeout=15):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            nodes = find_nodes(dump_ui(), label)
+        except FlowFailure:
+            nodes = []
+        if not nodes:
+            return
+        time.sleep(0.6)
+    raise FlowFailure(f"sheet still shows {label!r}")
+
+
+def tap_bug_button():
+    root, nodes = wait_text("Slingshot bug button", timeout=20)
+    log(f"floating bug button found; visible={visible_texts(root, 12)}")
+    tap_node(nodes[0], wait=0.3)
+    wait_text("New bug capture", timeout=25)
+
+
+def type_note(text):
+    root = dump_ui()
+    fields = [
+        n for n in root.iter("node")
+        if n.get("package") == PKG and "EditText" in (n.get("class") or "")
+    ]
+    if not fields:
+        raise FlowFailure(f"note field not found; visible={visible_texts(root)}")
+    tap_node(fields[-1], wait=0.8)
+    adb("shell", "input", "text", text.replace(" ", "%s"))
+    time.sleep(0.8)
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(0.7)
+
+
+def open_settings_bug_screen():
+    adb(
+        "shell", "am", "start", "-W", "-n", SETTINGS,
+        "-a", "android.intent.action.VIEW", "-d", "lawnchair://settings/slingshot-bug-captures",
+        timeout=35,
+    )
+    wait_text("Bug upload token", timeout=18)
+    time.sleep(1.0)
+
+
+def github_get(url, out_file):
+    """GET a GitHub URL with the token from env, through a temp curl config."""
+    cfg = "/tmp/bugflow-curl.cfg"
+    umask = os.umask(0o077)
+    try:
+        with open(cfg, "w") as handle:
+            handle.write('header = "Authorization: Bearer ' + TOKEN + '"\n')
+            handle.write('header = "Accept: application/vnd.github+json"\n')
+            handle.write('header = "X-GitHub-Api-Version: 2022-11-28"\n')
+            handle.write('header = "User-Agent: Slingshot-Bug-Capture-Flow"\n')
+        result = subprocess.run(
+            ["curl", "-sS", "--config", cfg, "-L", "-o", out_file, "-w", "%{http_code}", url],
+            capture_output=True, text=True, timeout=60,
+        )
+        return (result.stdout or "").strip()
+    finally:
+        os.umask(umask)
+        try:
+            os.remove(cfg)
+        except OSError:
+            pass
+
+
+def check_issue(note):
+    url = f"https://api.github.com/repos/{REPO}/issues?state=all&per_page=30&sort=created&direction=desc"
+    out = os.path.join(SHOTS, "bugflow-issues.json")
+    os.makedirs(SHOTS, exist_ok=True)
+    deadline = time.time() + 120
+    found = None
+    while time.time() < deadline:
+        code = github_get(url, out)
+        if code == "200":
+            try:
+                issues = json.load(open(out))
+            except Exception:
+                issues = []
+            for issue in issues:
+                body = issue.get("body") or ""
+                if note in body and "![Screenshot" in body:
+                    found = issue
+                    break
+        if found:
+            break
+        time.sleep(4)
+    if not found:
+        raise FlowFailure(f"issue with note {note!r} and screenshot links not found in {REPO}")
+    issue_url = found.get("html_url", "")
+    body = found.get("body") or ""
+    log(f"GitHub issue created: {issue_url}")
+    log("----- issue body -----")
+    log(body)
+    log("----------------------")
+    images = IMAGE_RE.findall(body)
+    log(f"image links in issue body: {len(images)}")
+    if len(images) != 2:
+        raise FlowFailure(f"expected 2 images in issue body, found {len(images)}")
+    if "![Screenshot 1](" not in body or "![Screenshot 2](" not in body:
+        raise FlowFailure("issue body does not label both screenshots in order")
+    if "Screenshots: 2" not in body:
+        raise FlowFailure("issue body does not show the screenshot count")
+    with open(os.path.join(SHOTS, "bugflow-issue-body.md"), "w") as handle:
+        handle.write(body + "\n")
+    with open(os.path.join(SHOTS, "bugflow-issue.json"), "w") as handle:
+        json.dump(
+            {
+                "html_url": issue_url,
+                "number": found.get("number"),
+                "title": found.get("title"),
+                "body": body,
+                "images": images,
+            },
+            handle,
+            indent=2,
+        )
+    for index, image_url in enumerate(images, start=1):
+        path = os.path.join(SHOTS, f"bugflow-issue-image-{index}.png")
+        code = github_get(image_url, path)
+        size = os.path.getsize(path) if os.path.exists(path) else 0
+        head = b""
+        if size:
+            with open(path, "rb") as handle:
+                head = handle.read(8)
+        is_png = head.startswith(b"\x89PNG")
+        log(f"issue image {index}: HTTP {code}, {size} bytes, png={is_png}")
+        if code not in ("200", "206") or not is_png:
+            log(f"WARN: could not download issue image {index} for the screenshot artifact")
+    return found
+
+
+def main():
+    log("== Step 1: capture the home screen")
+    screenshot("bugflow-01-home.png")
+    tap_bug_button()
+    wait_text("1 screenshot added", contains=True, timeout=10)
+    screenshot("bugflow-02-sheet-one-screen.png")
+    tap_text("Add another screen", exact=True)
+    wait_gone("New bug capture", timeout=15)
+
+    log("== Step 2: open the app drawer and capture it")
+    adb("shell", "input", "swipe", "540", "2100", "540", "700", "350")
+    time.sleep(2.5)
+    screenshot("bugflow-03-app-drawer.png")
+    tap_bug_button()
+    wait_text("2 screenshots added", contains=True, timeout=10)
+    screenshot("bugflow-04-sheet-two-screens.png")
+    tap_text("Add another screen", exact=True)
+    wait_gone("New bug capture", timeout=15)
+
+    log("== Step 3: open a settings screen and capture it")
+    open_settings_bug_screen()
+    screenshot("bugflow-05-settings-screen.png")
+    tap_bug_button()
+    wait_text("3 screenshots added", contains=True, timeout=10)
+    wait_text("Screenshot 3", exact=True, timeout=10)
+    screenshot("bugflow-06-sheet-three-screens.png")
+
+    log("== Step 4: remove the first thumbnail, keep two")
+    tap_text("Remove", exact=True, index=0)
+    wait_text("2 screenshots added", contains=True, timeout=10)
+    wait_gone("Screenshot 3", timeout=8)
+    screenshot("bugflow-07-sheet-two-kept.png")
+
+    log("== Step 5: add the note and send")
+    note = f"Multi screen capture run {RUN} drawer and settings"
+    type_note(note)
+    text = " ".join(visible_texts(dump_ui(), 60))
+    log(f"sheet texts after note: {text[:400]}")
+    if note not in text:
+        raise FlowFailure("note text is not visible in the note field")
+    screenshot("bugflow-08-sheet-note.png")
+    tap_text("Send", exact=True)
+    wait_gone("New bug capture", timeout=20)
+    time.sleep(2)
+    screenshot("bugflow-09-after-send.png")
+
+    log("== Step 6: check the GitHub issue with both images")
+    issue = check_issue(note)
+    log(f"BUG CAPTURE FLOW: issue {issue.get('html_url')} has 2 screenshots")
+    log(f"BUG CAPTURE FLOW: title {issue.get('title')}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except FlowFailure as exc:
+        log(f"BUG CAPTURE FLOW FAILED: {exc}")
+        try:
+            screenshot("bugflow-failure.png")
+        except Exception:
+            pass
+        sys.exit(1)
+    except Exception as exc:
+        log(f"BUG CAPTURE FLOW ERROR: {exc!r}")
+        try:
+            screenshot("bugflow-error.png")
+        except Exception:
+            pass
+        sys.exit(1)
