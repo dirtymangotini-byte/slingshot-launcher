@@ -299,14 +299,14 @@ def open_settings_bug_screen():
     time.sleep(1.0)
 
 
-def github_get(url, out_file):
+def github_get(url, out_file, accept="application/vnd.github+json"):
     """GET a GitHub URL with the token from env, through a temp curl config."""
     cfg = "/tmp/bugflow-curl.cfg"
     umask = os.umask(0o077)
     try:
         with open(cfg, "w") as handle:
             handle.write('header = "Authorization: Bearer ' + TOKEN + '"\n')
-            handle.write('header = "Accept: application/vnd.github+json"\n')
+            handle.write('header = "Accept: ' + accept + '"\n')
             handle.write('header = "X-GitHub-Api-Version: 2022-11-28"\n')
             handle.write('header = "User-Agent: Slingshot-Bug-Capture-Flow"\n')
         result = subprocess.run(
@@ -320,6 +320,25 @@ def github_get(url, out_file):
             os.remove(cfg)
         except OSError:
             pass
+
+
+def is_png_file(path):
+    if not os.path.exists(path):
+        return False
+    with open(path, "rb") as handle:
+        return handle.read(8) == b"\x89PNG\r\n\x1a\n"
+
+
+def download_attachment(image_url, path):
+    """Downloads a GitHub user-attachment. Tries the token web headers, then no auth."""
+    code = github_get(image_url, path, accept="text/html,application/xhtml+xml,image/*,*/*;q=0.8")
+    if is_png_file(path):
+        return code
+    result = subprocess.run(
+        ["curl", "-sS", "-L", "-o", path, "-w", "%{http_code}", image_url],
+        capture_output=True, text=True, timeout=60,
+    )
+    return (result.stdout or "").strip()
 
 
 def check_issue(note):
@@ -375,16 +394,12 @@ def check_issue(note):
         )
     for index, image_url in enumerate(images, start=1):
         path = os.path.join(SHOTS, f"bugflow-issue-image-{index}.png")
-        code = github_get(image_url, path)
+        code = download_attachment(image_url, path)
         size = os.path.getsize(path) if os.path.exists(path) else 0
-        head = b""
-        if size:
-            with open(path, "rb") as handle:
-                head = handle.read(8)
-        is_png = head.startswith(b"\x89PNG")
+        is_png = is_png_file(path)
         log(f"issue image {index}: HTTP {code}, {size} bytes, png={is_png}")
-        if code not in ("200", "206") or not is_png:
-            log(f"WARN: could not download issue image {index} for the screenshot artifact")
+        if not is_png:
+            log(f"WARN: browser-only attachment link; image URL is in the issue body: {image_url}")
     return found
 
 
@@ -398,8 +413,10 @@ def main():
     wait_gone("New bug capture", timeout=15)
 
     log("== Step 2: open the app drawer and capture it")
-    adb("shell", "input", "swipe", "540", "2100", "540", "700", "350")
-    time.sleep(2.5)
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER)
+    time.sleep(3.0)
+    drawer_texts = " ".join(visible_texts(dump_ui(), 40))
+    log(f"app drawer texts: {drawer_texts[:220]}")
     screenshot("bugflow-03-app-drawer.png")
     tap_bug_button()
     wait_text("2 screenshots added", contains=True, timeout=10)
