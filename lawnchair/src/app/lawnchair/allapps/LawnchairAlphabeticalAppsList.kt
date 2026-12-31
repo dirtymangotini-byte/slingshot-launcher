@@ -122,7 +122,7 @@ class LawnchairAlphabeticalAppsList<T>(
         observeFolders()
     }
 
-    /** Called by the app drawer container so the tab row can switch the Personal/Work page. */
+    /** Called by the app drawer container so the tab row can ask about the Work tab. */
     fun setDrawerHost(host: DrawerTabHost?) {
         drawerHost = host
     }
@@ -179,36 +179,20 @@ class LawnchairAlphabeticalAppsList<T>(
     override fun selectCategory(categoryId: String) {
         if (selectedCategoryId == categoryId) return
         selectedCategoryId = categoryId
-        drawerHost?.showDrawerTab(categoryId)
         if (!DrawerTabOrderStore.setSelectedTab(context, categoryId)) {
             updateAdapterItems()
         }
     }
 
-    /** Moves to the tab next to the selected tab when the user swipes sideways in the drawer. */
+    /**
+     * Moves to the next or previous tab in tab-row order when the user swipes sideways in the
+     * drawer. A swipe at either end of the row stays on the current tab.
+     */
     fun swipeTab(step: Int): Boolean {
-        val target = DrawerTabOrder.adjacent(visibleTabIds, selectedCategoryId, step) ?: return false
-        selectCategory(target)
+        val next = DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)
+        if (!next.changed) return false
+        selectCategory(next.tabId)
         return true
-    }
-
-    /** Page to show when the drawer opens: the Work page when the Work tab is remembered. */
-    fun getStartDrawerPage(hasPager: Boolean): Int =
-        if (hasPager && selectedCategoryId == DrawerTabOrder.WORK) 1 else 0
-
-    /** Keeps the remembered tab in step when the user swipes between the Personal and Work pages. */
-    fun onProfilePageChanged(isWorkPage: Boolean, hasPager: Boolean) {
-        if (!hasPager) return
-        val target = when {
-            isWorkPage -> DrawerTabOrder.WORK
-            selectedCategoryId == DrawerTabOrder.WORK -> DrawerTabOrder.PERSONAL
-            else -> return
-        }
-        if (selectedCategoryId == target) return
-        selectedCategoryId = target
-        if (!DrawerTabOrderStore.setSelectedTab(context, target)) {
-            updateAdapterItems()
-        }
     }
 
     private fun observeFolders() {
@@ -290,19 +274,24 @@ class LawnchairAlphabeticalAppsList<T>(
         filteredList.clear()
         var position = startPosition
 
-        // Private space apps keep the stock list. The Work page uses the shared drawer tabs.
-        if (isWorkOrPrivateSpace(appList) && !isWorkList) return super.addAppsWithSections(appList, position)
-
-        // Slingshot: most used and predicted rows sit above the drawer tab row.
-        // appList is already filtered for hidden apps and this is the main drawer tab only.
-        if (position == 0 && !hasSearchResults()) {
-            position = addUsageRows(appList, position)
+        val validApps = appList.mapNotNull { it }
+        // 2.0.42: the Work tab is the normal drawer list filtered to work apps. The other tabs
+        // keep the personal apps. This also gives the Work tab the same usage rows and tab row.
+        val tabApps = if (isWorkList) {
+            validApps
+        } else {
+            DrawerTabOrder.appsForTab(validApps, selectedCategoryId) { isWorkUser(it) }
         }
 
-        val validApps = appList.mapNotNull { it }
+        // Slingshot: most used and predicted rows sit above the drawer tab row.
+        // tabApps is already filtered for the selected tab and hidden apps.
+        if (position == 0 && !hasSearchResults()) {
+            position = addUsageRows(tabApps, position)
+        }
+
         val catsEnabled = !hasSearchResults() && AppCategoryStore.isEnabled(context)
         val grouping = if (catsEnabled) AppCategoryStore.grouping(context) else DrawerGrouping.FLAT
-        val orderedApps = sortedApps(validApps)
+        val orderedApps = sortedApps(tabApps)
 
         // Slingshot 2.0.39: app groups (folders or tabs) and categories share one tab row.
         val groups = if (!hasSearchResults()) DrawerTabStore.tabs(context) else emptyList()

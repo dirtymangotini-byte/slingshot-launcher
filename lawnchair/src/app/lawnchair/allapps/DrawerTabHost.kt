@@ -16,12 +16,10 @@
 package app.lawnchair.allapps
 
 /**
- * Lets the drawer tab row ask the app drawer container to change the Personal/Work page.
- * The Work tab opens the Work page. Every other tab opens the Personal page.
+ * Lets the drawer list ask the app drawer container about the Work tab. The Work tab is a
+ * filter in the normal drawer list, not a separate profile page.
  */
 interface DrawerTabHost {
-    fun showDrawerTab(tabId: String)
-
     /** True when the device has work apps and the Work tab can show. */
     fun hasWorkTab(): Boolean
 }

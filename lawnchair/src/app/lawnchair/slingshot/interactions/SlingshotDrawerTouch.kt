@@ -32,6 +32,7 @@ import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
 import app.lawnchair.allapps.SlingshotAllAppsAdapter
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.slingshot.categories.DrawerTabOrder
 import app.lawnchair.slingshot.grid.DrawerGridPolicy
 import app.lawnchair.slingshot.grid.SlingshotGridSizing
 import com.android.launcher3.InvariantDeviceProfile
@@ -123,9 +124,8 @@ object SlingshotDrawerTouch {
         if (abs(dx) < distance || abs(dx) <= abs(dy) * SWIPE_DIRECTION_RATIO) return
         // Swipe left goes to the next tab in LTR; in RTL the next tab sits to the left, so swipe
         // right goes to the next tab.
-        val step = if (dx < 0f) 1 else -1
         val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val delta = if (rtl) -step else step
+        val delta = DrawerTabOrder.swipeStep(dx < 0f, rtl)
         val apps = (view as? AllAppsRecyclerView)?.mApps as? LawnchairAlphabeticalAppsList<*>
         val switched = apps?.swipeTab(delta) == true
         Log.d(TAG, "tab swipe dx=$dx dy=$dy delta=$delta switched=$switched")
