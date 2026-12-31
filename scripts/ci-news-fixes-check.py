@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slingshot 2.0.40: on-device check of the News fixes and drawer tab swipes.
+"""Slingshot 2.0.41: on-device check of the News fixes and drawer tab swipes.
 
 What it checks on the emulator:
 1. News page: the privacy subtext is gone, Refresh is an icon, the Settings icon is next to it,
@@ -10,8 +10,9 @@ What it checks on the emulator:
    news source opens the picker (issue #64).
 4. Sort feeds: only feeds that are on are listed (no Off rows), Move to bottom and Move to top
    change the saved order, and a real drag on the handle reorders the feeds (issue #62).
-5. App drawer tabs: a sideways swipe moves to the next drawer tab and a swipe back returns
-   to the first tab (issue #76).
+5. App drawer tabs: a sideways swipe moves to the next drawer tab in the tab row order
+   (issue #81). From Communication it goes to the next category and the previous tab, never
+   to the Work page, and the tab row scrolls to show the selected tab.
 6. The same screens at 200% text and in Arabic (RTL).
 
 Screenshots go to the folder given as the first argument.
@@ -148,9 +149,9 @@ def pref_text(filename):
     return sh("run-as", PKG, "cat", f"shared_prefs/{filename}").strip()
 
 
-def seed_drawer():
+def seed_drawer(selected="profile:personal"):
     body = "\n".join([
-        xml_string("selected_tab", "profile:personal"),
+        xml_string("selected_tab", selected),
     ])
     write_pref("slingshot_app_categories.xml", body)
 
@@ -217,10 +218,10 @@ def selected_tab_node(root):
     return out[0] if out else None
 
 
-def open_drawer():
+def open_drawer(selected="profile:personal"):
     sh("am", "force-stop", PKG)
     time.sleep(1.0)
-    seed_drawer()
+    seed_drawer(selected)
     sh(
         "am", "start", "-W", "-a", "android.intent.action.ALL_APPS",
         "-n", LAUNCHER,
@@ -230,12 +231,12 @@ def open_drawer():
     deadline = time.time() + 25
     while time.time() < deadline:
         root = j.dump_ui()
-        if selected_tab_node(root) and selected_tab() == "profile:personal":
+        if selected_tab_node(root) and selected_tab() == selected:
             time.sleep(0.8)
             return j.dump_ui()
         time.sleep(0.7)
     raise RuntimeError(
-        f"app drawer did not show the Personal tab; selected={selected_tab()!r} "
+        f"app drawer did not show the selected tab {selected!r}; selected={selected_tab()!r} "
         f"texts={j.visible_texts(j.dump_ui(), limit=40)}"
     )
 
@@ -613,6 +614,58 @@ def check_drawer_swipe(tag, rtl):
     j.log(f"{tag}_DRAWER_SWIPE_OK next={after_tab}({after_label}) back={back_tab}({back_label})")
 
 
+CATEGORY_AFTER_COMMUNICATION = {
+    "media", "games", "tools", "shopping", "news", "travel", "health",
+    "finance", "food", "work", "other",
+}
+
+
+def check_category_drawer_swipe(tag, rtl):
+    """Communication -> next category, then Communication -> previous tab (All apps)."""
+    root = open_drawer("communication")
+    before_tab = selected_tab()
+    before_node = selected_tab_node(root)
+    before_label = before_node[2] if before_node else None
+    j.log(f"{tag}_COMMUNICATION_BEFORE saved={before_tab} label={before_label} rtl={rtl}")
+    if before_tab != "communication":
+        fail(f"{tag}: drawer did not open on Communication: {before_tab!r}")
+    if not before_node:
+        fail(f"{tag}: Communication tab chip not on screen: {j.visible_texts(root, limit=40)}")
+    shot(f"drawer-communication-before{tag}.png")
+
+    root = swipe_drawer_tab(rtl, True)
+    next_tab = selected_tab()
+    next_node = selected_tab_node(root)
+    next_label = next_node[2] if next_node else None
+    j.log(f"{tag}_COMMUNICATION_NEXT saved={next_tab} label={next_label}")
+    if next_tab not in CATEGORY_AFTER_COMMUNICATION:
+        fail(f"{tag}: swipe next from Communication went to {next_tab!r}, not the next category")
+    if not next_node or next_label == before_label:
+        fail(f"{tag}: next tab chip is not shown or did not change: {before_label!r} -> {next_label!r}")
+    shot(f"drawer-communication-next{tag}.png")
+
+    root = swipe_drawer_tab(rtl, False)
+    back_tab = selected_tab()
+    j.log(f"{tag}_COMMUNICATION_BACK saved={back_tab}")
+    if back_tab != "communication":
+        fail(f"{tag}: swipe back did not return to Communication: {back_tab!r}")
+
+    root = swipe_drawer_tab(rtl, False)
+    prev_tab = selected_tab()
+    prev_node = selected_tab_node(root)
+    prev_label = prev_node[2] if prev_node else None
+    j.log(f"{tag}_COMMUNICATION_PREV saved={prev_tab} label={prev_label}")
+    if prev_tab != "all":
+        fail(f"{tag}: swipe previous from Communication went to {prev_tab!r}, expected All apps")
+    if not prev_node:
+        fail(f"{tag}: previous tab chip is not shown: {j.visible_texts(root, limit=40)}")
+    shot(f"drawer-communication-previous{tag}.png")
+    j.log(
+        f"{tag}_CATEGORY_DRAWER_SWIPE_OK next={next_tab}({next_label}) "
+        f"previous={prev_tab}({prev_label})"
+    )
+
+
 def set_font_scale(scale):
     sh("settings", "put", "system", "font_scale", str(scale))
     time.sleep(0.8)
@@ -640,6 +693,7 @@ def main():
     check_news_settings("")
     check_sort_feeds("", interactive=True)
     check_drawer_swipe("", rtl=False)
+    check_category_drawer_swipe("", rtl=False)
 
     # ---------- 200% text ----------
     set_font_scale(2.0)
@@ -652,6 +706,7 @@ def main():
     check_news_settings("-text200")
     check_sort_feeds("-text200", interactive=False)
     check_drawer_swipe("-text200", rtl=False)
+    check_category_drawer_swipe("-text200", rtl=False)
 
     # ---------- Arabic (RTL) ----------
     set_font_scale(1.0)
@@ -674,6 +729,7 @@ def main():
     check_news_settings("-ar-rtl")
     check_sort_feeds("-ar-rtl", interactive=False)
     check_drawer_swipe("-ar-rtl", rtl=(direction == "RTL"))
+    check_category_drawer_swipe("-ar-rtl", rtl=(direction == "RTL"))
 
     sh("setprop", "debug.force_rtl", "0")
     sh("cmd", "locale", "set-app-locales", PKG, "--user", "0", "--locales", "")

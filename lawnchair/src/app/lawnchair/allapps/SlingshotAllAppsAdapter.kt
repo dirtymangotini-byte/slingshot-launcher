@@ -87,9 +87,6 @@ class SlingshotAllAppsAdapter<T>(
     /** Slingshot: drag apps onto a category header or tab to move them (2.0.1). */
     private var categoryMoveMode = false
 
-    /** Last tab id the tab row scrolled to, so refreshes do not move the row while the user scrolls it. */
-    private var lastScrolledTabId: String? = null
-
     /** Moves one tab chip to the place of another chip in the shared tab order. */
     private fun startTabDrag(view: View, tabId: String, title: String) {
         val clip = ClipData.newPlainText(TAB_DRAG_LABEL, tabId)
@@ -517,12 +514,15 @@ class SlingshotAllAppsAdapter<T>(
             container.addView(chip, lp)
             if (selected) selectedChip = chip
         }
-        if (item.selectedId != lastScrolledTabId) {
-            lastScrolledTabId = item.selectedId
-            val scroller = holder.itemView as? android.widget.HorizontalScrollView
-            val target = selectedChip
-            if (scroller != null && target != null) {
-                scroller.post {
+        // Scroll the tab row so the selected tab is shown after a swipe or a tab change.
+        val scroller = holder.itemView as? android.widget.HorizontalScrollView
+        val target = selectedChip
+        if (scroller != null && target != null) {
+            scroller.post {
+                val visibleStart = scroller.scrollX
+                val visibleEnd = scroller.scrollX + scroller.width -
+                    scroller.paddingLeft - scroller.paddingRight
+                if (target.left < visibleStart || target.right > visibleEnd) {
                     val left = target.left - (scroller.width - target.width) / 2
                     scroller.smoothScrollTo(left.coerceAtLeast(0), 0)
                 }

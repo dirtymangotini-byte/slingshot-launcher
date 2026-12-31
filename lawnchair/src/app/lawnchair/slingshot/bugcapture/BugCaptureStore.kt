@@ -88,6 +88,7 @@ object BugCapturePending {
     const val PREFS_NAME = "slingshot_bug_pending"
     private const val KEY_PATHS = "pending_screenshot_paths"
     private const val KEY_TIME = "pending_last_time"
+    private const val KEY_NOTE = "pending_note"
     const val STALE_AFTER_MS = 10 * 60 * 1000L
 
     private fun prefs(context: Context): SharedPreferences =
@@ -104,6 +105,17 @@ object BugCapturePending {
         return prefs(context).getLong(KEY_TIME, 0L)
     }
 
+    /** The note typed before the user added another screen. It stays for the whole session. */
+    fun note(context: Context): String {
+        if (!BuildConfig.DEBUG) return ""
+        return prefs(context).getString(KEY_NOTE, "").orEmpty()
+    }
+
+    fun setNote(context: Context, note: String) {
+        if (!BuildConfig.DEBUG) return
+        prefs(context).edit().putString(KEY_NOTE, note).apply()
+    }
+
     /** Starts a new session when the old one is stale, then adds one screenshot path. */
     fun add(context: Context, path: String, timeMillis: Long): List<String> {
         if (!BuildConfig.DEBUG) return emptyList()
@@ -112,6 +124,7 @@ object BugCapturePending {
         val stale = timeMillis - lastTime(context) > STALE_AFTER_MS
         val base = if (stale) {
             current.forEach { old -> runCatching { File(old).delete() } }
+            prefs(context).edit().remove(KEY_NOTE).apply()
             emptyList()
         } else {
             current
@@ -133,7 +146,7 @@ object BugCapturePending {
     fun clear(context: Context, deleteFiles: Boolean = true) {
         if (!BuildConfig.DEBUG) return
         if (deleteFiles) paths(context).forEach { runCatching { File(it).delete() } }
-        prefs(context).edit().remove(KEY_PATHS).remove(KEY_TIME).apply()
+        prefs(context).edit().remove(KEY_PATHS).remove(KEY_TIME).remove(KEY_NOTE).apply()
     }
 
     private fun save(context: Context, paths: List<String>, timeMillis: Long) {

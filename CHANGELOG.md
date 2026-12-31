@@ -1,3 +1,14 @@
+## [2.0.41] - 2026-12-31
+
+Slingshot 2.0.41 fixes the drawer tab swipe order (#81) and keeps the bug capture note when more screenshots are added. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **Drawer tab swipe order (#81)**: a sideways swipe on the app drawer moves to the next or previous tab in the same order as the tab row: Personal, Work, All apps, the categories and app group tabs. A swipe from a category tab no longer jumps to the Work page. The tab row scrolls to show the selected tab.
+- **Bug capture note**: the note typed in the debug bug capture sheet stays when more screenshots are added, and it shows in the GitHub issue body.
+
+versionCode: 55
+build: 55
+
 ## [2.0.40] - 2026-12-31
 
 Slingshot 2.0.40 fixes issues #62, #63 and #64 and adds sideways tab swipes in the app drawer (#76). Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

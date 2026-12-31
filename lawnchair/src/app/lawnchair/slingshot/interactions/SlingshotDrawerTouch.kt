@@ -29,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
+import app.lawnchair.allapps.SlingshotAllAppsAdapter
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.slingshot.grid.DrawerGridPolicy
@@ -79,7 +80,17 @@ object SlingshotDrawerTouch {
                 swipeDownX = ev.x
                 swipeDownY = ev.y
                 swipeDownTime = ev.eventTime
-                swipeTracking = true
+                // A swipe that starts on the tab row scrolls the row, so do not change tab.
+                val child = view.findChildViewUnder(ev.x, ev.y)
+                val onTabRow = child != null &&
+                    view.getChildViewHolder(child)?.itemViewType ==
+                    SlingshotAllAppsAdapter.VIEW_TYPE_CATEGORY_BAR
+                swipeTracking = !onTabRow
+                if (!onTabRow) {
+                    // Stop the Personal/Work pager from taking the swipe to the Work page
+                    // before the drawer can move to the next tab in the row.
+                    view.parent?.requestDisallowInterceptTouchEvent(true)
+                }
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 swipeTracking = false
@@ -91,10 +102,12 @@ object SlingshotDrawerTouch {
                 if (swipeTracking && swipeView === view && ev.pointerCount <= 1) {
                     swipeTab(view, ev.x - swipeDownX, ev.y - swipeDownY, ev.eventTime - swipeDownTime)
                 }
+                view.parent?.requestDisallowInterceptTouchEvent(false)
                 swipeTracking = false
                 swipeView = null
             }
             MotionEvent.ACTION_CANCEL -> {
+                view.parent?.requestDisallowInterceptTouchEvent(false)
                 swipeTracking = false
                 swipeView = null
             }
