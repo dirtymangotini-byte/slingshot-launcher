@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slingshot 2.0.40: on-device check of the News page, News settings and Sort feeds fixes.
+"""Slingshot 2.0.40: on-device check of the News fixes and drawer tab swipes.
 
 What it checks on the emulator:
 1. News page: the privacy subtext is gone, Refresh is an icon, the Settings icon is next to it,
@@ -10,7 +10,9 @@ What it checks on the emulator:
    news source opens the picker (issue #64).
 4. Sort feeds: only feeds that are on are listed (no Off rows), Move to bottom and Move to top
    change the saved order, and a real drag on the handle reorders the feeds (issue #62).
-5. The same screens at 200% text and in Arabic (RTL).
+5. App drawer tabs: a sideways swipe moves to the next drawer tab and a swipe back returns
+   to the first tab (issue #76).
+6. The same screens at 200% text and in Arabic (RTL).
 
 Screenshots go to the folder given as the first argument.
 """
@@ -31,6 +33,7 @@ j = __import__("importlib.util").util.module_from_spec(SPEC)
 SPEC.loader.exec_module(j)
 
 PKG = j.PKG
+LAUNCHER = f"{PKG}/app.lawnchair.LawnchairLauncher"
 ACTIVITY = f"{PKG}/app.lawnchair.slingshot.news.SlingshotNewsActivity"
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "out/screenshots"
 os.makedirs(SHOTS, exist_ok=True)
@@ -145,6 +148,19 @@ def pref_text(filename):
     return sh("run-as", PKG, "cat", f"shared_prefs/{filename}").strip()
 
 
+def seed_drawer():
+    body = "\n".join([
+        xml_string("selected_tab", "profile:personal"),
+    ])
+    write_pref("slingshot_app_categories.xml", body)
+
+
+def selected_tab():
+    raw = pref_text("slingshot_app_categories.xml")
+    match = re.search(r'name="selected_tab">([^<]*)<', raw)
+    return match.group(1) if match else ""
+
+
 def saved_order():
     raw = pref_text("slingshot_news.xml")
     match = re.search(r'name="news_source_order">([^<]*)<', raw)
@@ -185,6 +201,56 @@ def wait_visible(label, exact=True, timeout=25, stage=""):
             return root, found
         time.sleep(0.7)
     raise RuntimeError(f"{stage}: {label!r} not on screen; texts={j.visible_texts(j.dump_ui(), limit=40)}")
+
+
+def selected_tab_node(root):
+    """The selected drawer tab chip: selected state plus visible text."""
+    out = []
+    for node in root.iter("node"):
+        if node.get("selected") != "true":
+            continue
+        label = (node.get("text") or "").strip()
+        box = on_screen(node)
+        if label and box:
+            out.append((node, box, label))
+    out.sort(key=lambda item: item[1][1])
+    return out[0] if out else None
+
+
+def open_drawer():
+    sh("am", "force-stop", PKG)
+    time.sleep(1.0)
+    seed_drawer()
+    sh(
+        "am", "start", "-W", "-a", "android.intent.action.ALL_APPS",
+        "-n", LAUNCHER,
+        timeout=25,
+    )
+    j.wait_resumed("LawnchairLauncher", 25, "app drawer")
+    deadline = time.time() + 25
+    while time.time() < deadline:
+        root = j.dump_ui()
+        if selected_tab_node(root) and selected_tab() == "profile:personal":
+            time.sleep(0.8)
+            return j.dump_ui()
+        time.sleep(0.7)
+    raise RuntimeError(
+        f"app drawer did not show the Personal tab; selected={selected_tab()!r} "
+        f"texts={j.visible_texts(j.dump_ui(), limit=40)}"
+    )
+
+
+def swipe_drawer_tab(rtl, forward):
+    """Swipe on the app list below the tab row. RTL next is a swipe to the right."""
+    y = 1500
+    if forward:
+        start_x, end_x = (200, 900) if rtl else (900, 200)
+    else:
+        start_x, end_x = (900, 200) if rtl else (200, 900)
+    j.log(f"DRAWER_SWIPE input swipe {start_x} {y} {end_x} {y} 300 rtl={rtl} forward={forward}")
+    sh("input", "swipe", str(start_x), str(y), str(end_x), str(y), "300")
+    time.sleep(1.2)
+    return j.dump_ui()
 
 
 def open_panel():
@@ -508,6 +574,45 @@ def long_press_drag(x1, y1, x2, y2):
     sh("; ".join(parts), timeout=60)
 
 
+def check_drawer_swipe(tag, rtl):
+    root = open_drawer()
+    before_tab = selected_tab()
+    before_node = selected_tab_node(root)
+    before_label = before_node[2] if before_node else None
+    j.log(f"{tag}_DRAWER_BEFORE saved={before_tab} label={before_label} rtl={rtl}")
+    if before_tab != "profile:personal":
+        fail(f"{tag}: drawer did not start on the Personal tab: {before_tab!r}")
+    if not before_node:
+        fail(f"{tag}: selected drawer tab chip not found: {j.visible_texts(root, limit=40)}")
+    shot(f"drawer-swipe-before{tag}.png")
+
+    root = swipe_drawer_tab(rtl, True)
+    after_tab = selected_tab()
+    after_node = selected_tab_node(root)
+    after_label = after_node[2] if after_node else None
+    j.log(
+        f"{tag}_DRAWER_NEXT saved={after_tab} label={after_label} "
+        f"texts={' | '.join(j.visible_texts(root, limit=40))}"
+    )
+    if after_tab != "all":
+        fail(f"{tag}: sideways swipe did not move Personal -> All apps: {after_tab!r}")
+    if not after_node or after_label == before_label:
+        fail(f"{tag}: selected tab chip did not change: {before_label!r} -> {after_label!r}")
+    shot(f"drawer-swipe-next{tag}.png")
+
+    root = swipe_drawer_tab(rtl, False)
+    back_tab = selected_tab()
+    back_node = selected_tab_node(root)
+    back_label = back_node[2] if back_node else None
+    j.log(f"{tag}_DRAWER_PREV saved={back_tab} label={back_label}")
+    if back_tab != before_tab:
+        fail(f"{tag}: swipe back did not return to Personal: {back_tab!r}")
+    if not back_node or back_label != before_label:
+        fail(f"{tag}: selected tab chip did not return: {back_label!r} != {before_label!r}")
+    shot(f"drawer-swipe-back{tag}.png")
+    j.log(f"{tag}_DRAWER_SWIPE_OK next={after_tab}({after_label}) back={back_tab}({back_label})")
+
+
 def set_font_scale(scale):
     sh("settings", "put", "system", "font_scale", str(scale))
     time.sleep(0.8)
@@ -534,6 +639,7 @@ def main():
 
     check_news_settings("")
     check_sort_feeds("", interactive=True)
+    check_drawer_swipe("", rtl=False)
 
     # ---------- 200% text ----------
     set_font_scale(2.0)
@@ -545,6 +651,7 @@ def main():
     shot("news-page-scrolled-text200.png")
     check_news_settings("-text200")
     check_sort_feeds("-text200", interactive=False)
+    check_drawer_swipe("-text200", rtl=False)
 
     # ---------- Arabic (RTL) ----------
     set_font_scale(1.0)
@@ -566,6 +673,7 @@ def main():
     shot("news-page-scrolled-ar-rtl.png")
     check_news_settings("-ar-rtl")
     check_sort_feeds("-ar-rtl", interactive=False)
+    check_drawer_swipe("-ar-rtl", rtl=(direction == "RTL"))
 
     sh("setprop", "debug.force_rtl", "0")
     sh("cmd", "locale", "set-app-locales", PKG, "--user", "0", "--locales", "")

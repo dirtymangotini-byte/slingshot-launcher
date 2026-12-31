@@ -1,3 +1,21 @@
+## [2.0.40] - 2026-12-31
+
+Slingshot 2.0.40 fixes issues #62, #63 and #64 and adds sideways tab swipes in the app drawer (#76). Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **Sort feeds lists only feeds that are on (#62)**: feeds that are off no longer show on the Sort feeds page. Each feed has Move to top and Move to bottom buttons. Drag the handle to move a feed where you want it, and the new order is saved.
+- **Smaller News header with pinned pills (#63)**: the News header is smaller and the privacy line is gone. Refresh and Settings are icons. The feed pills stay at the top while the story list scrolls.
+- **News settings page (#64)**: the Settings icon sits next to Refresh. It opens a News settings page with Sort feeds and Add news source.
+
+### Added
+- **Swipe between drawer tabs (#76)**: swipe left or right on the app drawer page to move to the next or previous drawer tab, like Nova. The normal vertical scroll, long press, pinch and tab drag reorder still work.
+
+### Improved
+- **Arabic layout**: the Sort feeds back arrow now mirrors in right-to-left languages.
+
+versionCode: 54
+build: 54
+
 ## [2.0.39] - 2026-12-29
 
 Slingshot 2.0.39 puts the app drawer tabs in one scrollable row and keeps the folders inside their tab. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

@@ -85,6 +85,7 @@ class LawnchairAlphabeticalAppsList<T>(
         updateAdapterItems()
     }
     private var selectedCategoryId: String = initialSelectedTab()
+    private var visibleTabIds: List<String> = emptyList()
     private val installTimeCache = HashMap<String, Long>()
     private val androidCategoryCache = HashMap<String, String?>()
 
@@ -181,6 +182,14 @@ class LawnchairAlphabeticalAppsList<T>(
         if (!DrawerTabOrderStore.setSelectedTab(context, categoryId)) {
             updateAdapterItems()
         }
+    }
+
+    /** Moves to the tab next to the selected tab when the user swipes sideways in the drawer. */
+    fun swipeTab(step: Int): Boolean {
+        if (isWorkList) return false
+        val target = DrawerTabOrder.adjacent(visibleTabIds, selectedCategoryId, step) ?: return false
+        selectCategory(target)
+        return true
     }
 
     /** Page to show when the drawer opens: the Work page when the Work tab is remembered. */
@@ -493,6 +502,7 @@ class LawnchairAlphabeticalAppsList<T>(
 
     private fun addTabRow(entries: ArrayList<Pair<String, String>>): Int {
         ensureSelectedTab(entries)
+        visibleTabIds = entries.map { it.first }
         mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))
         return 1
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slingshot 2.0.39: visual check of the single drawer tab row, folders and saved order.
+"""Slingshot 2.0.40: visual check of the single drawer tab row, folders and saved order.
 
 Captures four screenshots on the emulator:
 1. drawer-default-order.png: Most used and Predicted rows above the default tab row.
