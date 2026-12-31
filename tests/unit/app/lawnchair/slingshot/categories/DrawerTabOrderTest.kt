@@ -223,7 +223,6 @@ class DrawerTabOrderTest {
             "position = addUsageRows(tabApps, position)",
             "val orderedApps = sortedApps(tabApps)",
             "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
-            "DrawerTabOrder.swipeStep(dx < 0f, rtl)",
         ).forEach { assertTrue("Missing normal drawer work tab code: $it", list.contains(it)) }
         assertFalse(
             "Work apps must not use the old stock list bypass",
@@ -312,6 +311,7 @@ class DrawerTabOrderTest {
             "fun swipeTab(view: RecyclerView, dx: Float, dy: Float, durationMs: Long)",
             "SWIPE_MAX_MS",
             "apps?.swipeTab(delta)",
+            "DrawerTabOrder.swipeStep(dx < 0f, rtl)",
             "view.layoutDirection == View.LAYOUT_DIRECTION_RTL",
             "view.parent?.requestDisallowInterceptTouchEvent(true)",
             "SlingshotAllAppsAdapter.VIEW_TYPE_CATEGORY_BAR",
