@@ -52,7 +52,7 @@ object CategoryDrop {
     /** Saves the drop. Returns false when the drop is not valid. */
     fun applyDrop(context: Context, componentKey: String?, categoryId: String?): Boolean {
         if (!canDrop(componentKey, categoryId)) return false
-        AppCategoryStore.setOverride(context, componentKey!!, categoryId!!)
+        GroupStore.setOverride(context, componentKey!!, categoryId!!)
         return true
     }
 }

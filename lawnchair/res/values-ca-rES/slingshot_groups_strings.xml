@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organitza el calaix</string>
+    <string name="slingshot_groups_explanation">Un grup és un conjunt d\'aplicacions. Mostra\'l com a pestanya o com a carpeta.</string>
+    <string name="slingshot_groups_add">Afegeix grup</string>
+    <string name="slingshot_groups_add_desc">Doneu un nom breu al grup nou. Trieu la pestanya o la carpeta i, a continuació, afegiu aplicacions.</string>
+    <string name="slingshot_groups_add_hint">Nom del grup</string>
+    <string name="slingshot_groups_add_exists">Aquest nom ja s\'utilitza.</string>
+    <string name="slingshot_groups_rename">Canvia el nom del grup</string>
+    <string name="slingshot_groups_rename_title">Canvia el nom del grup</string>
+    <string name="slingshot_groups_name_hint">Nom del grup</string>
+    <string name="slingshot_groups_delete">Suprimeix el grup</string>
+    <string name="slingshot_groups_delete_title">Vols suprimir %1$s?</string>
+    <string name="slingshot_groups_delete_body">Les aplicacions es mantenen al teu telèfon. Només s\'elimina aquest grup.</string>
+    <string name="slingshot_groups_shown_as">Es mostra com</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Carpeta</string>
+    <string name="slingshot_groups_keep_main">Manteniu les aplicacions a la llista principal</string>
+    <string name="slingshot_groups_keep_main_desc">Activat: les seves aplicacions també es mantenen a la llista normal d\'aplicacions. Apagat: només es mostren en aquest grup.</string>
+    <string name="slingshot_groups_drag_group">Arrossegueu %1$s per reordenar</string>
+    <string name="slingshot_groups_move_top">Mou a dalt</string>
+    <string name="slingshot_groups_move_bottom">Mou cap a baix</string>
+    <string name="slingshot_groups_apps">Aplicacions</string>
+    <string name="slingshot_groups_app_list">Aplicacions d\'aquest grup</string>
+    <string name="slingshot_groups_no_apps">Encara no hi ha cap aplicació en aquest grup. Afegeix aplicacions a continuació.</string>
+    <string name="slingshot_groups_add_app">Afegeix %1$s a aquest grup</string>
+    <string name="slingshot_groups_remove_app">Elimina %1$s d\'aquest grup</string>
+    <string name="slingshot_groups_drag_app">Arrossegueu %1$s per reordenar</string>
+    <string name="slingshot_groups_switched_custom">S\'ha canviat a la comanda personalitzada</string>
+    <string name="slingshot_groups_sort_now">Ara: %1$s. Toca per canviar.</string>
+    <string name="slingshot_groups_reset_order">Restableix</string>
+    <string name="slingshot_groups_reset_order_desc">Torna a l\'ordre de grup predeterminat.</string>
+    <string name="slingshot_groups_reset_done">Restableix l\'ordre del grup</string>
+    <string name="slingshot_groups_locked">Grup per defecte</string>
+    <string name="slingshot_groups_add_apps_heading">Afegeix aplicacions</string>
+    <string name="slingshot_groups_save">Desa</string>
+    <string name="slingshot_groups_cancel">Cancel·la</string>
+</resources>

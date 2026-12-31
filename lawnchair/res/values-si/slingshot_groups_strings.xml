@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ලාච්චුව සංවිධානය කරන්න</string>
+    <string name="slingshot_groups_explanation">සමූහයක් යනු යෙදුම් සමූහයකි. එය ටැබ් එකක් ලෙස හෝ ෆෝල්ඩරයක් ලෙස පෙන්වන්න.</string>
+    <string name="slingshot_groups_add">කණ්ඩායම එකතු කරන්න</string>
+    <string name="slingshot_groups_add_desc">නව කණ්ඩායමට කෙටි නමක් දෙන්න. ටැබ් හෝ ෆෝල්ඩරය තෝරන්න, ඉන්පසු යෙදුම් එක් කරන්න.</string>
+    <string name="slingshot_groups_add_hint">කණ්ඩායමේ නම</string>
+    <string name="slingshot_groups_add_exists">එම නම දැනටමත් භාවිතා කර ඇත.</string>
+    <string name="slingshot_groups_rename">කණ්ඩායම නැවත නම් කරන්න</string>
+    <string name="slingshot_groups_rename_title">කණ්ඩායම නැවත නම් කරන්න</string>
+    <string name="slingshot_groups_name_hint">කණ්ඩායමේ නම</string>
+    <string name="slingshot_groups_delete">කණ්ඩායම මකන්න</string>
+    <string name="slingshot_groups_delete_title">%1$s මකන්නද?</string>
+    <string name="slingshot_groups_delete_body">යෙදුම් ඔබගේ දුරකථනයේ පවතී. මෙම කණ්ඩායම පමණක් ඉවත් කරනු ලැබේ.</string>
+    <string name="slingshot_groups_shown_as">ලෙස පෙන්වා ඇත</string>
+    <string name="slingshot_groups_tab">ටැබ්</string>
+    <string name="slingshot_groups_folder">ෆෝල්ඩරය</string>
+    <string name="slingshot_groups_keep_main">යෙදුම් ප්‍රධාන ලැයිස්තුවේ තබා ගන්න</string>
+    <string name="slingshot_groups_keep_main_desc">මත: එහි යෙදුම් ද සාමාන්‍ය යෙදුම් ලැයිස්තුවේ පවතී. අක්‍රියයි: ඔවුන් පෙන්වන්නේ මෙම සමූහයේ පමණි.</string>
+    <string name="slingshot_groups_drag_group">නැවත ඇණවුම් කිරීමට %1$s අදින්න</string>
+    <string name="slingshot_groups_move_top">ඉහළට ගෙන යන්න</string>
+    <string name="slingshot_groups_move_bottom">පහළට ගෙන යන්න</string>
+    <string name="slingshot_groups_apps">යෙදුම්</string>
+    <string name="slingshot_groups_app_list">මෙම සමූහයේ යෙදුම්</string>
+    <string name="slingshot_groups_no_apps">මෙම සමූහයේ තවමත් යෙදුම් නොමැත. පහත යෙදුම් එක් කරන්න.</string>
+    <string name="slingshot_groups_add_app">මෙම කණ්ඩායමට %1$s එක් කරන්න</string>
+    <string name="slingshot_groups_remove_app">මෙම සමූහයෙන් %1$s ඉවත් කරන්න</string>
+    <string name="slingshot_groups_drag_app">නැවත ඇණවුම් කිරීමට %1$s අදින්න</string>
+    <string name="slingshot_groups_switched_custom">අභිරුචි ඇණවුම වෙත මාරු විය</string>
+    <string name="slingshot_groups_sort_now">දැන්: %1$s. වෙනස් කිරීමට තට්ටු කරන්න.</string>
+    <string name="slingshot_groups_reset_order">යළි පිහිටුවන්න</string>
+    <string name="slingshot_groups_reset_order_desc">පෙරනිමි කණ්ඩායම් ඇණවුම ආපසු ගෙන එන්න.</string>
+    <string name="slingshot_groups_reset_done">කණ්ඩායම් ඇණවුම යළි පිහිටුවීම</string>
+    <string name="slingshot_groups_locked">පෙරනිමි කණ්ඩායම</string>
+    <string name="slingshot_groups_add_apps_heading">යෙදුම් එකතු කරන්න</string>
+    <string name="slingshot_groups_save">සුරකින්න</string>
+    <string name="slingshot_groups_cancel">අවලංගු කරන්න</string>
+</resources>

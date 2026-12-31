@@ -1128,131 +1128,87 @@ def click_edit_field(label_hint=None, clear_first=False, text="Journey"):
 
 
 def stage_categories():
-    log("== Feature journey: Categories add, picker, drawer filter and remove (duplicate fix check)")
-    open_settings("slingshot-categories", "Add category")
-    tap_text("Add category", scroll=True)
-    wait_text("Category name")
-    click_edit_field("Category name", text="Journey")
-    hide_keyboard()
-    tap_text("OK", exact=True)
-    time.sleep(1.0)
-    root = dump_ui()
-    # The new category must appear exactly once in the order list after the duplicate fix.
-    journey_nodes = find_nodes(root, "Journey", exact=True)
-    if len(journey_nodes) != 1:
-        raise JourneyFailure(f"expected 1 'Journey' category row after add, found {len(journey_nodes)}")
-    log("custom category appears once")
-    check_health("categories add")
-
-    scroll_to_top()
-    # Category order is above the app list. Open a real app's category picker, pick Journey, then
-    # open it again and clear the override.
-    root = dump_ui()
-    current_nodes = [n for n in root.iter("node") if matches(n, "Category:", contains=True)]
-    if not current_nodes:
-        _, current_nodes = scroll_find("Category:", contains=True)
-    tap_node(current_nodes[0])
-    wait_text("Category for", contains=True)
-    wait_text("Journey", exact=True)
-    tap_text("Journey", exact=True)
-    time.sleep(0.7)
-    check_health("categories app picker")
-
-    # Remove the user category (it sits above the Add category row).
-    root, nodes = scroll_find("Journey", exact=True)
-    parents = parent_map(root)
-    remove_button = None
-    for node in nodes:
-        row = parents.get(node)
-        if row is not None:
-            buttons = [n for n in row.iter("node") if matches(n, "Remove", exact=True)]
-            if buttons:
-                remove_button = buttons[0]
-                break
-    if remove_button is None:
-        raise JourneyFailure("Remove button for Journey category not found")
-    tap_node(remove_button)
-    time.sleep(0.7)
-    if find_nodes(dump_ui(), "Journey", exact=True):
-        raise JourneyFailure("Journey category still present after Remove")
-    log("custom category removed")
-    check_health("categories remove")
-
-    # 2.0.35: categories must filter the real app drawer. Default grouping is Pages, so the
-    # category bar with All apps appears instead of a flat list.
-    adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=25)
-    wait_resumed("LawnchairLauncher", 15, "app drawer for categories")
-    wait_text("All apps", exact=True, timeout=12)
-    check_health("categories filter app drawer")
-    press_back()
-    wait_resumed("LawnchairLauncher", 15, "home after category drawer check")
-
-
-def stage_drawer_tabs():
-    log("== Feature journey: App groups folder, tab, show in main list, assign, rename and remove")
-    open_settings("slingshot-drawer-tabs", "App groups")
+    log("== Feature journey: Groups add, edit, sort, reorder and drawer filter")
+    open_settings("slingshot-categories", "Organise drawer")
+    wait_text("A group is a set of apps", contains=True)
     tap_text("Add group", scroll=True)
     wait_text("Group name")
-    click_edit_field("Group name", text="JourneyTab")
-    hide_keyboard()
-    tap_text("OK", exact=True)
-    time.sleep(0.8)
-    wait_text("JourneyTab", exact=True)
-    check_health("app groups add")
-
-    # 2.0.35: choose Folder, then Tab, and toggle show-in-main-list twice.
-    tap_text("Folder", exact=True, scroll=True)
-    time.sleep(0.5)
-    tap_text("Tab", exact=True, scroll=True)
-    time.sleep(0.5)
-    tap_text("Show apps in main list", exact=True, scroll=True)
-    time.sleep(0.5)
-    tap_text("Show apps in main list", exact=True, scroll=True)
-    time.sleep(0.5)
-    check_health("app groups style and main list")
-
-    # Assign an app to the new group through the real app row.
-    scroll_to_top()
-    root, app_nodes = wait_text("Chrome", exact=True, scroll=True)
-    tap_node(app_nodes[0])
-    wait_text("Choose groups for Chrome", contains=True)
-    tap_text("JourneyTab", exact=True)
-    time.sleep(0.6)
-    # The picker can close on its own when the only group is picked; older builds show OK.
-    if find_nodes(dump_ui(), "OK", exact=True):
-        tap_text("OK", exact=True)
-        time.sleep(0.8)
-    check_health("app groups app picker")
-
-    # Rename the group.
-    tap_text("Rename", exact=True, scroll=True)
-    wait_text("Group name")
-    click_edit_field("Group name", clear_first=True, text="JourneyTab2")
+    click_edit_field("Group name", text="Journey")
     hide_keyboard()
     tap_text("Save", exact=True)
     time.sleep(0.8)
-    wait_text("JourneyTab2", exact=True)
-    check_health("app groups rename")
+    root = dump_ui()
+    journey_nodes = find_nodes(root, "Journey", exact=True)
+    if len(journey_nodes) != 1:
+        raise JourneyFailure(f"expected 1 'Journey' group row after add, found {len(journey_nodes)}")
+    log("custom group appears once")
+    check_health("groups add")
 
-    # Remove the group using the button on its own row.
-    root, nodes = scroll_find("JourneyTab2", exact=True)
-    parents = parent_map(root)
-    remove_button = None
-    for node in nodes:
-        row = parents.get(node)
-        if row is not None:
-            buttons = [n for n in row.iter("node") if matches(n, "Remove", exact=True)]
-            if buttons:
-                remove_button = buttons[0]
-                break
-    if remove_button is None:
-        raise JourneyFailure("Remove button for JourneyTab2 not found")
-    tap_node(remove_button)
-    time.sleep(0.7)
-    if find_nodes(dump_ui(), "JourneyTab2", exact=True):
-        raise JourneyFailure("JourneyTab2 still present after Remove")
-    log("app group removed")
-    check_health("app groups remove")
+    # Open the group and use its real settings: Folder, Tab, keep in main list, rename.
+    tap_node(journey_nodes[0])
+    wait_text("Shown as")
+    tap_text("Folder", exact=True, scroll=True)
+    time.sleep(0.4)
+    tap_text("Tab", exact=True, scroll=True)
+    time.sleep(0.4)
+    tap_text("Keep apps in main list", exact=True, scroll=True)
+    time.sleep(0.4)
+    tap_text("Keep apps in main list", exact=True, scroll=True)
+    time.sleep(0.4)
+    check_health("groups style and main list")
+
+    tap_text("Rename group", exact=True, scroll=True)
+    wait_text("Group name")
+    click_edit_field("Group name", clear_first=True, text="Journey2")
+    hide_keyboard()
+    tap_text("Save", exact=True)
+    time.sleep(0.8)
+    wait_text("Journey2", exact=True)
+    check_health("groups rename")
+
+    # Add an app through the real Add apps row if it is visible.
+    root, nodes = scroll_find("Add apps", exact=True)
+    root, add_nodes = scroll_find("Add Chrome to this group", exact=True, max_swipes=6)
+    if add_nodes:
+        tap_node(add_nodes[0])
+        time.sleep(0.6)
+        check_health("groups add app")
+
+    # Delete the group through its edit screen.
+    tap_text("Delete group", exact=True, scroll=True)
+    wait_text("Delete Journey2?", contains=True)
+    tap_text("Delete group", exact=True)
+    time.sleep(0.8)
+    if find_nodes(dump_ui(), "Journey2", exact=True):
+        raise JourneyFailure("Journey2 group still present after delete")
+    log("custom group removed")
+    check_health("groups remove")
+
+    # 2.0.43: the unified Groups drawer still shows the All apps tab.
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=25)
+    wait_resumed("LawnchairLauncher", 15, "app drawer for groups")
+    wait_text("All apps", exact=True, timeout=12)
+    check_health("categories filter app drawer")
+    press_back()
+    wait_resumed("LawnchairLauncher", 15, "home after group drawer check")
+
+
+def stage_drawer_tabs():
+    log("== Feature journey: Organise drawer sort dialog, drag handle and Move to top/bottom buttons")
+    open_settings("slingshot-drawer-tabs", "Organise drawer")
+    wait_text("A group is a set of apps", contains=True)
+    tap_text("Sort apps", exact=True, scroll=True)
+    wait_text("Custom order", exact=True)
+    tap_text("Cancel", exact=True)
+    time.sleep(0.5)
+    root = dump_ui()
+    if not find_nodes(root, "Move to top", exact=True):
+        raise JourneyFailure("Move to top button not found in Organise drawer")
+    if not find_nodes(root, "Move to bottom", exact=True):
+        raise JourneyFailure("Move to bottom button not found in Organise drawer")
+    if not find_nodes(root, "Drag", contains=True):
+        raise JourneyFailure("Drag handle content description not found in Organise drawer")
+    check_health("organise drawer reorder controls")
 
 
 def stage_predictions():

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Doşek organîze bikin</string>
+    <string name="slingshot_groups_explanation">Kom komek sepanan e. Wê wekî tabloyek, an wekî peldankek nîşan bide.</string>
+    <string name="slingshot_groups_add">Komê zêde bikin</string>
+    <string name="slingshot_groups_add_desc">Navekî kurt bidin koma nû. Tab an Peldankê hilbijêrin, paşê sepanan lê zêde bikin.</string>
+    <string name="slingshot_groups_add_hint">Navê komê</string>
+    <string name="slingshot_groups_add_exists">Ew nav jixwe tê bikaranîn.</string>
+    <string name="slingshot_groups_rename">Navê komê biguherîne</string>
+    <string name="slingshot_groups_rename_title">Navê komê biguherîne</string>
+    <string name="slingshot_groups_name_hint">Navê komê</string>
+    <string name="slingshot_groups_delete">Komê jêbirin</string>
+    <string name="slingshot_groups_delete_title">%1$s jê bibe?</string>
+    <string name="slingshot_groups_delete_body">Serlêdan li ser têlefona we dimînin. Tenê ev kom tê rakirin.</string>
+    <string name="slingshot_groups_shown_as">Wek tê nîşandan</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Peldanka</string>
+    <string name="slingshot_groups_keep_main">Serlêdan di navnîşa sereke de bimînin</string>
+    <string name="slingshot_groups_keep_main_desc">On: sepanên wê jî di navnîşa sepana normal de dimînin. Off: ew tenê di vê komê de nîşan didin.</string>
+    <string name="slingshot_groups_drag_group">%1$s kaş bikin ku ji nû ve rêz bikin</string>
+    <string name="slingshot_groups_move_top">Biçe serî</string>
+    <string name="slingshot_groups_move_bottom">Biçe jêr</string>
+    <string name="slingshot_groups_apps">Apps</string>
+    <string name="slingshot_groups_app_list">Serlêdanên di vê komê de</string>
+    <string name="slingshot_groups_no_apps">Di vê komê de hîn sepan tune. Serlêdan li jêr zêde bikin.</string>
+    <string name="slingshot_groups_add_app">%1$s zêde bike vê komê</string>
+    <string name="slingshot_groups_remove_app">%1$s ji vê komê rake</string>
+    <string name="slingshot_groups_drag_app">%1$s kaş bikin ku ji nû ve rêz bikin</string>
+    <string name="slingshot_groups_switched_custom">Veguherî fermana Xweser</string>
+    <string name="slingshot_groups_sort_now">Niha: %1$s. Ji bo guhertinê bikirtînin.</string>
+    <string name="slingshot_groups_reset_order">Reset</string>
+    <string name="slingshot_groups_reset_order_desc">Rêza komê ya xwerû vedigerînin.</string>
+    <string name="slingshot_groups_reset_done">Rêza komê ji nû ve tê vegerandin</string>
+    <string name="slingshot_groups_locked">Koma xwerû</string>
+    <string name="slingshot_groups_add_apps_heading">Serlêdan zêde bikin</string>
+    <string name="slingshot_groups_save">Save</string>
+    <string name="slingshot_groups_cancel">Betal bike</string>
+</resources>

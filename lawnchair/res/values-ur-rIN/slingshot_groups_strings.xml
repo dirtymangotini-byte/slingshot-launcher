@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">دراز کو منظم کریں۔</string>
+    <string name="slingshot_groups_explanation">ایک گروپ ایپس کا ایک سیٹ ہے۔ اسے بطور ٹیب، یا فولڈر کے طور پر دکھائیں۔</string>
+    <string name="slingshot_groups_add">گروپ شامل کریں۔</string>
+    <string name="slingshot_groups_add_desc">نئے گروپ کو مختصر نام دیں۔ ٹیب یا فولڈر کا انتخاب کریں، پھر ایپس شامل کریں۔</string>
+    <string name="slingshot_groups_add_hint">گروپ کا نام</string>
+    <string name="slingshot_groups_add_exists">یہ نام پہلے ہی استعمال ہو چکا ہے۔</string>
+    <string name="slingshot_groups_rename">گروپ کا نام تبدیل کریں۔</string>
+    <string name="slingshot_groups_rename_title">گروپ کا نام تبدیل کریں۔</string>
+    <string name="slingshot_groups_name_hint">گروپ کا نام</string>
+    <string name="slingshot_groups_delete">گروپ کو حذف کریں۔</string>
+    <string name="slingshot_groups_delete_title">%1$s کو حذف کریں؟</string>
+    <string name="slingshot_groups_delete_body">ایپس آپ کے فون پر رہتی ہیں۔ صرف اس گروپ کو ہٹا دیا گیا ہے۔</string>
+    <string name="slingshot_groups_shown_as">کے طور پر دکھایا گیا ہے۔</string>
+    <string name="slingshot_groups_tab">ٹیب</string>
+    <string name="slingshot_groups_folder">فولڈر</string>
+    <string name="slingshot_groups_keep_main">ایپس کو مین لسٹ میں رکھیں</string>
+    <string name="slingshot_groups_keep_main_desc">آن: اس کی ایپس بھی عام ایپ کی فہرست میں رہتی ہیں۔ بند: وہ صرف اس گروپ میں دکھاتے ہیں۔</string>
+    <string name="slingshot_groups_drag_group">دوبارہ ترتیب دینے کے لیے %1$s کو گھسیٹیں۔</string>
+    <string name="slingshot_groups_move_top">اوپر جائیں</string>
+    <string name="slingshot_groups_move_bottom">نیچے کی طرف بڑھیں۔</string>
+    <string name="slingshot_groups_apps">ایپس</string>
+    <string name="slingshot_groups_app_list">اس گروپ میں ایپس</string>
+    <string name="slingshot_groups_no_apps">اس گروپ میں ابھی تک کوئی ایپ نہیں ہے۔ ذیل میں ایپس شامل کریں۔</string>
+    <string name="slingshot_groups_add_app">%1$s کو اس گروپ میں شامل کریں۔</string>
+    <string name="slingshot_groups_remove_app">اس گروپ سے %1$s کو ہٹا دیں۔</string>
+    <string name="slingshot_groups_drag_app">دوبارہ ترتیب دینے کے لیے %1$s کو گھسیٹیں۔</string>
+    <string name="slingshot_groups_switched_custom">اپنی مرضی کے آرڈر پر تبدیل ہو گیا۔</string>
+    <string name="slingshot_groups_sort_now">ابھی: %1$s۔ تبدیل کرنے کے لیے تھپتھپائیں۔</string>
+    <string name="slingshot_groups_reset_order">دوبارہ ترتیب دیں۔</string>
+    <string name="slingshot_groups_reset_order_desc">پہلے سے طے شدہ گروپ آرڈر کو واپس لائیں۔</string>
+    <string name="slingshot_groups_reset_done">گروپ آرڈر ری سیٹ</string>
+    <string name="slingshot_groups_locked">پہلے سے طے شدہ گروپ</string>
+    <string name="slingshot_groups_add_apps_heading">ایپس شامل کریں۔</string>
+    <string name="slingshot_groups_save">محفوظ کریں۔</string>
+    <string name="slingshot_groups_cancel">منسوخ کریں۔</string>
+</resources>

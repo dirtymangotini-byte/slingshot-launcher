@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Ordna lådan</string>
+    <string name="slingshot_groups_explanation">En grupp är en uppsättning appar. Visa den som en flik eller som en mapp.</string>
+    <string name="slingshot_groups_add">Lägg till grupp</string>
+    <string name="slingshot_groups_add_desc">Ge den nya gruppen ett kort namn. Välj flik eller mapp och lägg sedan till appar.</string>
+    <string name="slingshot_groups_add_hint">Gruppnamn</string>
+    <string name="slingshot_groups_add_exists">Det namnet används redan.</string>
+    <string name="slingshot_groups_rename">Byt namn på grupp</string>
+    <string name="slingshot_groups_rename_title">Byt namn på grupp</string>
+    <string name="slingshot_groups_name_hint">Gruppnamn</string>
+    <string name="slingshot_groups_delete">Ta bort grupp</string>
+    <string name="slingshot_groups_delete_title">Vill du ta bort %1$s?</string>
+    <string name="slingshot_groups_delete_body">Apparna stannar kvar på din telefon. Endast denna grupp tas bort.</string>
+    <string name="slingshot_groups_shown_as">Visas som</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Mapp</string>
+    <string name="slingshot_groups_keep_main">Håll appar i huvudlistan</string>
+    <string name="slingshot_groups_keep_main_desc">På: dess appar stannar också i den vanliga applistan. Av: de visas bara i den här gruppen.</string>
+    <string name="slingshot_groups_drag_group">Dra %1$s för att ändra ordning</string>
+    <string name="slingshot_groups_move_top">Flytta till toppen</string>
+    <string name="slingshot_groups_move_bottom">Flytta till botten</string>
+    <string name="slingshot_groups_apps">Appar</string>
+    <string name="slingshot_groups_app_list">Appar i den här gruppen</string>
+    <string name="slingshot_groups_no_apps">Inga appar i den här gruppen ännu. Lägg till appar nedan.</string>
+    <string name="slingshot_groups_add_app">Lägg till %1$s i den här gruppen</string>
+    <string name="slingshot_groups_remove_app">Ta bort %1$s från den här gruppen</string>
+    <string name="slingshot_groups_drag_app">Dra %1$s för att ändra ordning</string>
+    <string name="slingshot_groups_switched_custom">Bytte till Custom order</string>
+    <string name="slingshot_groups_sort_now">Nu: %1$s. Tryck för att ändra.</string>
+    <string name="slingshot_groups_reset_order">Återställ</string>
+    <string name="slingshot_groups_reset_order_desc">Återställ standardgruppordningen.</string>
+    <string name="slingshot_groups_reset_done">Grupporder återställd</string>
+    <string name="slingshot_groups_locked">Standardgrupp</string>
+    <string name="slingshot_groups_add_apps_heading">Lägg till appar</string>
+    <string name="slingshot_groups_save">Spara</string>
+    <string name="slingshot_groups_cancel">Avbryt</string>
+</resources>

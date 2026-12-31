@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organizirajte fioku</string>
+    <string name="slingshot_groups_explanation">Grupa je skup aplikacija. Prikažite ga kao karticu ili kao folder.</string>
+    <string name="slingshot_groups_add">Dodaj grupu</string>
+    <string name="slingshot_groups_add_desc">Novoj grupi dajte kratko ime. Odaberite karticu ili mapu, a zatim dodajte aplikacije.</string>
+    <string name="slingshot_groups_add_hint">Ime grupe</string>
+    <string name="slingshot_groups_add_exists">Taj naziv se već koristi.</string>
+    <string name="slingshot_groups_rename">Preimenuj grupu</string>
+    <string name="slingshot_groups_rename_title">Preimenuj grupu</string>
+    <string name="slingshot_groups_name_hint">Ime grupe</string>
+    <string name="slingshot_groups_delete">Izbriši grupu</string>
+    <string name="slingshot_groups_delete_title">Izbrisati %1$s?</string>
+    <string name="slingshot_groups_delete_body">Aplikacije ostaju na vašem telefonu. Samo ova grupa je uklonjena.</string>
+    <string name="slingshot_groups_shown_as">Prikazano kao</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Folder</string>
+    <string name="slingshot_groups_keep_main">Držite aplikacije na glavnoj listi</string>
+    <string name="slingshot_groups_keep_main_desc">Uključeno: njegove aplikacije također ostaju na listi uobičajenih aplikacija. Isključeno: prikazuju se samo u ovoj grupi.</string>
+    <string name="slingshot_groups_drag_group">Prevucite %1$s da promijenite redoslijed</string>
+    <string name="slingshot_groups_move_top">Premjesti na vrh</string>
+    <string name="slingshot_groups_move_bottom">Premjesti na dno</string>
+    <string name="slingshot_groups_apps">Apps</string>
+    <string name="slingshot_groups_app_list">Aplikacije u ovoj grupi</string>
+    <string name="slingshot_groups_no_apps">Još nema aplikacija u ovoj grupi. Dodajte aplikacije ispod.</string>
+    <string name="slingshot_groups_add_app">Dodajte %1$s ovoj grupi</string>
+    <string name="slingshot_groups_remove_app">Uklonite %1$s iz ove grupe</string>
+    <string name="slingshot_groups_drag_app">Prevucite %1$s da promijenite redoslijed</string>
+    <string name="slingshot_groups_switched_custom">Prebačeno na prilagođeni nalog</string>
+    <string name="slingshot_groups_sort_now">Sada: %1$s. Dodirnite za promjenu.</string>
+    <string name="slingshot_groups_reset_order">Reset</string>
+    <string name="slingshot_groups_reset_order_desc">Vratite zadani grupni redoslijed.</string>
+    <string name="slingshot_groups_reset_done">Resetiranje grupnog naloga</string>
+    <string name="slingshot_groups_locked">Zadana grupa</string>
+    <string name="slingshot_groups_add_apps_heading">Dodajte aplikacije</string>
+    <string name="slingshot_groups_save">Sačuvaj</string>
+    <string name="slingshot_groups_cancel">Otkaži</string>
+</resources>

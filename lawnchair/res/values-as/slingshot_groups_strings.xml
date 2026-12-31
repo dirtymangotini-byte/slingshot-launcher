@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ড্ৰয়াৰ সংগঠিত কৰক</string>
+    <string name="slingshot_groups_explanation">এটা গ্ৰুপ হৈছে এপৰ এটা গোট। ইয়াক এটা টেব হিচাপে দেখুৱাওক, বা এটা ফোল্ডাৰ হিচাপে দেখুৱাওক।</string>
+    <string name="slingshot_groups_add">গোট যোগ কৰক</string>
+    <string name="slingshot_groups_add_desc">নতুন গোটটোক এটা চুটি নাম দিয়ক। টেব বা ফোল্ডাৰ বাছক, তাৰ পিছত এপসমূহ যোগ কৰক।</string>
+    <string name="slingshot_groups_add_hint">গোটৰ নাম</string>
+    <string name="slingshot_groups_add_exists">সেই নামটো ইতিমধ্যে ব্যৱহাৰ কৰা হৈছে।</string>
+    <string name="slingshot_groups_rename">গোটৰ নাম সলনি কৰক</string>
+    <string name="slingshot_groups_rename_title">গোটৰ নাম সলনি কৰক</string>
+    <string name="slingshot_groups_name_hint">গোটৰ নাম</string>
+    <string name="slingshot_groups_delete">গোট মচি পেলাওক</string>
+    <string name="slingshot_groups_delete_title">%1$s মচি পেলাওক?</string>
+    <string name="slingshot_groups_delete_body">এপবোৰ আপোনাৰ ফোনত থাকে। কেৱল এই গোটটোহে আঁতৰোৱা হৈছে।</string>
+    <string name="slingshot_groups_shown_as">হিচাপে দেখুওৱা হৈছে</string>
+    <string name="slingshot_groups_tab">টেব</string>
+    <string name="slingshot_groups_folder">ফোল্ডাৰ</string>
+    <string name="slingshot_groups_keep_main">এপসমূহ মূল তালিকাত ৰাখক</string>
+    <string name="slingshot_groups_keep_main_desc">অন: ইয়াৰ এপসমূহো সাধাৰণ এপ তালিকাত থাকে। অফ: তেওঁলোকে কেৱল এই গ্ৰুপতহে দেখুৱায়।</string>
+    <string name="slingshot_groups_drag_group">পুনৰ ক্ৰম কৰিবলৈ %1$s টানি নিয়ক</string>
+    <string name="slingshot_groups_move_top">ওপৰলৈ যাওক</string>
+    <string name="slingshot_groups_move_bottom">তললৈ যাওক</string>
+    <string name="slingshot_groups_apps">এপসমূহ</string>
+    <string name="slingshot_groups_app_list">এই গ্ৰুপত থকা এপছ</string>
+    <string name="slingshot_groups_no_apps">এই গ্ৰুপত এতিয়ালৈকে কোনো এপ নাই। তলত এপসমূহ যোগ কৰক।</string>
+    <string name="slingshot_groups_add_app">এই গোটত %1$s যোগ কৰক</string>
+    <string name="slingshot_groups_remove_app">এই গোটৰ পৰা %1$s আঁতৰাওক</string>
+    <string name="slingshot_groups_drag_app">পুনৰ ক্ৰম কৰিবলৈ %1$s টানি নিয়ক</string>
+    <string name="slingshot_groups_switched_custom">কাষ্টম অৰ্ডাৰলৈ সলনি কৰা হৈছে</string>
+    <string name="slingshot_groups_sort_now">এতিয়া: %1$s। সলনি কৰিবলৈ টেপ কৰক।</string>
+    <string name="slingshot_groups_reset_order">ৰিছেট কৰক</string>
+    <string name="slingshot_groups_reset_order_desc">অবিকল্পিত গোট ক্ৰম ঘূৰাই আনিব।</string>
+    <string name="slingshot_groups_reset_done">গ্ৰুপ অৰ্ডাৰ ৰিছেট কৰক</string>
+    <string name="slingshot_groups_locked">অবিকল্পিত গোট</string>
+    <string name="slingshot_groups_add_apps_heading">এপ যোগ কৰক</string>
+    <string name="slingshot_groups_save">সংৰক্ষণ কৰক</string>
+    <string name="slingshot_groups_cancel">বাতিল কৰক</string>
+</resources>

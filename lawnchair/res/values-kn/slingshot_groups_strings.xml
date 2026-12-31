@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ಡ್ರಾಯರ್ ಅನ್ನು ಆಯೋಜಿಸಿ</string>
+    <string name="slingshot_groups_explanation">ಒಂದು ಗುಂಪು ಅಪ್ಲಿಕೇಶನ್‌ಗಳ ಗುಂಪಾಗಿದೆ. ಅದನ್ನು ಟ್ಯಾಬ್‌ನಂತೆ ಅಥವಾ ಫೋಲ್ಡರ್‌ನಂತೆ ತೋರಿಸಿ.</string>
+    <string name="slingshot_groups_add">ಗುಂಪನ್ನು ಸೇರಿಸಿ</string>
+    <string name="slingshot_groups_add_desc">ಹೊಸ ಗುಂಪಿಗೆ ಚಿಕ್ಕ ಹೆಸರನ್ನು ನೀಡಿ. ಟ್ಯಾಬ್ ಅಥವಾ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಸೇರಿಸಿ.</string>
+    <string name="slingshot_groups_add_hint">ಗುಂಪಿನ ಹೆಸರು</string>
+    <string name="slingshot_groups_add_exists">ಆ ಹೆಸರನ್ನು ಈಗಾಗಲೇ ಬಳಸಲಾಗಿದೆ.</string>
+    <string name="slingshot_groups_rename">ಗುಂಪನ್ನು ಮರುಹೆಸರಿಸಿ</string>
+    <string name="slingshot_groups_rename_title">ಗುಂಪನ್ನು ಮರುಹೆಸರಿಸಿ</string>
+    <string name="slingshot_groups_name_hint">ಗುಂಪಿನ ಹೆಸರು</string>
+    <string name="slingshot_groups_delete">ಗುಂಪನ್ನು ಅಳಿಸಿ</string>
+    <string name="slingshot_groups_delete_title">%1$s ಅಳಿಸುವುದೇ?</string>
+    <string name="slingshot_groups_delete_body">ಅಪ್ಲಿಕೇಶನ್‌ಗಳು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. ಈ ಗುಂಪನ್ನು ಮಾತ್ರ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.</string>
+    <string name="slingshot_groups_shown_as">ಎಂದು ತೋರಿಸಲಾಗಿದೆ</string>
+    <string name="slingshot_groups_tab">ಟ್ಯಾಬ್</string>
+    <string name="slingshot_groups_folder">ಫೋಲ್ಡರ್</string>
+    <string name="slingshot_groups_keep_main">ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಮುಖ್ಯ ಪಟ್ಟಿಯಲ್ಲಿ ಇರಿಸಿ</string>
+    <string name="slingshot_groups_keep_main_desc">ಆನ್: ಇದರ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು ಸಹ ಸಾಮಾನ್ಯ ಅಪ್ಲಿಕೇಶನ್ ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. ಆಫ್: ಅವರು ಈ ಗುಂಪಿನಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತಾರೆ.</string>
+    <string name="slingshot_groups_drag_group">ಮರುಕ್ರಮಗೊಳಿಸಲು %1$s ಅನ್ನು ಎಳೆಯಿರಿ</string>
+    <string name="slingshot_groups_move_top">ಮೇಲಕ್ಕೆ ಸರಿಸಿ</string>
+    <string name="slingshot_groups_move_bottom">ಕೆಳಕ್ಕೆ ಸರಿಸಿ</string>
+    <string name="slingshot_groups_apps">ಅಪ್ಲಿಕೇಶನ್ಗಳು</string>
+    <string name="slingshot_groups_app_list">ಈ ಗುಂಪಿನಲ್ಲಿರುವ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು</string>
+    <string name="slingshot_groups_no_apps">ಈ ಗುಂಪಿನಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಲ್ಲ. ಕೆಳಗೆ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಸೇರಿಸಿ.</string>
+    <string name="slingshot_groups_add_app">ಈ ಗುಂಪಿಗೆ %1$s ಸೇರಿಸಿ</string>
+    <string name="slingshot_groups_remove_app">ಈ ಗುಂಪಿನಿಂದ %1$s ಅನ್ನು ತೆಗೆದುಹಾಕಿ</string>
+    <string name="slingshot_groups_drag_app">ಮರುಕ್ರಮಗೊಳಿಸಲು %1$s ಅನ್ನು ಎಳೆಯಿರಿ</string>
+    <string name="slingshot_groups_switched_custom">ಕಸ್ಟಮ್ ಆದೇಶಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ</string>
+    <string name="slingshot_groups_sort_now">ಈಗ: %1$s. ಬದಲಾಯಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="slingshot_groups_reset_order">ಮರುಹೊಂದಿಸಿ</string>
+    <string name="slingshot_groups_reset_order_desc">ಡೀಫಾಲ್ಟ್ ಗುಂಪಿನ ಆದೇಶವನ್ನು ಮರಳಿ ತನ್ನಿ.</string>
+    <string name="slingshot_groups_reset_done">ಗುಂಪು ಆದೇಶ ಮರುಹೊಂದಿಸುವಿಕೆ</string>
+    <string name="slingshot_groups_locked">ಡೀಫಾಲ್ಟ್ ಗುಂಪು</string>
+    <string name="slingshot_groups_add_apps_heading">ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="slingshot_groups_save">ಉಳಿಸಿ</string>
+    <string name="slingshot_groups_cancel">ರದ್ದುಮಾಡು</string>
+</resources>

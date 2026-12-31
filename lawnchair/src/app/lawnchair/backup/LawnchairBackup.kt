@@ -228,6 +228,7 @@ class LawnchairBackup(
         // stories) and Combo widget stacks. Backed up when they exist and replaced on restore;
         // an older backup without them leaves the current files alone.
         private val SLINGSHOT_PREFS_FILES = listOf(
+            "slingshot_groups.xml",
             "slingshot_app_categories.xml",
             "slingshot_drawer_tabs.xml",
             "slingshot_news.xml",

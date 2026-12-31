@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organise drawer</string>
+    <string name="slingshot_groups_explanation">Grup en grup mar program ma itiyogo. Nyise kaka tab, kata kaka folda.</string>
+    <string name="slingshot_groups_add">Add group</string>
+    <string name="slingshot_groups_add_desc">Mi grup manyienno nying machuok. Yier Tab kata Folda, kae to imed program mag mbui.</string>
+    <string name="slingshot_groups_add_hint">Nying grup</string>
+    <string name="slingshot_groups_add_exists">Nying’no osebedo ka itiyogo.</string>
+    <string name="slingshot_groups_rename">Rename group</string>
+    <string name="slingshot_groups_rename_title">Rename group</string>
+    <string name="slingshot_groups_name_hint">Group name</string>
+    <string name="slingshot_groups_delete">Delete group</string>
+    <string name="slingshot_groups_delete_title">Delete %1$s?</string>
+    <string name="slingshot_groups_delete_body">Appsgo bedo e simu mari. En mana grupni kende ema ogol oko.</string>
+    <string name="slingshot_groups_shown_as">Onyis kaka</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Folder</string>
+    <string name="slingshot_groups_keep_main">Keep apps in main list</string>
+    <string name="slingshot_groups_keep_main_desc">On: program mage bende bedo e list mar program ma pile. Off: ginyiso mana e grupni.</string>
+    <string name="slingshot_groups_drag_group">Dwok %1$s mondo ior kendo</string>
+    <string name="slingshot_groups_move_top">Move to top</string>
+    <string name="slingshot_groups_move_bottom">Move to bottom</string>
+    <string name="slingshot_groups_apps">Program</string>
+    <string name="slingshot_groups_app_list">Apps in this group</string>
+    <string name="slingshot_groups_no_apps">Onge apps ma ni e grupni nyaka sani. Add apps below.</string>
+    <string name="slingshot_groups_add_app">Med %1$s e grup ni</string>
+    <string name="slingshot_groups_remove_app">Gol oko %1$s kowuok e grup ni</string>
+    <string name="slingshot_groups_drag_app">Drag %1$s to reorder</string>
+    <string name="slingshot_groups_switched_custom">Olokre obedo oda ma ng\'ato dwaro</string>
+    <string name="slingshot_groups_sort_now">Now: %1$s. Tap to change.</string>
+    <string name="slingshot_groups_reset_order">Reset</string>
+    <string name="slingshot_groups_reset_order_desc">Dwok chenro mar grup ma ne oket chon.</string>
+    <string name="slingshot_groups_reset_done">Oda mar grup oket kendo</string>
+    <string name="slingshot_groups_locked">Grup motelo</string>
+    <string name="slingshot_groups_add_apps_heading">Med program mag mbui</string>
+    <string name="slingshot_groups_save">Rit</string>
+    <string name="slingshot_groups_cancel">Kanyo</string>
+</resources>

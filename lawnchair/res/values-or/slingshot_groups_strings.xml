@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ଡ୍ରୟର ସଂଗଠିତ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_explanation">ଏକ ଗୋଷ୍ଠୀ ହେଉଛି ଆପ୍ସର ଏକ ସେଟ୍ | ଏହାକୁ ଏକ ଟ୍ୟାବ୍ କିମ୍ବା ଫୋଲ୍ଡର୍ ଭାବରେ ଦେଖାନ୍ତୁ |</string>
+    <string name="slingshot_groups_add">ଗୋଷ୍ଠୀ ଯୋଡନ୍ତୁ |</string>
+    <string name="slingshot_groups_add_desc">ନୂତନ ଗୋଷ୍ଠୀକୁ ଏକ ସଂକ୍ଷିପ୍ତ ନାମ ଦିଅ | ଟ୍ୟାବ୍ କିମ୍ବା ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ, ତାପରେ ଆପ୍ ଯୋଡନ୍ତୁ |</string>
+    <string name="slingshot_groups_add_hint">ଗୋଷ୍ଠୀ ନାମ</string>
+    <string name="slingshot_groups_add_exists">ସେହି ନାମ ପୂର୍ବରୁ ବ୍ୟବହୃତ ହୋଇଛି |</string>
+    <string name="slingshot_groups_rename">ଗୋଷ୍ଠୀ ପୁନ ame ନାମ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_rename_title">ଗୋଷ୍ଠୀ ପୁନ ame ନାମ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_name_hint">ଗୋଷ୍ଠୀ ନାମ</string>
+    <string name="slingshot_groups_delete">ଗୋଷ୍ଠୀ ବିଲୋପ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_delete_title">Delete %1$s?</string>
+    <string name="slingshot_groups_delete_body">ଆପଗୁଡ଼ିକ ଆପଣଙ୍କ ଫୋନରେ ରହିଥାଏ | କେବଳ ଏହି ଗୋଷ୍ଠୀ ଅପସାରିତ ହୋଇଛି |</string>
+    <string name="slingshot_groups_shown_as">ପରି ପ୍ରଦର୍ଶିତ ହୋଇଛି |</string>
+    <string name="slingshot_groups_tab">ଟ୍ୟାବ୍ |</string>
+    <string name="slingshot_groups_folder">ଫୋଲ୍ଡର</string>
+    <string name="slingshot_groups_keep_main">ଆପ୍ଗୁଡ଼ିକୁ ମୁଖ୍ୟ ତାଲିକାରେ ରଖନ୍ତୁ |</string>
+    <string name="slingshot_groups_keep_main_desc">ଅନ୍: ଏହାର ଆପ୍ ମଧ୍ୟ ସାଧାରଣ ଆପ୍ ତାଲିକାରେ ରହିଥାଏ | ଅଫ୍: ସେମାନେ କେବଳ ଏହି ଗୋଷ୍ଠୀରେ ଦେଖାନ୍ତି |</string>
+    <string name="slingshot_groups_drag_group">Drag %1$s to reorder</string>
+    <string name="slingshot_groups_move_top">ଉପରକୁ ଯାଆନ୍ତୁ |</string>
+    <string name="slingshot_groups_move_bottom">ତଳକୁ ଯାଆନ୍ତୁ |</string>
+    <string name="slingshot_groups_apps">ଅନୁପ୍ରୟୋଗଗୁଡିକ</string>
+    <string name="slingshot_groups_app_list">ଏହି ଗୋଷ୍ଠୀରେ ଆପ୍ସ |</string>
+    <string name="slingshot_groups_no_apps">ଏହି ଗୋଷ୍ଠୀରେ ଏପର୍ଯ୍ୟନ୍ତ କ apps ଣସି ଆପ୍ ନାହିଁ | ନିମ୍ନରେ ଆପ୍ ଯୋଡନ୍ତୁ |</string>
+    <string name="slingshot_groups_add_app">Add %1$s to this group</string>
+    <string name="slingshot_groups_remove_app">Remove %1$s from this group</string>
+    <string name="slingshot_groups_drag_app">Drag %1$s to reorder</string>
+    <string name="slingshot_groups_switched_custom">କଷ୍ଟମ୍ କ୍ରମକୁ ସୁଇଚ୍ ହୋଇଛି |</string>
+    <string name="slingshot_groups_sort_now">Now: %1$s. Tap to change.</string>
+    <string name="slingshot_groups_reset_order">ପୁନ et ସେଟ୍ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_reset_order_desc">ଡିଫଲ୍ଟ ଗୋଷ୍ଠୀ କ୍ରମକୁ ଫେରାଇ ଆଣ |</string>
+    <string name="slingshot_groups_reset_done">ଗୋଷ୍ଠୀ ଅର୍ଡର ପୁନ et ସେଟ୍ |</string>
+    <string name="slingshot_groups_locked">ଡିଫଲ୍ଟ ଗୋଷ୍ଠୀ</string>
+    <string name="slingshot_groups_add_apps_heading">ଆପ୍ ଯୋଡନ୍ତୁ |</string>
+    <string name="slingshot_groups_save">ସଞ୍ଚୟ କରନ୍ତୁ |</string>
+    <string name="slingshot_groups_cancel">ବାତିଲ୍ କରନ୍ତୁ |</string>
+</resources>

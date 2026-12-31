@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ड्रॉवर आयोजित करा</string>
+    <string name="slingshot_groups_explanation">समूह म्हणजे ॲप्सचा संच. ते टॅब म्हणून किंवा फोल्डर म्हणून दाखवा.</string>
+    <string name="slingshot_groups_add">गट जोडा</string>
+    <string name="slingshot_groups_add_desc">नवीन गटाला एक लहान नाव द्या. टॅब किंवा फोल्डर निवडा, नंतर ॲप्स जोडा.</string>
+    <string name="slingshot_groups_add_hint">गटाचे नाव</string>
+    <string name="slingshot_groups_add_exists">ते नाव आधीच वापरले गेले आहे.</string>
+    <string name="slingshot_groups_rename">गटाचे नाव बदला</string>
+    <string name="slingshot_groups_rename_title">गटाचे नाव बदला</string>
+    <string name="slingshot_groups_name_hint">गटाचे नाव</string>
+    <string name="slingshot_groups_delete">गट हटवा</string>
+    <string name="slingshot_groups_delete_title">%1$s हटवायचे?</string>
+    <string name="slingshot_groups_delete_body">ॲप्स तुमच्या फोनवर राहतात. फक्त हा गट काढला आहे.</string>
+    <string name="slingshot_groups_shown_as">म्हणून दाखवले</string>
+    <string name="slingshot_groups_tab">टॅब</string>
+    <string name="slingshot_groups_folder">फोल्डर</string>
+    <string name="slingshot_groups_keep_main">ॲप्स मुख्य यादीमध्ये ठेवा</string>
+    <string name="slingshot_groups_keep_main_desc">चालू: त्याचे ॲप्स देखील सामान्य ॲप सूचीमध्ये राहतात. बंद: ते फक्त या गटात दाखवतात.</string>
+    <string name="slingshot_groups_drag_group">पुनर्क्रमित करण्यासाठी %1$s ड्रॅग करा</string>
+    <string name="slingshot_groups_move_top">शीर्षस्थानी हलवा</string>
+    <string name="slingshot_groups_move_bottom">तळाशी हलवा</string>
+    <string name="slingshot_groups_apps">ॲप्स</string>
+    <string name="slingshot_groups_app_list">या गटातील ॲप्स</string>
+    <string name="slingshot_groups_no_apps">या गटात अद्याप कोणतेही ॲप नाहीत. खाली ॲप्स जोडा.</string>
+    <string name="slingshot_groups_add_app">%1$s ला या गटात जोडा</string>
+    <string name="slingshot_groups_remove_app">या गटातून %1$s काढा</string>
+    <string name="slingshot_groups_drag_app">पुनर्क्रमित करण्यासाठी %1$s ड्रॅग करा</string>
+    <string name="slingshot_groups_switched_custom">कस्टम ऑर्डरवर स्विच केले</string>
+    <string name="slingshot_groups_sort_now">आता: %1$s. बदलण्यासाठी टॅप करा.</string>
+    <string name="slingshot_groups_reset_order">रीसेट करा</string>
+    <string name="slingshot_groups_reset_order_desc">डीफॉल्ट गट ऑर्डर परत आणा.</string>
+    <string name="slingshot_groups_reset_done">गट ऑर्डर रीसेट</string>
+    <string name="slingshot_groups_locked">डीफॉल्ट गट</string>
+    <string name="slingshot_groups_add_apps_heading">ॲप्स जोडा</string>
+    <string name="slingshot_groups_save">जतन करा</string>
+    <string name="slingshot_groups_cancel">रद्द करा</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Susun laci</string>
+    <string name="slingshot_groups_explanation">Kumpulan ialah satu set aplikasi. Tunjukkannya sebagai tab, atau sebagai folder.</string>
+    <string name="slingshot_groups_add">Tambah kumpulan</string>
+    <string name="slingshot_groups_add_desc">Beri nama ringkas kepada kumpulan baharu. Pilih Tab atau Folder, kemudian tambahkan apl.</string>
+    <string name="slingshot_groups_add_hint">Nama kumpulan</string>
+    <string name="slingshot_groups_add_exists">Nama itu sudah digunakan.</string>
+    <string name="slingshot_groups_rename">Namakan semula kumpulan</string>
+    <string name="slingshot_groups_rename_title">Namakan semula kumpulan</string>
+    <string name="slingshot_groups_name_hint">Nama kumpulan</string>
+    <string name="slingshot_groups_delete">Padam kumpulan</string>
+    <string name="slingshot_groups_delete_title">Padamkan %1$s?</string>
+    <string name="slingshot_groups_delete_body">Apl kekal pada telefon anda. Hanya kumpulan ini dialih keluar.</string>
+    <string name="slingshot_groups_shown_as">Ditunjukkan sebagai</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">folder</string>
+    <string name="slingshot_groups_keep_main">Simpan apl dalam senarai utama</string>
+    <string name="slingshot_groups_keep_main_desc">Hidup: aplnya juga kekal dalam senarai apl biasa. Mati: mereka hanya ditunjukkan dalam kumpulan ini.</string>
+    <string name="slingshot_groups_drag_group">Seret %1$s untuk menyusun semula</string>
+    <string name="slingshot_groups_move_top">Bergerak ke atas</string>
+    <string name="slingshot_groups_move_bottom">Bergerak ke bawah</string>
+    <string name="slingshot_groups_apps">Apl</string>
+    <string name="slingshot_groups_app_list">Apl dalam kumpulan ini</string>
+    <string name="slingshot_groups_no_apps">Tiada apl dalam kumpulan ini lagi. Tambahkan apl di bawah.</string>
+    <string name="slingshot_groups_add_app">Tambahkan %1$s pada kumpulan ini</string>
+    <string name="slingshot_groups_remove_app">Alih keluar %1$s daripada kumpulan ini</string>
+    <string name="slingshot_groups_drag_app">Seret %1$s untuk menyusun semula</string>
+    <string name="slingshot_groups_switched_custom">Bertukar kepada Pesanan tersuai</string>
+    <string name="slingshot_groups_sort_now">Sekarang: %1$s. Ketik untuk menukar.</string>
+    <string name="slingshot_groups_reset_order">Tetapkan semula</string>
+    <string name="slingshot_groups_reset_order_desc">Bawa kembali susunan kumpulan lalai.</string>
+    <string name="slingshot_groups_reset_done">Tetapan semula pesanan kumpulan</string>
+    <string name="slingshot_groups_locked">Kumpulan lalai</string>
+    <string name="slingshot_groups_add_apps_heading">Tambah apl</string>
+    <string name="slingshot_groups_save">Jimat</string>
+    <string name="slingshot_groups_cancel">Batal</string>
+</resources>

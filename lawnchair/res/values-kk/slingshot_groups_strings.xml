@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Тартпаны реттеңіз</string>
+    <string name="slingshot_groups_explanation">Топ - бұл қолданбалар жиынтығы. Оны қойынды немесе қалта ретінде көрсетіңіз.</string>
+    <string name="slingshot_groups_add">Топ қосу</string>
+    <string name="slingshot_groups_add_desc">Жаңа топқа қысқа атау беріңіз. Қойындыны немесе Қалтаны таңдап, қолданбаларды қосыңыз.</string>
+    <string name="slingshot_groups_add_hint">Топ аты</string>
+    <string name="slingshot_groups_add_exists">Бұл атау бұрыннан қолданылған.</string>
+    <string name="slingshot_groups_rename">Топтың атын өзгерту</string>
+    <string name="slingshot_groups_rename_title">Топтың атын өзгерту</string>
+    <string name="slingshot_groups_name_hint">Топ аты</string>
+    <string name="slingshot_groups_delete">Топты жою</string>
+    <string name="slingshot_groups_delete_title">%1$s жойылсын ба?</string>
+    <string name="slingshot_groups_delete_body">Қолданбалар телефоныңызда қалады. Тек осы топ жойылды.</string>
+    <string name="slingshot_groups_shown_as">ретінде көрсетілген</string>
+    <string name="slingshot_groups_tab">қойындысы</string>
+    <string name="slingshot_groups_folder">Қалта</string>
+    <string name="slingshot_groups_keep_main">Қолданбаларды негізгі тізімде сақтаңыз</string>
+    <string name="slingshot_groups_keep_main_desc">Қосулы: оның қолданбалары да қалыпты қолданбалар тізімінде қалады. Өшірулі: олар тек осы топта көрсетіледі.</string>
+    <string name="slingshot_groups_drag_group">Қайта реттеу үшін %1$s сүйреңіз</string>
+    <string name="slingshot_groups_move_top">Жоғарыға жылжытыңыз</string>
+    <string name="slingshot_groups_move_bottom">Төменге жылжытыңыз</string>
+    <string name="slingshot_groups_apps">Қолданбалар</string>
+    <string name="slingshot_groups_app_list">Осы топтағы қолданбалар</string>
+    <string name="slingshot_groups_no_apps">Бұл топта әлі қолданбалар жоқ. Төменде қолданбаларды қосыңыз.</string>
+    <string name="slingshot_groups_add_app">Осы топқа %1$s қосыңыз</string>
+    <string name="slingshot_groups_remove_app">Осы топтан %1$s жою</string>
+    <string name="slingshot_groups_drag_app">Қайта реттеу үшін %1$s сүйреңіз</string>
+    <string name="slingshot_groups_switched_custom">Арнаулы тапсырысқа ауыстырылды</string>
+    <string name="slingshot_groups_sort_now">Қазір: %1$s. Өзгерту үшін түртіңіз.</string>
+    <string name="slingshot_groups_reset_order">Қалпына келтіру</string>
+    <string name="slingshot_groups_reset_order_desc">Әдепкі топ тәртібін қайтарыңыз.</string>
+    <string name="slingshot_groups_reset_done">Топтық тапсырысты қалпына келтіру</string>
+    <string name="slingshot_groups_locked">Әдепкі топ</string>
+    <string name="slingshot_groups_add_apps_heading">Қолданбаларды қосыңыз</string>
+    <string name="slingshot_groups_save">Сақтау</string>
+    <string name="slingshot_groups_cancel">Болдырмау</string>
+</resources>

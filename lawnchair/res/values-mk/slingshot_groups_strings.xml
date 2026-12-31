@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Организирајте фиока</string>
+    <string name="slingshot_groups_explanation">Групата е збир на апликации. Прикажи го како таб или како папка.</string>
+    <string name="slingshot_groups_add">Додадете група</string>
+    <string name="slingshot_groups_add_desc">Дајте ѝ кратко име на новата група. Изберете јазиче или папка, а потоа додајте апликации.</string>
+    <string name="slingshot_groups_add_hint">Име на групата</string>
+    <string name="slingshot_groups_add_exists">Тоа име веќе се користи.</string>
+    <string name="slingshot_groups_rename">Преименувајте ја групата</string>
+    <string name="slingshot_groups_rename_title">Преименувајте ја групата</string>
+    <string name="slingshot_groups_name_hint">Име на групата</string>
+    <string name="slingshot_groups_delete">Избриши група</string>
+    <string name="slingshot_groups_delete_title">Да се избрише %1$s?</string>
+    <string name="slingshot_groups_delete_body">Апликациите остануваат на вашиот телефон. Само оваа група е отстранета.</string>
+    <string name="slingshot_groups_shown_as">Прикажани како</string>
+    <string name="slingshot_groups_tab">Таб</string>
+    <string name="slingshot_groups_folder">Папка</string>
+    <string name="slingshot_groups_keep_main">Чувајте ги апликациите во главната листа</string>
+    <string name="slingshot_groups_keep_main_desc">Вклучено: неговите апликации исто така остануваат во вообичаениот список со апликации. Исклучено: тие се прикажуваат само во оваа група.</string>
+    <string name="slingshot_groups_drag_group">Повлечете %1$s за повторно да го нарачате</string>
+    <string name="slingshot_groups_move_top">Премести на врвот</string>
+    <string name="slingshot_groups_move_bottom">Движете се до дното</string>
+    <string name="slingshot_groups_apps">Апликации</string>
+    <string name="slingshot_groups_app_list">Апликации во оваа група</string>
+    <string name="slingshot_groups_no_apps">Сè уште нема апликации во оваа група. Додадете апликации подолу.</string>
+    <string name="slingshot_groups_add_app">Додајте %1$s во оваа група</string>
+    <string name="slingshot_groups_remove_app">Отстрани %1$s од оваа група</string>
+    <string name="slingshot_groups_drag_app">Повлечете %1$s за повторно да го нарачате</string>
+    <string name="slingshot_groups_switched_custom">Се префрли на приспособена нарачка</string>
+    <string name="slingshot_groups_sort_now">Сега: %1$s. Допрете за да промените.</string>
+    <string name="slingshot_groups_reset_order">Ресетирај</string>
+    <string name="slingshot_groups_reset_order_desc">Вратете го стандардниот групен редослед.</string>
+    <string name="slingshot_groups_reset_done">Ресетирање на групната нарачка</string>
+    <string name="slingshot_groups_locked">Стандардна група</string>
+    <string name="slingshot_groups_add_apps_heading">Додадете апликации</string>
+    <string name="slingshot_groups_save">Зачувај</string>
+    <string name="slingshot_groups_cancel">Откажи</string>
+</resources>

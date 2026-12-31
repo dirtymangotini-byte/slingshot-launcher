@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">డ్రాయర్‌ని నిర్వహించండి</string>
+    <string name="slingshot_groups_explanation">సమూహం అనేది యాప్‌ల సమితి. దీన్ని ట్యాబ్‌గా లేదా ఫోల్డర్‌గా చూపండి.</string>
+    <string name="slingshot_groups_add">సమూహాన్ని జోడించండి</string>
+    <string name="slingshot_groups_add_desc">కొత్త సమూహానికి చిన్న పేరు పెట్టండి. ట్యాబ్ లేదా ఫోల్డర్‌ని ఎంచుకుని, ఆపై యాప్‌లను జోడించండి.</string>
+    <string name="slingshot_groups_add_hint">సమూహం పేరు</string>
+    <string name="slingshot_groups_add_exists">ఆ పేరు ఇప్పటికే వాడుకలో ఉంది.</string>
+    <string name="slingshot_groups_rename">సమూహం పేరు మార్చండి</string>
+    <string name="slingshot_groups_rename_title">సమూహం పేరు మార్చండి</string>
+    <string name="slingshot_groups_name_hint">సమూహం పేరు</string>
+    <string name="slingshot_groups_delete">సమూహాన్ని తొలగించండి</string>
+    <string name="slingshot_groups_delete_title">%1$sని తొలగించాలా?</string>
+    <string name="slingshot_groups_delete_body">యాప్‌లు మీ ఫోన్‌లో ఉంటాయి. ఈ గుంపు మాత్రమే తీసివేయబడింది.</string>
+    <string name="slingshot_groups_shown_as">గా చూపబడింది</string>
+    <string name="slingshot_groups_tab">ట్యాబ్</string>
+    <string name="slingshot_groups_folder">ఫోల్డర్</string>
+    <string name="slingshot_groups_keep_main">యాప్‌లను ప్రధాన జాబితాలో ఉంచండి</string>
+    <string name="slingshot_groups_keep_main_desc">ఆన్: దీని యాప్‌లు కూడా సాధారణ యాప్ జాబితాలోనే ఉంటాయి. ఆఫ్: అవి ఈ గుంపులో మాత్రమే కనిపిస్తాయి.</string>
+    <string name="slingshot_groups_drag_group">మళ్లీ ఆర్డర్ చేయడానికి %1$sని లాగండి</string>
+    <string name="slingshot_groups_move_top">పైకి తరలించు</string>
+    <string name="slingshot_groups_move_bottom">దిగువకు తరలించండి</string>
+    <string name="slingshot_groups_apps">యాప్‌లు</string>
+    <string name="slingshot_groups_app_list">ఈ గుంపులోని యాప్‌లు</string>
+    <string name="slingshot_groups_no_apps">ఈ సమూహంలో ఇంకా యాప్‌లు లేవు. దిగువన యాప్‌లను జోడించండి.</string>
+    <string name="slingshot_groups_add_app">ఈ సమూహానికి %1$sని జోడించండి</string>
+    <string name="slingshot_groups_remove_app">ఈ గుంపు నుండి %1$sని తీసివేయండి</string>
+    <string name="slingshot_groups_drag_app">మళ్లీ ఆర్డర్ చేయడానికి %1$sని లాగండి</string>
+    <string name="slingshot_groups_switched_custom">కస్టమ్ ఆర్డర్‌కి మార్చబడింది</string>
+    <string name="slingshot_groups_sort_now">ఇప్పుడు: %1$s. మార్చడానికి నొక్కండి.</string>
+    <string name="slingshot_groups_reset_order">రీసెట్ చేయండి</string>
+    <string name="slingshot_groups_reset_order_desc">డిఫాల్ట్ సమూహ క్రమాన్ని తిరిగి తీసుకురండి.</string>
+    <string name="slingshot_groups_reset_done">గ్రూప్ ఆర్డర్ రీసెట్</string>
+    <string name="slingshot_groups_locked">డిఫాల్ట్ సమూహం</string>
+    <string name="slingshot_groups_add_apps_heading">యాప్‌లను జోడించండి</string>
+    <string name="slingshot_groups_save">సేవ్ చేయండి</string>
+    <string name="slingshot_groups_cancel">రద్దు చేయి</string>
+</resources>

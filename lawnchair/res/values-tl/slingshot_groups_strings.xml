@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Ayusin ang drawer</string>
+    <string name="slingshot_groups_explanation">Ang pangkat ay isang hanay ng mga app. Ipakita ito bilang isang tab, o bilang isang folder.</string>
+    <string name="slingshot_groups_add">Magdagdag ng grupo</string>
+    <string name="slingshot_groups_add_desc">Bigyan ng maikling pangalan ang bagong grupo. Piliin ang Tab o Folder, pagkatapos ay magdagdag ng mga app.</string>
+    <string name="slingshot_groups_add_hint">Pangalan ng grupo</string>
+    <string name="slingshot_groups_add_exists">Ginamit na ang pangalang iyon.</string>
+    <string name="slingshot_groups_rename">Palitan ang pangalan ng pangkat</string>
+    <string name="slingshot_groups_rename_title">Palitan ang pangalan ng pangkat</string>
+    <string name="slingshot_groups_name_hint">Pangalan ng grupo</string>
+    <string name="slingshot_groups_delete">Tanggalin ang pangkat</string>
+    <string name="slingshot_groups_delete_title">Tanggalin ang %1$s?</string>
+    <string name="slingshot_groups_delete_body">Ang mga app ay nananatili sa iyong telepono. Tanging ang grupong ito ang inalis.</string>
+    <string name="slingshot_groups_shown_as">Ipinapakita bilang</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Folder</string>
+    <string name="slingshot_groups_keep_main">Panatilihin ang mga app sa pangunahing listahan</string>
+    <string name="slingshot_groups_keep_main_desc">Naka-on: nananatili rin ang mga app nito sa normal na listahan ng app. Off: sa grupong ito lang sila nagpapakita.</string>
+    <string name="slingshot_groups_drag_group">I-drag ang %1$s upang muling ayusin</string>
+    <string name="slingshot_groups_move_top">Ilipat sa itaas</string>
+    <string name="slingshot_groups_move_bottom">Ilipat sa ibaba</string>
+    <string name="slingshot_groups_apps">Mga app</string>
+    <string name="slingshot_groups_app_list">Mga app sa pangkat na ito</string>
+    <string name="slingshot_groups_no_apps">Wala pang app sa grupong ito. Magdagdag ng mga app sa ibaba.</string>
+    <string name="slingshot_groups_add_app">Magdagdag ng %1$s sa pangkat na ito</string>
+    <string name="slingshot_groups_remove_app">Alisin ang %1$s mula sa pangkat na ito</string>
+    <string name="slingshot_groups_drag_app">I-drag ang %1$s upang muling ayusin</string>
+    <string name="slingshot_groups_switched_custom">Lumipat sa Custom na order</string>
+    <string name="slingshot_groups_sort_now">Ngayon: %1$s. I-tap para baguhin.</string>
+    <string name="slingshot_groups_reset_order">I-reset</string>
+    <string name="slingshot_groups_reset_order_desc">Ibalik ang default na order ng grupo.</string>
+    <string name="slingshot_groups_reset_done">Pag-reset ng order ng grupo</string>
+    <string name="slingshot_groups_locked">Default na pangkat</string>
+    <string name="slingshot_groups_add_apps_heading">Magdagdag ng mga app</string>
+    <string name="slingshot_groups_save">I-save</string>
+    <string name="slingshot_groups_cancel">Kanselahin</string>
+</resources>

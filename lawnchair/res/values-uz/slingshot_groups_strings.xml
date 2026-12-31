@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Shkafni tartibga soling</string>
+    <string name="slingshot_groups_explanation">Guruh - bu ilovalar to\'plami. Uni yorliq yoki jild sifatida ko\'rsating.</string>
+    <string name="slingshot_groups_add">Guruh qo\'shish</string>
+    <string name="slingshot_groups_add_desc">Yangi guruhga qisqa nom bering. Yorliq yoki Jildni tanlang, so\'ngra ilovalar qo\'shing.</string>
+    <string name="slingshot_groups_add_hint">Guruh nomi</string>
+    <string name="slingshot_groups_add_exists">Bu nom allaqachon ishlatilgan.</string>
+    <string name="slingshot_groups_rename">Guruh nomini o\'zgartirish</string>
+    <string name="slingshot_groups_rename_title">Guruh nomini o\'zgartirish</string>
+    <string name="slingshot_groups_name_hint">Guruh nomi</string>
+    <string name="slingshot_groups_delete">Guruhni o\'chirish</string>
+    <string name="slingshot_groups_delete_title">%1$s oʻchirilsinmi?</string>
+    <string name="slingshot_groups_delete_body">Ilovalar telefoningizda qoladi. Faqat ushbu guruh o\'chiriladi.</string>
+    <string name="slingshot_groups_shown_as">sifatida ko\'rsatilgan</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Jild</string>
+    <string name="slingshot_groups_keep_main">Ilovalarni asosiy roʻyxatda saqlang</string>
+    <string name="slingshot_groups_keep_main_desc">Yoniq: uning ilovalari ham oddiy ilovalar ro\'yxatida qoladi. O\'chirilgan: ular faqat ushbu guruhda ko\'rsatiladi.</string>
+    <string name="slingshot_groups_drag_group">Qayta tartiblash uchun %1$s ni torting</string>
+    <string name="slingshot_groups_move_top">Yuqoriga o\'ting</string>
+    <string name="slingshot_groups_move_bottom">Pastga siljiting</string>
+    <string name="slingshot_groups_apps">Ilovalar</string>
+    <string name="slingshot_groups_app_list">Ushbu guruhdagi ilovalar</string>
+    <string name="slingshot_groups_no_apps">Bu guruhda hali hech qanday ilova yoʻq. Quyida ilovalarni qo\'shing.</string>
+    <string name="slingshot_groups_add_app">Bu guruhga %1$s qo‘shing</string>
+    <string name="slingshot_groups_remove_app">Bu guruhdan %1$sni olib tashlang</string>
+    <string name="slingshot_groups_drag_app">Qayta tartiblash uchun %1$s ni torting</string>
+    <string name="slingshot_groups_switched_custom">Maxsus buyurtmaga oʻtildi</string>
+    <string name="slingshot_groups_sort_now">Hozir: %1$s. Oʻzgartirish uchun bosing.</string>
+    <string name="slingshot_groups_reset_order">Qayta tiklash</string>
+    <string name="slingshot_groups_reset_order_desc">Standart guruh tartibini qaytaring.</string>
+    <string name="slingshot_groups_reset_done">Guruh tartibini tiklash</string>
+    <string name="slingshot_groups_locked">Standart guruh</string>
+    <string name="slingshot_groups_add_apps_heading">Ilovalar qo\'shish</string>
+    <string name="slingshot_groups_save">Saqlash</string>
+    <string name="slingshot_groups_cancel">Bekor qilish</string>
+</resources>

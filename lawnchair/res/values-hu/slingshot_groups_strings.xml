@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Rendszerezze a fiókot</string>
+    <string name="slingshot_groups_explanation">A csoport alkalmazások halmaza. Jelenítse meg lapként vagy mappaként.</string>
+    <string name="slingshot_groups_add">Csoport hozzáadása lehetőségre</string>
+    <string name="slingshot_groups_add_desc">Adjon rövid nevet az új csoportnak. Válassza a Lap vagy a Mappa lehetőséget, majd adjon hozzá alkalmazásokat.</string>
+    <string name="slingshot_groups_add_hint">Csoport neve</string>
+    <string name="slingshot_groups_add_exists">Ez a név már használatban van.</string>
+    <string name="slingshot_groups_rename">Csoport átnevezése</string>
+    <string name="slingshot_groups_rename_title">Csoport átnevezése</string>
+    <string name="slingshot_groups_name_hint">Csoport neve</string>
+    <string name="slingshot_groups_delete">Csoport törlése</string>
+    <string name="slingshot_groups_delete_title">Törli a következőt: %1$s?</string>
+    <string name="slingshot_groups_delete_body">Az alkalmazások a telefonon maradnak. Csak ez a csoport lett eltávolítva.</string>
+    <string name="slingshot_groups_shown_as">mint</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Mappa</string>
+    <string name="slingshot_groups_keep_main">Tartsa az alkalmazásokat a fő listán</string>
+    <string name="slingshot_groups_keep_main_desc">Be: az alkalmazásai a normál alkalmazáslistában is maradnak. Ki: csak ebben a csoportban jelennek meg.</string>
+    <string name="slingshot_groups_drag_group">Az átrendezéshez húzza a következőt: %1$s</string>
+    <string name="slingshot_groups_move_top">Ugrás a tetejére</string>
+    <string name="slingshot_groups_move_bottom">Mozgás lefelé</string>
+    <string name="slingshot_groups_apps">Alkalmazások elemre</string>
+    <string name="slingshot_groups_app_list">Alkalmazások ebben a csoportban</string>
+    <string name="slingshot_groups_no_apps">Még nincsenek alkalmazások ebben a csoportban. Alkalmazások hozzáadása alább.</string>
+    <string name="slingshot_groups_add_app">%1$s hozzáadása ehhez a csoporthoz</string>
+    <string name="slingshot_groups_remove_app">%1$s eltávolítása ebből a csoportból</string>
+    <string name="slingshot_groups_drag_app">Az átrendezéshez húzza a következőt: %1$s</string>
+    <string name="slingshot_groups_switched_custom">Egyéni rendelésre váltott</string>
+    <string name="slingshot_groups_sort_now">Most: %1$s. Érintse meg a módosításhoz.</string>
+    <string name="slingshot_groups_reset_order">Reset</string>
+    <string name="slingshot_groups_reset_order_desc">Állítsa vissza az alapértelmezett csoportsorrendet.</string>
+    <string name="slingshot_groups_reset_done">Csoportos rendelés visszaállítása</string>
+    <string name="slingshot_groups_locked">Alapértelmezett csoport</string>
+    <string name="slingshot_groups_add_apps_heading">Alkalmazások hozzáadása elemre</string>
+    <string name="slingshot_groups_save">Mentés</string>
+    <string name="slingshot_groups_cancel">Mégsem</string>
+</resources>

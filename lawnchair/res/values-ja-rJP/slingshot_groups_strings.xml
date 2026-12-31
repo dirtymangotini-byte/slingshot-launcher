@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">引き出しを整理する</string>
+    <string name="slingshot_groups_explanation">グループとはアプリのセットです。タブまたはフォルダーとして表示します。</string>
+    <string name="slingshot_groups_add">グループを追加</string>
+    <string name="slingshot_groups_add_desc">新しいグループに短い名前を付けます。タブまたはフォルダーを選択し、アプリを追加します。</string>
+    <string name="slingshot_groups_add_hint">グループ名</string>
+    <string name="slingshot_groups_add_exists">その名前はすでに使用されています。</string>
+    <string name="slingshot_groups_rename">グループ名の変更</string>
+    <string name="slingshot_groups_rename_title">グループ名の変更</string>
+    <string name="slingshot_groups_name_hint">グループ名</string>
+    <string name="slingshot_groups_delete">グループの削除</string>
+    <string name="slingshot_groups_delete_title">%1$sを削除しますか?</string>
+    <string name="slingshot_groups_delete_body">アプリは携帯電話に残ります。このグループのみが削除されます。</string>
+    <string name="slingshot_groups_shown_as">として示されます</string>
+    <string name="slingshot_groups_tab">タブ</string>
+    <string name="slingshot_groups_folder">フォルダー</string>
+    <string name="slingshot_groups_keep_main">アプリをメインリストに保持する</string>
+    <string name="slingshot_groups_keep_main_desc">オン: アプリは通常のアプリ リストにも残ります。オフ: このグループ内でのみ表示されます。</string>
+    <string name="slingshot_groups_drag_group">%1$s をドラッグして並べ替えます</string>
+    <string name="slingshot_groups_move_top">先頭に移動</string>
+    <string name="slingshot_groups_move_bottom">一番下に移動</string>
+    <string name="slingshot_groups_apps">アプリ</string>
+    <string name="slingshot_groups_app_list">このグループのアプリ</string>
+    <string name="slingshot_groups_no_apps">このグループにはまだアプリがありません。以下にアプリを追加します。</string>
+    <string name="slingshot_groups_add_app">%1$s をこのグループに追加</string>
+    <string name="slingshot_groups_remove_app">このグループから %1$s を削除します</string>
+    <string name="slingshot_groups_drag_app">%1$s をドラッグして並べ替えます</string>
+    <string name="slingshot_groups_switched_custom">カスタムオーダーに切り替えました</string>
+    <string name="slingshot_groups_sort_now">現在: %1$s。タップして変更します。</string>
+    <string name="slingshot_groups_reset_order">リセット</string>
+    <string name="slingshot_groups_reset_order_desc">デフォルトのグループ順序に戻します。</string>
+    <string name="slingshot_groups_reset_done">グループ順序のリセット</string>
+    <string name="slingshot_groups_locked">デフォルトグループ</string>
+    <string name="slingshot_groups_add_apps_heading">アプリを追加する</string>
+    <string name="slingshot_groups_save">保存</string>
+    <string name="slingshot_groups_cancel">キャンセル</string>
+</resources>

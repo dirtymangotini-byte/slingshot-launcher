@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">서랍 정리</string>
+    <string name="slingshot_groups_explanation">그룹은 앱 세트입니다. 탭이나 폴더로 표시하세요.</string>
+    <string name="slingshot_groups_add">그룹 추가</string>
+    <string name="slingshot_groups_add_desc">새 그룹에 짧은 이름을 지정합니다. 탭 또는 폴더를 선택한 다음 앱을 추가하세요.</string>
+    <string name="slingshot_groups_add_hint">그룹 이름</string>
+    <string name="slingshot_groups_add_exists">이미 사용된 이름입니다.</string>
+    <string name="slingshot_groups_rename">그룹 이름 바꾸기</string>
+    <string name="slingshot_groups_rename_title">그룹 이름 바꾸기</string>
+    <string name="slingshot_groups_name_hint">그룹 이름</string>
+    <string name="slingshot_groups_delete">그룹 삭제</string>
+    <string name="slingshot_groups_delete_title">%1$s을(를) 삭제하시겠습니까?</string>
+    <string name="slingshot_groups_delete_body">앱은 휴대전화에 그대로 남아 있습니다. 이 그룹만 제거됩니다.</string>
+    <string name="slingshot_groups_shown_as">다음과 같이 표시됨</string>
+    <string name="slingshot_groups_tab">탭</string>
+    <string name="slingshot_groups_folder">폴더</string>
+    <string name="slingshot_groups_keep_main">기본 목록에 앱 유지</string>
+    <string name="slingshot_groups_keep_main_desc">켜짐: 해당 앱도 일반 앱 목록에 유지됩니다. 끄기: 이 그룹에만 표시됩니다.</string>
+    <string name="slingshot_groups_drag_group">재정렬하려면 %1$s을(를) 드래그하세요.</string>
+    <string name="slingshot_groups_move_top">맨 위로 이동</string>
+    <string name="slingshot_groups_move_bottom">맨 아래로 이동</string>
+    <string name="slingshot_groups_apps">앱</string>
+    <string name="slingshot_groups_app_list">이 그룹의 앱</string>
+    <string name="slingshot_groups_no_apps">이 그룹에는 아직 앱이 없습니다. 아래에 앱을 추가하세요.</string>
+    <string name="slingshot_groups_add_app">이 그룹에 %1$s 추가</string>
+    <string name="slingshot_groups_remove_app">이 그룹에서 %1$s 제거</string>
+    <string name="slingshot_groups_drag_app">재정렬하려면 %1$s을(를) 드래그하세요.</string>
+    <string name="slingshot_groups_switched_custom">맞춤주문으로 전환되었습니다</string>
+    <string name="slingshot_groups_sort_now">현재: %1$s. 변경하려면 탭하세요.</string>
+    <string name="slingshot_groups_reset_order">재설정</string>
+    <string name="slingshot_groups_reset_order_desc">기본 그룹 순서를 다시 가져옵니다.</string>
+    <string name="slingshot_groups_reset_done">그룹 주문 재설정</string>
+    <string name="slingshot_groups_locked">기본 그룹</string>
+    <string name="slingshot_groups_add_apps_heading">앱 추가</string>
+    <string name="slingshot_groups_save">저장</string>
+    <string name="slingshot_groups_cancel">취소</string>
+</resources>

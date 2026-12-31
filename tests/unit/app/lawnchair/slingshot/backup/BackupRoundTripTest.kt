@@ -371,6 +371,7 @@ class BackupRoundTripTest {
         assertTrue(BackupPreview.isSettingsEntry("slingshot_free_placement.xml"))
         assertTrue(BackupPreview.isSettingsEntry("slingshot_integrations.xml"))
         assertTrue(BackupPreview.isSettingsEntry("slingshot_live_cards.xml"))
+        assertTrue(BackupPreview.isSettingsEntry("slingshot_groups.xml"))
         assertTrue(BackupPreview.isSettingsEntry("slingshot_app_categories.xml"))
         assertTrue(BackupPreview.isSettingsEntry("slingshot_small_wins.xml"))
         assertTrue(BackupPreview.isSettingsEntry("com.android.launcher3.prefs.xml"))

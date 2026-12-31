@@ -124,7 +124,7 @@ import app.lawnchair.ui.preferences.navigation.SlingshotAdvancedArea
 import app.lawnchair.ui.preferences.navigation.SlingshotAppearanceArea
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBackupArea
-import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotOrganiseDrawer
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotFeedback
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
@@ -222,7 +222,7 @@ fun ColumnScope.SlingshotSettingsList(onNavigate: (PreferenceRootRoute) -> Unit)
                     SettingDestination.PAGE_EFFECTS -> navController.navigate(SlingshotPageEffects)
                     SettingDestination.NEWS -> navController.navigate(SlingshotNewsRoute)
                     SettingDestination.INTEGRATIONS -> navController.navigate(SlingshotIntegrationsRoute)
-                    SettingDestination.CATEGORIES -> navController.navigate(SlingshotCategoriesRoute)
+                    SettingDestination.CATEGORIES -> navController.navigate(SlingshotOrganiseDrawer)
                     SettingDestination.BACKUP -> navController.navigate(SlingshotBackupRoute)
                     SettingDestination.NOVA_IMPORT -> novaImport()
                     SettingDestination.SIMPLE_MODE -> navController.navigate(SlingshotSimpleMode)

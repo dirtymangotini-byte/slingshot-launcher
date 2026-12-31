@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Կազմակերպել գզրոցը</string>
+    <string name="slingshot_groups_explanation">Խումբը հավելվածների մի շարք է: Ցույց տալ այն որպես ներդիր կամ թղթապանակ:</string>
+    <string name="slingshot_groups_add">Ավելացնել խումբ</string>
+    <string name="slingshot_groups_add_desc">Նոր խմբին տվեք կարճ անուն: Ընտրեք Ներդիր կամ Թղթապանակ, ապա ավելացրեք հավելվածներ:</string>
+    <string name="slingshot_groups_add_hint">Խմբի անվանումը</string>
+    <string name="slingshot_groups_add_exists">Այդ անունն արդեն օգտագործվում է։</string>
+    <string name="slingshot_groups_rename">Վերանվանել խումբը</string>
+    <string name="slingshot_groups_rename_title">Վերանվանել խումբը</string>
+    <string name="slingshot_groups_name_hint">Խմբի անվանումը</string>
+    <string name="slingshot_groups_delete">Ջնջել խումբը</string>
+    <string name="slingshot_groups_delete_title">Ջնջե՞լ %1$s-ը:</string>
+    <string name="slingshot_groups_delete_body">Հավելվածները մնում են ձեր հեռախոսում: Միայն այս խումբն է հեռացվել:</string>
+    <string name="slingshot_groups_shown_as">Ցուցադրված է որպես</string>
+    <string name="slingshot_groups_tab">Ներդիր</string>
+    <string name="slingshot_groups_folder">Թղթապանակ</string>
+    <string name="slingshot_groups_keep_main">Պահպանեք հավելվածները հիմնական ցանկում</string>
+    <string name="slingshot_groups_keep_main_desc">Միացված է. նրա հավելվածները նույնպես մնում են սովորական հավելվածների ցանկում: Անջատված. դրանք ցուցադրվում են միայն այս խմբում:</string>
+    <string name="slingshot_groups_drag_group">Քաշեք %1$s՝ վերադասավորելու համար</string>
+    <string name="slingshot_groups_move_top">Տեղափոխել վերև</string>
+    <string name="slingshot_groups_move_bottom">Տեղափոխեք ներքև</string>
+    <string name="slingshot_groups_apps">Հավելվածներ</string>
+    <string name="slingshot_groups_app_list">Այս խմբի հավելվածները</string>
+    <string name="slingshot_groups_no_apps">Այս խմբում դեռ հավելվածներ չկան: Հավելվածներ ավելացրեք ստորև:</string>
+    <string name="slingshot_groups_add_app">Ավելացնել %1$s այս խմբին</string>
+    <string name="slingshot_groups_remove_app">Հեռացրեք %1$s-ն այս խմբից</string>
+    <string name="slingshot_groups_drag_app">Քաշեք %1$s՝ վերադասավորելու համար</string>
+    <string name="slingshot_groups_switched_custom">Անցվել է անհատական պատվերի</string>
+    <string name="slingshot_groups_sort_now">Այժմ՝ %1$s: Հպեք՝ փոխելու համար:</string>
+    <string name="slingshot_groups_reset_order">Վերականգնել</string>
+    <string name="slingshot_groups_reset_order_desc">Վերադարձեք լռելյայն խմբի կարգը։</string>
+    <string name="slingshot_groups_reset_done">Խմբային պատվերի վերակայում</string>
+    <string name="slingshot_groups_locked">Կանխադրված խումբ</string>
+    <string name="slingshot_groups_add_apps_heading">Ավելացնել հավելվածներ</string>
+    <string name="slingshot_groups_save">Պահպանել</string>
+    <string name="slingshot_groups_cancel">Չեղարկել</string>
+</resources>

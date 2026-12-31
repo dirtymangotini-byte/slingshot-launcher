@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">უჯრის ორგანიზება</string>
+    <string name="slingshot_groups_explanation">ჯგუფი არის აპლიკაციების ნაკრები. აჩვენეთ ის როგორც ჩანართი, ან როგორც საქაღალდე.</string>
+    <string name="slingshot_groups_add">ჯგუფის დამატება</string>
+    <string name="slingshot_groups_add_desc">მიეცით ახალ ჯგუფს მოკლე სახელი. აირჩიეთ ჩანართი ან საქაღალდე, შემდეგ დაამატეთ აპები.</string>
+    <string name="slingshot_groups_add_hint">ჯგუფის სახელი</string>
+    <string name="slingshot_groups_add_exists">ეს სახელი უკვე გამოიყენება.</string>
+    <string name="slingshot_groups_rename">ჯგუფის გადარქმევა</string>
+    <string name="slingshot_groups_rename_title">ჯგუფის გადარქმევა</string>
+    <string name="slingshot_groups_name_hint">ჯგუფის სახელი</string>
+    <string name="slingshot_groups_delete">ჯგუფის წაშლა</string>
+    <string name="slingshot_groups_delete_title">წაშალოთ %1$s?</string>
+    <string name="slingshot_groups_delete_body">აპლიკაციები თქვენს ტელეფონში რჩება. მხოლოდ ეს ჯგუფი ამოღებულია.</string>
+    <string name="slingshot_groups_shown_as">ნაჩვენებია როგორც</string>
+    <string name="slingshot_groups_tab">ჩანართი</string>
+    <string name="slingshot_groups_folder">საქაღალდე</string>
+    <string name="slingshot_groups_keep_main">შეინახეთ აპები მთავარ სიაში</string>
+    <string name="slingshot_groups_keep_main_desc">ჩართულია: მისი აპლიკაციები ასევე რჩება აპლიკაციების ნორმალურ სიაში. გამორთულია: ისინი აჩვენებენ მხოლოდ ამ ჯგუფში.</string>
+    <string name="slingshot_groups_drag_group">გადაიტანეთ %1$s ხელახლა შეკვეთისთვის</string>
+    <string name="slingshot_groups_move_top">ზევით გადატანა</string>
+    <string name="slingshot_groups_move_bottom">გადაიტანეთ ბოლოში</string>
+    <string name="slingshot_groups_apps">აპები</string>
+    <string name="slingshot_groups_app_list">აპები ამ ჯგუფში</string>
+    <string name="slingshot_groups_no_apps">ამ ჯგუფში ჯერ არ არის აპი. დაამატეთ აპლიკაციები ქვემოთ.</string>
+    <string name="slingshot_groups_add_app">დაამატეთ %1$s ამ ჯგუფს</string>
+    <string name="slingshot_groups_remove_app">ამოშალეთ %1$s ამ ჯგუფიდან</string>
+    <string name="slingshot_groups_drag_app">გადაიტანეთ %1$s ხელახლა შეკვეთისთვის</string>
+    <string name="slingshot_groups_switched_custom">გადაერთო მორგებულ შეკვეთაზე</string>
+    <string name="slingshot_groups_sort_now">ახლა: %1$s. შეეხეთ შესაცვლელად.</string>
+    <string name="slingshot_groups_reset_order">გადატვირთვა</string>
+    <string name="slingshot_groups_reset_order_desc">დააბრუნეთ ნაგულისხმევი ჯგუფის შეკვეთა.</string>
+    <string name="slingshot_groups_reset_done">ჯგუფური შეკვეთის გადაყენება</string>
+    <string name="slingshot_groups_locked">ნაგულისხმევი ჯგუფი</string>
+    <string name="slingshot_groups_add_apps_heading">აპების დამატება</string>
+    <string name="slingshot_groups_save">შენახვა</string>
+    <string name="slingshot_groups_cancel">გაუქმება</string>
+</resources>

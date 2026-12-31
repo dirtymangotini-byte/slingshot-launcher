@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">အံဆွဲ</string>
+    <string name="slingshot_groups_explanation">အဖွဲ့တစ်ခုသည် အက်ပ်အစုအဝေးတစ်ခုဖြစ်သည်။ တဘ်အဖြစ် သို့မဟုတ် ဖိုင်တွဲအဖြစ် ပြပါ။</string>
+    <string name="slingshot_groups_add">အုပ်စုထည့်ပါ။</string>
+    <string name="slingshot_groups_add_desc">အဖွဲ့သစ်ကို နာမည်အတိုကောက်ပေးပါ။ တဘ် သို့မဟုတ် ဖိုင်တွဲကို ရွေးပါ၊ ထို့နောက် အက်ပ်များကို ထည့်ပါ။</string>
+    <string name="slingshot_groups_add_hint">အဖွဲ့အမည်</string>
+    <string name="slingshot_groups_add_exists">အဲဒီနာမည်ကို သုံးနေပြီ။</string>
+    <string name="slingshot_groups_rename">အဖွဲ့အမည်ပြောင်းပါ။</string>
+    <string name="slingshot_groups_rename_title">အဖွဲ့အမည်ပြောင်းပါ။</string>
+    <string name="slingshot_groups_name_hint">အဖွဲ့အမည်</string>
+    <string name="slingshot_groups_delete">အဖွဲ့ကိုဖျက်ပါ။</string>
+    <string name="slingshot_groups_delete_title">%1$s ကို ဖျက်မလား။</string>
+    <string name="slingshot_groups_delete_body">အက်ပ်များသည် သင့်ဖုန်းတွင် ရှိနေသည်။ ဤအဖွဲ့ကိုသာ ဖယ်ရှားထားသည်။</string>
+    <string name="slingshot_groups_shown_as">အဖြစ်ဖော်ပြသည်။</string>
+    <string name="slingshot_groups_tab">တက်ဘ်</string>
+    <string name="slingshot_groups_folder">ဖိုလ်</string>
+    <string name="slingshot_groups_keep_main">အက်ပ်များကို အဓိကစာရင်းတွင် ထားပါ။</string>
+    <string name="slingshot_groups_keep_main_desc">ဖွင့်ထားသည်- ၎င်း၏အက်ပ်များသည် ပုံမှန်အက်ပ်စာရင်းတွင် ရှိနေပါသည်။ ပိတ်ထားသည်- ဤအဖွဲ့တွင်သာ ပြသထားသည်။</string>
+    <string name="slingshot_groups_drag_group">ပြန်စီရန် %1$s ကို ဆွဲယူပါ။</string>
+    <string name="slingshot_groups_move_top">အပေါ်သို့ရွှေ့ပါ။</string>
+    <string name="slingshot_groups_move_bottom">အောက်ခြေသို့ရွှေ့ပါ။</string>
+    <string name="slingshot_groups_apps">အက်ပ်များ</string>
+    <string name="slingshot_groups_app_list">ဤအဖွဲ့ရှိ အက်ပ်များ</string>
+    <string name="slingshot_groups_no_apps">ဤအဖွဲ့တွင် အက်ပ်များ မရှိသေးပါ။ အောက်ပါအက်ပ်များကိုထည့်ပါ။</string>
+    <string name="slingshot_groups_add_app">ဤအဖွဲ့သို့ %1$s ကို ထည့်ပါ။</string>
+    <string name="slingshot_groups_remove_app">%1$s ကို ဤအဖွဲ့မှ ဖယ်ရှားပါ။</string>
+    <string name="slingshot_groups_drag_app">ပြန်စီရန် %1$s ကို ဆွဲယူပါ။</string>
+    <string name="slingshot_groups_switched_custom">စိတ်ကြိုက်မှာယူမှုသို့ ပြောင်းခဲ့သည်။</string>
+    <string name="slingshot_groups_sort_now">ယခု- %1$s။ ပြောင်းလဲရန် တို့ပါ။</string>
+    <string name="slingshot_groups_reset_order">ပြန်လည်သတ်မှတ်ပါ။</string>
+    <string name="slingshot_groups_reset_order_desc">မူရင်းအဖွဲ့အမှာစာကို ပြန်ယူပါ။</string>
+    <string name="slingshot_groups_reset_done">အဖွဲ့အမှာစာ ပြန်လည်သတ်မှတ်သည်။</string>
+    <string name="slingshot_groups_locked">မူရင်းအဖွဲ့</string>
+    <string name="slingshot_groups_add_apps_heading">အက်ပ်များကို ထည့်ပါ။</string>
+    <string name="slingshot_groups_save">သိမ်းဆည်းပါ။</string>
+    <string name="slingshot_groups_cancel">မလုပ်တော့</string>
+</resources>

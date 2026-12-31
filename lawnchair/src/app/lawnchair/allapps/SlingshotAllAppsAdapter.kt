@@ -36,12 +36,11 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.slingshot.categories.AppCategories
-import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
+import app.lawnchair.slingshot.categories.GroupStore
 import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.slingshot.categories.CategoryDrop
 import app.lawnchair.slingshot.categories.DrawerTabOrder
-import app.lawnchair.slingshot.categories.DrawerTabOrderStore
 import app.lawnchair.slingshot.categories.SlingshotFlowerLayoutManager
 import app.lawnchair.slingshot.extras.AppStates
 import com.android.launcher3.BubbleTextView
@@ -117,7 +116,7 @@ class SlingshotAllAppsAdapter<T>(
                     when {
                         which == TAB_DRAG_LABEL -> {
                             if (!itemText.isNullOrBlank() && itemText != tabId &&
-                                DrawerTabOrderStore.moveTabTo(mActivityContext, itemText, tabId)
+                                GroupStore.moveGroupTo(mActivityContext, itemText, tabId)
                             ) {
                                 @Suppress("NotifyDataSetChanged")
                                 notifyDataSetChanged()
@@ -133,7 +132,8 @@ class SlingshotAllAppsAdapter<T>(
                             if (categoryId != null && CategoryDrop.applyDrop(mActivityContext, itemText, categoryId)) {
                                 val appTitle = (event.localState as? String)?.takeIf { it.isNotBlank() }
                                     ?: itemText.orEmpty()
-                                val categoryLabel = AppCategoryStore.label(mActivityContext, categoryId)
+                                val categoryLabel = GroupStore.group(mActivityContext, categoryId)
+                                    ?.let { GroupStore.label(mActivityContext, it) } ?: categoryId
                                 Toast.makeText(
                                     mActivityContext,
                                     mActivityContext.getString(
@@ -238,7 +238,8 @@ class SlingshotAllAppsAdapter<T>(
                     val key = event.clipData?.getItemAt(0)?.text?.toString()
                     if (CategoryDrop.applyDrop(mActivityContext, key, categoryId)) {
                         val appTitle = (event.localState as? String)?.takeIf { it.isNotBlank() } ?: key.orEmpty()
-                        val label = AppCategoryStore.label(mActivityContext, categoryId)
+                        val label = GroupStore.group(mActivityContext, categoryId)
+                            ?.let { GroupStore.label(mActivityContext, it) } ?: categoryId
                         Toast.makeText(
                             mActivityContext,
                             mActivityContext.getString(R.string.slingshot_category_drag_moved, appTitle, label),
@@ -320,7 +321,7 @@ class SlingshotAllAppsAdapter<T>(
                             icon.text = "${boundApp.title} $cloud"
                         }
                     }
-                    val sort = AppCategoryStore.sort(mActivityContext)
+                    val sort = GroupStore.sort(mActivityContext)
                     if (sort == CategorySort.CUSTOM) {
                         categoryMoveMode = false
                         if (boundApp != null) {
@@ -455,13 +456,7 @@ class SlingshotAllAppsAdapter<T>(
             chip.setOnClickListener {
                 if (!selected) categoryPager?.selectCategory(id)
             }
-            val categoryId = if (id == AppCategories.ALL || id == DrawerTabOrder.PERSONAL ||
-                id == DrawerTabOrder.WORK || id.startsWith("tab:")
-            ) {
-                null
-            } else {
-                id
-            }
+            val categoryId = if (id in AppCategories.BUILT_IN_ORDER) id else null
             attachTabDropListener(chip, id, label, categoryId)
             // Long-press and release keeps the old "drag apps onto a category" mode.
             // Long-press and drag moves the tab to a new place in the shared tab order.

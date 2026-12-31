@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organiser skuff</string>
+    <string name="slingshot_groups_explanation">En gruppe er et sett med apper. Vis den som en fane eller som en mappe.</string>
+    <string name="slingshot_groups_add">Legg til gruppe</string>
+    <string name="slingshot_groups_add_desc">Gi den nye gruppen et kort navn. Velg Fane eller Mappe, og legg til apper.</string>
+    <string name="slingshot_groups_add_hint">Gruppenavn</string>
+    <string name="slingshot_groups_add_exists">Det navnet er allerede brukt.</string>
+    <string name="slingshot_groups_rename">Gi nytt navn til gruppen</string>
+    <string name="slingshot_groups_rename_title">Gi nytt navn til gruppen</string>
+    <string name="slingshot_groups_name_hint">Gruppenavn</string>
+    <string name="slingshot_groups_delete">Slett gruppe</string>
+    <string name="slingshot_groups_delete_title">Vil du slette %1$s?</string>
+    <string name="slingshot_groups_delete_body">Appene forblir på telefonen din. Bare denne gruppen fjernes.</string>
+    <string name="slingshot_groups_shown_as">Vist som</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Mappe</string>
+    <string name="slingshot_groups_keep_main">Hold apper i hovedlisten</string>
+    <string name="slingshot_groups_keep_main_desc">På: appene forblir også i den vanlige applisten. Av: de vises bare i denne gruppen.</string>
+    <string name="slingshot_groups_drag_group">Dra %1$s for å omorganisere</string>
+    <string name="slingshot_groups_move_top">Flytt til toppen</string>
+    <string name="slingshot_groups_move_bottom">Flytt til bunnen</string>
+    <string name="slingshot_groups_apps">Apper</string>
+    <string name="slingshot_groups_app_list">Apper i denne gruppen</string>
+    <string name="slingshot_groups_no_apps">Ingen apper i denne gruppen ennå. Legg til apper nedenfor.</string>
+    <string name="slingshot_groups_add_app">Legg til %1$s i denne gruppen</string>
+    <string name="slingshot_groups_remove_app">Fjern %1$s fra denne gruppen</string>
+    <string name="slingshot_groups_drag_app">Dra %1$s for å omorganisere</string>
+    <string name="slingshot_groups_switched_custom">Byttet til egendefinert bestilling</string>
+    <string name="slingshot_groups_sort_now">Nå: %1$s. Trykk for å endre.</string>
+    <string name="slingshot_groups_reset_order">Tilbakestill</string>
+    <string name="slingshot_groups_reset_order_desc">Ta tilbake standard grupperekkefølge.</string>
+    <string name="slingshot_groups_reset_done">Gruppebestilling tilbakestilt</string>
+    <string name="slingshot_groups_locked">Standardgruppe</string>
+    <string name="slingshot_groups_add_apps_heading">Legg til apper</string>
+    <string name="slingshot_groups_save">Lagre</string>
+    <string name="slingshot_groups_cancel">Avbryt</string>
+</resources>

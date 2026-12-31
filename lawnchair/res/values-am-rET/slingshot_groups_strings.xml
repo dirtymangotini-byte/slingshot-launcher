@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">መሳቢያ ያደራጁ</string>
+    <string name="slingshot_groups_explanation">ቡድን የመተግበሪያዎች ስብስብ ነው። እንደ ትር ወይም እንደ አቃፊ ያሳዩት።</string>
+    <string name="slingshot_groups_add">ቡድን ጨምር</string>
+    <string name="slingshot_groups_add_desc">ለአዲሱ ቡድን አጭር ስም ስጥ። ትርን ወይም አቃፊን ይምረጡ እና ከዚያ መተግበሪያዎችን ያክሉ።</string>
+    <string name="slingshot_groups_add_hint">የቡድን ስም</string>
+    <string name="slingshot_groups_add_exists">ያ ስም አስቀድሞ ጥቅም ላይ ውሏል።</string>
+    <string name="slingshot_groups_rename">ቡድን እንደገና ይሰይሙ</string>
+    <string name="slingshot_groups_rename_title">ቡድን እንደገና ይሰይሙ</string>
+    <string name="slingshot_groups_name_hint">የቡድን ስም</string>
+    <string name="slingshot_groups_delete">ቡድን ሰርዝ</string>
+    <string name="slingshot_groups_delete_title">%1$s ይሰረዝ?</string>
+    <string name="slingshot_groups_delete_body">መተግበሪያዎቹ በስልክዎ ላይ ይቆያሉ። ይህ ቡድን ብቻ ​​ነው የተወገደው።</string>
+    <string name="slingshot_groups_shown_as">ሆኖ ይታያል</string>
+    <string name="slingshot_groups_tab">ትር</string>
+    <string name="slingshot_groups_folder">አቃፊ</string>
+    <string name="slingshot_groups_keep_main">መተግበሪያዎችን በዋናው ዝርዝር ውስጥ ያቆዩ</string>
+    <string name="slingshot_groups_keep_main_desc">በርቷል፡ መተግበሪያዎቹ በተለመደው የመተግበሪያ ዝርዝር ውስጥም ይቆያሉ። ጠፍቷል: በዚህ ቡድን ውስጥ ብቻ ይታያሉ.</string>
+    <string name="slingshot_groups_drag_group">እንደገና ለመደርደር %1$s ይጎትቱ</string>
+    <string name="slingshot_groups_move_top">ወደ ላይ ውሰድ</string>
+    <string name="slingshot_groups_move_bottom">ወደ ታች ውሰድ</string>
+    <string name="slingshot_groups_apps">መተግበሪያዎች</string>
+    <string name="slingshot_groups_app_list">በዚህ ቡድን ውስጥ ያሉ መተግበሪያዎች</string>
+    <string name="slingshot_groups_no_apps">በዚህ ቡድን ውስጥ እስካሁን ምንም መተግበሪያዎች የሉም። ከታች መተግበሪያዎችን ያክሉ።</string>
+    <string name="slingshot_groups_add_app">ወደዚህ ቡድን %1$s ያክሉ</string>
+    <string name="slingshot_groups_remove_app">%1$sን ከዚህ ቡድን አስወግድ</string>
+    <string name="slingshot_groups_drag_app">እንደገና ለመደርደር %1$s ይጎትቱ</string>
+    <string name="slingshot_groups_switched_custom">ወደ ብጁ ትዕዛዝ ተቀይሯል።</string>
+    <string name="slingshot_groups_sort_now">አሁን፡ %1$s ለመቀየር መታ ያድርጉ።</string>
+    <string name="slingshot_groups_reset_order">ዳግም አስጀምር</string>
+    <string name="slingshot_groups_reset_order_desc">ነባሪውን የቡድን ትዕዛዝ ይመልሱ።</string>
+    <string name="slingshot_groups_reset_done">የቡድን ትዕዛዝ ዳግም ማስጀመር</string>
+    <string name="slingshot_groups_locked">ነባሪ ቡድን</string>
+    <string name="slingshot_groups_add_apps_heading">መተግበሪያዎችን ያክሉ</string>
+    <string name="slingshot_groups_save">አስቀምጥ</string>
+    <string name="slingshot_groups_cancel">ሰርዝ</string>
+</resources>

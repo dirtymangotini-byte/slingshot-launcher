@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">จัดระเบียบลิ้นชัก</string>
+    <string name="slingshot_groups_explanation">กลุ่มคือชุดของแอป แสดงเป็นแท็บหรือเป็นโฟลเดอร์</string>
+    <string name="slingshot_groups_add">เพิ่มกลุ่ม</string>
+    <string name="slingshot_groups_add_desc">ตั้งชื่อสั้นๆ ให้กลุ่มใหม่ เลือกแท็บหรือโฟลเดอร์ จากนั้นเพิ่มแอป</string>
+    <string name="slingshot_groups_add_hint">ชื่อกลุ่ม</string>
+    <string name="slingshot_groups_add_exists">ชื่อนั้นถูกใช้ไปแล้ว</string>
+    <string name="slingshot_groups_rename">เปลี่ยนชื่อกลุ่ม</string>
+    <string name="slingshot_groups_rename_title">เปลี่ยนชื่อกลุ่ม</string>
+    <string name="slingshot_groups_name_hint">ชื่อกลุ่ม</string>
+    <string name="slingshot_groups_delete">ลบกลุ่ม</string>
+    <string name="slingshot_groups_delete_title">ลบ %1$s หรือไม่</string>
+    <string name="slingshot_groups_delete_body">แอพจะยังคงอยู่ในโทรศัพท์ของคุณ เฉพาะกลุ่มนี้เท่านั้นที่ถูกลบออก</string>
+    <string name="slingshot_groups_shown_as">แสดงเป็น</string>
+    <string name="slingshot_groups_tab">แท็บ</string>
+    <string name="slingshot_groups_folder">โฟลเดอร์</string>
+    <string name="slingshot_groups_keep_main">เก็บแอปไว้ในรายการหลัก</string>
+    <string name="slingshot_groups_keep_main_desc">เปิด: แอปยังอยู่ในรายการแอปปกติด้วย ปิด: แสดงเฉพาะในกลุ่มนี้เท่านั้น</string>
+    <string name="slingshot_groups_drag_group">ลาก %1$s เพื่อเรียงลำดับใหม่</string>
+    <string name="slingshot_groups_move_top">ย้ายไปด้านบน</string>
+    <string name="slingshot_groups_move_bottom">ย้ายไปด้านล่าง</string>
+    <string name="slingshot_groups_apps">แอพ</string>
+    <string name="slingshot_groups_app_list">แอพในกลุ่มนี้</string>
+    <string name="slingshot_groups_no_apps">ยังไม่มีแอปในกลุ่มนี้ เพิ่มแอปด้านล่าง</string>
+    <string name="slingshot_groups_add_app">เพิ่ม %1$s ในกลุ่มนี้</string>
+    <string name="slingshot_groups_remove_app">ลบ %1$s ออกจากกลุ่มนี้</string>
+    <string name="slingshot_groups_drag_app">ลาก %1$s เพื่อเรียงลำดับใหม่</string>
+    <string name="slingshot_groups_switched_custom">เปลี่ยนเป็นคำสั่งซื้อแบบกำหนดเองแล้ว</string>
+    <string name="slingshot_groups_sort_now">ขณะนี้: %1$s แตะเพื่อเปลี่ยน</string>
+    <string name="slingshot_groups_reset_order">รีเซ็ต</string>
+    <string name="slingshot_groups_reset_order_desc">นำลำดับกลุ่มเริ่มต้นกลับมา</string>
+    <string name="slingshot_groups_reset_done">รีเซ็ตคำสั่งซื้อแบบกลุ่ม</string>
+    <string name="slingshot_groups_locked">กลุ่มเริ่มต้น</string>
+    <string name="slingshot_groups_add_apps_heading">เพิ่มแอพ</string>
+    <string name="slingshot_groups_save">บันทึก</string>
+    <string name="slingshot_groups_cancel">ยกเลิก</string>
+</resources>

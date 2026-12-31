@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organiseer laai</string>
+    <string name="slingshot_groups_explanation">\'n Groep is \'n stel toepassings. Wys dit as \'n oortjie, of as \'n gids.</string>
+    <string name="slingshot_groups_add">Voeg groep by</string>
+    <string name="slingshot_groups_add_desc">Gee die nuwe groep \'n kort naam. Kies Tab of Folder, voeg dan toepassings by.</string>
+    <string name="slingshot_groups_add_hint">Groepnaam</string>
+    <string name="slingshot_groups_add_exists">Daardie naam is reeds gebruik.</string>
+    <string name="slingshot_groups_rename">Hernoem groep</string>
+    <string name="slingshot_groups_rename_title">Hernoem groep</string>
+    <string name="slingshot_groups_name_hint">Groepnaam</string>
+    <string name="slingshot_groups_delete">Vee groep uit</string>
+    <string name="slingshot_groups_delete_title">Vee %1$s uit?</string>
+    <string name="slingshot_groups_delete_body">Die toepassings bly op jou foon. Slegs hierdie groep word verwyder.</string>
+    <string name="slingshot_groups_shown_as">Getoon as</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Folder</string>
+    <string name="slingshot_groups_keep_main">Hou programme in die hooflys</string>
+    <string name="slingshot_groups_keep_main_desc">Aan: sy toepassings bly ook in die normale toepassingslys. Af: hulle wys slegs in hierdie groep.</string>
+    <string name="slingshot_groups_drag_group">Sleep %1$s om te herrangskik</string>
+    <string name="slingshot_groups_move_top">Skuif na bo</string>
+    <string name="slingshot_groups_move_bottom">Beweeg na onder</string>
+    <string name="slingshot_groups_apps">Toepassings</string>
+    <string name="slingshot_groups_app_list">Programme in hierdie groep</string>
+    <string name="slingshot_groups_no_apps">Nog geen programme in hierdie groep nie. Voeg toepassings hieronder by.</string>
+    <string name="slingshot_groups_add_app">Voeg %1$s by hierdie groep</string>
+    <string name="slingshot_groups_remove_app">Verwyder %1$s uit hierdie groep</string>
+    <string name="slingshot_groups_drag_app">Sleep %1$s om te herrangskik</string>
+    <string name="slingshot_groups_switched_custom">Oorgeskakel na gepasmaakte bestelling</string>
+    <string name="slingshot_groups_sort_now">Nou: %1$s. Tik om te verander.</string>
+    <string name="slingshot_groups_reset_order">Stel terug</string>
+    <string name="slingshot_groups_reset_order_desc">Bring die verstek groepvolgorde terug.</string>
+    <string name="slingshot_groups_reset_done">Groepbestelling is teruggestel</string>
+    <string name="slingshot_groups_locked">Verstek groep</string>
+    <string name="slingshot_groups_add_apps_heading">Voeg toepassings by</string>
+    <string name="slingshot_groups_save">Stoor</string>
+    <string name="slingshot_groups_cancel">Kanselleer</string>
+</resources>
