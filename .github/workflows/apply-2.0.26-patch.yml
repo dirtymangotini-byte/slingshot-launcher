@@ -18,12 +18,12 @@ jobs:
       - name: Apply pending patch
         run: |
           set -euo pipefail
-          curl -fsSL -m 60 -o /tmp/pending.patch 'https://tmpfiles.org/dl/1798740750.c28c5141f626eb21/wseJAKDGiz4F/fix3.patch'
+          curl -fsSL -m 60 -o /tmp/pending.patch 'https://tmpfiles.org/dl/1798741468.c7679e0b36f6ecfd/w2eKAfSk569m/fix4.patch'
           wc -c /tmp/pending.patch
           git apply --check /tmp/pending.patch
           git apply /tmp/pending.patch
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'Fix places check script wait_text tuple'
+          git commit -m 'Read rule database with WAL in places check'
           git push origin HEAD:fix/2.0.42-places
