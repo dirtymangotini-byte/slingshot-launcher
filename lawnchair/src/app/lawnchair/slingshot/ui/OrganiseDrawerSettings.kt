@@ -210,7 +210,7 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
     val navController = LocalNavController.current
     var version by remember { mutableIntStateOf(0) }
     DisposableEffect(context) {
-        val listener = { version++ }
+        val listener: () -> Unit = { version++ }
         GroupStore.addListener(listener)
         onDispose { GroupStore.removeListener(listener) }
     }
@@ -467,7 +467,7 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
     val navController = LocalNavController.current
     var version by remember { mutableIntStateOf(0) }
     DisposableEffect(context) {
-        val listener = { version++ }
+        val listener: () -> Unit = { version++ }
         GroupStore.addListener(listener)
         onDispose { GroupStore.removeListener(listener) }
     }

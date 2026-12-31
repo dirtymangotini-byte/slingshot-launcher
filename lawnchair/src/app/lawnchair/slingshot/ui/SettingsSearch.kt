@@ -152,7 +152,7 @@ object SlingshotSearchRegistry {
         entry(R.string.pref_all_apps_show_scrollbar_title, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_organise_drawer, R.string.slingshot_groups_explanation, DRAWER, SettingDestination.CATEGORIES),
         entry(R.string.slingshot_category_sort, R.string.slingshot_groups_explanation, DRAWER, SettingDestination.APP_DRAWER),
-        entry(R.string.slingshot_groups_sort_custom, R.string.slingshot_groups_explanation, DRAWER, SettingDestination.CATEGORIES),
+        entry(R.string.slingshot_category_sort_custom, R.string.slingshot_groups_explanation, DRAWER, SettingDestination.CATEGORIES),
         entry(R.string.slingshot_flower_grid, R.string.slingshot_flower_grid_desc, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_flower_rows, null, DRAWER, SettingDestination.APP_DRAWER),
         entry(R.string.slingshot_letter_index_title, R.string.slingshot_letter_index_desc, DRAWER, SettingDestination.APP_DRAWER),

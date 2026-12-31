@@ -115,9 +115,8 @@ class SlingshotAllAppsAdapter<T>(
                     val itemText = event.clipData?.getItemAt(0)?.text?.toString()
                     when {
                         which == TAB_DRAG_LABEL -> {
-                            if (!itemText.isNullOrBlank() && itemText != tabId &&
+                            if (!itemText.isNullOrBlank() && itemText != tabId) {
                                 GroupStore.moveGroupTo(mActivityContext, itemText, tabId)
-                            ) {
                                 @Suppress("NotifyDataSetChanged")
                                 notifyDataSetChanged()
                                 Toast.makeText(
