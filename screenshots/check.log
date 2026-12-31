@@ -1,0 +1,31 @@
+APP Chrome com.android.chrome/com.google.android.apps.chrome.Main#0
+APP Gmail com.google.android.gm/com.google.android.gm.ConversationListActivityGmail#0
+APP YouTube com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity#0
+APP Photos com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity#0
+APP Messages com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity#0
+APP Maps com.google.android.apps.maps/com.google.android.maps.MapsActivity#0
+APP Camera com.android.camera2/com.android.camera.CameraLauncher#0
+APP Calendar com.google.android.calendar/com.android.calendar.AllInOneActivity#0
+APP Files com.google.android.documentsui/com.android.documentsui.LauncherActivity#0
+APP YT Music com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity#0
+APP Drive com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity#0
+SEED_MOST_USED Chrome, Gmail, YouTube, Photos, Messages
+SEED_PREDICTED Chrome, Maps, Camera, Calendar, Files, YT Music, Drive
+ROW most_used=Chrome, Gmail, YouTube, Photos, Messages
+ROW predicted=Maps, Camera, Calendar, Files, YT Music
+CHECK overlap: Most used keeps Chrome and Predicted shows Maps, Camera, Calendar, Files, YT Music
+SHOT usage-overlap-predicted.png 592151 bytes
+opened settings/app-drawer
+switch 'Show most used apps': off (toggled through UI)
+health OK: usage overlap most used off (pid 2407)
+ROW predicted_without_most_used=Chrome, Maps, Camera, Calendar, Files
+SHOT usage-overlap-most-used-off.png 606941 bytes
+opened settings/app-drawer
+switch 'Show most used apps': on (toggled through UI)
+health OK: usage overlap most used back on (pid 2407)
+TAP Maps -> com.google.android.apps.maps
+CHECK tap: Maps opened com.google.android.apps.maps
+CHECK long press: launcher alive and drawer still shows the rows
+CHECK folder: Social folder opens with its apps
+SHOT usage-overlap-folder.png 575676 bytes
+USAGE_OVERLAP_CHECK PASSED
