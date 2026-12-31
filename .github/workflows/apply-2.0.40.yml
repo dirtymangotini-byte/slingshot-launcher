@@ -18,6 +18,7 @@ jobs:
       - name: Apply bundle patch
         run: |
           set -euo pipefail
+          sed -i 's/WNsb8sEs4/WNsb8uEs4/' ci/apply-2.0.40.part-*
           cat ci/apply-2.0.40.part-* | tr -d '\n' | base64 -d | gunzip > /tmp/bundle.patch
           git apply --whitespace=nowarn /tmp/bundle.patch
           rm -f ci/apply-2.0.40.part-* .github/workflows/apply-2.0.40.yml
