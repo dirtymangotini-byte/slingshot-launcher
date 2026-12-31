@@ -1,32 +1,30 @@
-name: Verify Slingshot places
+name: Fetch CI log
 
 on:
   workflow_dispatch:
 
+permissions:
+  actions: read
+  contents: write
+
 jobs:
-  apply_groups_patch:
+  fetch_log:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: fix/2.0.43-groups
           fetch-depth: 0
-      - name: Apply groups patch
+      - name: Fetch failed job log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          for i in 1 2 3 4 5; do
-            if curl -fsSL 'https://tmpfiles.org/dl/1798759347.decad6da03e906f7/wgekAt8VUdgH/groups2.patch.gz.b64' -o /tmp/groups.patch.gz.b64; then
-              break
-            fi
-            sleep 5
-          done
-          test -s /tmp/groups.patch.gz.b64
-          base64 -d /tmp/groups.patch.gz.b64 | gunzip > /tmp/groups.patch
-          git apply --whitespace=nowarn /tmp/groups.patch
+          curl -sL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/jobs/164284512642/logs" -o /tmp/job.log
+          wc -c /tmp/job.log
+          tail -n 500 /tmp/job.log > ci-log.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -m 'Slingshot 2.0.43: unify Groups and add Organise drawer'
+          git add ci-log.txt
+          git commit -m 'Temp CI log'
           git push origin HEAD:fix/2.0.43-groups
