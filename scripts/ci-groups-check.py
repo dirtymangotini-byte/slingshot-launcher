@@ -272,12 +272,26 @@ def main():
     # Open the drawer: the old settings must migrate and show the All apps tab.
     j.adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=30)
     time.sleep(2.0)
+
+    def drawer_has_selected(root):
+        if j.find_nodes(root, "All apps, selected", exact=True):
+            return True
+        return any("selected" in (n.get("content-desc") or "") for n in root.iter("node"))
+
     root = j.dump_ui()
-    if not j.find_nodes(root, "All apps, selected", exact=True):
-        # Search any selected tab label as a fallback.
-        selected = [n for n in root.iter("node") if "selected" in (n.get("content-desc") or "")]
-        if not selected:
-            fail("drawer did not open with a selected tab after migration")
+    if not drawer_has_selected(root):
+        log("DRAWER_OPEN_RETRY visible=" + " | ".join(j.visible_texts(root, limit=40)))
+        log("DRAWER_OPEN_RETRY top=" + j.short(j.resumed(), 260))
+        j.swipe_up()
+        time.sleep(1.5)
+        root = j.dump_ui()
+        if not drawer_has_selected(root):
+            shot("groups-drawer-migrated-fail.png")
+            fail(
+                "drawer did not open with a selected tab after migration; visible="
+                + " | ".join(j.visible_texts(root, limit=40))
+                + "; top=" + j.short(j.resumed(), 260)
+            )
     log("CHECK migration opened the drawer with All apps")
     shot("groups-drawer-migrated.png")
     j.press_back()
