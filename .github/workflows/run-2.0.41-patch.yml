@@ -18,6 +18,8 @@ jobs:
 
       - name: Apply patch and push code files
         run: |
+          git config user.name 'dirtymangotini-byte'
+          git config user.email 'dirtymangotini@gmail.com'
           python3 - <<'PY'
           import pathlib
           text = pathlib.Path('.github/workflows/apply-2.0.41-patch.yml').read_text()
