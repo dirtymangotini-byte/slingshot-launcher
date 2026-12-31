@@ -171,8 +171,7 @@ def tap_text(label, exact=True, contains=False, scroll=False, stage=""):
     if scroll:
         root, nodes = j.scroll_find(label, exact=exact, contains=contains, timeout=8)
     else:
-        root = j.wait_text(label, exact=exact, contains=contains, timeout=12)
-        nodes = j.find_nodes(root, label, exact=exact, contains=contains)
+        root, nodes = j.wait_text(label, exact=exact, contains=contains, timeout=12)
         visible = [n for n in nodes if j.tap_visible([n]) is not None]
         nodes = visible or nodes
     if not nodes:
@@ -197,15 +196,17 @@ def rename_place(auto_name, new_name):
         fail(f"Rename {auto_name} button not found")
     j.tap_node(nodes[0])
     time.sleep(0.8)
-    root = j.wait_text("Place name", timeout=10)
+    root, _ = j.wait_text("Place name", timeout=10)
     edit = find_edit(root)
     if edit is None:
         fail("rename text field not found: " + " | ".join(j.visible_texts(root, limit=30)))
     j.tap_node(edit)
     sh("input", "text", new_name)
     time.sleep(0.6)
-    sh("input", "keyevent", "4")
-    time.sleep(0.6)
+    ime = sh("dumpsys", "input_method")
+    if "mInputShown=true" in ime:
+        sh("input", "keyevent", "4")
+        time.sleep(0.6)
     root = j.dump_ui()
     save = j.find_nodes(root, "Save")
     if not save:
