@@ -1,3 +1,14 @@
+## [2.0.42] - 2026-12-31
+
+Slingshot 2.0.42 stops the app drawer from showing the same app twice when Most used and Predicted are both on. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **No repeated app in Most used and Predicted**: when both rows show at the same time, an app in Most used is left out of Predicted. Predicted fills the free slot with the next app in its ranked list, so the row keeps the same number of apps. If there are not enough other apps, Predicted shows fewer apps and never repeats one. Stored usage and prediction data do not change, so turning one row off shows its full list again.
+- **Row icons keep the visible app**: tap, long press and drag on an icon in either row use the app shown at that slot. Folders in the drawer are unchanged.
+
+versionCode: 56
+build: 56
+
 ## [2.0.41] - 2026-12-31
 
 Slingshot 2.0.41 fixes the drawer tab swipe order (#81) and keeps the bug capture note when more screenshots are added. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

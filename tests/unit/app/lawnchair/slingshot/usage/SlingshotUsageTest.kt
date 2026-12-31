@@ -254,6 +254,37 @@ class SlingshotUsageTest {
     }
 
     @Test
+    fun `predicted overlap drops several most used apps and fills the slots with the next ranked apps`() {
+        val candidates = listOf("chrome", "gmail", "maps", "photos", "camera", "calendar", "clock")
+        val excluded = setOf("chrome", "gmail", "maps")
+        val shown = SlingshotUsage.predictedWithoutOverlap(candidates, excluded, 4)
+        assertEquals(listOf("photos", "camera", "calendar", "clock"), shown)
+        assertEquals(4, shown.size)
+        assertFalse(shown.any { it in excluded })
+    }
+
+    @Test
+    fun `predicted overlap shows fewer apps when there are not enough other candidates`() {
+        val candidates = listOf("chrome", "gmail", "maps")
+        val excluded = setOf("chrome", "gmail", "photos")
+        val shown = SlingshotUsage.predictedWithoutOverlap(candidates, excluded, 4)
+        assertEquals(listOf("maps"), shown)
+        assertEquals(shown.size, shown.toSet().size)
+        assertEquals(
+            emptyList<String>(),
+            SlingshotUsage.predictedWithoutOverlap(candidates, setOf("chrome", "gmail", "maps"), 4),
+        )
+    }
+
+    @Test
+    fun `predicted overlap keeps the full ranked list when most used is off`() {
+        val candidates = listOf("chrome", "maps", "camera")
+        assertEquals(candidates, SlingshotUsage.predictedWithoutOverlap(candidates, emptySet(), 3))
+        assertEquals(listOf("chrome", "maps"), SlingshotUsage.predictedWithoutOverlap(candidates, emptySet(), 2))
+        assertEquals(emptyList<String>(), SlingshotUsage.predictedWithoutOverlap(candidates, emptySet(), 0))
+    }
+
+    @Test
     fun `distance helper is zero for the same point and about 150 m for a small offset`() {
         assertEquals(0.0, SlingshotUsage.distanceMeters(51.5, -0.12, 51.5, -0.12), 0.01)
         assertEquals(111.0, SlingshotUsage.distanceMeters(51.5, -0.12, 51.501, -0.12), 1.0)

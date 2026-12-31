@@ -25,6 +25,7 @@ import app.lawnchair.slingshot.categories.DrawerTabStore
 import app.lawnchair.slingshot.categories.DrawerTabs
 import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.usage.LocationSignal
+import app.lawnchair.usage.SlingshotUsage
 import app.lawnchair.usage.UsageStore
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
 import app.lawnchair.util.observeOnce
@@ -670,11 +671,13 @@ class LawnchairAlphabeticalAppsList<T>(
         val keyToApp = visibleApps.associateBy { it.toComponentKey().toString() }
         val visibleKeys = keyToApp.keys
 
+        var mostUsedKeys = emptySet<String>()
         if (prefs.showMostUsedApps.get()) {
             val limit = prefs.mostUsedAppCount.get().coerceIn(1, MAX_ROW_APPS)
             val keys = usageStore.getMostUsed(visibleKeys, limit)
             val apps = keys.mapNotNull { keyToApp[it] }
             if (apps.isNotEmpty()) {
+                mostUsedKeys = keys.toSet()
                 mAdapterItems.add(
                     SlingshotAllAppsAdapter.SlingshotRowAdapterItem(
                         context.getString(R.string.slingshot_drawer_most_used),
@@ -687,6 +690,9 @@ class LawnchairAlphabeticalAppsList<T>(
 
         if (prefs.showPredictedApps.get()) {
             val limit = prefs.predictedAppCount.get().coerceIn(1, MAX_ROW_APPS)
+            // 2.0.42: display-time only. When Most used is shown too, Predicted leaves those
+            // apps out and asks for enough ranked candidates to fill the same number of slots.
+            val excludedKeys = if (prefs.showMostUsedApps.get()) mostUsedKeys else emptySet()
             val location = if (prefs.usageLocationEnabled.get()) {
                 LocationSignal.currentLocation(context)
             } else {
@@ -694,11 +700,19 @@ class LawnchairAlphabeticalAppsList<T>(
             }
             val items = usageStore.getPredictedItems(
                 visibleKeys = visibleKeys,
-                limit = limit,
+                limit = limit + excludedKeys.size,
                 nowMillis = System.currentTimeMillis(),
                 location = location,
             )
-            val shown = items.mapNotNull { item -> keyToApp[item.key]?.let { item to it } }
+            val itemByKey = items.associateBy { it.key }
+            val rankedKeys = SlingshotUsage.predictedWithoutOverlap(
+                candidates = items.map { it.key },
+                excluded = excludedKeys,
+                limit = limit,
+            )
+            val shown = rankedKeys.mapNotNull { key ->
+                itemByKey[key]?.let { item -> keyToApp[key]?.let { item to it } }
+            }
             val apps = shown.map { it.second }
             if (apps.isNotEmpty()) {
                 mAdapterItems.add(
