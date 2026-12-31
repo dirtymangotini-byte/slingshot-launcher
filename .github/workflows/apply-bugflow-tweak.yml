@@ -1,0 +1,25 @@
+name: Apply bugflow tweak
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/2.0.41
+          fetch-depth: 0
+      - name: Patch bug capture flow script and push
+        run: |
+          echo 'ZGlmZiAtLWdpdCBhL3NjcmlwdHMvY2ktYnVnLWNhcHR1cmUtZmxvdy5weSBiL3NjcmlwdHMvY2ktYnVnLWNhcHR1cmUtZmxvdy5weQppbmRleCAxOTRlZWRkLi5kMzYwZDUxIDEwMDY0NAotLS0gYS9zY3JpcHRzL2NpLWJ1Zy1jYXB0dXJlLWZsb3cucHkKKysrIGIvc2NyaXB0cy9jaS1idWctY2FwdHVyZS1mbG93LnB5CkBAIC0yODMsMTEgKzI4MywxNSBAQCBkZWYgdHlwZV9ub3RlKHRleHQpOgogICAgIF0KICAgICBpZiBub3QgZmllbGRzOgogICAgICAgICByYWlzZSBGbG93RmFpbHVyZShmIm5vdGUgZmllbGQgbm90IGZvdW5kOyB2aXNpYmxlPXt2aXNpYmxlX3RleHRzKHJvb3QpfSIpCi0gICAgdGFwX25vZGUoZmllbGRzWy0xXSwgd2FpdD0wLjgpCi0gICAgYWRiKCJzaGVsbCIsICJpbnB1dCIsICJ0ZXh0IiwgdGV4dC5yZXBsYWNlKCIgIiwgIiVzIikpCi0gICAgdGltZS5zbGVlcCgwLjgpCisgICAgdGFwX25vZGUoZmllbGRzWy0xXSwgd2FpdD0xLjUpCisgICAgIyBUaGUgc29mdHdhcmUgZW11bGF0b3IgY2FuIGRyb3AgZmFzdCBrZXkgZXZlbnRzLiBUeXBlIHNtYWxsIGNodW5rcyB3aXRoIGEgc2hvcnQgcGF1c2UuCisgICAgZm9yIHN0YXJ0IGluIHJhbmdlKDAsIGxlbih0ZXh0KSwgNik6CisgICAgICAgIGNodW5rID0gdGV4dFtzdGFydDpzdGFydCArIDZdLnJlcGxhY2UoIiAiLCAiJXMiKQorICAgICAgICBhZGIoInNoZWxsIiwgImlucHV0IiwgInRleHQiLCBjaHVuaykKKyAgICAgICAgdGltZS5zbGVlcCgwLjYpCisgICAgdGltZS5zbGVlcCgxLjApCiAgICAgYWRiKCJzaGVsbCIsICJpbnB1dCIsICJrZXlldmVudCIsICJLRVlDT0RFX0JBQ0siKQotICAgIHRpbWUuc2xlZXAoMC43KQorICAgIHRpbWUuc2xlZXAoMC44KQogCiAKIGRlZiBvcGVuX3NldHRpbmdzX2J1Z19zY3JlZW4oKToKQEAgLTQzOSw3ICs0NDMsNyBAQCBkZWYgY2hlY2tfaXNzdWUobm90ZSk6CiAKIGRlZiBtYWluKCk6CiAgICAgd2FpdF9kZXZpY2VfbmV0d29yaygiYWZ0ZXIgbGF1bmNoIiwgdGltZW91dD05MCkKLSAgICBub3RlID0gZiJNdWx0aSBzY3JlZW4gY2FwdHVyZSBydW4ge1JVTn0gZHJhd2VyIGFuZCBzZXR0aW5ncyIKKyAgICBub3RlID0gZiJCdWcgbm90ZSBydW4ge1JVTn0gdHdvIHNjcmVlbnMiCiAgICAgbG9nKCI9PSBTdGVwIDE6IGNhcHR1cmUgdGhlIGhvbWUgc2NyZWVuIGFuZCB0eXBlIHRoZSBub3RlIGZpcnN0IikKICAgICBzY3JlZW5zaG90KCJidWdmbG93LTAxLWhvbWUucG5nIikKICAgICB0YXBfYnVnX2J1dHRvbigpCg==' | base64 -d > /tmp/bugflow.diff
+          git apply /tmp/bugflow.diff
+          git config user.name 'dirtymangotini-byte'
+          git config user.email 'dirtymangotini@gmail.com'
+          git add scripts/ci-bug-capture-flow.py
+          git commit -m 'Make bug capture emulator note typing reliable'
+          git push origin HEAD:fix/2.0.41
