@@ -283,11 +283,15 @@ def type_note(text):
     ]
     if not fields:
         raise FlowFailure(f"note field not found; visible={visible_texts(root)}")
-    tap_node(fields[-1], wait=0.8)
-    adb("shell", "input", "text", text.replace(" ", "%s"))
-    time.sleep(0.8)
+    tap_node(fields[-1], wait=1.5)
+    # The software emulator can drop fast key events. Type small chunks with a short pause.
+    for start in range(0, len(text), 6):
+        chunk = text[start:start + 6].replace(" ", "%s")
+        adb("shell", "input", "text", chunk)
+        time.sleep(0.6)
+    time.sleep(1.0)
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    time.sleep(0.7)
+    time.sleep(0.8)
 
 
 def open_settings_bug_screen():
@@ -439,7 +443,7 @@ def check_issue(note):
 
 def main():
     wait_device_network("after launch", timeout=90)
-    note = f"Multi screen capture run {RUN} drawer and settings"
+    note = f"Bug note run {RUN} two screens"
     log("== Step 1: capture the home screen and type the note first")
     screenshot("bugflow-01-home.png")
     tap_bug_button()
