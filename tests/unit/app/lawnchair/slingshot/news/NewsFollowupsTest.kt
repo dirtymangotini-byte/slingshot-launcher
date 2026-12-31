@@ -129,14 +129,32 @@ class NewsFollowupsTest {
 
         val sort = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSourceSort.kt")
         listOf(
-            "NewsStore.allSourcesOrdered(context)",
-            "onToggleEnabled",
+            "NewsStore.enabledSources(context)",
             "NewsStore.renameUserSource",
             "NewsStore.removeUserSource",
-            "detectDragGestures",
+            "rememberReorderableLazyListState",
+            "ReorderableItem(",
+            "longPressDraggableHandle(",
+            "moveSourceToTop(",
+            "moveSourceToBottom(",
+            "reorderSources(",
             "slingshot_news_drag_feed",
+            "slingshot_news_sort_top",
+            "slingshot_news_sort_bottom",
             "feedUpdatedText(updatedAt)",
         ).forEach { needle -> assertTrue("Missing $needle in NewsSourceSort", sort.contains(needle)) }
+        // 2.0.40: feeds that are off are not shown here, and the On/Off control is gone.
+        assertFalse(sort.contains("allSourcesOrdered"))
+        assertFalse(sort.contains("onToggleEnabled"))
+        assertFalse(sort.contains("slingshot_news_feed_on"))
+
+        val newsSettings = text("lawnchair/src/app/lawnchair/slingshot/news/NewsSettings.kt")
+        listOf(
+            "fun NewsSettingsScreen(",
+            "slingshot_news_settings",
+            "slingshot_news_sort_feeds",
+            "slingshot_news_add_source_title",
+        ).forEach { needle -> assertTrue("Missing $needle in NewsSettings", newsSettings.contains(needle)) }
 
         val settings = text("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotNewsSettings.kt")
         assertTrue(settings.contains("NewsStore.setBlockedWords(context"))
@@ -165,6 +183,10 @@ class NewsFollowupsTest {
             "slingshot_news_saved_new_folder",
             "slingshot_news_muted_words",
             "slingshot_news_search_hint",
+            "slingshot_news_settings",
+            "slingshot_news_sort_top",
+            "slingshot_news_sort_bottom",
+            "slingshot_news_sort_feeds_desc",
         ).forEach { name -> assertTrue("Missing string $name", strings.contains("name=\"$name\"")) }
         assertFalse(strings.contains("slingshot_news_feed_no_images"))
     }

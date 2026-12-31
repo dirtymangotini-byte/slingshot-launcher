@@ -155,6 +155,9 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
         if (app.lawnchair.slingshot.drawer.DrawerLetterIndexOverlay.onTouch(this, ev)) {
             return true;
         }
+        // Slingshot 2.0.40: a quick sideways swipe moves between the drawer tabs. It never
+        // consumes the event, so vertical scroll and drag reorder keep working.
+        app.lawnchair.slingshot.interactions.SlingshotDrawerTouch.onTouchEvent(this, ev);
         return super.dispatchTouchEvent(ev);
     }
 

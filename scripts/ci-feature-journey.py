@@ -950,20 +950,31 @@ def stage_home_pages():
             log("News Saved list closed with Back to news")
         else:
             log("News feed had no Save story control; skipped the populated Saved screenshot")
-    # 2.0.37: Sort feeds page moves a feed, saves the order, and closes with system Back.
-    if find_nodes(dump_ui(), "Sort feeds", exact=True):
-        tap_text("Sort feeds", exact=True)
-        wait_text("Sort feeds", exact=True)
-        wait_text("Reset order", exact=True)
-        if find_nodes(dump_ui(), "Move feed down", exact=True):
-            tap_text("Move feed down", exact=True)
-            time.sleep(0.5)
-            log("Sort feeds moved a feed down")
-        tap_text("Reset order", exact=True)
+    # 2.0.40: Sort feeds and Add news source moved off the chip row into the News settings page,
+    # opened by the Settings icon next to the Refresh icon on the News page.
+    wait_text("News settings", exact=True)
+    tap_text("News settings", exact=True)
+    wait_text("Sort feeds", exact=True)
+    wait_text("Add news source", exact=True)
+    tap_text("Sort feeds", exact=True)
+    wait_text("Sort feeds", exact=True)
+    wait_text("Reset order", exact=True)
+    if find_nodes(dump_ui(), "Move to bottom", exact=True):
+        tap_text("Move to bottom", exact=True)
         time.sleep(0.5)
-        press_back()
-        wait_text("Refresh", exact=True)
-        log("Sort feeds page closed with system Back")
+        log("Sort feeds moved a feed to the bottom")
+    tap_text("Reset order", exact=True)
+    time.sleep(0.5)
+    press_back()
+    wait_text("Refresh", exact=True)
+    log("Sort feeds page closed with system Back")
+    tap_text("News settings", exact=True)
+    wait_text("Add news source", exact=True)
+    tap_text("Add news source", exact=True)
+    wait_text("Most popular", exact=True)
+    press_back()
+    wait_text("Refresh", exact=True)
+    log("Add news source opened from News settings and closed with system Back")
     # 2.0.38: Search news and Feed status open and close with system Back when their
     # chips are on screen (the chip row scrolls sideways).
     for chip, title, marker in (

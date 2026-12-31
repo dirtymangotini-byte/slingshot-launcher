@@ -18,6 +18,7 @@ package app.lawnchair.slingshot.categories
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -84,6 +85,20 @@ class DrawerTabOrderTest {
     }
 
     @Test
+    fun `adjacent tab moves one step and stops at the ends`() {
+        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, "tab:chat")
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(order, DrawerTabOrder.PERSONAL, 1))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, 1))
+        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, -1))
+        assertEquals("tab:chat", DrawerTabOrder.adjacent(order, AppCategories.ALL, 1))
+        assertNull(DrawerTabOrder.adjacent(order, DrawerTabOrder.PERSONAL, -1))
+        assertNull(DrawerTabOrder.adjacent(order, "tab:chat", 1))
+        assertNull(DrawerTabOrder.adjacent(order, "missing", 1))
+        assertNull(DrawerTabOrder.adjacent(order, AppCategories.ALL, 0))
+        assertNull(DrawerTabOrder.adjacent(listOf(DrawerTabOrder.PERSONAL), DrawerTabOrder.PERSONAL, 1))
+    }
+
+    @Test
     fun `move by one step stays inside the list`() {
         val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL)
         assertEquals(listOf(AppCategories.ALL, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK), DrawerTabOrder.move(order, AppCategories.ALL, -2))
@@ -142,7 +157,21 @@ class DrawerTabOrderTest {
             "DrawerTabOrderStore.setSelectedTab(context, target)",
             "fun getStartDrawerPage(hasPager: Boolean): Int",
             "fun onProfilePageChanged(isWorkPage: Boolean, hasPager: Boolean)",
+            "fun swipeTab(step: Int): Boolean",
+            "DrawerTabOrder.adjacent(visibleTabIds, selectedCategoryId, step)",
+            "visibleTabIds = entries.map { it.first }",
         ).forEach { assertTrue("Missing drawer tab code: $it", list.contains(it)) }
+
+        val touch = File("lawnchair/src/app/lawnchair/slingshot/interactions/SlingshotDrawerTouch.kt").readText()
+        listOf(
+            "fun onTouchEvent(view: RecyclerView, ev: MotionEvent): Boolean",
+            "fun swipeTab(view: RecyclerView, dx: Float, dy: Float, durationMs: Long)",
+            "SWIPE_MAX_MS",
+            "apps?.swipeTab(delta)",
+            "view.layoutDirection == View.LAYOUT_DIRECTION_RTL",
+        ).forEach { assertTrue("Missing drawer tab swipe code: $it", touch.contains(it)) }
+        val recycler = File("src/com/android/launcher3/allapps/AllAppsRecyclerView.java").readText()
+        assertTrue(recycler.contains("SlingshotDrawerTouch.onTouchEvent(this, ev)"))
         // Usage rows are added before the tab row; folders are only added inside a main tab.
         val usageIndex = list.indexOf("position = addUsageRows(appList, position)")
         val rowIndex = list.indexOf("mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))")

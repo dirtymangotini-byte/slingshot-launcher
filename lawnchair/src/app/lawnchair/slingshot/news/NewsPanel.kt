@@ -24,6 +24,7 @@ import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AlertDialog
@@ -98,12 +101,14 @@ import kotlinx.coroutines.delay
 
 /**
  * The news panel: chips for Google News top stories, topics and sources, and a list of
- * headlines with source, time and thumbnail. The chip row is the first item of the story list
- * so a vertical drag that starts on a chip scrolls the list, and a horizontal drag that
- * starts on a chip scrolls the chips on their own (the workspace leaves that touch to Compose). A fetch only runs while this panel
- * is on screen (and on its refresh interval while it is open). Saved headlines show with a
- * plain reason when the network or the feed fails.
+ * headlines with source, time and thumbnail. 2.0.40: the chip row is a sticky header, so the
+ * pills stay at the top while the story list scrolls. It is still inside the story list, so a
+ * vertical drag that starts on a chip scrolls the list, and a horizontal drag that starts on a
+ * chip scrolls the chips on their own (the workspace leaves that touch to Compose). A fetch
+ * only runs while this panel is on screen (and on its refresh interval while it is open).
+ * Saved headlines show with a plain reason when the network or the feed fails.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NewsPanel(
     onClose: () -> Unit,
@@ -120,6 +125,7 @@ fun NewsPanel(
         mutableStateOf(startWithSourcePicker || !NewsStore.hasSeenSourcePicker(context))
     }
     var selected by remember { mutableStateOf<NewsSource?>(null) }
+    var showSettings by remember { mutableStateOf(false) }
     var showSortSources by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
     var showFeedStatus by remember { mutableStateOf(false) }
@@ -228,6 +234,23 @@ fun NewsPanel(
         return
     }
 
+    // Slingshot 2.0.40: Sort feeds and Add news source live in the News settings page now.
+    if (showSettings) {
+        NewsSettingsScreen(
+            onDone = { showSettings = false },
+            onSortFeeds = {
+                showSettings = false
+                showSortSources = true
+            },
+            onAddSource = {
+                showSettings = false
+                showSourcePicker = true
+            },
+            modifier = modifier,
+        )
+        return
+    }
+
     // Slingshot 2.0.37: custom feed order. Changes save at once; the chip row refreshes here.
     if (showSortSources) {
         NewsSourceSort(
@@ -302,32 +325,36 @@ fun NewsPanel(
                     onClose = onClose,
                 )
             } else {
-                // One clear header: the page name, the privacy line and the refresh action.
+                // Slingshot 2.0.40: a small header with the page name, a Refresh icon, a Settings
+                // icon and Close. The long privacy line moved out of the header.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp, end = 8.dp, top = 10.dp),
+                        .padding(start = 20.dp, end = 4.dp, top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.slingshot_news_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = stringResource(R.string.slingshot_news_privacy),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    TextButton(onClick = {
+                    Text(
+                        text = stringResource(R.string.slingshot_news_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = {
                         forceNext = true
                         reloadToken++
                     }) {
-                        Text(stringResource(R.string.slingshot_news_refresh))
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = stringResource(R.string.slingshot_news_refresh),
+                        )
+                    }
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = stringResource(R.string.slingshot_news_settings),
+                        )
                     }
                     if (showClose) {
                         TextButton(onClick = onClose) {
@@ -430,101 +457,39 @@ fun NewsPanel(
                         // The list scrolls to its last card and stops above the dock on the
                         // home page, and above the gesture bar in the standalone panel.
                         contentPadding = PaddingValues(
-                            start = 20.dp,
-                            end = 20.dp,
                             top = if (savedMode) 4.dp else 0.dp,
                             bottom = bottomContentPadding,
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         if (!savedMode) {
-                            item(key = "chips") {
-                                LazyRow(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .onGloballyPositioned { coords ->
-                                            val bounds = coords.boundsInWindow()
-                                            SlingshotHomePages.setNewsChipBarBounds(
-                                                bounds.left,
-                                                bounds.top,
-                                                bounds.right,
-                                                bounds.bottom,
-                                            )
-                                        },
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    item(key = "add_source") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_add_source_chip),
-                                            selected = false,
-                                            onClick = { showSourcePicker = true },
-                                        )
-                                    }
-                                    item(key = "sort_sources") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_sort_feeds),
-                                            selected = false,
-                                            onClick = { showSortSources = true },
-                                        )
-                                    }
-                                    item(key = "saved") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_saved),
-                                            selected = savedMode,
-                                            // 2.0.35: tap Saved again to go back to the news feed.
-                                            onClick = { savedMode = !savedMode },
-                                        )
-                                    }
-                                    item(key = "search_news") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_search_title),
-                                            selected = false,
-                                            onClick = { showSearch = true },
-                                        )
-                                    }
-                                    item(key = "hide_read") {
+                            // 2.0.40: a sticky header keeps the pills at the top while stories scroll.
+                            stickyHeader(key = "chips") {
+                                NewsChipBar(
+                                    savedMode = savedMode,
+                                    onSavedClick = { savedMode = !savedMode },
+                                    onSearchClick = { showSearch = true },
+                                    hideRead = hideRead,
+                                    onHideReadClick = {
                                         val next = !hideRead
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_hide_read),
-                                            selected = hideRead,
-                                            onClick = {
-                                                hideRead = next
-                                                NewsStore.setHideRead(context, next)
-                                            },
+                                        hideRead = next
+                                        NewsStore.setHideRead(context, next)
+                                    },
+                                    onMarkAllReadClick = {
+                                        readLinks = NewsStore.markAllRead(
+                                            context,
+                                            allFeedItems.map { it.link },
                                         )
-                                    }
-                                    item(key = "mark_all_read") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_mark_all_read),
-                                            selected = false,
-                                            onClick = {
-                                                readLinks = NewsStore.markAllRead(
-                                                    context,
-                                                    allFeedItems.map { it.link },
-                                                )
-                                            },
-                                        )
-                                    }
-                                    item(key = "feed_status") {
-                                        SourceChip(
-                                            label = stringResource(R.string.slingshot_news_feed_status),
-                                            selected = false,
-                                            onClick = { showFeedStatus = true },
-                                        )
-                                    }
-                                    items(sources, key = { it.id }) { source ->
-                                        val isSelected = !savedMode && active?.id == source.id
-                                        SourceChip(
-                                            label = source.name,
-                                            selected = isSelected,
-                                            onClick = {
-                                                savedMode = false
-                                                selected = source
-                                                forceNext = false
-                                            },
-                                        )
-                                    }
-                                }
+                                    },
+                                    onFeedStatusClick = { showFeedStatus = true },
+                                    sources = sources,
+                                    activeId = active?.id,
+                                    onSourceClick = { source ->
+                                        savedMode = false
+                                        selected = source
+                                        forceNext = false
+                                    },
+                                )
                             }
                             item(key = "topic_header") {
                                 Text(
@@ -533,7 +498,7 @@ fun NewsPanel(
                                     color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+                                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 2.dp),
                                 )
                             }
                         }
@@ -548,42 +513,46 @@ fun NewsPanel(
                             } else {
                                 null
                             }
-                            if (index == 0 && !savedMode) {
-                                LeadStoryCard(
-                                    item = item,
-                                    saved = saved,
-                                    read = read,
-                                    onClick = { openStory(item) },
-                                    onToggleSaved = { toggleSaved(item) },
-                                    onMuteSource = mute,
-                                )
-                            } else {
-                                NewsRow(
-                                    item = item,
-                                    saved = saved,
-                                    read = read,
-                                    onClick = { openStory(item) },
-                                    onToggleSaved = { toggleSaved(item) },
-                                    folderNames = savedFolderNames,
-                                    currentFolder = savedFolderMap[item.link],
-                                    onMoveFolder = if (savedMode) {
-                                        { folder ->
-                                            NewsStore.moveSavedToFolder(context, item.link, folder)
-                                            savedFolderMap = NewsStore.savedFolderMap(context)
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                    onNewFolder = if (savedMode) {
-                                        {
-                                            folderForItem = item
-                                            newFolderDialog = true
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                    onMuteSource = mute,
-                                )
+                            // Horizontal padding sits on each story now, so the sticky chip bar
+                            // can reach both screen edges with its background.
+                            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                                if (index == 0 && !savedMode) {
+                                    LeadStoryCard(
+                                        item = item,
+                                        saved = saved,
+                                        read = read,
+                                        onClick = { openStory(item) },
+                                        onToggleSaved = { toggleSaved(item) },
+                                        onMuteSource = mute,
+                                    )
+                                } else {
+                                    NewsRow(
+                                        item = item,
+                                        saved = saved,
+                                        read = read,
+                                        onClick = { openStory(item) },
+                                        onToggleSaved = { toggleSaved(item) },
+                                        folderNames = savedFolderNames,
+                                        currentFolder = savedFolderMap[item.link],
+                                        onMoveFolder = if (savedMode) {
+                                            { folder ->
+                                                NewsStore.moveSavedToFolder(context, item.link, folder)
+                                                savedFolderMap = NewsStore.savedFolderMap(context)
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onNewFolder = if (savedMode) {
+                                            {
+                                                folderForItem = item
+                                                newFolderDialog = true
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onMuteSource = mute,
+                                    )
+                                }
                             }
                         }
                     }
@@ -614,6 +583,88 @@ fun NewsPanel(
                 folderForItem = null
             },
         )
+    }
+}
+
+/** Slingshot 2.0.40: the pinned chip row. Saved, Search, Hide read, Mark all read, Feed status
+ * and the feed chips stay at the top of the News page while the story list scrolls. */
+@Composable
+private fun NewsChipBar(
+    savedMode: Boolean,
+    onSavedClick: () -> Unit,
+    onSearchClick: () -> Unit,
+    hideRead: Boolean,
+    onHideReadClick: () -> Unit,
+    onMarkAllReadClick: () -> Unit,
+    onFeedStatusClick: () -> Unit,
+    sources: List<NewsSource>,
+    activeId: String?,
+    onSourceClick: (NewsSource) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .onGloballyPositioned { coords ->
+                val bounds = coords.boundsInWindow()
+                SlingshotHomePages.setNewsChipBarBounds(
+                    bounds.left,
+                    bounds.top,
+                    bounds.right,
+                    bounds.bottom,
+                )
+            }
+            .padding(top = 2.dp, bottom = 6.dp),
+    ) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "saved") {
+                SourceChip(
+                    label = stringResource(R.string.slingshot_news_saved),
+                    selected = false,
+                    // 2.0.35: tap Saved to open it; tap it again to go back to the news feed.
+                    onClick = onSavedClick,
+                )
+            }
+            item(key = "search_news") {
+                SourceChip(
+                    label = stringResource(R.string.slingshot_news_search_title),
+                    selected = false,
+                    onClick = onSearchClick,
+                )
+            }
+            item(key = "hide_read") {
+                SourceChip(
+                    label = stringResource(R.string.slingshot_news_hide_read),
+                    selected = hideRead,
+                    onClick = onHideReadClick,
+                )
+            }
+            item(key = "mark_all_read") {
+                SourceChip(
+                    label = stringResource(R.string.slingshot_news_mark_all_read),
+                    selected = false,
+                    onClick = onMarkAllReadClick,
+                )
+            }
+            item(key = "feed_status") {
+                SourceChip(
+                    label = stringResource(R.string.slingshot_news_feed_status),
+                    selected = false,
+                    onClick = onFeedStatusClick,
+                )
+            }
+            items(sources, key = { it.id }) { source ->
+                SourceChip(
+                    label = source.name,
+                    selected = !savedMode && activeId == source.id,
+                    onClick = { onSourceClick(source) },
+                )
+            }
+        }
     }
 }
 

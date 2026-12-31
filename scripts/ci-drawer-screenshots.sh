@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.39: capture drawer layout screenshots on an Android emulator.
+# Slingshot 2.0.40: capture drawer layout screenshots on an Android emulator.
 set -u
 
 PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.39-debug.apk}"
+APK="${1:-out/slingshot-2.0.40-debug.apk}"
 SHOTS="${2:-out/screenshots}"
 
 mkdir -p "$SHOTS"

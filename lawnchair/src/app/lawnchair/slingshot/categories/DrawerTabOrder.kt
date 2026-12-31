@@ -71,6 +71,15 @@ object DrawerTabOrder {
         return copy
     }
 
+    /** Returns the tab [step] places from [currentId], or null at either end of the row. */
+    fun adjacent(order: List<String>, currentId: String, step: Int): String? {
+        val index = order.indexOf(currentId)
+        if (index < 0 || order.size < 2 || step == 0) return null
+        val target = index + step
+        if (target !in order.indices) return null
+        return order[target]
+    }
+
     /** Moves one tab one or more steps up (delta < 0) or down (delta > 0). */
     fun move(order: List<String>, id: String, delta: Int): List<String> {
         val index = order.indexOf(id)

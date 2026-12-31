@@ -21,11 +21,14 @@ import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.View
 import android.view.ViewConfiguration
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.slingshot.grid.DrawerGridPolicy
@@ -33,8 +36,10 @@ import app.lawnchair.slingshot.grid.SlingshotGridSizing
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
+import com.android.launcher3.allapps.AllAppsRecyclerView
 import com.android.launcher3.views.OptionsPopupView
 import kotlin.math.abs
+import kotlin.math.max
 import kotlinx.coroutines.launch
 
 /**
@@ -42,14 +47,76 @@ import kotlinx.coroutines.launch
  * - Long press on empty drawer space opens the drawer menu (Slingshot settings, Widgets,
  *   Wallpaper).
  * - Pinch in or out changes the app drawer grid column count by one (3 to 10) and shows a toast.
+ * - A quick sideways swipe moves to the next or previous drawer tab, the way Nova does.
  *
  * The listener always returns false so normal scrolling, taps and icon drags still work.
  */
 object SlingshotDrawerTouch {
+    private const val TAG = "SlingshotDrawerSwipe"
     private const val MIN_COLUMNS = 3
     private const val MAX_COLUMNS = 10
     private const val ZOOM_IN_RATIO = 1.25f
     private const val ZOOM_OUT_RATIO = 0.8f
+    private const val SWIPE_MIN_DP = 64f
+    private const val SWIPE_MAX_MS = 650L
+    private const val SWIPE_DIRECTION_RATIO = 1.5f
+
+    private var swipeView: RecyclerView? = null
+    private var swipeDownX = 0f
+    private var swipeDownY = 0f
+    private var swipeDownTime = 0L
+    private var swipeTracking = false
+
+    /**
+     * Watches all touch events before the list or its children consume them. It never consumes
+     * the event: vertical scroll, taps, long press and icon drags keep the normal path.
+     */
+    @JvmStatic
+    fun onTouchEvent(view: RecyclerView, ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                swipeView = view
+                swipeDownX = ev.x
+                swipeDownY = ev.y
+                swipeDownTime = ev.eventTime
+                swipeTracking = true
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                swipeTracking = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (ev.pointerCount > 1) swipeTracking = false
+            }
+            MotionEvent.ACTION_UP -> {
+                if (swipeTracking && swipeView === view && ev.pointerCount <= 1) {
+                    swipeTab(view, ev.x - swipeDownX, ev.y - swipeDownY, ev.eventTime - swipeDownTime)
+                }
+                swipeTracking = false
+                swipeView = null
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                swipeTracking = false
+                swipeView = null
+            }
+        }
+        return false
+    }
+
+    private fun swipeTab(view: RecyclerView, dx: Float, dy: Float, durationMs: Long) {
+        val density = view.resources.displayMetrics.density
+        val slop = ViewConfiguration.get(view.context).scaledTouchSlop
+        val distance = max(SWIPE_MIN_DP * density, slop * 3f)
+        if (durationMs !in 1..SWIPE_MAX_MS) return
+        if (abs(dx) < distance || abs(dx) <= abs(dy) * SWIPE_DIRECTION_RATIO) return
+        // Swipe left goes to the next tab in LTR; in RTL the next tab sits to the left, so swipe
+        // right goes to the next tab.
+        val step = if (dx < 0f) 1 else -1
+        val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val delta = if (rtl) -step else step
+        val apps = (view as? AllAppsRecyclerView)?.mApps as? LawnchairAlphabeticalAppsList<*>
+        val switched = apps?.swipeTab(delta) == true
+        Log.d(TAG, "tab swipe dx=$dx dy=$dy delta=$delta switched=$switched")
+    }
 
     @JvmStatic
     fun install(view: RecyclerView) {

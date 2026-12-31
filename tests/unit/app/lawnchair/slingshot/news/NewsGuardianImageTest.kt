@@ -224,7 +224,7 @@ class NewsGuardianImageTest {
         assertTrue(strings.contains("name=\"slingshot_news_search_title\""))
         assertFalse(strings.contains("name=\"slingshot_news_no_image\""))
         // The chip row is a list item and registers its window bounds for the workspace touch lock.
-        assertTrue(panel.contains("item(key = \"chips\")"))
+        assertTrue(panel.contains("stickyHeader(key = \"chips\")"))
         assertTrue(panel.contains("setNewsChipBarBounds("))
         assertTrue(SlingshotHomePages.isInsideChipBar(100f, 500f, 0f, 450f, 1080f, 560f))
         assertTrue(SlingshotHomePages.isInsideChipBar(0f, 450f, 0f, 450f, 1080f, 560f))

@@ -17,7 +17,7 @@ package app.lawnchair.slingshot.news
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,12 +31,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.VerticalAlignTop
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,28 +48,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
- * Slingshot 2.0.38: "Sort feeds" page. Lists every feed, on or off, in the order of the news
- * chip row. Drag the handle or use the arrows to move a feed. A feed that is off can be turned
- * on here, and a custom feed can be renamed or removed. Every change saves at once. Reset order
- * brings back the default bundled order.
+ * Slingshot 2.0.40: "Sort feeds" page. Lists only the feeds that are on, in the order of the
+ * news chip row. Hold the handle to drag a feed, or use the Move to top and Move to bottom
+ * buttons. A custom feed can be renamed or removed here. Every change saves at once. Reset
+ * order brings back the default bundled order.
  */
 @Composable
 fun NewsSourceSort(
@@ -76,28 +76,27 @@ fun NewsSourceSort(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var version by remember { mutableIntStateOf(0) }
-    var sources by remember { mutableStateOf(NewsStore.allSourcesOrdered(context)) }
+    var sources by remember { mutableStateOf(NewsStore.enabledSources(context)) }
     var renameSource by remember { mutableStateOf<NewsSource?>(null) }
     var renameText by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
 
     fun save(updated: List<NewsSource>) {
         sources = updated
         NewsStore.setSourceOrder(context, updated.map { it.id })
     }
 
-    fun move(index: Int, delta: Int) {
-        val target = index + delta
-        if (index !in sources.indices || target !in sources.indices) return
-        val updated = sources.toMutableList()
-        val item = updated.removeAt(index)
-        updated.add(target, item)
-        save(updated)
+    fun refresh() {
+        sources = NewsStore.enabledSources(context)
     }
 
-    fun refresh() {
-        sources = NewsStore.allSourcesOrdered(context)
-        version++
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        val fromId = from.key as? String
+        val toId = to.key as? String
+        if (fromId != null && toId != null) {
+            val updated = reorderSources(sources, fromId, toId)
+            if (updated != sources) save(updated)
+        }
     }
 
     BackHandler(onBack = onDone)
@@ -116,7 +115,7 @@ fun NewsSourceSort(
             ) {
                 IconButton(onClick = onDone) {
                     Icon(
-                        imageVector = Icons.Filled.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.slingshot_news_done),
                     )
                 }
@@ -151,33 +150,50 @@ fun NewsSourceSort(
                 )
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
                 ) {
-                    itemsIndexed(sources, key = { _, source -> "${source.id}:$version" }) { index, source ->
-                        val enabled = NewsStore.isSourceEnabled(context, source.id)
-                        SortRow(
-                            source = source,
-                            enabled = enabled,
-                            updatedAt = NewsStore.cached(context, source.id)?.fetchedAt ?: 0L,
-                            canMoveUp = index > 0,
-                            canMoveDown = index < sources.lastIndex,
-                            onMoveUp = { move(index, -1) },
-                            onMoveDown = { move(index, 1) },
-                            onDragStep = { delta -> move(index, delta) },
-                            onToggleEnabled = {
-                                NewsStore.setSourceEnabled(context, source.id, !enabled)
-                                version++
-                            },
-                            onRename = {
-                                renameSource = source
-                                renameText = source.name
-                            },
-                            onRemove = {
-                                NewsStore.removeUserSource(context, source.id)
-                                refresh()
-                            },
-                        )
+                    itemsIndexed(sources, key = { _, source -> source.id }) { index, source ->
+                        ReorderableItem(state = reorderState, key = source.id) {
+                            val scope = this
+                            val interactionSource = remember { MutableInteractionSource() }
+                            SortRow(
+                                source = source,
+                                updatedAt = NewsStore.cached(context, source.id)?.fetchedAt ?: 0L,
+                                canMoveTop = index > 0,
+                                canMoveBottom = index < sources.lastIndex,
+                                onMoveTop = { save(moveSourceToTop(sources, source.id)) },
+                                onMoveBottom = { save(moveSourceToBottom(sources, source.id)) },
+                                onRename = {
+                                    renameSource = source
+                                    renameText = source.name
+                                },
+                                onRemove = {
+                                    NewsStore.removeUserSource(context, source.id)
+                                    refresh()
+                                },
+                                dragHandle = {
+                                    IconButton(
+                                        modifier = with(scope) {
+                                            Modifier.longPressDraggableHandle(
+                                                interactionSource = interactionSource,
+                                                onDragStarted = {},
+                                                onDragStopped = {},
+                                            )
+                                        },
+                                        onClick = {},
+                                        interactionSource = interactionSource,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.DragHandle,
+                                            contentDescription = stringResource(R.string.slingshot_news_drag_feed),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -218,58 +234,53 @@ fun NewsSourceSort(
     }
 }
 
+/** Moves the feed with [id] to [targetIndex]. Unknown ids keep the list as it is. */
+internal fun moveSource(sources: List<NewsSource>, id: String, targetIndex: Int): List<NewsSource> {
+    val from = sources.indexOfFirst { it.id == id }
+    if (from < 0) return sources
+    val to = targetIndex.coerceIn(0, sources.lastIndex)
+    if (from == to) return sources
+    val updated = sources.toMutableList()
+    updated.add(to, updated.removeAt(from))
+    return updated
+}
+
+/** Move to top: puts the feed first. */
+internal fun moveSourceToTop(sources: List<NewsSource>, id: String): List<NewsSource> =
+    moveSource(sources, id, 0)
+
+/** Move to bottom: puts the feed last. */
+internal fun moveSourceToBottom(sources: List<NewsSource>, id: String): List<NewsSource> =
+    moveSource(sources, id, sources.lastIndex)
+
+/** Drag and drop: puts the feed [fromId] at the place of the feed [toId]. */
+internal fun reorderSources(sources: List<NewsSource>, fromId: String, toId: String): List<NewsSource> {
+    val to = sources.indexOfFirst { it.id == toId }
+    if (to < 0) return sources
+    return moveSource(sources, fromId, to)
+}
+
 @Composable
 private fun SortRow(
     source: NewsSource,
-    enabled: Boolean,
     updatedAt: Long,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
-    onDragStep: (Int) -> Unit,
-    onToggleEnabled: () -> Unit,
+    canMoveTop: Boolean,
+    canMoveBottom: Boolean,
+    onMoveTop: () -> Unit,
+    onMoveBottom: () -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
+    dragHandle: @Composable () -> Unit,
 ) {
     val background = Color(NewsSources.colorOf(source))
     val foreground = Color(NewsSources.markTextColor(NewsSources.colorOf(source)))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-            .alpha(if (enabled) 1f else 0.62f),
+            .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Drag handle: slide up or down to move the feed one place at a time.
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .pointerInput(source.id, canMoveUp, canMoveDown) {
-                    var total = 0f
-                    detectDragGestures(
-                        onDragStart = { total = 0f },
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            total += dragAmount.y
-                            if (total > 48f && canMoveDown) {
-                                onDragStep(1)
-                                total = 0f
-                            } else if (total < -48f && canMoveUp) {
-                                onDragStep(-1)
-                                total = 0f
-                            }
-                        },
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Menu,
-                contentDescription = stringResource(R.string.slingshot_news_drag_feed),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        dragHandle()
         Box(
             modifier = Modifier
                 .size(40.dp)
@@ -317,21 +328,16 @@ private fun SortRow(
                 }
             }
         }
-        TextButton(onClick = onToggleEnabled) {
-            Text(
-                stringResource(if (enabled) R.string.slingshot_news_feed_on else R.string.slingshot_news_feed_off),
+        IconButton(onClick = onMoveTop, enabled = canMoveTop) {
+            Icon(
+                imageVector = Icons.Filled.VerticalAlignTop,
+                contentDescription = stringResource(R.string.slingshot_news_sort_top),
             )
         }
-        IconButton(onClick = onMoveUp, enabled = canMoveUp) {
+        IconButton(onClick = onMoveBottom, enabled = canMoveBottom) {
             Icon(
-                imageVector = Icons.Filled.KeyboardArrowUp,
-                contentDescription = stringResource(R.string.slingshot_news_sort_up),
-            )
-        }
-        IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-            Icon(
-                imageVector = Icons.Filled.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.slingshot_news_sort_down),
+                imageVector = Icons.Filled.VerticalAlignBottom,
+                contentDescription = stringResource(R.string.slingshot_news_sort_bottom),
             )
         }
     }
