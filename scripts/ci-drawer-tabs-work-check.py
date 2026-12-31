@@ -126,8 +126,12 @@ def set_up_work_profile():
     log(f"WORK_USER {uid} start={j.short(start, 160)}")
     time.sleep(2.0)
 
-    # Enable system apps for the work profile where the emulator allows it.
+    # Keep one app personal-only so the Work tab filter can be checked.
+    personal_only_pkg = PACKAGES[-1][1]
     for label, pkg in PACKAGES:
+        if pkg == personal_only_pkg:
+            log(f"WORK_SKIP_PERSONAL_ONLY {label} {pkg}")
+            continue
         out = sh("pm", "install-existing", "--user", str(uid), pkg)
         log(f"WORK_INSTALL_EXISTING {label} {j.short(out, 120)}")
 
@@ -174,9 +178,9 @@ def seed_data(work_apps):
         fail(f"too few personal apps resolved: {list(keys)}")
 
     work_keys = [(label, key) for label, _, key in work_apps]
-    work_key_set = {key for _, key in work_keys}
+    work_pkgs = {pkg for _, pkg, _ in work_apps}
     personal_only = next(
-        ((label, key) for label, key in keys.items() if key not in work_key_set),
+        ((label, keys[label]) for label, pkg in PACKAGES if pkg not in work_pkgs and label in keys),
         None,
     )
     if personal_only is None:
@@ -278,17 +282,40 @@ def row_nodes(root):
     return rows
 
 
+def screen_size():
+    match = re.findall(r"(\d+)x(\d+)", sh("wm", "size"))
+    if not match:
+        return 1080, 2400
+    width, height = match[-1]
+    return int(width), int(height)
+
+
+def node_on_screen(node):
+    width, height = screen_size()
+    box = j.bounds(node)
+    if not box:
+        return False
+    x = (box[0] + box[2]) // 2
+    y = (box[1] + box[3]) // 2
+    return 0 <= x <= width and 0 <= y <= height and box[2] > box[0] and box[3] > box[1]
+
+
 def tab_node(root, label):
-    return j.find_nodes(root, f"{label}, selected", exact=True)
+    return [node for node in j.find_nodes(root, f"{label}, selected", exact=True) if node_on_screen(node)]
 
 
 def tab_visible(root, label):
     nodes = j.find_nodes(root, label, exact=True)
     for node in nodes:
-        box = j.bounds(node)
-        if box and 0 <= (box[0] + box[2]) // 2 <= 1080 and 0 <= (box[1] + box[3]) // 2 <= 2400:
+        if node_on_screen(node):
             return node
     return None
+
+
+def wake_screen():
+    sh("svc", "power", "stayon", "true")
+    sh("input", "keyevent", "KEYCODE_WAKEUP")
+    sh("wm", "dismiss-keyguard")
 
 
 def wait_selected(label, timeout=8):
@@ -312,38 +339,64 @@ def swipe_tab(direction):
         if nodes:
             selected = nodes[0]
             break
-    y = 1700
+    width, height = screen_size()
+    y = int(height * 0.72)
     if selected is not None:
         box = j.bounds(selected)
         if box:
             # Start below the tab row so the swipe goes to the app drawer list, not the row.
-            y = min(max(box[3] + 350, 1200), 1900)
+            y = min(max(box[3] + 350, int(height * 0.5)), int(height * 0.8))
+    width, height = screen_size()
+    left_x = int(width * 0.83)
+    right_x = int(width * 0.17)
     if direction == "left":
-        start_x, end_x = 900, 180
+        start_x, end_x = left_x, right_x
     else:
-        start_x, end_x = 180, 900
+        start_x, end_x = right_x, left_x
     log(f"SWIPE {direction} y={y}")
     sh("input", "swipe", str(start_x), str(y), str(end_x), str(y), "300")
     time.sleep(1.5)
 
 
 def open_drawer():
-    deadline = time.time() + 30
+    deadline = time.time() + 40
+    attempt = 0
+    wake_screen()
     while time.time() < deadline:
-        j.adb(
+        attempt += 1
+        out = j.adb(
             "shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS",
             "-n", LAUNCHER, timeout=35,
         )
         time.sleep(1.5)
+        wake_screen()
         try:
             root = j.dump_ui()
-        except Exception:
+        except Exception as exc:
+            log(f"OPEN_DRAWER attempt={attempt} dump failed: {j.short(str(exc), 160)}")
             continue
         if tab_node(root, "All apps") and tab_visible(root, "All apps") is not None:
+            log(f"OPEN_DRAWER attempt={attempt} found selected All apps tab; start={j.short(out, 100)}")
             time.sleep(1.0)
             return j.dump_ui()
+        if attempt == 1:
+            log(f"OPEN_DRAWER attempt={attempt} start={j.short(out, 160)}")
         time.sleep(1.0)
-    fail("drawer tab row not found: " + " | ".join(j.visible_texts(j.dump_ui(), limit=50)))
+    try:
+        root = j.dump_ui()
+        visible = " | ".join(j.visible_texts(root, limit=50))
+        with open(os.path.join(SHOTS, "drawer-failure-ui.xml"), "w", encoding="utf-8") as handle:
+            handle.write(j.ET.tostring(root, encoding="unicode"))
+    except Exception as exc:
+        visible = f"dump failed: {exc}"
+    window = sh("dumpsys", "window", timeout=40)
+    focus = " ; ".join(
+        line.strip() for line in window.splitlines()
+        if "mCurrentFocus" in line or "mFocusedApp" in line
+    )[:500]
+    size_out = sh("wm", "size").strip()
+    pid = sh("pidof", PKG).strip()
+    fail(f"drawer tab row not found: size={size_out} pid={pid!r} focus={focus} texts={visible}")
 
 
 def check_work_tab(root, seed):
@@ -381,7 +434,9 @@ def main():
     seed = seed_data(work_apps)
     sh("am", "force-stop", PKG)
     time.sleep(1.0)
-    j.adb("shell", "am", "start", "-W", "-n", LAUNCHER, timeout=35)
+    wake_screen()
+    out = j.adb("shell", "am", "start", "-W", "-n", LAUNCHER, timeout=35)
+    log("START_LAUNCHER " + j.short(out, 200))
     time.sleep(7)
 
     root = open_drawer()

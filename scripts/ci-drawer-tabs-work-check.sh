@@ -24,6 +24,6 @@ STATUS=${PIPESTATUS[0]}
 echo "DRAWER_TABS_WORK_EXIT=$STATUS"
 ls -l "$SHOTS"
 if [ "$STATUS" -ne 0 ]; then
-    adb logcat -d -t 500 > "$SHOTS/logcat.txt" 2>/dev/null || true
+    adb logcat -d -t 3000 > "$SHOTS/logcat.txt" 2>/dev/null || true
 fi
 exit "$STATUS"
