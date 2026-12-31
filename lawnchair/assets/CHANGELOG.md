@@ -11,6 +11,7 @@ Slingshot 2.0.40 fixes issues #62, #63 and #64 and adds sideways tab swipes in t
 - **Swipe between drawer tabs (#76)**: swipe left or right on the app drawer page to move to the next or previous drawer tab, like Nova. The normal vertical scroll, long press, pinch and tab drag reorder still work.
 
 ### Improved
+- **Cleanup**: removed the one-off patch workflows `apply-news-patch.yml`, `fix-test-assert.yml` and `patch-open-panel.yml` after the 2.0.40 changes merged.
 - **Arabic layout**: the Sort feeds back arrow now mirrors in right-to-left languages.
 
 versionCode: 54
