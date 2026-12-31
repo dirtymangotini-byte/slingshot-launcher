@@ -13,9 +13,11 @@ Screenshots go to the folder given as the first argument.
 """
 
 import html
+import tempfile
 import importlib.util
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import time
@@ -305,14 +307,29 @@ def main():
     j.log("CHECK rule: saved rule shows At Gym and Chrome")
     shot("rule-bound-gym.png")
 
-    # Stored rule has the specific place id and name.
-    db = subprocess.run(
-        [j.ADB, "exec-out", "run-as", PKG, "cat", "databases/launcher.db"],
-        capture_output=True, timeout=40,
-    ).stdout
-    if b'"placeId":"p_' not in db or b'"placeName":"Gym"' not in db:
-        fail("stored rule does not contain placeId p_... and placeName Gym")
-    j.log("CHECK rule storage: placeId and placeName Gym saved in the rule")
+    # Stored rule has the specific place id and name. Copy the database and its WAL files
+    # so recent writes are visible, then read the rule JSON.
+    db_dir = tempfile.mkdtemp(prefix="places_db_")
+    for name in ("launcher.db", "launcher.db-wal", "launcher.db-shm"):
+        part = subprocess.run(
+            [j.ADB, "exec-out", "run-as", PKG, "cat", "databases/" + name],
+            capture_output=True, timeout=40,
+        )
+        if part.returncode == 0 and part.stdout:
+            with open(os.path.join(db_dir, name), "wb") as handle:
+                handle.write(part.stdout)
+    conn = sqlite3.connect(os.path.join(db_dir, "launcher.db"))
+    try:
+        rows = conn.execute("select rule_json from prediction_automation_rules").fetchall()
+    finally:
+        conn.close()
+    stored = "\n".join(row[0] for row in rows)
+    j.log("STORED_RULES " + stored[:600])
+    if any(r[0].strip().startswith("p_") for r in rows) is False and '"placeId":"p_' not in stored:
+        fail("stored rule does not contain a place id p_...: " + stored[:400])
+    if '"placeName":"Gym"' not in stored:
+        fail("stored rule does not contain placeName Gym: " + stored[:400])
+    j.log("CHECK rule storage: placeId p_... and placeName Gym saved in the rule")
 
     # Location permission off: clear line and shortcut to permission.
     sh("pm", "revoke", PKG, "android.permission.ACCESS_COARSE_LOCATION")
