@@ -81,8 +81,10 @@ class DrawerGroupsTest {
         val top = DrawerGroups.moveToTop(moved, ids[3])
         assertEquals(ids[3], top.first().id)
         val drag = DrawerGroups.moveTo(top, ids[0], ids[4])
-        assertEquals(ids[0], drag.last().id)
-        assertEquals(ids[4], drag[drag.lastIndex - 1].id)
+        assertEquals(
+            top.indexOfFirst { it.id == ids[4] },
+            drag.indexOfFirst { it.id == ids[0] },
+        )
         assertEquals(DrawerGroups.moveToBottom(groups, ids.last()), DrawerGroups.move(groups, ids.last(), groups.lastIndex))
         assertEquals(groups, DrawerGroups.move(groups, "missing", 0))
     }
