@@ -1,0 +1,500 @@
+2026-12-31T23:43:19.6011424Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarRecentAppsController.kt:53:9 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6013949Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:27:8 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6016348Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:30:45 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6019024Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:64:23 'static fun <T : ResourceBasedOverride!> getObject(clazz: Class<T!>!, context: Context!, resId: Int): T!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6022119Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/BubbleBarBackground.kt:194:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-12-31T23:43:19.6024460Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/animation/BubbleAnimator.kt:94:47 Cast is redundant.
+2026-12-31T23:43:19.6026367Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/flyout/BubbleBarFlyoutView.kt:63:80 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6028673Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarAllAppsButtonContainer.kt:71:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6031233Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarDividerContainer.kt:71:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6033797Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarDividerContainer.kt:73:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6035879Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneLandscapeNavLayoutter.kt:163:9 The corresponding parameter in the supertype 'AbstractNavButtonLayoutter' is named 'barAxisMarginStart'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6037937Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneLandscapeNavLayoutter.kt:164:9 The corresponding parameter in the supertype 'AbstractNavButtonLayoutter' is named 'barAxisMarginEnd'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6040138Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/SystemApiWrapper.kt:156:53 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6042311Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/SystemApiWrapper.kt:182:53 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6044293Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:146:27 Unchecked cast of 'DeviceConfigHelper.DebugInfo<*>' to 'DeviceConfigHelper.DebugInfo<Boolean>'.
+2026-12-31T23:43:19.6046731Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:172:27 Unchecked cast of 'DeviceConfigHelper.DebugInfo<*>' to 'DeviceConfigHelper.DebugInfo<Int>'.
+2026-12-31T23:43:19.6048603Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:181:25 Expression is unused.
+2026-12-31T23:43:19.6050382Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:210:14 'static fun fromHtml(source: String!): Spanned!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6051781Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:390:35 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+2026-12-31T23:43:19.6053276Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:401:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6054550Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/DesktopSystemShortcut.kt:87:26 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6055656Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/ExternalDisplaySystemShortcut.kt:74:26 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6056797Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/OverviewCommandHelper.kt:419:17 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+2026-12-31T23:43:19.6058005Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:199:37 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6059899Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1068:82 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-12-31T23:43:19.6061369Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1221:9 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6062457Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1352:26 'fun removeDefaultDeskInDisplay(p0: Int): Unit' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6063601Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:312:16 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6064858Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:313:23 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6066115Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:314:26 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6067457Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:458:40 Unchecked cast of 'FallbackWindowInterface' to 'T (of fun <T : BaseContainerInterface<*, *>?> getContainerInterface)'.
+2026-12-31T23:43:19.6068964Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:462:28 Unchecked cast of 'FallbackRecentsView<RecentsWindowManager>?' to 'T (of fun <T : View?> getOverviewPanel)'.
+2026-12-31T23:43:19.6071076Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:216:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6073455Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:229:70 The corresponding parameter in the supertype 'StatsLogger' is named 'v'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6075125Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:575:22 'var isWork: Boolean' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6076208Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:612:22 'var isWork: Boolean' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6077319Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/LandscapePagedViewHandler.kt:303:46 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6078480Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt:269:50 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6079837Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt:277:50 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6081197Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/SeascapePagedViewHandler.kt:175:46 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6082400Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/data/RecentsDeviceProfileRepositoryImpl.kt:33:39 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6083588Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:162:57 Unchecked cast of 'Any?' to 'T? (of fun <T> getDependency)'.
+2026-12-31T23:43:19.6084675Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:167:19 Unchecked cast of 'Any?' to 'T? (of fun <T> getDependency)'.
+2026-12-31T23:43:19.6086189Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:309:49 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-12-31T23:43:19.6088341Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/ui/viewmodel/TaskViewModel.kt:149:14 This declaration is in a preview state and can be changed in a backwards-incompatible manner with a best-effort migration. Its usage should be marked with '@kotlinx.coroutines.FlowPreview' or '@OptIn(kotlinx.coroutines.FlowPreview::class)' if you accept the drawback of relying on preview API
+2026-12-31T23:43:19.6090062Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/DesksUtils.kt:50:17 Condition is always 'false'.
+2026-12-31T23:43:19.6091313Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/GroupTask.kt:58:25 The corresponding parameter in the supertype 'Any' is named 'other'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6092525Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/GroupTask.kt:105:29 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6093697Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:208:21 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6094931Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:337:45 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6097163Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:648:23 'static fun composeRecentsSplitLaunchAnimatorLegacy(launchingTaskView: GroupedTaskView?, initialTaskId: Int, secondTaskId: Int, appTargets: Array<(out) RemoteAnimationTarget!>, wallpaperTargets: Array<(out) RemoteAnimationTarget!>, nonAppTargets: Array<(out) RemoteAnimationTarget!>, stateManager: (StateManager<BaseState<*>!, StatefulContainer<BaseState<*>!>!>..StateManager<*, *>), depthController: DepthController?, finishCallback: Runnable): Unit' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6099297Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:869:15 Condition is always 'true'.
+2026-12-31T23:43:19.6100382Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:1153:38 Condition is always 'true'.
+2026-12-31T23:43:19.6101487Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/TaskGridNavHelper.kt:111:13 'when' is exhaustive so 'else' is redundant here.
+2026-12-31T23:43:19.6102539Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DesktopTaskView.kt:71:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6103695Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DesktopTaskView.kt:94:22 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6104873Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DigitalWellBeingToast.kt:189:40 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6105980Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DigitalWellBeingToast.kt:334:26 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6107328Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/FloatingAppPairBackground.kt:369:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-12-31T23:43:19.6108624Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/GroupedTaskView.kt:214:81 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6109844Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/GroupedTaskView.kt:216:81 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6111629Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt:64:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6112953Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:75:44 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6114188Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:76:41 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6115416Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:96:34 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6116637Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:99:36 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6117768Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuView.kt:224:41 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6118895Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuView.kt:360:33 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6120259Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt:202:41 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6121401Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/DropTargetHandler.kt:101:29 'fun announceForAccessibility(text: CharSequence!): Unit' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6122633Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:80:87 This class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+2026-12-31T23:43:19.6123640Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:82:83 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+2026-12-31T23:43:19.6124647Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:84:83 This class is not recommended for use in Kotlin. Use 'kotlin.Float' instead.
+2026-12-31T23:43:19.6125656Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:86:81 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+2026-12-31T23:43:19.6126668Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:152:87 This class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+2026-12-31T23:43:19.6127677Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:154:83 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+2026-12-31T23:43:19.6128684Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:156:83 This class is not recommended for use in Kotlin. Use 'kotlin.Float' instead.
+2026-12-31T23:43:19.6129761Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:158:81 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+2026-12-31T23:43:19.6131127Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:229:38 The corresponding parameter in the supertype 'Callbacks' is named 'deepShortcutMap'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6132555Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:273:33 The corresponding parameter in the supertype 'Callbacks' is named 'widgets'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6133888Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:336:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6135234Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/UtilitiesKt.kt:72:61 The corresponding parameter in the supertype 'ViewGroupAttrModifier' is named 'attr'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6136646Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/UtilitiesKt.kt:85:61 The corresponding parameter in the supertype 'ViewGroupAttrModifier' is named 'attr'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6137828Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt:82:74 Redundant call of conversion method.
+2026-12-31T23:43:19.6138881Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt:46:70 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6140139Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt:46:87 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6141454Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:96:31 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6151185Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:99:26 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6152783Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:101:27 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6154254Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:103:37 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6155698Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:105:67 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6157099Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:110:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6158513Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:132:9 The corresponding parameter in the supertype 'CachingLogic' is named 'iconProvider'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6160869Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/BgDataModel.kt:111:9 'val extraItems: IntSparseArrayMap<BgDataModel.FixedContainerItems>' is deprecated. Use independent repository for each extra item.
+2026-12-31T23:43:19.6163068Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/BgDataModel.kt:120:9 'val extraItems: IntSparseArrayMap<BgDataModel.FixedContainerItems>' is deprecated. Use independent repository for each extra item.
+2026-12-31T23:43:19.6164896Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/DbEntry.kt:130:80 'fun toURI(): String!' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6166371Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/FirstScreenBroadcastHelper.kt:187:61 Cast is redundant.
+2026-12-31T23:43:19.6168118Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/FirstScreenBroadcastHelper.kt:207:37 Unchecked cast of 'MutableMap<String?, MutableList<ItemInfo>>' to 'Map<String, List<ItemInfo>>'.
+2026-12-31T23:43:19.6170191Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/WorkspaceItemProcessor.kt:119:27 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6171702Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewContext.kt:126:27 Java type mismatch: inferred type is 'Array<(out) File!>?', but 'Array<(out) File!>' was expected.
+2026-12-31T23:43:19.6172818Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:52:90 'fun get(key: String!): Any?' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6173961Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:71:13 'val MESSAGE_ID_UPDATE_SHAPE: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+2026-12-31T23:43:19.6175876Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:73:13 'val MESSAGE_ID_UPDATE_GRID: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+2026-12-31T23:43:19.6593547Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:75:13 'val MESSAGE_ID_UPDATE_ICON_THEMED: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+2026-12-31T23:43:19.6596012Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:58:33 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6598329Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:70:23 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:19.6600206Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:107:76 Cast is redundant.
+2026-12-31T23:43:19.6602310Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LauncherLayoutBuilder.kt:175:13 The corresponding parameter in the supertype 'ItemTarget' is named 'children'. This may cause problems when calling this function with named arguments.
+2026-12-31T23:43:19.6604966Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LayoutImportExportHelper.kt:55:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6608012Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LayoutImportExportHelper.kt:81:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+2026-12-31T23:43:19.6610808Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/WallpaperThemeManager.kt:66:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-12-31T23:43:19.6613548Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/views/DoubleShadowIconDrawable.kt:115:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-12-31T23:43:19.6616158Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/widget/util/WidgetSizeHandler.kt:70:42 'fun <T : Parcelable!> getParcelableArrayList(key: String?): ArrayList<T!>?' is deprecated. Deprecated in Java.
+2026-12-31T23:43:23.6621436Z 
+2026-12-31T23:43:23.6651086Z > Task :compressLawnWithQuickstepGithubDebugJavaRes
+2026-12-31T23:43:27.7611807Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TopTaskTracker.java:36: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:27.7613087Z 
+2026-12-31T23:43:27.7640588Z import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.canEnterDesktopMode;
+2026-12-31T23:43:27.7641479Z > Task :compileLawnWithQuickstepGithubDebugJavaWithJavac
+2026-12-31T23:43:27.7666468Z                                                      ^
+2026-12-31T23:43:27.7694878Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TopTaskTracker.java:37: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:27.7710453Z import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+2026-12-31T23:43:27.7740459Z                                                      ^
+2026-12-31T23:43:27.8617220Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RemoteTargetGluer.java:19: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:27.8640682Z import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+2026-12-31T23:43:27.8670184Z                                                      ^
+2026-12-31T23:43:28.3631852Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java:43: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:28.3652949Z import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+2026-12-31T23:43:28.3690546Z                                                      ^
+2026-12-31T23:43:31.9592346Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java:1643: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:31.9620833Z         return DesktopModeStatus.canEnterDesktopMode(mLauncher.getApplicationContext())
+2026-12-31T23:43:31.9650239Z                ^
+2026-12-31T23:43:32.1601522Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TaskViewUtils.java:509: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+2026-12-31T23:43:32.1602840Z     public static void composeRecentsSplitLaunchAnimatorLegacy(
+2026-12-31T23:43:32.1630194Z                        ^
+2026-12-31T23:43:32.1661842Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:951: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.1680653Z             isMultipleDesktopFrontendEnabledOnDisplay = DesktopModeStatus.isMultipleDesktopFrontendEnabledOnDisplay(mContext,
+2026-12-31T23:43:32.1710247Z                                                         ^
+2026-12-31T23:43:32.1751332Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:979: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.1760537Z         int desktopViewPoolInitialSize = DesktopModeStatus.canEnterDesktopMode(mContext) ? 1 : 0;
+2026-12-31T23:43:32.1779977Z                                          ^
+2026-12-31T23:43:32.2591843Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:5948: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.2630619Z         if (DesktopModeStatus.enableMultipleDesktops(getContext())) {
+2026-12-31T23:43:32.2632723Z             ^
+2026-12-31T23:43:32.3631845Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:7002: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.3660701Z         if (!DesktopModeStatus.canEnterDesktopMode(mContext)) {
+2026-12-31T23:43:32.3670219Z              ^
+2026-12-31T23:43:32.3721295Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:7023: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.3741341Z         if (!DesktopModeStatus.canEnterDesktopMode(mContext)) {
+2026-12-31T23:43:32.3770020Z              ^
+2026-12-31T23:43:32.4591798Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:978: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.4620489Z         if (DesktopModeStatus.enableMultipleDesktops(mContext)) {
+2026-12-31T23:43:32.4648261Z             ^
+2026-12-31T23:43:32.4665678Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1333: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.4669843Z         if (DesktopModeStatus.canEnterDesktopMode(mContext)
+2026-12-31T23:43:32.4670348Z             ^
+2026-12-31T23:43:32.4671695Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1509: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.4673205Z         if (DesktopModeStatus.canEnterDesktopMode(mContext)
+2026-12-31T23:43:32.4673681Z             ^
+2026-12-31T23:43:32.4674944Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1565: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.4676518Z                 if (targetTaskView != null && DesktopModeStatus.canEnterDesktopMode(mContext)
+2026-12-31T23:43:32.4677141Z                                               ^
+2026-12-31T23:43:32.4678530Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:2442: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:32.4680117Z         if (DesktopModeStatus.canEnterDesktopMode(mContext)
+2026-12-31T23:43:32.4680914Z             ^
+2026-12-31T23:43:33.1591964Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java:333: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:33.1620714Z         if (DesktopModeStatus.canEnterDesktopMode(this) && LawnchairApp.isRecentsEnabled()) {
+2026-12-31T23:43:33.1650197Z             ^
+2026-12-31T23:43:33.1681289Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java:355: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:33.1710325Z         if (DesktopModeStatus.canEnterDesktopModeOrShowAppHandle(this)) {
+2026-12-31T23:43:33.1722510Z             ^
+2026-12-31T23:43:33.3591871Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/AppPairsController.java:453: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:33.3610674Z                         if (DesktopModeStatus.canEnterDesktopMode(context) && (isFreeformTask(
+2026-12-31T23:43:33.3637461Z                             ^
+2026-12-31T23:43:33.7594262Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarPopupController.java:216: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:33.7610375Z                 && DesktopModeStatus.canEnterDesktopMode(mContext)
+2026-12-31T23:43:33.7650564Z                    ^
+2026-12-31T23:43:34.0601824Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentTasksList.java:469: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:34.0621382Z                 if (DesktopModeStatus.canEnterDesktopMode(mContext)) {
+2026-12-31T23:43:34.0681337Z                     ^
+2026-12-31T23:43:34.1642086Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentsAnimationTargets.java:60: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:34.1701289Z         if (!DesktopModeStatus.canEnterDesktopMode(context)) {
+2026-12-31T23:43:34.1713753Z              ^
+2026-12-31T23:43:34.1781823Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TaskShortcutFactory.java:425: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:34.1810654Z                     && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
+2026-12-31T23:43:34.1850516Z                         ^
+2026-12-31T23:43:35.7592464Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:99: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:35.7610638Z         if (!DesktopModeStatus.canEnterDesktopMode(displayInfoContext)) {
+2026-12-31T23:43:35.7640338Z              ^
+2026-12-31T23:43:35.7650958Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:102: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:35.7680447Z         if (!DesktopModeStatus.enterDesktopByDefaultOnFreeformDisplay(displayInfoContext)) {
+2026-12-31T23:43:35.7695352Z              ^
+2026-12-31T23:43:35.7721556Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:111: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:35.7750274Z         if (!DesktopModeStatus.canEnterDesktopMode(displayInfoContext)) {
+2026-12-31T23:43:35.7754075Z              ^
+2026-12-31T23:43:35.7797316Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:115: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:35.7810407Z         if (!DesktopModeStatus.enterDesktopByDefaultOnFreeformDisplay(displayInfoContext)) {
+2026-12-31T23:43:35.7840134Z              ^
+2026-12-31T23:43:36.0590750Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentsActivity.java:155: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:36.0593259Z         if (DesktopModeStatus.canEnterDesktopMode(this)) {
+2026-12-31T23:43:36.0593904Z             ^
+2026-12-31T23:43:36.1591028Z /home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonQuickSwitchTouchController.java:190: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+2026-12-31T23:43:36.1593426Z         if (DesktopModeStatus.canEnterDesktopMode(mLauncher)
+2026-12-31T23:43:36.1594041Z             ^
+2026-12-31T23:43:36.5590071Z Note: Some input files use or override a deprecated API.
+2026-12-31T23:43:36.5591995Z Note: Recompile with -Xlint:deprecation for details.
+2026-12-31T23:43:36.5592769Z Note: Some input files use unchecked or unsafe operations.
+2026-12-31T23:43:36.5593439Z Note: Recompile with -Xlint:unchecked for details.
+2026-12-31T23:43:36.5593987Z 29 warnings
+2026-12-31T23:43:38.8592403Z 
+2026-12-31T23:43:38.8620789Z > Task :bundleLawnWithQuickstepGithubDebugClassesToCompileJar
+2026-12-31T23:43:39.7601117Z > Task :extractIncludeLawnWithQuickstepGithubDebugUnitTestProto
+2026-12-31T23:43:39.7620669Z > Task :generateLawnWithQuickstepGithubDebugUnitTestProto NO-SOURCE
+2026-12-31T23:43:40.7616903Z > Task :kspLawnWithQuickstepGithubDebugUnitTestKotlin
+2026-12-31T23:43:57.1590157Z 
+2026-12-31T23:43:57.1620703Z > Task :compileLawnWithQuickstepGithubDebugUnitTestKotlin
+2026-12-31T23:43:57.1647358Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/SlingshotSettingsShortcutTest.kt:29:32 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+2026-12-31T23:43:57.1670947Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/backup/BackupRoundTripTest.kt:237:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupRoundTripTest.HomeLayoutFixture'.
+2026-12-31T23:43:57.1673059Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/backup/BackupRoundTripTest.kt:301:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupRoundTripTest.HomeLayoutFixture'.
+2026-12-31T23:43:57.1674954Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/news/NewsSourcePickerTest.kt:137:19 Redundant creation of Json format. Creating instances for each use can be slow.
+2026-12-31T23:43:57.1676748Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/news/NewsSourcePickerTest.kt:145:25 Redundant creation of Json format. Creating instances for each use can be slow.
+2026-12-31T23:43:57.1678598Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/nova/NovaImportTest.kt:308:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-12-31T23:43:57.1681085Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/nova/NovaImportTest.kt:309:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-12-31T23:43:57.1682894Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/nova/NovaImportTest.kt:313:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-12-31T23:43:57.1684751Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/nova/NovaImportTest.kt:314:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-12-31T23:43:57.1686415Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/nova/NovaImportTest.kt:364:139 Redundant call of conversion method.
+2026-12-31T23:43:57.1688185Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/search/SearchActionsTest.kt:141:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ActionIntentSpec'.
+2026-12-31T23:43:57.1717677Z w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/search/SearchActionsTest.kt:153:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ActionIntentSpec'.
+2026-12-31T23:43:57.8590484Z 
+2026-12-31T23:43:57.8631074Z > Task :compileLawnWithQuickstepGithubDebugUnitTestJavaWithJavac NO-SOURCE
+2026-12-31T23:43:57.8680984Z > Task :compressLawnWithQuickstepGithubDebugUnitTestJavaRes FROM-CACHE
+2026-12-31T23:43:57.8720616Z > Task :extractLawnWithQuickstepGithubDebugUnitTestJavaRes
+2026-12-31T23:44:08.2589763Z > Task :transformLawnWithQuickstepGithubDebugClassesWithAsm
+2026-12-31T23:44:29.6589135Z > Task :bundleLawnWithQuickstepGithubDebugClassesToRuntimeJar
+2026-12-31T23:44:33.1590013Z > Task :transformLawnWithQuickstepGithubDebugUnitTestClassesWithAsm
+2026-12-31T23:45:02.4600321Z 
+2026-12-31T23:45:02.4627287Z > Task :testLawnWithQuickstepGithubDebugUnitTest
+2026-12-31T23:45:02.4629012Z 
+2026-12-31T23:45:02.4631579Z DrawerGroupsTest > groups move to top bottom and drag place FAILED
+2026-12-31T23:45:02.4636194Z     org.junit.ComparisonFailure at DrawerGroupsTest.kt:84
+2026-12-31T23:45:04.1589039Z 
+2026-12-31T23:45:04.1626173Z 567 tests completed, 1 failed
+2026-12-31T23:45:04.3590190Z 
+2026-12-31T23:45:04.3630939Z > Task :testLawnWithQuickstepGithubDebugUnitTest FAILED
+2026-12-31T23:45:04.4591812Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798760419427.json
+2026-12-31T23:45:04.4606429Z 
+2026-12-31T23:45:04.4637480Z FAILURE: Build failed with an exception.
+2026-12-31T23:45:04.4637838Z 
+2026-12-31T23:45:04.4640013Z 
+2026-12-31T23:45:04.4643191Z [Incubating] Problems report is available at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/problems/problems-report.html
+2026-12-31T23:45:04.4644204Z 
+2026-12-31T23:45:04.4644773Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-31T23:45:04.4645473Z 
+2026-12-31T23:45:04.4646191Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-31T23:45:04.4647046Z 
+2026-12-31T23:45:04.4647882Z For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-31T23:45:04.4649022Z 556 actionable tasks: 181 executed, 375 from cache
+2026-12-31T23:45:04.4660334Z * What went wrong:
+2026-12-31T23:45:04.4680712Z Execution failed for task ':testLawnWithQuickstepGithubDebugUnitTest'.
+2026-12-31T23:45:04.4682131Z > There were failing tests. See the report at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/tests/testLawnWithQuickstepGithubDebugUnitTest/index.html
+2026-12-31T23:45:04.4683246Z 
+2026-12-31T23:45:04.4683583Z * Exception is:
+2026-12-31T23:45:04.4685006Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':testLawnWithQuickstepGithubDebugUnitTest'.
+2026-12-31T23:45:04.4686478Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+2026-12-31T23:45:04.4687724Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+2026-12-31T23:45:04.4688826Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
+2026-12-31T23:45:04.4690475Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
+2026-12-31T23:45:04.4692099Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
+2026-12-31T23:45:04.4693715Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
+2026-12-31T23:45:04.4695297Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
+2026-12-31T23:45:04.4696849Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
+2026-12-31T23:45:04.4698451Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
+2026-12-31T23:45:04.4700146Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
+2026-12-31T23:45:04.4701592Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
+2026-12-31T23:45:04.4702904Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
+2026-12-31T23:45:04.4704226Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-31T23:45:04.4705552Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-31T23:45:04.4707150Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:45:04.4708486Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4709949Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:45:04.4711288Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4712607Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-31T23:45:04.4713919Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+2026-12-31T23:45:04.4715051Z 	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+2026-12-31T23:45:04.4716150Z 	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+2026-12-31T23:45:04.4717414Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
+2026-12-31T23:45:04.4718665Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+2026-12-31T23:45:04.4719992Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+2026-12-31T23:45:04.4721178Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+2026-12-31T23:45:04.4722286Z 	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
+2026-12-31T23:45:04.4723425Z 	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
+2026-12-31T23:45:04.4724660Z 	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
+2026-12-31T23:45:04.4726045Z 	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
+2026-12-31T23:45:04.4727160Z 	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
+2026-12-31T23:45:04.4728544Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-31T23:45:04.4730255Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-31T23:45:04.4731824Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:45:04.4733122Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4734425Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:45:04.4735750Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4737040Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-31T23:45:04.4738211Z 	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
+2026-12-31T23:45:04.4739504Z 	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:322)
+2026-12-31T23:45:04.4741012Z 	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
+2026-12-31T23:45:04.4742295Z 	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
+2026-12-31T23:45:04.4743468Z 	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+2026-12-31T23:45:04.4744642Z 	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
+2026-12-31T23:45:04.4746186Z 	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:313)
+2026-12-31T23:45:04.4747686Z 	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
+2026-12-31T23:45:04.4749139Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+2026-12-31T23:45:04.4750518Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-31T23:45:04.4751738Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+2026-12-31T23:45:04.4753059Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+2026-12-31T23:45:04.4754254Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+2026-12-31T23:45:04.4755450Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+2026-12-31T23:45:04.4756654Z 	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
+2026-12-31T23:45:04.4757931Z 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+2026-12-31T23:45:04.4759216Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+2026-12-31T23:45:04.4760612Z 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
+2026-12-31T23:45:04.4761944Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+2026-12-31T23:45:04.4763155Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-12-31T23:45:04.4765282Z Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/tests/testLawnWithQuickstepGithubDebugUnitTest/index.html
+2026-12-31T23:45:04.4767434Z 	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:637)
+2026-12-31T23:45:04.4768360Z 	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:778)
+2026-12-31T23:45:04.4769281Z 	at com.android.build.gradle.tasks.factory.AndroidUnitTest.executeTests(AndroidUnitTest.java:207)
+2026-12-31T23:45:04.4770534Z 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+2026-12-31T23:45:04.4771490Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+2026-12-31T23:45:04.4772584Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+2026-12-31T23:45:04.4773724Z 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+2026-12-31T23:45:04.4774861Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:274)
+2026-12-31T23:45:04.4775978Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-31T23:45:04.4777243Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-31T23:45:04.4778519Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:45:04.4780043Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4781344Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:45:04.4782567Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4783780Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-31T23:45:04.4785231Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:259)
+2026-12-31T23:45:04.4786445Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:242)
+2026-12-31T23:45:04.4787777Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:225)
+2026-12-31T23:45:04.4788971Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:191)
+2026-12-31T23:45:04.4790211Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+2026-12-31T23:45:04.4791371Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+2026-12-31T23:45:04.4792355Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+2026-12-31T23:45:04.4793312Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+2026-12-31T23:45:04.4794605Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-31T23:45:04.4796358Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-31T23:45:04.4798013Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:45:04.4799280Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4800734Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:45:04.4802071Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:45:04.4803375Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-31T23:45:04.4804743Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+2026-12-31T23:45:04.4805837Z 	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+2026-12-31T23:45:04.4806942Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+2026-12-31T23:45:04.4808086Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+2026-12-31T23:45:04.4809157Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+2026-12-31T23:45:04.4810508Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+2026-12-31T23:45:04.4811844Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+2026-12-31T23:45:04.4813213Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+2026-12-31T23:45:04.4814655Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+2026-12-31T23:45:04.4815852Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4817162Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+2026-12-31T23:45:04.4818731Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+2026-12-31T23:45:04.4820300Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+2026-12-31T23:45:04.4821795Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+2026-12-31T23:45:04.4823219Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+2026-12-31T23:45:04.4824826Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+2026-12-31T23:45:04.4825995Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4827084Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+2026-12-31T23:45:04.4828318Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+2026-12-31T23:45:04.4829548Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$3(BuildCacheStep.java:104)
+2026-12-31T23:45:04.4830951Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$1(BuildCacheStep.java:104)
+2026-12-31T23:45:04.4831996Z 	at org.gradle.internal.Try$Success.map(Try.java:170)
+2026-12-31T23:45:04.4832889Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+2026-12-31T23:45:04.4834046Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+2026-12-31T23:45:04.4834986Z 	at org.gradle.internal.Either$Left.fold(Either.java:116)
+2026-12-31T23:45:04.4835847Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+2026-12-31T23:45:04.4836846Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+2026-12-31T23:45:04.4837875Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+2026-12-31T23:45:04.4839061Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+2026-12-31T23:45:04.4840569Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+2026-12-31T23:45:04.4841734Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4842814Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+2026-12-31T23:45:04.4844214Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+2026-12-31T23:45:04.4845340Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+2026-12-31T23:45:04.4846371Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+2026-12-31T23:45:04.4847711Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+2026-12-31T23:45:04.4849390Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+2026-12-31T23:45:04.4851211Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+2026-12-31T23:45:04.4852946Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+2026-12-31T23:45:04.4854573Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+2026-12-31T23:45:04.4856029Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+2026-12-31T23:45:04.4857384Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+2026-12-31T23:45:04.4858642Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+2026-12-31T23:45:04.4859936Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4861035Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
+2026-12-31T23:45:04.4862136Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
+2026-12-31T23:45:04.4863214Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
+2026-12-31T23:45:04.4864519Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
+2026-12-31T23:45:04.4865902Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+2026-12-31T23:45:04.4867622Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+2026-12-31T23:45:04.4869302Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+2026-12-31T23:45:04.4871151Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+2026-12-31T23:45:04.4872677Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+2026-12-31T23:45:04.4874123Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+2026-12-31T23:45:04.4875356Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4876678Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+2026-12-31T23:45:04.4878293Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+2026-12-31T23:45:04.4879956Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+2026-12-31T23:45:04.4881154Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4882262Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+2026-12-31T23:45:04.4883585Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+2026-12-31T23:45:04.4885015Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4886298Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+2026-12-31T23:45:04.4887732Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
+2026-12-31T23:45:04.4889040Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+2026-12-31T23:45:04.4890694Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+2026-12-31T23:45:04.4891952Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:45:04.4893020Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+2026-12-31T23:45:04.4894152Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+2026-12-31T23:45:04.4895576Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-31T23:45:04.4897272Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-31T23:45:04.4898895Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+2026-12-31T23:45:04.4900479Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+2026-12-31T23:45:04.4901648Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+2026-12-31T23:45:04.4902748Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+2026-12-31T23:45:04.4903779Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+2026-12-31T23:45:04.4905068Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+2026-12-31T23:45:04.4906941Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
+2026-12-31T23:45:04.4907927Z 	... 55 more
+2026-12-31T23:45:04.4908288Z 
+2026-12-31T23:45:04.4908460Z 
+2026-12-31T23:45:04.4908765Z BUILD FAILED in 4m 49s
+2026-12-31T23:45:04.6600315Z 
+2026-12-31T23:45:04.6605001Z Publishing Build Scan to Develocity...
+2026-12-31T23:45:05.1590091Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/__run_4-1798760419427.json
+2026-12-31T23:45:05.2597806Z https://gradle.com/s/jbqdoxl2jb45k
+2026-12-31T23:45:05.2631990Z 
+2026-12-31T23:45:05.2651211Z Configuration cache entry stored.
+2026-12-31T23:45:05.7174907Z ##[error]Process completed with exit code 1.
+2026-12-31T23:45:05.7256873Z ##[group]Run actions/upload-artifact@v4
+2026-12-31T23:45:05.7257165Z with:
+2026-12-31T23:45:05.7257389Z   name: slingshot-emulator-screenshots
+2026-12-31T23:45:05.7257699Z   path: out/screenshots
+2026-12-31T23:45:05.7257936Z   if-no-files-found: warn
+2026-12-31T23:45:05.7258175Z   compression-level: 6
+2026-12-31T23:45:05.7258393Z   overwrite: false
+2026-12-31T23:45:05.7258611Z   include-hidden-files: false
+2026-12-31T23:45:05.7258849Z env:
+2026-12-31T23:45:05.7259038Z   APP_NAME: slingshot
+2026-12-31T23:45:05.7259254Z   VERSION: 2.0.43
+2026-12-31T23:45:05.7259455Z   BUILD_NUMBER: 57
+2026-12-31T23:45:05.7259853Z   BUILD_TYPE: debug
+2026-12-31T23:45:05.7260441Z   SLINGSHOT_BUG_REPORT_TOKEN: ***
+2026-12-31T23:45:05.7260814Z   SLINGSHOT_BUG_REPORT_REPO: ***
+2026-12-31T23:45:05.7261154Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-31T23:45:05.7261590Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-31T23:45:05.7262001Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-31T23:45:05.7262287Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-31T23:45:05.7262564Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-31T23:45:05.7262863Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-31T23:45:05.7263252Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-31T23:45:05.7263671Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-31T23:45:05.7263970Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-31T23:45:05.7264231Z ##[endgroup]
+2026-12-31T23:45:05.8857950Z (node:3180) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T23:45:05.8858870Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T23:45:05.8872913Z ##[warning]No files were found with the provided path: out/screenshots. No artifacts will be uploaded.
+2026-12-31T23:45:05.9307452Z Post job cleanup.
+2026-12-31T23:45:06.1587238Z In post-action step
+2026-12-31T23:45:06.1596413Z Cache is read-only: will not save state for use in subsequent builds.
+2026-12-31T23:45:06.1601691Z Generating Job Summary
+2026-12-31T23:45:06.1620420Z Completed post-action step
+2026-12-31T23:45:06.1799943Z Post job cleanup.
+2026-12-31T23:45:06.3025973Z (node:3204) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T23:45:06.3026594Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T23:45:06.3202317Z Post job cleanup.
+2026-12-31T23:45:06.4196284Z [command]/usr/bin/git version
+2026-12-31T23:45:06.4263915Z git version 2.56.1
+2026-12-31T23:45:06.4320513Z Temporarily overriding HOME='/home/runner/work/_temp/8af3bc0d-8330-4b8f-a1f1-5f81e6b67584' before making global git config changes
+2026-12-31T23:45:06.4321834Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T23:45:06.4327344Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/slingshot-launcher/slingshot-launcher
+2026-12-31T23:45:06.4379494Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T23:45:06.4439183Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T23:45:06.4837700Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:45:06.4968904Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T23:45:06.4974032Z http.https://github.com/.extraheader
+2026-12-31T23:45:06.4975754Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-31T23:45:06.5027233Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T23:45:06.5335792Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:45:06.5357841Z http.https://github.com/.extraheader
+2026-12-31T23:45:06.5408029Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T23:45:06.5439189Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T23:45:06.5677270Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:45:06.5694439Z file:/home/runner/work/slingshot-launcher/slingshot-launcher/.git/modules/platform_frameworks_libs_systemui/config	remote.origin.url
+2026-12-31T23:45:06.5727137Z [command]/usr/bin/git config --file /home/runner/work/slingshot-launcher/slingshot-launcher/.git/modules/platform_frameworks_libs_systemui/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T23:45:06.5874864Z Cleaning up orphan processes
+2026-12-31T23:45:06.6139975Z Terminate orphan process: pid (2932) (java)
+2026-12-31T23:45:06.6208294Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
