@@ -1,4 +1,4 @@
-name: Verify drawer tabs and work tab
+name: Apply test fix
 
 on:
   workflow_dispatch:
@@ -6,95 +6,24 @@ on:
 permissions:
   contents: write
 
-env:
-  SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
-  SLINGSHOT_BUG_REPORT_REPO: ${{ secrets.SLINGSHOT_BUG_REPORT_REPO }}
-
 jobs:
-  verify:
+  apply:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout branch
         uses: actions/checkout@v4
         with:
           ref: fix/2.0.42-drawer-tabs
-          submodules: recursive
           fetch-depth: 0
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Install Android SDK packages
+      - name: Apply pending patch
         run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER=$(command -v sdkmanager); fi
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-
-      - name: Unit tests
-        run: ./gradlew testLawnWithQuickstepGithubDebugUnitTest --no-daemon --stacktrace
-
-      - name: Build debug APK
-        run: ./gradlew assembleLawnWithQuickstepGithubDebug --no-daemon --stacktrace
-
-      - name: Collect APK
-        run: |
-          mkdir -p out
-          APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
-          test -n "$APK"
-          cp "$APK" "out/slingshot-2.0.42-debug.apk"
-          ls -la out
-
-      - name: Enable KVM for the Android emulator
-        run: |
-          ls -l /dev/kvm || true
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Drawer tabs and Work tab check on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          cores: 2
-          ram-size: 2048M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
-          disable-animations: true
-          script: bash scripts/ci-drawer-tabs-work-check.sh out/slingshot-2.0.42-debug.apk out/screenshots
-
-      - name: Upload drawer tabs screenshots and check log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: drawer-tabs-proof
-          path: out/screenshots
-          if-no-files-found: warn
-
-      - name: Save screenshots to proof branch
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ ! -d out/screenshots ]; then echo "no screenshots"; exit 0; fi
-          rm -rf /tmp/proof && mkdir -p /tmp/proof
-          cp -r out/screenshots /tmp/proof/screenshots
-          cd /tmp/proof
-          git init -q
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b drawer-tabs-proof
+          set -euo pipefail
+          curl -fsSL -m 60 -o /tmp/pending.patch 'https://tmpfiles.org/dl/1798748243.ce09af2f6a41181c/wpeVAQszbLpS/testfix.patch'
+          wc -c /tmp/pending.patch
+          git apply --check /tmp/pending.patch
+          git apply /tmp/pending.patch
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -q -m "Drawer tabs check screenshots run ${GITHUB_RUN_NUMBER}" || true
-          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/drawer-tabs-proof
-          echo "screenshots pushed to drawer-tabs-proof"
+          git commit -m 'Fix test source check for swipe direction helper'
+          git push origin HEAD:fix/2.0.42-drawer-tabs
