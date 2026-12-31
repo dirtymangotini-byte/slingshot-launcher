@@ -11,6 +11,10 @@ on:
         description: "Publish the GitHub release and update android-latest"
         type: boolean
         default: false
+      build_ref:
+        description: "Git commit or tag to build (default: main)"
+        type: string
+        default: "main"
 
 permissions:
   contents: write
@@ -36,7 +40,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ref || 'main' }}
           submodules: recursive
           fetch-depth: 0
 
@@ -122,7 +126,10 @@ jobs:
           APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
           test -n "$APK"
           cp "$APK" "out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          ls -la out
+          cd out
+          sha256sum "${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk" > "${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk.sha256"
+          ls -la
+          cat "${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk.sha256"
 
       - name: Enable KVM for the Android emulator
         run: |
@@ -171,11 +178,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK="out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
+          SHA="out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk.sha256"
           if gh release view "v${VERSION}" > /dev/null 2>&1; then
-            gh release upload "v${VERSION}" "$APK" --clobber
+            gh release upload "v${VERSION}" "$APK" "$SHA" --clobber
             gh release edit "v${VERSION}" --title "Slingshot ${VERSION}" --notes-file release-notes.md
           else
-            gh release create "v${VERSION}" "$APK" \
+            gh release create "v${VERSION}" "$APK" "$SHA" \
               --target "$GITHUB_SHA" \
               --title "Slingshot ${VERSION}" \
               --notes-file release-notes.md
@@ -200,7 +208,8 @@ jobs:
             exit 1
           fi
           RELEASE_APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk"
-          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\napkUrl=%s\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" "$RELEASE_APK_URL" > version.txt
+          SHA256=$(cut -d' ' -f1 "$GITHUB_WORKSPACE/out/${APP_NAME}-${VERSION}-${BUILD_TYPE}.apk.sha256")
+          printf 'version=%s\nversionCode=%s\napk=%s-%s-%s.apk\napkUrl=%s\nsha256=%s\n' "$VERSION" "$BUILD_NUMBER" "$APP_NAME" "$VERSION" "${BUILD_TYPE}" "$RELEASE_APK_URL" "$SHA256" > version.txt
           git add version.txt
           if git diff --cached --name-only | grep -qE '\.apk$'; then
             echo "::error::APK staged for android-latest; refusing to commit"
