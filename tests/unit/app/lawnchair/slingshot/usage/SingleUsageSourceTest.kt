@@ -76,4 +76,22 @@ class SingleUsageSourceTest {
         val recorder = File("lawnchair/src/app/lawnchair/usage/UsageStore.kt").readText()
         assertTrue(recorder.contains("UsageStore.getInstance(appContext).recordLaunch(key, timestamp, location)"))
     }
+
+    @Test
+    fun `most used and predicted rows share apps only at display time and fill the free slots`() {
+        val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
+        assertTrue(list.contains("SlingshotUsage.predictedWithoutOverlap("))
+        assertTrue(list.contains("limit = limit + excludedKeys.size"))
+        assertTrue(list.contains("if (prefs.showMostUsedApps.get()) mostUsedKeys else emptySet()"))
+        val usage = File("lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt").readText()
+        assertTrue(usage.contains("fun predictedWithoutOverlap("))
+        val store = File("lawnchair/src/app/lawnchair/usage/UsageStore.kt").readText()
+        assertFalse(store.contains("mostUsedKeys"))
+        assertFalse(store.contains("predictedWithoutOverlap"))
+        val adapter = File("lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt").readText()
+        assertTrue(adapter.contains("item.apps.forEachIndexed { index, app ->"))
+        assertTrue(adapter.contains("icon.applyFromApplicationInfo(app)"))
+        assertTrue(adapter.contains("icon.setOnClickListener(mOnIconClickListener)"))
+        assertTrue(adapter.contains("icon.setOnLongClickListener(mOnIconLongClickListener)"))
+    }
 }

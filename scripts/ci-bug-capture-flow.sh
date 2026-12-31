@@ -9,7 +9,7 @@ set -u
 PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
 BUG_SERVICE="${PKG}/app.lawnchair.slingshot.bugcapture.DebugBugAccessibilityService"
-APK="${1:-out/slingshot-2.0.41-debug.apk}"
+APK="${1:-out/slingshot-2.0.42-debug.apk}"
 export PKG LAUNCHER_COMPONENT BUG_SERVICE
 
 echo "== Install $APK"

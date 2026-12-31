@@ -94,6 +94,27 @@ object SlingshotUsage {
             .map { it.key }
     }
 
+    /**
+     * Predicted row overlap rule: when Most used and Predicted are both shown, an app that is
+     * already in Most used is not repeated in Predicted. [candidates] is the ranked prediction
+     * list and [excluded] holds the apps Most used shows. The first [limit] apps that are not
+     * excluded are returned. Fewer apps come back when there are not enough other candidates.
+     */
+    fun predictedWithoutOverlap(
+        candidates: List<String>,
+        excluded: Set<String>,
+        limit: Int,
+    ): List<String> {
+        if (limit <= 0) return emptyList()
+        val result = ArrayList<String>(minOf(limit, candidates.size))
+        for (key in candidates) {
+            if (key in excluded || key in result) continue
+            result.add(key)
+            if (result.size == limit) break
+        }
+        return result
+    }
+
     /** Time decay: 1.0 at the launch time, 0.5 after 72 hours. */
     fun recencyWeight(ageMillis: Long): Double {
         val hours = ageMillis.coerceAtLeast(0L) / HOUR_MS
