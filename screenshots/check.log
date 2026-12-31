@@ -1,0 +1,118 @@
+== News fixes check 2.0.40
+SEEDED news prefs and files/news_cache/google_top_53567437.json (12 stories)
+FONT_SCALE 1.0
+EN_NEWS_TEXTS News | Refresh | News settings | Close | Top stories | News fix sample story 1 | BBC News · 1 hour ago | Save story | Story actions | News fix sample story 2 | BBC News · 2 hours ago | Save story | Story actions | News fix sample story 3 | BBC News · 3 hours ago | Save story | Story actions | News fix sample story 4 | BBC News · 4 hours ago | Save story | Story actions | News fix sample story 5 | BBC News · 5 hours ago | Save story | Story actions | News fix sample story 6 | BBC News · 6 hours ago | Save story | Story actions | News fix sample story 7 | BBC News · 7 hours ago | Save story | Story actions | News fix sample story 8 | BBC News · 8 hours ago | Save story | Story actions | News fix sample story 9 | BBC News · 9 hours ago | Save story | Story actions | Saved | Search news | Hide read | Mark all read
+EN_PRIVACY_SUBTEXT absent
+EN_SORT_AND_ADD_SOURCE absent from the chip row
+EN_HEADER title=(53, 159, 652, 233) refresh=(684, 165, 747, 228) settings=(810, 165, 873, 228) direction=LTR
+SHOT news-page.png 245698 bytes
+EN_PILLS_PINNED chip_before=(90, 282, 199, 335) chip_after=(90, 282, 199, 335) pinned=True story_before=(95, 521, 705, 595) story_after=None story_moved=True
+SHOT news-page-scrolled.png 260561 bytes
+SHOT news-settings.png 81602 bytes
+_SETTINGS_TEXTS Back to news | News settings | Sort feeds | Change the order of the feeds | Add news source | Pick sources by topic or search. Works offline from the bund
+SHOT add-news-source.png 137215 bytes
+_ADD_SOURCE opened from News settings and closed with Back
+SHOT sort-feeds.png 253288 bytes
+_SORT_TEXTS Done | Sort feeds | Reset order | Drag a feed by its handle, or use the top and bottom buttons | Drag to move feed | BBC | BBC News | Updated just now | Move to top | Move to bottom | Drag to move feed | G | The Guardian | Updated just now | Move to top | Move to bottom | Drag to move feed | SKY | Sky News | Updated just now | Move to top | Move to bottom | Drag to move feed | R | Reuters (via Google News) | Updated just now | Move to top | Move to bottom | Drag to move feed | GN | Top stories | Updated just now | Move to top | Move to bottom | Drag to move feed | WO | World | Updated just now | Move to top | Move to bottom | Drag to move feed | UK | UK | Updated just now | Move to top | Move to bottom | Drag to move feed | BU | Business | Updated just now | Move to top | Move to bottom | Drag to move feed | TE | Technology | Updated just now | Move to top | Move to bottom | Drag to move feed | EN
+_SORT_ONLY_ON_FEEDS order=['BBC News', 'The Guardian', 'Sky News', 'Reuters (via Google News)', 'Top stories'] saved=['site:bbc', 'site:guardian', 'site:sky', 'site:reuters', 'google:top']
+_MOVE_BOTTOM first=site:bbc visible_before=['BBC News', 'The Guardian', 'Sky News', 'Reuters (via Google News)', 'Top stories'] visible_after=['The Guardian', 'Sky News', 'Reuters (via Google News)', 'Top stories', 'BBC News'] saved=['site:guardian', 'site:sky', 'site:reuters', 'google:top', 'google:topic:world', 'google:topic:nation', 'google:topic:business', 'google:topic:technology', 'google:topic:entertainment', 'google:topic:sports', 'google:topic:science', 'google:topic:health', 'site:bbc']
+_RESET_ORDER top=(268, 493, 482, 556) world=(268, 629, 384, 692) saved=[]
+_MOVE_TOP saved=['google:topic:world', 'google:top', 'google:topic:nation', 'google:topic:business', 'google:topic:technology', 'google:topic:entertainment', 'google:topic:sports', 'google:topic:science', 'google:topic:health', 'site:bbc', 'site:guardian', 'site:sky', 'site:reuters'] top=(268, 629, 482, 692) world=(268, 493, 384, 556)
+_RESET_ORDER_AGAIN top=(268, 493, 482, 556) saved=[]
+_DRAG from=(74,545) to=(74,817) top_before=(268, 493, 482, 556)
+_DRAG_RESULT saved_after=['google:topic:world', 'google:topic:nation', 'google:top', 'google:topic:business', 'google:topic:technology', 'google:topic:entertainment', 'google:topic:sports', 'google:topic:science', 'google:topic:health', 'site:bbc', 'site:guardian', 'site:sky', 'site:reuters'] top_after=(268, 765, 482, 828)
+SHOT sort-feeds-dragged.png 254814 bytes
+_DRAG_OK saved_after=['google:topic:world', 'google:topic:nation', 'google:top', 'google:topic:business', 'google:topic:technology', 'google:topic:entertainment', 'google:topic:sports', 'google:topic:science', 'google:topic:health', 'site:bbc', 'site:guardian', 'site:sky', 'site:reuters']
+_DRAG_RESET top=(268, 493, 482, 556) saved=[]
+_DRAWER_BEFORE saved=profile:personal label=Personal rtl=False
+SHOT drawer-swipe-before.png 549059 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=False forward=True
+_DRAWER_NEXT saved=all label=All apps texts=Search | Search | Personal | Personal | All apps | All apps, selected | Communication | Communication | Media | Media | Calendar | Calendar | Camera | Camera | Chrome | Chrome | Clock | Clock | Contacts | Contacts | Drive | Drive | Files | Files | Gmail | Gmail | Google | Google | Leaks | Leaks | Maps | Maps | Messages | Messages | Phone | Phone | Photos | Photos | Safety | Safety
+SHOT drawer-swipe-next.png 538781 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+_DRAWER_PREV saved=profile:personal label=Personal
+SHOT drawer-swipe-back.png 539366 bytes
+_DRAWER_SWIPE_OK next=all(All apps) back=profile:personal(Personal)
+_COMMUNICATION_BEFORE saved=communication label=Communication rtl=False
+SHOT drawer-communication-before.png 384382 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=False forward=True
+_COMMUNICATION_NEXT saved=media label=Media
+SHOT drawer-communication-next.png 381450 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+_COMMUNICATION_BACK saved=communication
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+_COMMUNICATION_PREV saved=all label=All apps
+SHOT drawer-communication-previous.png 537845 bytes
+_CATEGORY_DRAWER_SWIPE_OK next=media(Media) previous=all(All apps)
+FONT_SCALE_NOW 2.0
+TEXT200_NEWS_TEXTS News | Refresh | News settings | Close | Top stories | News fix sample story 1 | BBC News · 1 hour ago | Save story | Story actions | News fix sample story 2 | BBC News · 2 hours ago | Save story | Story actions | News fix sample story 3 | BBC News · 3 hours ago | Save story | Story actions | News fix sample story 4 | BBC News · 4 hours ago | Save story | Story actions | News fix sample story 5 | Saved | Search news | Hide read
+TEXT200_PRIVACY_SUBTEXT absent
+TEXT200_SORT_AND_ADD_SOURCE absent from the chip row
+TEXT200_HEADER title=(53, 145, 571, 262) refresh=(603, 172, 666, 235) settings=(729, 172, 792, 235) direction=LTR
+SHOT news-page-text200.png 232259 bytes
+TEXT200_PILLS_PINNED chip_before=(90, 296, 282, 394) chip_after=(90, 296, 282, 394) pinned=True story_before=(95, 625, 1011, 859) story_after=None story_moved=True
+SHOT news-page-scrolled-text200.png 234662 bytes
+SHOT news-settings-text200.png 131224 bytes
+-text200_SETTINGS_TEXTS Back to news | News settings | Sort feeds | Change the order of the feeds | Add news source | Pick sources by topic or search. Works offline from the bund
+SHOT add-news-source-text200.png 190935 bytes
+-text200_ADD_SOURCE opened from News settings and closed with Back
+SHOT sort-feeds-text200.png 281280 bytes
+-text200_SORT_TEXTS Done | Sort feeds | Reset order | Drag a feed by its handle, or use the top and bottom buttons | Drag to move feed | GN | Top stories | Updated 3 minutes ago | Move to top | Move to bottom | Drag to move feed | WO | World | Updated just now | Move to top | Move to bottom | Drag to move feed | UK | UK | Updated just now | Move to top | Move to bottom | Drag to move feed | BU | Business | Updated just now | Move to top | Move to bottom | Drag to move feed | TE | Technology | Updated just now | Move to top | Move to bottom | Drag to move feed | EN | Entertainment | Updated just now | Move to top | Move to bottom | Drag to move feed | SP | Sport | Updated just now | Move to top | Move to bottom | Drag to move feed | SC | Science | Updated just now | Move to top | Move to bottom
+-text200_SORT_ONLY_ON_FEEDS order=['Top stories'] saved=[]
+-text200_DRAWER_BEFORE saved=profile:personal label=Personal rtl=False
+SHOT drawer-swipe-before-text200.png 598346 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=False forward=True
+-text200_DRAWER_NEXT saved=all label=All apps texts=Search | Search | Personal | Personal | All apps | All apps, selected | Communication | Communication | Calendar | Calendar | Camera | Camera | Chrome | Chrome | Clock | Clock | Contacts | Contacts | Drive | Drive | Files | Files | Gmail | Gmail | Google | Google | Leaks | Leaks | Maps | Maps | Messages | Messages | Phone | Phone | Photos | Photos | Safety | Safety | Settings | Settings
+SHOT drawer-swipe-next-text200.png 600288 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+-text200_DRAWER_PREV saved=profile:personal label=Personal
+SHOT drawer-swipe-back-text200.png 603386 bytes
+-text200_DRAWER_SWIPE_OK next=all(All apps) back=profile:personal(Personal)
+-text200_COMMUNICATION_BEFORE saved=communication label=Communication rtl=False
+SHOT drawer-communication-before-text200.png 392353 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=False forward=True
+-text200_COMMUNICATION_NEXT saved=media label=Media
+SHOT drawer-communication-next-text200.png 390753 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+-text200_COMMUNICATION_BACK saved=communication
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=False forward=False
+-text200_COMMUNICATION_PREV saved=all label=All apps
+SHOT drawer-communication-previous-text200.png 596424 bytes
+-text200_CATEGORY_DRAWER_SWIPE_OK next=media(Media) previous=all(All apps)
+LOCALE ar-SA -> 
+AR_DIRECTION first=RTL
+AR_NEWS_TEXTS News | Refresh | News settings | Close | Top stories | News fix sample story 1 | BBC News · قبل ساعة واحدة | Save story | Story actions | News fix sample story 2 | BBC News · قبل ساعتين | Save story | Story actions | News fix sample story 3 | BBC News · قبل ٣ ساعات | Save story | Story actions | News fix sample story 4 | BBC News · قبل ٤ ساعات | Save story | Story actions | News fix sample story 5 | BBC News · قبل ٥ ساعات | Save story | Story actions | News fix sample story 6 | BBC News · قبل ٦ ساعات | Save story | Story actions | News fix sample story 7 | BBC News · قبل ٧ ساعات | Save story | Story actions | News fix sample story 8 | BBC News · قبل ٨ ساعات | Save story | Story actions | News fix sample story 9 | BBC News · قبل ٩ ساعات | Save story | Story actions | Saved | Search news | Hide read | Mark all read
+AR_PRIVACY_SUBTEXT absent
+AR_SORT_AND_ADD_SOURCE absent from the chip row
+AR_HEADER title=(429, 159, 1027, 233) refresh=(334, 165, 397, 228) settings=(208, 165, 271, 228) direction=RTL
+SHOT news-page-ar-rtl.png 238911 bytes
+AR_PILLS_PINNED chip_before=(881, 282, 990, 335) chip_after=(881, 282, 990, 335) pinned=True story_before=(375, 521, 985, 595) story_after=None story_moved=True
+SHOT news-page-scrolled-ar-rtl.png 240325 bytes
+SHOT news-settings-ar-rtl.png 81609 bytes
+-ar-rtl_SETTINGS_TEXTS Back to news | News settings | Sort feeds | Change the order of the feeds | Add news source | Pick sources by topic or search. Works offline from the bund
+SHOT add-news-source-ar-rtl.png 137203 bytes
+-ar-rtl_ADD_SOURCE opened from News settings and closed with Back
+SHOT sort-feeds-ar-rtl.png 246658 bytes
+-ar-rtl_SORT_TEXTS Done | Sort feeds | Reset order | Drag a feed by its handle, or use the top and bottom buttons | Drag to move feed | GN | Top stories | Updated قبل ٤ دقائق | Move to top | Move to bottom | Drag to move feed | WO | World | Updated الآن | Move to top | Move to bottom | Drag to move feed | UK | UK | Updated الآن | Move to top | Move to bottom | Drag to move feed | BU | Business | Updated الآن | Move to top | Move to bottom | Drag to move feed | TE | Technology | Updated الآن | Move to top | Move to bottom | Drag to move feed | EN | Entertainment | Updated الآن | Move to top | Move to bottom | Drag to move feed | SP | Sport | Updated الآن | Move to top | Move to bottom | Drag to move feed | SC | Science | Updated الآن | Move to top | Move to bottom | Drag to move feed | HE | Health | Updated الآن | Move to top | Move to bottom | Drag to move feed | BBC
+-ar-rtl_SORT_ONLY_ON_FEEDS order=['Top stories', 'BBC News', 'The Guardian', 'Sky News', 'Reuters (via Google News)'] saved=[]
+-ar-rtl_DRAWER_BEFORE saved=profile:personal label=شخصية rtl=True
+SHOT drawer-swipe-before-ar-rtl.png 540589 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=True forward=True
+-ar-rtl_DRAWER_NEXT saved=all label=All apps texts=البحث | البحث | شخصية | شخصية | All apps | All apps, selected | Communication | Communication | Media | Media | Tools | Tools | الإعدادات | الإعدادات | التقويم | التقويم | الرسائل | الرسائل | الساعة | الساعة | الكاميرا | الكاميرا | الملفات | الملفات | الهاتف | الهاتف | جهات الاتصال | جهات الاتصال | صور Google | صور Google | Chrome | Chrome | Drive | Drive | Gmail | Gmail | Google | Google | Leaks | Leaks
+SHOT drawer-swipe-next-ar-rtl.png 531883 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=True forward=False
+-ar-rtl_DRAWER_PREV saved=profile:personal label=شخصية
+SHOT drawer-swipe-back-ar-rtl.png 538770 bytes
+-ar-rtl_DRAWER_SWIPE_OK next=all(All apps) back=profile:personal(شخصية)
+-ar-rtl_COMMUNICATION_BEFORE saved=communication label=Communication rtl=True
+SHOT drawer-communication-before-ar-rtl.png 375209 bytes
+DRAWER_SWIPE input swipe 200 1500 900 1500 300 rtl=True forward=True
+-ar-rtl_COMMUNICATION_NEXT saved=media label=Media
+SHOT drawer-communication-next-ar-rtl.png 372600 bytes
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=True forward=False
+-ar-rtl_COMMUNICATION_BACK saved=communication
+DRAWER_SWIPE input swipe 900 1500 200 1500 300 rtl=True forward=False
+-ar-rtl_COMMUNICATION_PREV saved=all label=All apps
+SHOT drawer-communication-previous-ar-rtl.png 541303 bytes
+-ar-rtl_CATEGORY_DRAWER_SWIPE_OK next=media(Media) previous=all(All apps)
+DONE
