@@ -1,29 +1,517 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-Parallel Configuration Cache is an incubating feature.
-Calculating task graph as no cached configuration is available for tasks: testLawnWithQuickstepGithubDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/unit-1798738587092.json
+> Task :hidden-api:packageDebugResources FROM-CACHE
+> Task :hidden-api:processDebugNavigationResources FROM-CACHE
+> Task :hidden-api:parseDebugLocalResources FROM-CACHE
+> Task :hidden-api:generateDebugRFile FROM-CACHE
+> Task :hidden-api:compileDebugKotlin NO-SOURCE
+> Task :hidden-api:javaPreCompileDebug FROM-CACHE
+> Task :displaylib:kspDebugKotlin FROM-CACHE
+> Task :hidden-api:compileDebugJavaWithJavac FROM-CACHE
+> Task :hidden-api:bundleLibRuntimeToJarDebug
+> Task :hidden-api:compressDebugJavaRes FROM-CACHE
+> Task :hidden-api:createFullJarDebug
+> Task :displaylib:compileDebugKotlin FROM-CACHE
+> Task :log:generateDebugResources FROM-CACHE
+> Task :displaylib:compressDebugJavaRes FROM-CACHE
+> Task :log:packageDebugResources FROM-CACHE
+> Task :log:processDebugNavigationResources FROM-CACHE
+> Task :log:parseDebugLocalResources FROM-CACHE
+> Task :log:generateDebugRFile FROM-CACHE
+> Task :log:javaPreCompileDebug FROM-CACHE
+> Task :mechanics:preBuild UP-TO-DATE
+> Task :mechanics:preDebugBuild UP-TO-DATE
+> Task :mechanics:generateDebugResources FROM-CACHE
+> Task :mechanics:packageDebugResources FROM-CACHE
+> Task :mechanics:processDebugNavigationResources FROM-CACHE
+> Task :mechanics:parseDebugLocalResources FROM-CACHE
+> Task :mechanics:generateDebugRFile FROM-CACHE
+> Task :mechanics:compileDebugKotlin FROM-CACHE
+> Task :mechanics:javaPreCompileDebug FROM-CACHE
+> Task :mechanics:compileDebugJavaWithJavac NO-SOURCE
+> Task :mechanics:bundleLibRuntimeToJarDebug
+> Task :mechanics:compressDebugJavaRes FROM-CACHE
+> Task :mechanics:createFullJarDebug
+> Task :msdllib:bundleLibRuntimeToJarDebug
+> Task :msdllib:compressDebugJavaRes FROM-CACHE
+> Task :msdllib:createFullJarDebug
+> Task :plugin:generateDebugResources FROM-CACHE
+> Task :plugin:packageDebugResources FROM-CACHE
+> Task :plugin:processDebugNavigationResources FROM-CACHE
+> Task :plugin:parseDebugLocalResources FROM-CACHE
+> Task :plugin:generateDebugRFile FROM-CACHE
+> Task :plugincore:generateDebugResources FROM-CACHE
+> Task :plugincore:packageDebugResources FROM-CACHE
+> Task :plugincore:processDebugNavigationResources FROM-CACHE
+> Task :plugincore:parseDebugLocalResources FROM-CACHE
+> Task :plugincore:generateDebugRFile FROM-CACHE
+> Task :plugincore:javaPreCompileDebug FROM-CACHE
+> Task :plugin:javaPreCompileDebug FROM-CACHE
+> Task :searchuilib:preBuild UP-TO-DATE
+> Task :searchuilib:preDebugBuild UP-TO-DATE
+> Task :searchuilib:generateDebugResources FROM-CACHE
+> Task :searchuilib:packageDebugResources FROM-CACHE
+> Task :searchuilib:processDebugNavigationResources FROM-CACHE
+> Task :searchuilib:parseDebugLocalResources FROM-CACHE
+> Task :searchuilib:generateDebugRFile FROM-CACHE
+> Task :searchuilib:compileDebugKotlin NO-SOURCE
+> Task :searchuilib:javaPreCompileDebug FROM-CACHE
+> Task :searchuilib:compileDebugJavaWithJavac FROM-CACHE
+> Task :searchuilib:bundleLibRuntimeToJarDebug
+> Task :searchuilib:compressDebugJavaRes NO-SOURCE
+> Task :searchuilib:createFullJarDebug
+> Task :hidden-api:bundleLibCompileToJarDebug
+> Task :shared:generateDebugResources FROM-CACHE
+> Task :shared:packageDebugResources FROM-CACHE
+> Task :shared:processDebugNavigationResources FROM-CACHE
+> Task :shared:parseDebugLocalResources FROM-CACHE
+> Task :shared:generateDebugRFile FROM-CACHE
+> Task :androidx-lib:preBuild UP-TO-DATE
+> Task :androidx-lib:preDebugBuild UP-TO-DATE
+> Task :androidx-lib:generateDebugResources FROM-CACHE
+> Task :androidx-lib:packageDebugResources FROM-CACHE
+> Task :androidx-lib:processDebugNavigationResources FROM-CACHE
+> Task :androidx-lib:parseDebugLocalResources FROM-CACHE
+> Task :androidx-lib:generateDebugRFile FROM-CACHE
+> Task :androidx-lib:javaPreCompileDebug FROM-CACHE
+> Task :unfold:generateDebugResources FROM-CACHE
+> Task :unfold:packageDebugResources FROM-CACHE
+> Task :unfold:processDebugNavigationResources FROM-CACHE
+> Task :unfold:parseDebugLocalResources FROM-CACHE
+> Task :unfold:generateDebugRFile FROM-CACHE
+> Task :unfold:javaPreCompileDebug FROM-CACHE
+> Task :shared:javaPreCompileDebug FROM-CACHE
+> Task :viewcapturelib:processDebugProtoResources
+> Task :concurrent:bundleLibCompileToJarDebug
+> Task :dagger:bundleLibCompileToJarDebug
+> Task :modules:widgetpicker:preBuild UP-TO-DATE
+> Task :modules:widgetpicker:preDebugBuild UP-TO-DATE
+> Task :modules:widgetpicker:generateDebugResources FROM-CACHE
+> Task :modules:widgetpicker:packageDebugResources FROM-CACHE
+> Task :modules:widgetpicker:processDebugNavigationResources FROM-CACHE
+> Task :modules:widgetpicker:parseDebugLocalResources FROM-CACHE
+> Task :modules:widgetpicker:generateDebugRFile FROM-CACHE
+> Task :modules:widgetpicker:kspDebugKotlin FROM-CACHE
+> Task :modules:widgetpicker:compileDebugKotlin FROM-CACHE
+> Task :modules:widgetpicker:javaPreCompileDebug FROM-CACHE
+> Task :modules:widgetpicker:compileDebugJavaWithJavac FROM-CACHE
+> Task :modules:widgetpicker:bundleLibRuntimeToJarDebug
+> Task :modules:widgetpicker:compressDebugJavaRes FROM-CACHE
+> Task :modules:widgetpicker:createFullJarDebug
+> Task :extractLawnWithQuickstepGithubDebugProto
+> Task :extractWithQuickstepProto
+> Task :generateLawnWithQuickstepGithubDebugResValues FROM-CACHE
+> Task :animationlib:compileDebugJavaWithJavac FROM-CACHE
+> Task :animationlib:bundleLibCompileToJarDebug
+> Task :animationlib:bundleLibRuntimeToJarDebug
+> Task :animationlib:createFullJarDebug
+> Task :compatLib:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVQ:compileDebugKotlin NO-SOURCE
+> Task :mapLawnWithQuickstepGithubDebugSourceSetPaths
+> Task :compatLib:bundleLibRuntimeToJarDebug
+> Task :compatLib:createFullJarDebug
+> Task :compatLib:compatLibVQ:compressDebugJavaRes NO-SOURCE
+> Task :animation:extractDebugSupportedLocales FROM-CACHE
+> Task :animationlib:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:extractDebugSupportedLocales FROM-CACHE
+> Task :extractLawnWithQuickstepGithubDebugSupportedLocales
+> Task :concurrent:extractDebugSupportedLocales FROM-CACHE
+> Task :contextualeducationlib:extractDebugSupportedLocales FROM-CACHE
+> Task :dagger:extractDebugSupportedLocales FROM-CACHE
+> Task :displaylib:extractDebugSupportedLocales FROM-CACHE
+> Task :flags:extractDebugSupportedLocales FROM-CACHE
+> Task :iconloaderlib:extractDebugSupportedLocales FROM-CACHE
+> Task :log:extractDebugSupportedLocales FROM-CACHE
+> Task :msdllib:extractDebugSupportedLocales FROM-CACHE
+> Task :mechanics:extractDebugSupportedLocales FROM-CACHE
+> Task :searchuilib:extractDebugSupportedLocales FROM-CACHE
+> Task :plugincore:extractDebugSupportedLocales FROM-CACHE
+> Task :shared:extractDebugSupportedLocales FROM-CACHE
+> Task :unfold:extractDebugSupportedLocales FROM-CACHE
+> Task :viewcapturelib:extractDebugSupportedLocales FROM-CACHE
+> Task :wmshell:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVQ:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVBaklava:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVR:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVS:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVT:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVU:extractDebugSupportedLocales FROM-CACHE
+> Task :compatLib:compatLibVV:extractDebugSupportedLocales FROM-CACHE
+> Task :modules:widgetpicker:extractDebugSupportedLocales FROM-CACHE
+> Task :generateLawnWithQuickstepGithubDebugLocaleConfig FROM-CACHE
+> Task :displaylib:compileDebugJavaWithJavac FROM-CACHE
+> Task :generateLawnWithQuickstepGithubDebugResources
+> Task :displaylib:bundleLibRuntimeToJarDebug
+> Task :processLawnWithQuickstepGithubDebugNavigationResources
+> Task :displaylib:createFullJarDebug
+> Task :contextualeducationlib:bundleLibCompileToJarDebug
+> Task :displaylib:bundleLibCompileToJarDebug
+> Task :mechanics:bundleLibCompileToJarDebug
+> Task :searchuilib:bundleLibCompileToJarDebug
+> Task :javaPreCompileLawnWithQuickstepGithubDebug FROM-CACHE
+> Task :modules:widgetpicker:bundleLibCompileToJarDebug
+> Task :animationlib:writeDebugAarMetadata
+> Task :animation:writeDebugAarMetadata
+> Task :compatLib:writeDebugAarMetadata
+> Task :concurrent:writeDebugAarMetadata
+> Task :contextualeducationlib:writeDebugAarMetadata
+> Task :dagger:writeDebugAarMetadata
+> Task :flags:writeDebugAarMetadata
+> Task :displaylib:writeDebugAarMetadata
+> Task :iconloaderlib:writeDebugAarMetadata
+> Task :mechanics:writeDebugAarMetadata
+> Task :log:writeDebugAarMetadata
+> Task :msdllib:writeDebugAarMetadata
+> Task :searchuilib:writeDebugAarMetadata
+> Task :plugincore:writeDebugAarMetadata
+> Task :shared:writeDebugAarMetadata
+> Task :unfold:writeDebugAarMetadata
+> Task :viewcapturelib:writeDebugAarMetadata
+> Task :compatLib:compatLibVBaklava:writeDebugAarMetadata
+> Task :wmshell:writeDebugAarMetadata
+> Task :compatLib:compatLibVQ:writeDebugAarMetadata
+> Task :compatLib:compatLibVR:writeDebugAarMetadata
+> Task :compatLib:compatLibVS:writeDebugAarMetadata
+> Task :compatLib:compatLibVT:writeDebugAarMetadata
+> Task :compatLib:compatLibVU:writeDebugAarMetadata
+> Task :compatLib:compatLibVV:writeDebugAarMetadata
+> Task :modules:widgetpicker:writeDebugAarMetadata
+> Task :compileLawnWithQuickstepGithubDebugNavigationResources FROM-CACHE
+> Task :checkLawnWithQuickstepGithubDebugAarMetadata
+> Task :createLawnWithQuickstepGithubDebugCompatibleScreenManifests
+> Task :extractDeepLinksLawnWithQuickstepGithubDebug FROM-CACHE
+> Task :animation:extractDeepLinksDebug FROM-CACHE
+> Task :animation:processDebugManifest FROM-CACHE
+> Task :animationlib:extractDeepLinksDebug FROM-CACHE
+> Task :animationlib:processDebugManifest FROM-CACHE
+> Task :compatLib:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVQ:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVQ:bundleLibCompileToJarDebug
+> Task :compatLib:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVQ:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVR:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVQ:createFullJarDebug
+> Task :compatLib:compatLibVR:compressDebugJavaRes NO-SOURCE
+> Task :concurrent:extractDeepLinksDebug FROM-CACHE
+> Task :concurrent:processDebugManifest FROM-CACHE
+> Task :contextualeducationlib:extractDeepLinksDebug FROM-CACHE
+> Task :contextualeducationlib:processDebugManifest FROM-CACHE
+> Task :dagger:extractDeepLinksDebug FROM-CACHE
+> Task :dagger:processDebugManifest FROM-CACHE
+> Task :displaylib:extractDeepLinksDebug FROM-CACHE
+> Task :displaylib:processDebugManifest FROM-CACHE
+> Task :flags:extractDeepLinksDebug FROM-CACHE
+> Task :flags:processDebugManifest FROM-CACHE
+> Task :iconloaderlib:extractDeepLinksDebug FROM-CACHE
+> Task :iconloaderlib:processDebugManifest FROM-CACHE
+> Task :log:extractDeepLinksDebug FROM-CACHE
+> Task :log:processDebugManifest FROM-CACHE
+> Task :mechanics:extractDeepLinksDebug FROM-CACHE
+> Task :mechanics:processDebugManifest FROM-CACHE
+> Task :msdllib:extractDeepLinksDebug FROM-CACHE
+> Task :msdllib:processDebugManifest FROM-CACHE
+> Task :plugincore:extractDeepLinksDebug FROM-CACHE
+> Task :plugincore:processDebugManifest FROM-CACHE
+> Task :searchuilib:extractDeepLinksDebug FROM-CACHE
+> Task :searchuilib:processDebugManifest FROM-CACHE
+> Task :shared:extractDeepLinksDebug FROM-CACHE
+> Task :shared:processDebugManifest FROM-CACHE
+> Task :unfold:extractDeepLinksDebug FROM-CACHE
+> Task :unfold:processDebugManifest FROM-CACHE
+> Task :viewcapturelib:extractDeepLinksDebug FROM-CACHE
+> Task :viewcapturelib:processDebugManifest FROM-CACHE
+> Task :wmshell:extractDeepLinksDebug FROM-CACHE
+> Task :wmshell:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVBaklava:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVBaklava:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVQ:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVQ:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVR:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVR:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVS:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVS:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVT:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVT:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVU:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVU:processDebugManifest FROM-CACHE
+> Task :compatLib:compatLibVV:extractDeepLinksDebug FROM-CACHE
+> Task :compatLib:compatLibVV:processDebugManifest FROM-CACHE
+> Task :modules:widgetpicker:extractDeepLinksDebug FROM-CACHE
+> Task :modules:widgetpicker:processDebugManifest FROM-CACHE
+> Task :processLawnWithQuickstepGithubDebugMainManifest FROM-CACHE
+> Task :processLawnWithQuickstepGithubDebugManifest FROM-CACHE
+> Task :processLawnWithQuickstepGithubDebugManifestForPackage FROM-CACHE
+> Task :animation:mapDebugSourceSetPaths
+> Task :animation:compileDebugLibraryResources FROM-CACHE
+> Task :animationlib:mapDebugSourceSetPaths
+> Task :animationlib:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:mapDebugSourceSetPaths
+> Task :compatLib:compileDebugLibraryResources FROM-CACHE
+> Task :concurrent:mapDebugSourceSetPaths
+> Task :concurrent:compileDebugLibraryResources FROM-CACHE
+> Task :contextualeducationlib:mapDebugSourceSetPaths
+> Task :contextualeducationlib:compileDebugLibraryResources FROM-CACHE
+> Task :dagger:mapDebugSourceSetPaths
+> Task :dagger:compileDebugLibraryResources FROM-CACHE
+> Task :displaylib:mapDebugSourceSetPaths
+> Task :displaylib:compileDebugLibraryResources FROM-CACHE
+> Task :flags:mapDebugSourceSetPaths
+> Task :flags:compileDebugLibraryResources FROM-CACHE
+> Task :iconloaderlib:mapDebugSourceSetPaths
+> Task :iconloaderlib:compileDebugLibraryResources FROM-CACHE
+> Task :log:mapDebugSourceSetPaths
+> Task :log:compileDebugLibraryResources FROM-CACHE
+> Task :mechanics:mapDebugSourceSetPaths
+> Task :mechanics:compileDebugLibraryResources FROM-CACHE
+> Task :msdllib:mapDebugSourceSetPaths
+> Task :msdllib:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVR:compileDebugJavaWithJavac FROM-CACHE
+> Task :plugincore:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVR:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVR:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVR:createFullJarDebug
+> Task :plugincore:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVS:compileDebugKotlin NO-SOURCE
+> Task :searchuilib:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVS:compressDebugJavaRes NO-SOURCE
+> Task :searchuilib:compileDebugLibraryResources FROM-CACHE
+> Task :shared:mapDebugSourceSetPaths
+> Task :shared:compileDebugLibraryResources FROM-CACHE
+> Task :unfold:mapDebugSourceSetPaths
+> Task :unfold:compileDebugLibraryResources FROM-CACHE
+> Task :viewcapturelib:mapDebugSourceSetPaths
+> Task :viewcapturelib:compileDebugLibraryResources FROM-CACHE
+> Task :wmshell:mapDebugSourceSetPaths
+> Task :wmshell:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVBaklava:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVBaklava:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVQ:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVQ:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVR:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVR:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVS:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVS:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVT:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVT:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVU:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVU:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVV:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVV:compileDebugLibraryResources FROM-CACHE
+> Task :modules:widgetpicker:mapDebugSourceSetPaths
+> Task :modules:widgetpicker:compileDebugLibraryResources FROM-CACHE
+> Task :extractTestProto
+> Task :preLawnWithQuickstepGithubDebugUnitTestBuild
+> Task :javaPreCompileLawnWithQuickstepGithubDebugUnitTest FROM-CACHE
+> Task :compatLib:compatLibVS:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVS:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVS:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVS:createFullJarDebug
+> Task :compatLib:compatLibVT:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVT:compressDebugJavaRes NO-SOURCE
+> Task :packageLawnWithQuickstepGithubDebugResources
+> Task :compatLib:compatLibVT:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVT:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVT:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVT:createFullJarDebug
+> Task :compatLib:compatLibVU:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVU:compressDebugJavaRes NO-SOURCE
+> Task :parseLawnWithQuickstepGithubDebugLocalResources
+> Task :compatLib:compatLibVU:compileDebugJavaWithJavac FROM-CACHE
+
+> Task :mergeLawnWithQuickstepGithubDebugResources
+/home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-pl-rPL/strings.xml:866:4: Multiple substitutions specified in non-positional format of string resource string/permission_desc_wallpaper_base. Did you mean to add the formatted="false" attribute?
+/home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-fr-rFR/strings.xml:577:4: Multiple substitutions specified in non-positional format of string resource string/battery_charging_percentage_charging_time. Did you mean to add the formatted="false" attribute?
+
+> Task :compatLib:compatLibVU:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVV:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVU:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVU:createFullJarDebug
+> Task :compatLib:compatLibVV:compressDebugJavaRes NO-SOURCE
+> Task :generateLawnWithQuickstepGithubDebugRFile
+> Task :compatLib:compatLibVV:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVV:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVV:bundleLibCompileToJarDebug
+> Task :compatLib:compatLibVV:createFullJarDebug
+> Task :compatLib:compatLibVBaklava:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVBaklava:compressDebugJavaRes NO-SOURCE
+> Task :compatLib:compatLibVBaklava:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVBaklava:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVBaklava:bundleLibCompileToJarDebug
+> Task :androidx-lib:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVBaklava:createFullJarDebug
+> Task :androidx-lib:compileDebugJavaWithJavac FROM-CACHE
+> Task :androidx-lib:bundleLibCompileToJarDebug
+> Task :flags:compileDebugKotlin FROM-CACHE
+> Task :flags:compileDebugJavaWithJavac FROM-CACHE
+> Task :unfold:kspDebugKotlin FROM-CACHE
+> Task :flags:bundleLibCompileToJarDebug
+> Task :flags:bundleLibRuntimeToJarDebug
+> Task :flags:compressDebugJavaRes FROM-CACHE
+> Task :flags:createFullJarDebug
+> Task :iconloaderlib:compileDebugKotlin FROM-CACHE
+> Task :unfold:compileDebugKotlin FROM-CACHE
+> Task :iconloaderlib:compressDebugJavaRes FROM-CACHE
+> Task :unfold:compileDebugJavaWithJavac FROM-CACHE
+> Task :unfold:bundleLibCompileToJarDebug
+> Task :iconloaderlib:compileDebugJavaWithJavac FROM-CACHE
+> Task :unfold:bundleLibRuntimeToJarDebug
+> Task :iconloaderlib:bundleLibCompileToJarDebug
+> Task :unfold:compressDebugJavaRes FROM-CACHE
+> Task :unfold:createFullJarDebug
+> Task :iconloaderlib:bundleLibRuntimeToJarDebug
+> Task :iconloaderlib:createFullJarDebug
+> Task :viewcapturelib:extractIncludeDebugProto
+> Task :viewcapturelib:generateDebugProto FROM-CACHE
+> Task :viewcapturelib:compileDebugKotlin FROM-CACHE
+> Task :viewcapturelib:compressDebugJavaRes FROM-CACHE
+> Task :viewcapturelib:compileDebugJavaWithJavac FROM-CACHE
+> Task :viewcapturelib:bundleLibCompileToJarDebug
+> Task :viewcapturelib:bundleLibRuntimeToJarDebug
+> Task :viewcapturelib:createFullJarDebug
+> Task :utils:compileDebugKotlin FROM-CACHE
+> Task :utils:compressDebugJavaRes FROM-CACHE
+> Task :utils:compileDebugJavaWithJavac NO-SOURCE
+> Task :utils:bundleLibCompileToJarDebug
+> Task :utils:bundleLibRuntimeToJarDebug
+> Task :utils:createFullJarDebug
+> Task :common:compileDebugKotlin FROM-CACHE
+> Task :common:compressDebugJavaRes FROM-CACHE
+> Task :common:compileDebugJavaWithJavac NO-SOURCE
+> Task :wmshell:kspDebugKotlin FROM-CACHE
+> Task :common:bundleLibCompileToJarDebug
+> Task :common:bundleLibRuntimeToJarDebug
+> Task :common:createFullJarDebug
+> Task :log:compileDebugKotlin FROM-CACHE
+> Task :log:compressDebugJavaRes FROM-CACHE
+> Task :wmshell:compileDebugKotlin FROM-CACHE
+> Task :wmshell:compressDebugJavaRes FROM-CACHE
+> Task :log:compileDebugJavaWithJavac FROM-CACHE
+> Task :log:bundleLibCompileToJarDebug
+> Task :log:bundleLibRuntimeToJarDebug
+> Task :log:createFullJarDebug
+> Task :plugincore:compileDebugKotlin FROM-CACHE
+> Task :wmshell:compileDebugJavaWithJavac FROM-CACHE
+> Task :plugincore:compressDebugJavaRes FROM-CACHE
+> Task :plugincore:compileDebugJavaWithJavac FROM-CACHE
+> Task :plugincore:bundleLibCompileToJarDebug
+> Task :wmshell:bundleLibCompileToJarDebug
+> Task :wmshell:bundleLibRuntimeToJarDebug
+> Task :plugincore:bundleLibRuntimeToJarDebug
+> Task :plugincore:createFullJarDebug
+> Task :wmshell:createFullJarDebug
+> Task :animation:compileDebugKotlin FROM-CACHE
+> Task :animation:compressDebugJavaRes FROM-CACHE
+> Task :animation:compileDebugJavaWithJavac FROM-CACHE
+> Task :animation:bundleLibRuntimeToJarDebug
+> Task :animation:bundleLibCompileToJarDebug
+> Task :animation:createFullJarDebug
+> Task :plugin:compileDebugKotlin FROM-CACHE
+> Task :plugin:compressDebugJavaRes FROM-CACHE
+> Task :plugin:compileDebugJavaWithJavac FROM-CACHE
+> Task :plugin:bundleLibRuntimeToJarDebug
+> Task :plugin:bundleLibCompileToJarDebug
+> Task :plugin:createFullJarDebug
+> Task :shared:kspDebugKotlin FROM-CACHE
+> Task :shared:compileDebugKotlin FROM-CACHE
+> Task :shared:compressDebugJavaRes FROM-CACHE
+> Task :shared:compileDebugJavaWithJavac FROM-CACHE
+> Task :shared:bundleLibRuntimeToJarDebug
+> Task :shared:bundleLibCompileToJarDebug
+> Task :shared:createFullJarDebug
+> Task :extractIncludeLawnWithQuickstepGithubDebugProto
+> Task :generateLawnWithQuickstepGithubDebugProto FROM-CACHE
+warn: removing resource com.mangotini.slingshot.debug:string/apply_grid without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/auto_adaptive_icons_description without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/back_gesture_spoken_intro_subtitle without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/create without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/create_backup_action without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/customize_button_text without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/default_device_name without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/delete without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/disable_cover_mode without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/dt2s_a11y_hint without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/dt2s_a11y_hint_title without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/dt2s_recents_warning_open_settings without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/dt2s_warning_open_settings without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/gesture_tutorial_action_button_label_cancel without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/gesture_tutorial_action_button_label_skip without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/hide_hidden_apps_search without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/home_gesture_spoken_intro_subtitle without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/home_screen_edit_toggle_from_home_popup without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/home_screen_lock_toggle_from_home_popup without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_bottom_left without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_bottom_right without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_cut without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_round without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_squircle without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_top_left without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_top_right without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/icon_style without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/item_added_to_workspace without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/launcher_default_color without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/missing_notification_access_description without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/overview_gesture_spoken_intro_subtitle without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/recents_a11y_hint without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/reset_font without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/restore_backup_action without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_dot_pagination_description without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_dot_pagination_label without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_enable_smart_hide without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_home_labels without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_material_u_popup_description without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_material_u_popup_label without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/show_system_settings_entry without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/skip_tutorial_dialog_subtitle without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/skip_tutorial_dialog_title without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/smartspace_mode_selection without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/task_view_closed without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/taskbar_a11y_hidden_title without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/taskbar_a11y_hidden_with_bubbles_title without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/themed_icon_pack without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/translucent_background without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/transparent_background_icons without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/transparent_background_icons_description without required default value.
+warn: removing resource com.mangotini.slingshot.debug:string/warn_files_permission_content without required default value.
+
+> Task :processLawnWithQuickstepGithubDebugResources
+> Task :kspLawnWithQuickstepGithubDebugKotlin
+> Task :compileLawnWithQuickstepGithubDebugKotlin
+e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:307:44 Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
+e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:336:20 Operator '==' cannot be applied to 'String' and 'Int'.
+
+> Task :compileLawnWithQuickstepGithubDebugKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798738686888.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Configuring project with invalid directory
-  Configuring project ':viewcapturelib' without an existing directory is not allowed. The configured projectDirectory '/home/runner/work/slingshot-launcher/slingshot-launcher/platform_frameworks_libs_systemui/viewcapturelib' does not exist, can't be written to or is not a directory.
-    For more information, please refer to https://docs.gradle.org/9.9.4/userguide/multi_project_builds.html#include_existing_projects_only.
-    Possible solution: Make sure the project directory exists and is writable.
+Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: ARGUMENT_TYPE_MISMATCH
+       Kotlin compiler error
+         Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
+         Location: /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:307
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.GradleException: Configuring project ':viewcapturelib' without an existing directory is not allowed. The configured projectDirectory '/home/runner/work/slingshot-launcher/slingshot-launcher/platform_frameworks_libs_systemui/viewcapturelib' does not exist, can't be written to or is not a directory.
-	at org.gradle.initialization.DefaultSettingsPreparer.failOnMissingProjectDirectory(DefaultSettingsPreparer.java:284)
-	at org.gradle.initialization.DefaultSettingsPreparer.lambda$validate$0(DefaultSettingsPreparer.java:276)
-	at org.gradle.initialization.DefaultSettingsPreparer.validate(DefaultSettingsPreparer.java:269)
-	at org.gradle.initialization.DefaultSettingsPreparer.findSettingsAndLoadIfAppropriate(DefaultSettingsPreparer.java:263)
-	at org.gradle.initialization.DefaultSettingsPreparer.findAndLoadSettings(DefaultSettingsPreparer.java:218)
-	at org.gradle.initialization.DefaultSettingsPreparer.loadBuild(DefaultSettingsPreparer.java:159)
-	at org.gradle.initialization.DefaultSettingsPreparer.access$000(DefaultSettingsPreparer.java:59)
-	at org.gradle.initialization.DefaultSettingsPreparer$2.run(DefaultSettingsPreparer.java:126)
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
@@ -31,62 +519,48 @@ org.gradle.api.GradleException: Configuring project ':viewcapturelib' without an
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
-	at org.gradle.initialization.DefaultSettingsPreparer.prepareSettings(DefaultSettingsPreparer.java:123)
-	at org.gradle.initialization.VintageBuildModelController.lambda$prepareSettings$0(VintageBuildModelController.java:79)
-	at org.gradle.internal.model.StateTransitionController.lambda$doTransition$0(StateTransitionController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:312)
-	at org.gradle.internal.model.StateTransitionController.lambda$transitionIfNotPreviously$0(StateTransitionController.java:271)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:35)
-	at org.gradle.internal.model.StateTransitionController.transitionIfNotPreviously(StateTransitionController.java:267)
-	at org.gradle.initialization.VintageBuildModelController.prepareSettings(VintageBuildModelController.java:79)
-	at org.gradle.initialization.VintageBuildModelController.prepareToScheduleTasks(VintageBuildModelController.java:69)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildModelController.prepareToScheduleTasks(ConfigurationCacheAwareBuildModelController.kt:59)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$prepareToScheduleTasks$0(DefaultBuildLifecycleController.java:184)
-	at org.gradle.internal.model.StateTransitionController.lambda$doTransition$0(StateTransitionController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:312)
-	at org.gradle.internal.model.StateTransitionController.lambda$maybeTransition$0(StateTransitionController.java:248)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:35)
-	at org.gradle.internal.model.StateTransitionController.maybeTransition(StateTransitionController.java:244)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.prepareToScheduleTasks(DefaultBuildLifecycleController.java:182)
-	at org.gradle.internal.buildtree.DefaultBuildTreeWorkPreparer.scheduleRequestedTasks(DefaultBuildTreeWorkPreparer.java:35)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController$scheduleStoreAndRun$executionResult$1.apply$lambda$0(ConfigurationCacheAwareBuildTreeWorkController.kt:83)
-	at org.gradle.internal.cc.impl.DefaultConfigurationCache.scheduleRequestedTasks$lambda$1(DefaultConfigurationCache.kt:295)
-	at org.gradle.internal.cc.impl.DefaultConfigurationCache.runWorkThatContributesToCacheEntry(DefaultConfigurationCache.kt:563)
-	at org.gradle.internal.cc.impl.DefaultConfigurationCache.scheduleRequestedTasks(DefaultConfigurationCache.kt:294)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController$scheduleStoreAndRun$executionResult$1.apply(ConfigurationCacheAwareBuildTreeWorkController.kt:83)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController$scheduleStoreAndRun$executionResult$1.apply(ConfigurationCacheAwareBuildTreeWorkController.kt:82)
-	at org.gradle.composite.internal.DefaultIncludedBuildTaskGraph.withNewWorkGraph(DefaultIncludedBuildTaskGraph.java:115)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController.scheduleStoreAndRun(ConfigurationCacheAwareBuildTreeWorkController.kt:82)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController.access$scheduleStoreAndRun(ConfigurationCacheAwareBuildTreeWorkController.kt:34)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController$scheduleAndRunRequestedTasks$1.call(ConfigurationCacheAwareBuildTreeWorkController.kt:60)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController$scheduleAndRunRequestedTasks$1.call(ConfigurationCacheAwareBuildTreeWorkController.kt:59)
-	at org.gradle.internal.Try.ofFailable(Try.java:46)
-	at org.gradle.internal.cc.impl.ConfigurationCacheAwareBuildTreeWorkController.scheduleAndRunRequestedTasks(ConfigurationCacheAwareBuildTreeWorkController.kt:59)
-	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.lambda$scheduleAndRunTasks$0(DefaultBuildTreeLifecycleController.java:79)
-	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.lambda$runBuild$0(DefaultBuildTreeLifecycleController.java:159)
-	at org.gradle.internal.model.StateTransitionController.lambda$transition$2(StateTransitionController.java:227)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
-	at org.gradle.internal.model.StateTransitionController.lambda$transition$1(StateTransitionController.java:227)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.transition(StateTransitionController.java:227)
-	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.runBuild(DefaultBuildTreeLifecycleController.java:156)
-	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.scheduleAndRunTasks(DefaultBuildTreeLifecycleController.java:79)
-	at org.gradle.internal.buildtree.DefaultBuildTreeLifecycleController.scheduleAndRunTasks(DefaultBuildTreeLifecycleController.java:74)
-	at org.gradle.tooling.internal.provider.ExecuteBuildActionRunner.run(ExecuteBuildActionRunner.java:31)
-	at org.gradle.launcher.exec.ChainingBuildActionRunner.run(ChainingBuildActionRunner.java:35)
-	at org.gradle.internal.buildtree.ProblemReportingBuildActionRunner.run(ProblemReportingBuildActionRunner.java:55)
-	at org.gradle.launcher.exec.BuildOutcomeReportingBuildActionRunner.run(BuildOutcomeReportingBuildActionRunner.java:83)
-	at org.gradle.tooling.internal.provider.FileSystemWatchingBuildActionRunner.run(FileSystemWatchingBuildActionRunner.java:118)
-	at org.gradle.launcher.exec.BuildCompletionNotifyingBuildActionRunner.run(BuildCompletionNotifyingBuildActionRunner.java:64)
-	at org.gradle.launcher.exec.RootBuildLifecycleBuildActionExecutor.lambda$execute$0(RootBuildLifecycleBuildActionExecutor.java:100)
-	at org.gradle.composite.internal.DefaultRootBuildState.run(DefaultRootBuildState.java:114)
-	at org.gradle.launcher.exec.RootBuildLifecycleBuildActionExecutor.execute(RootBuildLifecycleBuildActionExecutor.java:100)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runBuildTreeLifecycle(DefaultBuildTreeActionExecutor.java:147)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.access$100(DefaultBuildTreeActionExecutor.java:55)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor$2.call(DefaultBuildTreeActionExecutor.java:109)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor$2.call(DefaultBuildTreeActionExecutor.java:103)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:401)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:396)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:256)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:238)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.resources.MultiLockRegistry.whileDisallowingLockChanges(MultiLockRegistry.java:83)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:261)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:282)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:259)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:242)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:225)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:191)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
@@ -94,57 +568,120 @@ org.gradle.api.GradleException: Configuring project ':viewcapturelib' without an
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runAsBuildOperation(DefaultBuildTreeActionExecutor.java:103)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.lambda$runBuildTreeAction$0(DefaultBuildTreeActionExecutor.java:97)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$3(BuildCacheStep.java:104)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$1(BuildCacheStep.java:104)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
+	... 25 more
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
+	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
+	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$1(DefaultWorkerExecutor.java:169)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$600(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
-	at org.gradle.launcher.exec.DefaultBuildTreeActionExecutor.runBuildTreeAction(DefaultBuildTreeActionExecutor.java:97)
-	at org.gradle.tooling.internal.provider.continuous.ContinuousBuildActionExecutor.execute(ContinuousBuildActionExecutor.java:111)
-	at org.gradle.tooling.internal.provider.SubscribableBuildActionExecutor.execute(SubscribableBuildActionExecutor.java:72)
-	at org.gradle.internal.session.DefaultBuildSessionContext.execute(DefaultBuildSessionContext.java:46)
-	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor$ActionImpl.apply(BuildSessionLifecycleBuildActionExecutor.java:106)
-	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor$ActionImpl.apply(BuildSessionLifecycleBuildActionExecutor.java:94)
-	at org.gradle.internal.session.BuildSessionState.run(BuildSessionState.java:73)
-	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor.execute(BuildSessionLifecycleBuildActionExecutor.java:67)
-	at org.gradle.internal.buildprocess.execution.BuildSessionLifecycleBuildActionExecutor.execute(BuildSessionLifecycleBuildActionExecutor.java:45)
-	at org.gradle.internal.buildprocess.execution.StartParamsValidatingActionExecutor.execute(StartParamsValidatingActionExecutor.java:57)
-	at org.gradle.internal.buildprocess.execution.StartParamsValidatingActionExecutor.execute(StartParamsValidatingActionExecutor.java:32)
-	at org.gradle.internal.buildprocess.execution.SessionFailureReportingActionExecutor.execute(SessionFailureReportingActionExecutor.java:51)
-	at org.gradle.internal.buildprocess.execution.SessionFailureReportingActionExecutor.execute(SessionFailureReportingActionExecutor.java:39)
-	at org.gradle.internal.buildprocess.execution.SetupLoggingActionExecutor.execute(SetupLoggingActionExecutor.java:47)
-	at org.gradle.internal.buildprocess.execution.SetupLoggingActionExecutor.execute(SetupLoggingActionExecutor.java:31)
-	at org.gradle.launcher.daemon.server.exec.ExecuteBuild.doBuild(ExecuteBuild.java:70)
-	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.WatchForDisconnection.execute(WatchForDisconnection.java:39)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.ResetDeprecationLogger.execute(ResetDeprecationLogger.java:29)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.RequestStopIfSingleUsedDaemon.execute(RequestStopIfSingleUsedDaemon.java:35)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.ForwardClientInput.lambda$execute$0(ForwardClientInput.java:40)
-	at org.gradle.internal.daemon.clientinput.ClientInputForwarder.forwardInput(ClientInputForwarder.java:80)
-	at org.gradle.launcher.daemon.server.exec.ForwardClientInput.execute(ForwardClientInput.java:37)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.LogAndCheckHealth.execute(LogAndCheckHealth.java:53)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.ApplyClientEnvironmentVariables.doBuild(ApplyClientEnvironmentVariables.java:82)
-	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.LogToClient.doBuild(LogToClient.java:63)
-	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.EstablishBuildEnvironment.doBuild(EstablishBuildEnvironment.java:74)
-	at org.gradle.launcher.daemon.server.exec.BuildCommandOnly.execute(BuildCommandOnly.java:37)
-	at org.gradle.launcher.daemon.server.api.DaemonCommandExecution.proceed(DaemonCommandExecution.java:104)
-	at org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy$1.run(StartBuildOrRespondWithBusy.java:52)
-	at org.gradle.launcher.daemon.server.DaemonStateCoordinator.lambda$runCommand$0(DaemonStateCoordinator.java:321)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	... 2 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -153,10 +690,11 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 5s
+BUILD FAILED in 2m 5s
+544 actionable tasks: 167 executed, 377 from cache
 
 Publishing Build Scan to Develocity...
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/unit-1798738587092.json
-https://gradle.com/s/uheotlqsqohnm
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/__run_2-1798738686888.json
+https://gradle.com/s/pj4dlepvwkbuo
 
 Configuration cache entry stored.
