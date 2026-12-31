@@ -309,7 +309,7 @@ def main():
     sh("pm", "revoke", PKG, "android.permission.ACCESS_COARSE_LOCATION")
     sh("am", "force-stop", PKG)
     time.sleep(1.2)
-    j.open_settings("slingshot-places", "Places need location")
+    j.open_settings("slingshot-places", "Allow location")
     root = j.dump_ui()
     texts = j.visible_texts(root, limit=80)
     joined = " | ".join(texts)
