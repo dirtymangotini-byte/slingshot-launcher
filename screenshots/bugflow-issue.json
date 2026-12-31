@@ -1,0 +1,10 @@
+{
+  "html_url": "https://github.com/dirtymangotini-byte/slingshot-bug-reports/issues/82",
+  "number": 82,
+  "title": "[Bug capture] Bug note run 8 two screens",
+  "body": "Captured from the Slingshot debug floating bug button.\n\nScreenshots: 2\n\n![Screenshot 1](https://github.com/user-attachments/assets/1876d009-9abe-4716-993e-fabc16276a70)\n\n![Screenshot 2](https://github.com/user-attachments/assets/03738d62-771f-4fb8-a0d4-e03b7cf26b44)\n\nNote: Bug note run 8 two screens\nTime: 2026-12-31 09:48:59\nPhone: Google sdk_gphone64_x86_64 (Android API 35)\nApp: Slingshot 2.0.41 (55)\nScreenshot files on phone:\n- /data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-1798710521389.png\n- /data/user/0/com.mangotini.slingshot.debug/files/bug_captures/slingshot-bug-1798710539621.png",
+  "images": [
+    "https://github.com/user-attachments/assets/1876d009-9abe-4716-993e-fabc16276a70",
+    "https://github.com/user-attachments/assets/03738d62-771f-4fb8-a0d4-e03b7cf26b44"
+  ]
+}
