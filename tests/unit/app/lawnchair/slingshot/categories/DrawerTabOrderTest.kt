@@ -114,6 +114,137 @@ class DrawerTabOrderTest {
     }
 
     @Test
+    fun `swipe covers every configured tab in tab row order in both directions`() {
+        val order = DrawerTabOrder.defaultOrder(
+            hasWork = true,
+            categoryOrder = listOf(AppCategories.SHOPPING, AppCategories.NEWS),
+            groupTabIds = listOf("tab:deals"),
+        )
+        assertEquals(
+            listOf(
+                DrawerTabOrder.PERSONAL,
+                DrawerTabOrder.WORK,
+                AppCategories.ALL,
+                AppCategories.SHOPPING,
+                AppCategories.NEWS,
+                "tab:deals",
+            ),
+            order,
+        )
+
+        var current = order.first()
+        val forward = mutableListOf(current)
+        while (true) {
+            val next = DrawerTabOrder.swipe(order, current, 1)
+            if (!next.changed) break
+            assertTrue("swipe must stay inside the configured tabs", next.tabId in order)
+            current = next.tabId
+            forward.add(current)
+        }
+        assertEquals("forward swipes must visit every configured tab once", order, forward)
+
+        val backward = mutableListOf(current)
+        while (true) {
+            val next = DrawerTabOrder.swipe(order, current, -1)
+            if (!next.changed) break
+            assertTrue("swipe must stay inside the configured tabs", next.tabId in order)
+            current = next.tabId
+            backward.add(current)
+        }
+        assertEquals("backward swipes must visit every configured tab once", order.reversed(), backward)
+    }
+
+    @Test
+    fun `swipe at either end of the tab row stays on the current tab`() {
+        val order = listOf(
+            DrawerTabOrder.PERSONAL,
+            DrawerTabOrder.WORK,
+            AppCategories.ALL,
+            AppCategories.SHOPPING,
+        )
+        assertEquals(
+            DrawerTabOrder.TabSwipe(DrawerTabOrder.PERSONAL, false),
+            DrawerTabOrder.swipe(order, DrawerTabOrder.PERSONAL, -1),
+        )
+        assertEquals(
+            DrawerTabOrder.TabSwipe(AppCategories.SHOPPING, false),
+            DrawerTabOrder.swipe(order, AppCategories.SHOPPING, 1),
+        )
+        assertEquals(
+            DrawerTabOrder.TabSwipe(DrawerTabOrder.WORK, true),
+            DrawerTabOrder.swipe(order, DrawerTabOrder.WORK, 1),
+        )
+        assertEquals(
+            DrawerTabOrder.TabSwipe("missing", false),
+            DrawerTabOrder.swipe(order, "missing", 1),
+        )
+        assertEquals(
+            DrawerTabOrder.TabSwipe(DrawerTabOrder.PERSONAL, false),
+            DrawerTabOrder.swipe(listOf(DrawerTabOrder.PERSONAL), DrawerTabOrder.PERSONAL, 1),
+        )
+    }
+
+    @Test
+    fun `swipe direction follows layout direction for RTL`() {
+        // LTR: swipe left goes to the next tab, swipe right to the previous tab.
+        assertEquals(1, DrawerTabOrder.swipeStep(swipeLeft = true, rtl = false))
+        assertEquals(-1, DrawerTabOrder.swipeStep(swipeLeft = false, rtl = false))
+        // RTL: swipe right goes to the next tab, swipe left to the previous tab.
+        assertEquals(1, DrawerTabOrder.swipeStep(swipeLeft = false, rtl = true))
+        assertEquals(-1, DrawerTabOrder.swipeStep(swipeLeft = true, rtl = true))
+    }
+
+    @Test
+    fun `work tab uses work apps and the other tabs use personal apps`() {
+        data class DrawerApp(val name: String, val work: Boolean)
+        val apps = listOf(
+            DrawerApp("Chrome", work = false),
+            DrawerApp("Work Mail", work = true),
+            DrawerApp("Cloned Chat", work = false),
+            DrawerApp("Work Drive", work = true),
+        )
+        assertEquals(
+            listOf("Work Mail", "Work Drive"),
+            DrawerTabOrder.appsForTab(apps, DrawerTabOrder.WORK) { it.work }.map { it.name },
+        )
+        listOf(DrawerTabOrder.PERSONAL, AppCategories.ALL, AppCategories.SHOPPING, "tab:deals").forEach { tab ->
+            assertEquals(
+                listOf("Chrome", "Cloned Chat"),
+                DrawerTabOrder.appsForTab(apps, tab) { it.work }.map { it.name },
+            )
+        }
+    }
+
+    @Test
+    fun `work tab stays in the normal drawer list with usage rows above the tab row`() {
+        val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
+        listOf(
+            "DrawerTabOrder.appsForTab(validApps, selectedCategoryId)",
+            "position = addUsageRows(tabApps, position)",
+            "val orderedApps = sortedApps(tabApps)",
+            "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
+            "DrawerTabOrder.swipeStep(dx < 0f, rtl)",
+        ).forEach { assertTrue("Missing normal drawer work tab code: $it", list.contains(it)) }
+        assertFalse(
+            "Work apps must not use the old stock list bypass",
+            list.contains("if (isWorkOrPrivateSpace(appList) && !isWorkList)"),
+        )
+        val usageIndex = list.indexOf("position = addUsageRows(tabApps, position)")
+        val rowIndex = list.indexOf("mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))")
+        assertTrue("usage rows must be added before the tab row", usageIndex in 0 until rowIndex)
+
+        val activity = File("src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java").readText()
+        listOf(
+            "mDrawerMatcher",
+            "boolean showTabs = false;",
+            "mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mDrawerMatcher)",
+        ).forEach { assertTrue("Missing normal drawer Work tab container code: $it", activity.contains(it)) }
+        assertFalse("Work tab must not route to the separate profile page", activity.contains("showDrawerTab"))
+        assertFalse("Work tab must not use the old profile page selector", activity.contains("getStartDrawerPage"))
+        assertFalse("Work tab must not sync through the old profile pager", activity.contains("onProfilePageChanged"))
+    }
+
+    @Test
     fun `move by one step stays inside the list`() {
         val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL)
         assertEquals(listOf(AppCategories.ALL, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK), DrawerTabOrder.move(order, AppCategories.ALL, -2))
@@ -170,10 +301,8 @@ class DrawerTabOrderTest {
             "DrawerTabOrderStore.selectedTab(context)",
             "DrawerTabOrderStore.setSelectedTab(context, categoryId)",
             "DrawerTabOrderStore.setSelectedTab(context, target)",
-            "fun getStartDrawerPage(hasPager: Boolean): Int",
-            "fun onProfilePageChanged(isWorkPage: Boolean, hasPager: Boolean)",
             "fun swipeTab(step: Int): Boolean",
-            "DrawerTabOrder.adjacent(visibleTabIds, selectedCategoryId, step)",
+            "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
             "visibleTabIds = entries.map { it.first }",
         ).forEach { assertTrue("Missing drawer tab code: $it", list.contains(it)) }
 
@@ -193,7 +322,7 @@ class DrawerTabOrderTest {
         val recycler = File("src/com/android/launcher3/allapps/AllAppsRecyclerView.java").readText()
         assertTrue(recycler.contains("SlingshotDrawerTouch.onTouchEvent(this, ev)"))
         // Usage rows are added before the tab row; folders are only added inside a main tab.
-        val usageIndex = list.indexOf("position = addUsageRows(appList, position)")
+        val usageIndex = list.indexOf("position = addUsageRows(tabApps, position)")
         val rowIndex = list.indexOf("mAdapterItems.add(SlingshotAllAppsAdapter.CategoryBarAdapterItem(entries, selectedCategoryId))")
         assertTrue(usageIndex in 0 until rowIndex)
         val folderIndex = list.indexOf("position = addFolderTiles(owned, position)")
@@ -229,9 +358,9 @@ class DrawerTabOrderTest {
         listOf(
             "DrawerTabHost, ScrimView.ScrimDrawingController",
             "boolean tabsHidden = true;",
-            "public void showDrawerTab(String tabId)",
-            ".onProfilePageChanged(currentActivePage == AdapterHolder.WORK, mUsingTabs)",
-            ".getStartDrawerPage(true)",
+            "boolean showTabs = false;",
+            "mDrawerMatcher",
+            "mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mDrawerMatcher)",
             ".setDrawerHost(this)",
         ).forEach { assertTrue("Missing drawer container code: $it", container.contains(it)) }
 

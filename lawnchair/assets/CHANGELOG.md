@@ -1,6 +1,6 @@
 ## [2.0.42] - 2026-12-31
 
-Slingshot 2.0.42 stops the app drawer from showing the same app twice when Most used and Predicted are both on. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+Slingshot 2.0.42 stops the app drawer from showing the same app twice when Most used and Predicted are both on, fixes the drawer tab swipe and puts the Work tab in the normal drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
 
 ### Added
 - **Named places for predictions**: every learned place now has its own place id and name, not just Home, Work and a shared "other" place. Home and Work keep their automatic names. Other places get their own names ("Place 1", "Place 2", ...), and you can rename them, for example Gym or Tesco. A prediction rule can target one specific place, so an app rule for Gym fires at the gym and not at the Tesco down the road.
@@ -9,6 +9,8 @@ Slingshot 2.0.42 stops the app drawer from showing the same app twice when Most 
 - **Event-driven**: place updates still run on launch and signal events. The Places screen has no polling.
 
 ### Fixed
+- **Work tab in the normal drawer**: the Work tab now opens the same drawer view as every other tab, filtered to work apps, with the Most used and Predicted rows above the apps when they are on in settings. The separate Work profile page is no longer used, so the drawer never lands on a view outside the tab row. Tap, long press and folders keep working in each tab.
+- **Swipe through every drawer tab**: a sideways swipe moves to the next or previous tab in tab-row order, in both directions, through All apps, Work, Shopping and every other configured tab. A swipe at the end of the row stays on the last tab, and the other direction comes back. The swipe direction follows the layout for right-to-left languages, and the tab row scrolls to show the selected tab.
 - **No repeated app in Most used and Predicted**: when both rows show at the same time, an app in Most used is left out of Predicted. Predicted fills the free slot with the next app in its ranked list, so the row keeps the same number of apps. If there are not enough other apps, Predicted shows fewer apps and never repeats one. Stored usage and prediction data do not change, so turning one row off shows its full list again.
 - **Row icons keep the visible app**: tap, long press and drag on an icon in either row use the app shown at that slot. Folders in the drawer are unchanged.
 

@@ -117,7 +117,6 @@ import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import static com.topjohnwu.superuser.internal.Utils.context;
 import app.lawnchair.allapps.DrawerTabHost;
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList;
-import app.lawnchair.slingshot.categories.DrawerTabOrder;
 import app.lawnchair.font.FontManager;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
@@ -158,6 +157,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         return userIconInfo.isCloned();
     }; // Lawnchair: Show app from clone profile
     protected WorkProfileManager mWorkManager;
+    // Slingshot 2.0.42: the normal drawer list holds the personal and work apps. The Work tab
+    // filters the list to work apps; the other tabs keep the personal apps.
+    protected final Predicate<ItemInfo> mDrawerMatcher = info -> {
+        if (info == null) {
+            return false;
+        }
+        return mPersonalMatcher.test(info)
+                || (mWorkManager != null && mWorkManager.getItemInfoMatcher().test(info));
+    };
     protected final PrivateProfileManager mPrivateProfileManager;
     protected final Point mFastScrollerOffset = new Point();
     protected int mScrimColor;
@@ -310,12 +318,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 new LawnchairAlphabeticalAppsList<>(mActivityContext, mAllAppsStore, mWorkManager, null, false)));
         mAH.set(SEARCH, new AdapterHolder(SEARCH,
                 new LawnchairAlphabeticalAppsList<>(mActivityContext, mAllAppsStore, null, null, false)));
-        // Slingshot 2.0.39: the drawer tab row lives in the list; it asks the container to switch
-        // between the Personal and Work pages.
+        // Slingshot 2.0.42: the drawer tab row lives in the normal drawer list. The Work tab
+        // filters that list to work apps; there is no separate Work profile page.
         if (mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
             ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
-                    .setDrawerHost(this);
-            ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.WORK).mAppsList)
                     .setDrawerHost(this);
         }
 
@@ -688,23 +694,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         reset(true /* animate */, !isSearching() && !keepSearchFocus /* exitSearch */);
 
         mWorkManager.onActivePageChanged(currentActivePage);
-        if ((currentActivePage == AdapterHolder.MAIN || currentActivePage == AdapterHolder.WORK)
-                && mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
-            ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
-                    .onProfilePageChanged(currentActivePage == AdapterHolder.WORK, mUsingTabs);
-        }
-    }
-
-    @Override
-    public void showDrawerTab(String tabId) {
-        if (!mUsingTabs) {
-            return;
-        }
-        int page = DrawerTabOrder.WORK.equals(tabId) && shouldShowTabs()
-                ? AdapterHolder.WORK : AdapterHolder.MAIN;
-        if (mViewPager.getNextPage() != page) {
-            switchToTab(page);
-        }
     }
 
     @Override
@@ -724,7 +713,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         updateSearchResultsVisibility();
 
-        boolean showTabs = shouldShowTabs();
+        // Slingshot 2.0.42: the Work tab is a filter in the normal drawer list. Never switch to
+        // the separate Personal/Work profile pager and its own Work view.
+        boolean showTabs = false;
         if (showTabs == mUsingTabs && !force) {
             Log.d(TAG, "rebindAdapters: Not needed.");
             return;
@@ -742,11 +733,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         final AllAppsRecyclerView mainRecyclerView;
         final AllAppsRecyclerView workRecyclerView;
-        int startDrawerPage = AdapterHolder.MAIN;
         if (mUsingTabs) {
             mainRecyclerView = (AllAppsRecyclerView) mViewPager.getChildAt(0);
             workRecyclerView = (AllAppsRecyclerView) mViewPager.getChildAt(1);
-            mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mPersonalMatcher);
+            mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mDrawerMatcher);
             mAH.get(AdapterHolder.WORK).setup(workRecyclerView, mWorkManager.getItemInfoMatcher());
             workRecyclerView.setId(R.id.apps_list_view_work);
             if (enableExpandingPauseWorkButton()
@@ -772,17 +762,13 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                         }
                     });
             setDeviceManagementResources();
-            if (mAH.get(AdapterHolder.MAIN).mAppsList instanceof LawnchairAlphabeticalAppsList) {
-                startDrawerPage = ((LawnchairAlphabeticalAppsList<T>) mAH.get(AdapterHolder.MAIN).mAppsList)
-                        .getStartDrawerPage(true);
-            }
             if (mHeader.isSetUp()) {
                 onActivePageChanged(mViewPager.getNextPage());
             }
         } else {
             mainRecyclerView = findViewById(R.id.apps_list_view);
             workRecyclerView = null;
-            mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mPersonalMatcher);
+            mAH.get(AdapterHolder.MAIN).setup(mainRecyclerView, mDrawerMatcher);
             mAH.get(AdapterHolder.WORK).mRecyclerView = null;
         }
         setUpCustomRecyclerViewPool(
@@ -790,10 +776,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mAllAppsStore.getRecyclerViewPool());
         setupHeader();
-        // Remember the selected drawer tab: open on the Work page when Work is selected.
-        if (mUsingTabs && startDrawerPage == AdapterHolder.WORK) {
-            mViewPager.setCurrentPage(AdapterHolder.WORK);
-        }
 
         if (isSearchBarFloating()) {
             // Keep the scroller above the search bar.
@@ -1317,7 +1299,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (!isSearching()) {
             rebindAdapters();
         }
-        if (mHasWorkApps) {
+        // Slingshot 2.0.42: the Work tab is in the normal drawer list, so the separate
+        // Work profile pager and its floating Work utility view are not used.
+        if (mHasWorkApps && mUsingTabs) {
             mWorkManager.reset();
         }
         if (mHasPrivateApps) {

@@ -80,6 +80,29 @@ object DrawerTabOrder {
         return order[target]
     }
 
+    /** Result of one sideways drawer swipe. [changed] is false at either end of the tab row. */
+    data class TabSwipe(val tabId: String, val changed: Boolean)
+
+    /** Returns the tab [step] places from [currentId], or [currentId] with changed=false at an end. */
+    fun swipe(order: List<String>, currentId: String, step: Int): TabSwipe {
+        val target = adjacent(order, currentId, step)
+        return if (target == null) TabSwipe(currentId, false) else TabSwipe(target, true)
+    }
+
+    /**
+     * Swipe direction in tab-row order: swipe left goes to the next tab in LTR, and to the
+     * previous tab in RTL. Swipe right does the opposite.
+     */
+    fun swipeStep(swipeLeft: Boolean, rtl: Boolean): Int =
+        if (swipeLeft != rtl) 1 else -1
+
+    /**
+     * Apps for one drawer tab: the Work tab shows work apps only, the other tabs show the
+     * personal apps only. The Work tab is a filter in the normal drawer list.
+     */
+    fun <T> appsForTab(apps: List<T>, selectedId: String, isWork: (T) -> Boolean): List<T> =
+        if (selectedId == WORK) apps.filter(isWork) else apps.filterNot(isWork)
+
     /** Moves one tab one or more steps up (delta < 0) or down (delta > 0). */
     fun move(order: List<String>, id: String, delta: Int): List<String> {
         val index = order.indexOf(id)
