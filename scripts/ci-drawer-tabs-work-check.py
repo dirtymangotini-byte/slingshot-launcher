@@ -325,6 +325,23 @@ def wake_screen():
     sh("wm", "dismiss-keyguard")
 
 
+def disable_stock_launcher():
+    stock = "com.google.android.apps.nexuslauncher"
+    out = sh("pm", "disable-user", "--user", "0", stock)
+    log("DISABLE_STOCK_LAUNCHER " + j.short(out, 160))
+    sh("am", "force-stop", stock)
+
+
+def dismiss_anr_dialog():
+    window = sh("dumpsys", "window", timeout=40)
+    if "Application Not Responding" not in window:
+        return
+    stock = "com.google.android.apps.nexuslauncher"
+    log("DISMISS_ANR " + j.short(window, 120))
+    sh("am", "force-stop", stock)
+    sh("input", "keyevent", "KEYCODE_BACK")
+
+
 def wait_selected(label, timeout=8):
     deadline = time.time() + timeout
     root = None
@@ -377,6 +394,7 @@ def open_drawer():
         )
         time.sleep(1.5)
         wake_screen()
+        dismiss_anr_dialog()
         try:
             root = j.dump_ui()
         except Exception as exc:
@@ -436,6 +454,7 @@ def check_work_tab(root, seed):
 
 def main():
     uid, work_apps = set_up_work_profile()
+    disable_stock_launcher()
     sh("am", "force-stop", PKG)
     time.sleep(1.2)
     seed = seed_data(work_apps)
