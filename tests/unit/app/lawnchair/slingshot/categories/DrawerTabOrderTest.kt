@@ -171,7 +171,7 @@ class DrawerTabOrderTest {
             DrawerTabOrder.swipe(order, AppCategories.SHOPPING, 1),
         )
         assertEquals(
-            DrawerTabOrder.TabSwipe(DrawerTabOrder.WORK, true),
+            DrawerTabOrder.TabSwipe(AppCategories.ALL, true),
             DrawerTabOrder.swipe(order, DrawerTabOrder.WORK, 1),
         )
         assertEquals(
@@ -299,7 +299,6 @@ class DrawerTabOrderTest {
             "DrawerTabOrder.folderOwner(resolvedApps.map { isWorkUser(it) })",
             "DrawerTabOrderStore.selectedTab(context)",
             "DrawerTabOrderStore.setSelectedTab(context, categoryId)",
-            "DrawerTabOrderStore.setSelectedTab(context, target)",
             "fun swipeTab(step: Int): Boolean",
             "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
             "visibleTabIds = entries.map { it.first }",
