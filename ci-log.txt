@@ -1,0 +1,500 @@
+2026-12-31T23:21:18.2138487Z > Task :iconloaderlib:mapDebugSourceSetPaths
+2026-12-31T23:21:18.2193315Z > Task :iconloaderlib:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.2888944Z > Task :log:mapDebugSourceSetPaths
+2026-12-31T23:21:18.2918719Z > Task :log:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.2938734Z > Task :mechanics:mapDebugSourceSetPaths
+2026-12-31T23:21:18.2944669Z > Task :mechanics:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.2988284Z > Task :msdllib:mapDebugSourceSetPaths
+2026-12-31T23:21:18.3004802Z > Task :msdllib:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.3018239Z > Task :plugincore:mapDebugSourceSetPaths
+2026-12-31T23:21:18.3048359Z > Task :plugincore:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.3078233Z > Task :searchuilib:mapDebugSourceSetPaths
+2026-12-31T23:21:18.3088489Z > Task :searchuilib:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.3108219Z > Task :shared:mapDebugSourceSetPaths
+2026-12-31T23:21:18.3138307Z > Task :shared:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.3878775Z > Task :unfold:mapDebugSourceSetPaths
+2026-12-31T23:21:18.3908248Z > Task :unfold:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.3908994Z > Task :viewcapturelib:mapDebugSourceSetPaths
+2026-12-31T23:21:18.4871790Z > Task :viewcapturelib:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.4919386Z > Task :wmshell:mapDebugSourceSetPaths
+2026-12-31T23:21:18.4978635Z > Task :wmshell:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5038900Z > Task :compatLib:compatLibVBaklava:mapDebugSourceSetPaths
+2026-12-31T23:21:18.5114383Z > Task :compatLib:compatLibVBaklava:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5238490Z > Task :compatLib:compatLibVQ:mapDebugSourceSetPaths
+2026-12-31T23:21:18.5268467Z > Task :compatLib:compatLibVQ:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5899007Z > Task :compatLib:compatLibVR:mapDebugSourceSetPaths
+2026-12-31T23:21:18.5928503Z > Task :compatLib:compatLibVR:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5929399Z > Task :compatLib:compatLibVS:mapDebugSourceSetPaths
+2026-12-31T23:21:18.5930307Z > Task :compatLib:compatLibVS:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5952732Z > Task :compatLib:compatLibVT:mapDebugSourceSetPaths
+2026-12-31T23:21:18.5988584Z > Task :compatLib:compatLibVT:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.5989626Z > Task :compatLib:compatLibVU:mapDebugSourceSetPaths
+2026-12-31T23:21:18.6019070Z > Task :compatLib:compatLibVU:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.6883787Z > Task :compatLib:compatLibVV:mapDebugSourceSetPaths
+2026-12-31T23:21:18.6898411Z > Task :compatLib:compatLibVV:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:18.6918307Z > Task :modules:widgetpicker:mapDebugSourceSetPaths
+2026-12-31T23:21:18.6948393Z > Task :modules:widgetpicker:compileDebugLibraryResources FROM-CACHE
+2026-12-31T23:21:19.2888760Z > Task :extractTestProto
+2026-12-31T23:21:19.2918267Z > Task :preLawnWithQuickstepGithubDebugUnitTestBuild
+2026-12-31T23:21:19.2924587Z > Task :javaPreCompileLawnWithQuickstepGithubDebugUnitTest FROM-CACHE
+2026-12-31T23:21:19.6898616Z > Task :compatLib:compatLibVS:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:19.6928309Z > Task :compatLib:compatLibVS:bundleLibCompileToJarDebug
+2026-12-31T23:21:19.6941793Z > Task :compatLib:compatLibVS:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:19.6978391Z > Task :compatLib:compatLibVT:compileDebugKotlin NO-SOURCE
+2026-12-31T23:21:19.7008235Z > Task :compatLib:compatLibVS:createFullJarDebug
+2026-12-31T23:21:19.7879328Z > Task :compatLib:compatLibVT:compressDebugJavaRes NO-SOURCE
+2026-12-31T23:21:21.8871510Z > Task :compatLib:compatLibVT:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:21.8938566Z > Task :compatLib:compatLibVT:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:21.8998422Z > Task :compatLib:compatLibVT:bundleLibCompileToJarDebug
+2026-12-31T23:21:21.8999186Z > Task :compatLib:compatLibVT:createFullJarDebug
+2026-12-31T23:21:21.8999893Z > Task :compatLib:compatLibVU:compileDebugKotlin NO-SOURCE
+2026-12-31T23:21:21.9001027Z > Task :compatLib:compatLibVU:compressDebugJavaRes NO-SOURCE
+2026-12-31T23:21:23.8871374Z > Task :packageLawnWithQuickstepGithubDebugResources
+2026-12-31T23:21:23.9898912Z > Task :compatLib:compatLibVU:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:24.4871049Z 
+2026-12-31T23:21:24.4888700Z > Task :mergeLawnWithQuickstepGithubDebugResources
+2026-12-31T23:21:24.4897644Z /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-fr-rFR/strings.xml:577:4: Multiple substitutions specified in non-positional format of string resource string/battery_charging_percentage_charging_time. Did you mean to add the formatted="false" attribute?
+2026-12-31T23:21:25.5901875Z /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-pl-rPL/strings.xml:866:4: Multiple substitutions specified in non-positional format of string resource string/permission_desc_wallpaper_base. Did you mean to add the formatted="false" attribute?
+2026-12-31T23:21:26.0908713Z 
+2026-12-31T23:21:26.0929238Z > Task :compatLib:compatLibVU:bundleLibCompileToJarDebug
+2026-12-31T23:21:26.0930469Z > Task :compatLib:compatLibVU:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:26.0931487Z > Task :compatLib:compatLibVU:createFullJarDebug
+2026-12-31T23:21:26.0932493Z > Task :compatLib:compatLibVV:compileDebugKotlin NO-SOURCE
+2026-12-31T23:21:26.0933571Z > Task :compatLib:compatLibVV:compressDebugJavaRes NO-SOURCE
+2026-12-31T23:21:26.7879430Z > Task :parseLawnWithQuickstepGithubDebugLocalResources
+2026-12-31T23:21:27.1877951Z > Task :generateLawnWithQuickstepGithubDebugRFile
+2026-12-31T23:21:27.7873467Z > Task :compatLib:compatLibVV:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:27.7880286Z > Task :compatLib:compatLibVV:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:27.7881366Z > Task :compatLib:compatLibVV:bundleLibCompileToJarDebug
+2026-12-31T23:21:27.7882201Z > Task :compatLib:compatLibVV:createFullJarDebug
+2026-12-31T23:21:27.7883062Z > Task :compatLib:compatLibVBaklava:compileDebugKotlin NO-SOURCE
+2026-12-31T23:21:27.8899036Z > Task :compatLib:compatLibVBaklava:compressDebugJavaRes NO-SOURCE
+2026-12-31T23:21:27.8928810Z > Task :compatLib:compatLibVBaklava:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:27.8931959Z > Task :compatLib:compatLibVBaklava:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:27.8933045Z > Task :compatLib:compatLibVBaklava:bundleLibCompileToJarDebug
+2026-12-31T23:21:27.8934017Z > Task :androidx-lib:compileDebugKotlin NO-SOURCE
+2026-12-31T23:21:27.8935143Z > Task :compatLib:compatLibVBaklava:createFullJarDebug
+2026-12-31T23:21:27.8947550Z > Task :androidx-lib:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:27.9898844Z > Task :androidx-lib:bundleLibCompileToJarDebug
+2026-12-31T23:21:28.5888734Z > Task :unfold:kspDebugKotlin FROM-CACHE
+2026-12-31T23:21:28.6898689Z > Task :unfold:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:28.6928256Z > Task :flags:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:28.6929038Z > Task :flags:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:28.7898839Z > Task :flags:bundleLibCompileToJarDebug
+2026-12-31T23:21:28.7955446Z > Task :unfold:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:28.8008359Z > Task :flags:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:28.8038388Z > Task :flags:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:28.8068284Z > Task :flags:createFullJarDebug
+2026-12-31T23:21:28.8904357Z > Task :unfold:bundleLibCompileToJarDebug
+2026-12-31T23:21:28.8948527Z > Task :iconloaderlib:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:28.8968284Z > Task :unfold:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:28.8991040Z > Task :iconloaderlib:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:28.9038221Z > Task :unfold:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:28.9098210Z > Task :unfold:createFullJarDebug
+2026-12-31T23:21:28.9128476Z > Task :iconloaderlib:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:28.9878750Z > Task :iconloaderlib:bundleLibCompileToJarDebug
+2026-12-31T23:21:28.9891873Z > Task :iconloaderlib:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:28.9914097Z > Task :iconloaderlib:createFullJarDebug
+2026-12-31T23:21:29.4878962Z > Task :viewcapturelib:extractIncludeDebugProto
+2026-12-31T23:21:29.4888496Z > Task :viewcapturelib:generateDebugProto FROM-CACHE
+2026-12-31T23:21:29.4918285Z > Task :viewcapturelib:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.4968385Z > Task :viewcapturelib:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.5872342Z > Task :viewcapturelib:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:29.5908500Z > Task :viewcapturelib:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:29.5909502Z > Task :viewcapturelib:bundleLibCompileToJarDebug
+2026-12-31T23:21:29.5939165Z > Task :viewcapturelib:createFullJarDebug
+2026-12-31T23:21:29.6879521Z > Task :utils:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.6888668Z > Task :utils:compileDebugJavaWithJavac NO-SOURCE
+2026-12-31T23:21:29.6898376Z > Task :utils:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.6928892Z > Task :utils:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:29.6946005Z > Task :utils:createFullJarDebug
+2026-12-31T23:21:29.6970861Z > Task :utils:bundleLibCompileToJarDebug
+2026-12-31T23:21:29.7001584Z > Task :common:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.7022670Z > Task :common:compileDebugJavaWithJavac NO-SOURCE
+2026-12-31T23:21:29.7046782Z > Task :common:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.7899876Z > Task :common:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:29.7918279Z > Task :common:bundleLibCompileToJarDebug
+2026-12-31T23:21:29.7938600Z > Task :wmshell:kspDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.7978145Z > Task :common:createFullJarDebug
+2026-12-31T23:21:29.8888841Z > Task :log:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.8918338Z > Task :log:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.8919097Z > Task :log:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:29.8948189Z > Task :log:bundleLibCompileToJarDebug
+2026-12-31T23:21:29.8959201Z > Task :wmshell:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.9008318Z > Task :log:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:29.9025771Z > Task :log:createFullJarDebug
+2026-12-31T23:21:29.9060496Z > Task :wmshell:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.9888954Z > Task :plugincore:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:29.9918579Z > Task :plugincore:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:29.9922687Z > Task :plugincore:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:29.9959129Z > Task :wmshell:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:30.0878540Z > Task :plugincore:bundleLibCompileToJarDebug
+2026-12-31T23:21:30.0908633Z > Task :plugincore:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:30.0918543Z > Task :wmshell:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:30.0938351Z > Task :wmshell:bundleLibCompileToJarDebug
+2026-12-31T23:21:30.0968241Z > Task :plugincore:createFullJarDebug
+2026-12-31T23:21:30.0998260Z > Task :wmshell:createFullJarDebug
+2026-12-31T23:21:30.2872052Z > Task :animation:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:30.2884674Z > Task :animation:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:30.3871798Z > Task :animation:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:30.3888450Z > Task :animation:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:30.3919577Z > Task :animation:bundleLibCompileToJarDebug
+2026-12-31T23:21:30.3939506Z > Task :animation:createFullJarDebug
+2026-12-31T23:21:30.4879259Z > Task :plugin:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:30.4908345Z > Task :plugin:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:30.4918419Z > Task :plugin:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:30.4948374Z > Task :plugin:bundleLibCompileToJarDebug
+2026-12-31T23:21:30.4978264Z > Task :plugin:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:30.5879120Z > Task :plugin:createFullJarDebug
+2026-12-31T23:21:30.5888444Z > Task :shared:kspDebugKotlin FROM-CACHE
+2026-12-31T23:21:30.6890134Z > Task :shared:compileDebugKotlin FROM-CACHE
+2026-12-31T23:21:30.6948585Z > Task :shared:compressDebugJavaRes FROM-CACHE
+2026-12-31T23:21:30.7879151Z > Task :shared:compileDebugJavaWithJavac FROM-CACHE
+2026-12-31T23:21:30.7898292Z > Task :shared:bundleLibRuntimeToJarDebug
+2026-12-31T23:21:30.7931065Z > Task :shared:bundleLibCompileToJarDebug
+2026-12-31T23:21:30.7938909Z > Task :shared:createFullJarDebug
+2026-12-31T23:21:31.9880470Z > Task :extractIncludeLawnWithQuickstepGithubDebugProto
+2026-12-31T23:21:31.9899383Z > Task :generateLawnWithQuickstepGithubDebugProto FROM-CACHE
+2026-12-31T23:21:33.0879334Z warn: removing resource com.mangotini.slingshot.debug:string/apply_grid without required default value.
+2026-12-31T23:21:33.0899012Z warn: removing resource com.mangotini.slingshot.debug:string/auto_adaptive_icons_description without required default value.
+2026-12-31T23:21:33.0929250Z warn: removing resource com.mangotini.slingshot.debug:string/back_gesture_spoken_intro_subtitle without required default value.
+2026-12-31T23:21:33.0939241Z warn: removing resource com.mangotini.slingshot.debug:string/create without required default value.
+2026-12-31T23:21:33.0940854Z warn: removing resource com.mangotini.slingshot.debug:string/create_backup_action without required default value.
+2026-12-31T23:21:33.0942493Z warn: removing resource com.mangotini.slingshot.debug:string/customize_button_text without required default value.
+2026-12-31T23:21:33.0944138Z warn: removing resource com.mangotini.slingshot.debug:string/default_device_name without required default value.
+2026-12-31T23:21:33.0945695Z warn: removing resource com.mangotini.slingshot.debug:string/delete without required default value.
+2026-12-31T23:21:33.0947243Z warn: removing resource com.mangotini.slingshot.debug:string/disable_cover_mode without required default value.
+2026-12-31T23:21:33.0949068Z warn: removing resource com.mangotini.slingshot.debug:string/dt2s_a11y_hint without required default value.
+2026-12-31T23:21:33.0950682Z warn: removing resource com.mangotini.slingshot.debug:string/dt2s_a11y_hint_title without required default value.
+2026-12-31T23:21:33.0952430Z warn: removing resource com.mangotini.slingshot.debug:string/dt2s_recents_warning_open_settings without required default value.
+2026-12-31T23:21:33.0954214Z warn: removing resource com.mangotini.slingshot.debug:string/dt2s_warning_open_settings without required default value.
+2026-12-31T23:21:33.0956045Z warn: removing resource com.mangotini.slingshot.debug:string/gesture_tutorial_action_button_label_cancel without required default value.
+2026-12-31T23:21:33.0958424Z warn: removing resource com.mangotini.slingshot.debug:string/gesture_tutorial_action_button_label_skip without required default value.
+2026-12-31T23:21:33.0960283Z warn: removing resource com.mangotini.slingshot.debug:string/hide_hidden_apps_search without required default value.
+2026-12-31T23:21:33.0962058Z warn: removing resource com.mangotini.slingshot.debug:string/home_gesture_spoken_intro_subtitle without required default value.
+2026-12-31T23:21:33.0963899Z warn: removing resource com.mangotini.slingshot.debug:string/home_screen_edit_toggle_from_home_popup without required default value.
+2026-12-31T23:21:33.0965854Z warn: removing resource com.mangotini.slingshot.debug:string/home_screen_lock_toggle_from_home_popup without required default value.
+2026-12-31T23:21:33.0967829Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_bottom_left without required default value.
+2026-12-31T23:21:33.0969562Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_bottom_right without required default value.
+2026-12-31T23:21:33.0971256Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner without required default value.
+2026-12-31T23:21:33.0972914Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_cut without required default value.
+2026-12-31T23:21:33.0974601Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_round without required default value.
+2026-12-31T23:21:33.0976291Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_corner_squircle without required default value.
+2026-12-31T23:21:33.0978336Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_top_left without required default value.
+2026-12-31T23:21:33.0979981Z warn: removing resource com.mangotini.slingshot.debug:string/icon_shape_top_right without required default value.
+2026-12-31T23:21:33.0981562Z warn: removing resource com.mangotini.slingshot.debug:string/icon_style without required default value.
+2026-12-31T23:21:33.0983205Z warn: removing resource com.mangotini.slingshot.debug:string/item_added_to_workspace without required default value.
+2026-12-31T23:21:33.0984927Z warn: removing resource com.mangotini.slingshot.debug:string/launcher_default_color without required default value.
+2026-12-31T23:21:33.0986734Z warn: removing resource com.mangotini.slingshot.debug:string/missing_notification_access_description without required default value.
+2026-12-31T23:21:33.0988900Z warn: removing resource com.mangotini.slingshot.debug:string/overview_gesture_spoken_intro_subtitle without required default value.
+2026-12-31T23:21:33.0990782Z warn: removing resource com.mangotini.slingshot.debug:string/recents_a11y_hint without required default value.
+2026-12-31T23:21:33.0992371Z warn: removing resource com.mangotini.slingshot.debug:string/reset_font without required default value.
+2026-12-31T23:21:33.0994040Z warn: removing resource com.mangotini.slingshot.debug:string/restore_backup_action without required default value.
+2026-12-31T23:21:33.0995750Z warn: removing resource com.mangotini.slingshot.debug:string/show_dot_pagination_description without required default value.
+2026-12-31T23:21:33.0997485Z warn: removing resource com.mangotini.slingshot.debug:string/show_dot_pagination_label without required default value.
+2026-12-31T23:21:33.0999308Z warn: removing resource com.mangotini.slingshot.debug:string/show_enable_smart_hide without required default value.
+2026-12-31T23:21:33.1000902Z warn: removing resource com.mangotini.slingshot.debug:string/show_home_labels without required default value.
+2026-12-31T23:21:33.1002572Z warn: removing resource com.mangotini.slingshot.debug:string/show_material_u_popup_description without required default value.
+2026-12-31T23:21:33.1004383Z warn: removing resource com.mangotini.slingshot.debug:string/show_material_u_popup_label without required default value.
+2026-12-31T23:21:33.1006060Z warn: removing resource com.mangotini.slingshot.debug:string/show_system_settings_entry without required default value.
+2026-12-31T23:21:33.1008118Z warn: removing resource com.mangotini.slingshot.debug:string/skip_tutorial_dialog_subtitle without required default value.
+2026-12-31T23:21:33.1009862Z warn: removing resource com.mangotini.slingshot.debug:string/skip_tutorial_dialog_title without required default value.
+2026-12-31T23:21:33.1011556Z warn: removing resource com.mangotini.slingshot.debug:string/smartspace_mode_selection without required default value.
+2026-12-31T23:21:33.1013231Z warn: removing resource com.mangotini.slingshot.debug:string/task_view_closed without required default value.
+2026-12-31T23:21:33.1014872Z warn: removing resource com.mangotini.slingshot.debug:string/taskbar_a11y_hidden_title without required default value.
+2026-12-31T23:21:33.1016760Z warn: removing resource com.mangotini.slingshot.debug:string/taskbar_a11y_hidden_with_bubbles_title without required default value.
+2026-12-31T23:21:33.1018710Z warn: removing resource com.mangotini.slingshot.debug:string/themed_icon_pack without required default value.
+2026-12-31T23:21:33.1020377Z warn: removing resource com.mangotini.slingshot.debug:string/translucent_background without required default value.
+2026-12-31T23:21:33.1022136Z warn: removing resource com.mangotini.slingshot.debug:string/transparent_background_icons without required default value.
+2026-12-31T23:21:33.1024136Z warn: removing resource com.mangotini.slingshot.debug:string/transparent_background_icons_description without required default value.
+2026-12-31T23:21:33.1026174Z warn: removing resource com.mangotini.slingshot.debug:string/warn_files_permission_content without required default value.
+2026-12-31T23:21:33.1027455Z 
+2026-12-31T23:21:34.0872127Z > Task :processLawnWithQuickstepGithubDebugResources
+2026-12-31T23:22:01.9871350Z > Task :kspLawnWithQuickstepGithubDebugKotlin
+2026-12-31T23:22:46.5871357Z > Task :compileLawnWithQuickstepGithubDebugKotlin
+2026-12-31T23:23:25.2881782Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt:119:33 Condition type mismatch: inferred type is 'Unit' but 'Boolean' was expected.
+2026-12-31T23:23:25.2883326Z 
+2026-12-31T23:23:25.2895143Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt:214:32 Argument type mismatch: actual type is '() -> Int', but '() -> Unit' was expected.
+2026-12-31T23:23:25.2897059Z > Task :compileLawnWithQuickstepGithubDebugKotlin FAILED
+2026-12-31T23:23:25.2929555Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt:215:47 Argument type mismatch: actual type is '() -> Int', but '() -> Unit' was expected.
+2026-12-31T23:23:25.2959721Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt:471:32 Argument type mismatch: actual type is '() -> Int', but '() -> Unit' was expected.
+2026-12-31T23:23:25.2969857Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt:472:47 Argument type mismatch: actual type is '() -> Int', but '() -> Unit' was expected.
+2026-12-31T23:23:25.2972420Z e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/SettingsSearch.kt:155:24 Unresolved reference 'slingshot_groups_sort_custom'.
+2026-12-31T23:23:25.3928447Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798759240603.json
+2026-12-31T23:23:25.4018282Z 
+2026-12-31T23:23:25.4027988Z [Incubating] Problems report is available at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/problems/problems-report.html
+2026-12-31T23:23:25.4871032Z 
+2026-12-31T23:23:25.4871890Z FAILURE: Build failed with an exception.
+2026-12-31T23:23:25.4872769Z 
+2026-12-31T23:23:25.4873258Z * What went wrong:
+2026-12-31T23:23:25.4874941Z Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-31T23:23:25.4876859Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-31T23:23:25.4878356Z    > Kotlin compiler: CONDITION_TYPE_MISMATCH
+2026-12-31T23:23:25.4879130Z        Kotlin compiler error
+2026-12-31T23:23:25.4880124Z          Condition type mismatch: inferred type is 'Unit' but 'Boolean' was expected.
+2026-12-31T23:23:25.4881839Z          Location: /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt:119
+2026-12-31T23:23:25.4891430Z 
+2026-12-31T23:23:25.4891838Z * Try:
+2026-12-31T23:23:25.4892597Z > Run with --info or --debug option to get more log output.
+2026-12-31T23:23:25.4893539Z > Get more help at https://help.gradle.org.
+2026-12-31T23:23:25.4894131Z 
+2026-12-31T23:23:25.4894479Z * Exception is:
+2026-12-31T23:23:25.4896060Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-31T23:23:25.4898511Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+2026-12-31T23:23:25.4900076Z 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+2026-12-31T23:23:25.4901624Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
+2026-12-31T23:23:25.4903949Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
+2026-12-31T23:23:25.4906192Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
+2026-12-31T23:23:25.4908564Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
+2026-12-31T23:23:25.4914486Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
+2026-12-31T23:23:25.4916679Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
+2026-12-31T23:23:25.4918153Z 
+2026-12-31T23:23:25.4920050Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
+2026-12-31T23:23:25.4921669Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-31T23:23:25.4938269Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
+2026-12-31T23:23:25.4939352Z 
+2026-12-31T23:23:25.4940595Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
+2026-12-31T23:23:25.4942441Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-31T23:23:25.4944569Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
+2026-12-31T23:23:25.4945503Z 
+2026-12-31T23:23:25.4946703Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-31T23:23:25.4948774Z For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-31T23:23:25.4950951Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-31T23:23:25.4952196Z 544 actionable tasks: 170 executed, 374 from cache
+2026-12-31T23:23:25.4953723Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:23:25.4956010Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.4958261Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:23:25.4960319Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.4962276Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-31T23:23:25.4964185Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+2026-12-31T23:23:25.4965854Z 	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+2026-12-31T23:23:25.4967588Z 	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+2026-12-31T23:23:25.4969602Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
+2026-12-31T23:23:25.4971385Z 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+2026-12-31T23:23:25.4973151Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+2026-12-31T23:23:25.4974832Z 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+2026-12-31T23:23:25.4976519Z 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+2026-12-31T23:23:25.4978516Z 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+2026-12-31T23:23:25.4981612Z Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-31T23:23:25.4984139Z 	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+2026-12-31T23:23:25.4986160Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+2026-12-31T23:23:25.4987883Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-31T23:23:25.4989436Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:401)
+2026-12-31T23:23:25.4991336Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-31T23:23:25.4993175Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:396)
+2026-12-31T23:23:25.4995085Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:256)
+2026-12-31T23:23:25.4996827Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:238)
+2026-12-31T23:23:25.4999045Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+2026-12-31T23:23:25.5000644Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-31T23:23:25.5001949Z 	at org.gradle.internal.resources.MultiLockRegistry.whileDisallowingLockChanges(MultiLockRegistry.java:83)
+2026-12-31T23:23:25.5003696Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:261)
+2026-12-31T23:23:25.5005501Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+2026-12-31T23:23:25.5006676Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+2026-12-31T23:23:25.5007557Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+2026-12-31T23:23:25.5009066Z 	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+2026-12-31T23:23:25.5010318Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:282)
+2026-12-31T23:23:25.5011840Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+2026-12-31T23:23:25.5013464Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+2026-12-31T23:23:25.5015737Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:23:25.5016688Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5017617Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:23:25.5018826Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5019701Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+2026-12-31T23:23:25.5020506Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:259)
+2026-12-31T23:23:25.5021268Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:242)
+2026-12-31T23:23:25.5022107Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:225)
+2026-12-31T23:23:25.5022925Z 	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:191)
+2026-12-31T23:23:25.5023638Z 	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+2026-12-31T23:23:25.5024553Z 	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+2026-12-31T23:23:25.5025190Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+2026-12-31T23:23:25.5025801Z 	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+2026-12-31T23:23:25.5026658Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-31T23:23:25.5028114Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-31T23:23:25.5029144Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:23:25.5030012Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5030878Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:23:25.5031751Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5032606Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-31T23:23:25.5033348Z 	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+2026-12-31T23:23:25.5034010Z 	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+2026-12-31T23:23:25.5034722Z 	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+2026-12-31T23:23:25.5035476Z 	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+2026-12-31T23:23:25.5036166Z 	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+2026-12-31T23:23:25.5036924Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+2026-12-31T23:23:25.5038175Z 	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+2026-12-31T23:23:25.5039133Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+2026-12-31T23:23:25.5040237Z 	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+2026-12-31T23:23:25.5041041Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5041814Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+2026-12-31T23:23:25.5042739Z 	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+2026-12-31T23:23:25.5043723Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+2026-12-31T23:23:25.5044731Z 	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+2026-12-31T23:23:25.5045687Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+2026-12-31T23:23:25.5046584Z 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+2026-12-31T23:23:25.5047351Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5048581Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+2026-12-31T23:23:25.5050016Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+2026-12-31T23:23:25.5050854Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$3(BuildCacheStep.java:104)
+2026-12-31T23:23:25.5051660Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$1(BuildCacheStep.java:104)
+2026-12-31T23:23:25.5052474Z 	at org.gradle.internal.Try$Success.map(Try.java:170)
+2026-12-31T23:23:25.5053062Z 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+2026-12-31T23:23:25.5053806Z 	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+2026-12-31T23:23:25.5054393Z 	at org.gradle.internal.Either$Left.fold(Either.java:116)
+2026-12-31T23:23:25.5054928Z 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+2026-12-31T23:23:25.5055580Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+2026-12-31T23:23:25.5056245Z 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+2026-12-31T23:23:25.5057030Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+2026-12-31T23:23:25.5088704Z 	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+2026-12-31T23:23:25.5090221Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5091535Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+2026-12-31T23:23:25.5092990Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+2026-12-31T23:23:25.5094349Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+2026-12-31T23:23:25.5095627Z 	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+2026-12-31T23:23:25.5097362Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+2026-12-31T23:23:25.5099097Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+2026-12-31T23:23:25.5100215Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+2026-12-31T23:23:25.5101316Z 	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+2026-12-31T23:23:25.5102333Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+2026-12-31T23:23:25.5103526Z 	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+2026-12-31T23:23:25.5104437Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+2026-12-31T23:23:25.5105272Z 	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+2026-12-31T23:23:25.5105997Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5106685Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
+2026-12-31T23:23:25.5107436Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
+2026-12-31T23:23:25.5108398Z 	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
+2026-12-31T23:23:25.5109273Z 	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
+2026-12-31T23:23:25.5110224Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+2026-12-31T23:23:25.5111379Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+2026-12-31T23:23:25.5112489Z 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+2026-12-31T23:23:25.5113568Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+2026-12-31T23:23:25.5114754Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+2026-12-31T23:23:25.5116590Z 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+2026-12-31T23:23:25.5118206Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5119238Z 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+2026-12-31T23:23:25.5120325Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+2026-12-31T23:23:25.5121362Z 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+2026-12-31T23:23:25.5122192Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5122958Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+2026-12-31T23:23:25.5123855Z 	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+2026-12-31T23:23:25.5124605Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5125418Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+2026-12-31T23:23:25.5126295Z 	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:320)
+2026-12-31T23:23:25.5127142Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+2026-12-31T23:23:25.5128334Z 	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+2026-12-31T23:23:25.5129133Z 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+2026-12-31T23:23:25.5129818Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+2026-12-31T23:23:25.5130557Z 	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+2026-12-31T23:23:25.5132356Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-31T23:23:25.5134688Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+2026-12-31T23:23:25.5136801Z 	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+2026-12-31T23:23:25.5138792Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+2026-12-31T23:23:25.5140204Z 	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+2026-12-31T23:23:25.5141569Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+2026-12-31T23:23:25.5142835Z 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+2026-12-31T23:23:25.5144259Z 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+2026-12-31T23:23:25.5145962Z 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
+2026-12-31T23:23:25.5147132Z 	... 25 more
+2026-12-31T23:23:25.5148554Z Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Condition type mismatch: inferred type is 'Unit' but 'Boolean' was expected.
+2026-12-31T23:23:25.5151425Z 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
+2026-12-31T23:23:25.5153910Z 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
+2026-12-31T23:23:25.5156232Z 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
+2026-12-31T23:23:25.5158047Z 	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+2026-12-31T23:23:25.5159420Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+2026-12-31T23:23:25.5160904Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+2026-12-31T23:23:25.5162394Z 	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+2026-12-31T23:23:25.5164023Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+2026-12-31T23:23:25.5165394Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+2026-12-31T23:23:25.5166488Z 	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+2026-12-31T23:23:25.5168279Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+2026-12-31T23:23:25.5170349Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+2026-12-31T23:23:25.5172189Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+2026-12-31T23:23:25.5173800Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5175384Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+2026-12-31T23:23:25.5177020Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+2026-12-31T23:23:25.5178790Z 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+2026-12-31T23:23:25.5180360Z 	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+2026-12-31T23:23:25.5181837Z 	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+2026-12-31T23:23:25.5183321Z 	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$1(DefaultWorkerExecutor.java:169)
+2026-12-31T23:23:25.5185290Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+2026-12-31T23:23:25.5187221Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$600(DefaultConditionalExecutionQueue.java:112)
+2026-12-31T23:23:25.5189287Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+2026-12-31T23:23:25.5190627Z 	at org.gradle.internal.Factories$1.create(Factories.java:30)
+2026-12-31T23:23:25.5191901Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:291)
+2026-12-31T23:23:25.5193403Z 	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+2026-12-31T23:23:25.5194863Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:289)
+2026-12-31T23:23:25.5196497Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:285)
+2026-12-31T23:23:25.5198227Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:277)
+2026-12-31T23:23:25.5199777Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
+2026-12-31T23:23:25.5201462Z 	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:134)
+2026-12-31T23:23:25.5203526Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+2026-12-31T23:23:25.5205642Z 	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+2026-12-31T23:23:25.5206813Z 	... 2 more
+2026-12-31T23:23:25.5207046Z 
+2026-12-31T23:23:25.5207062Z 
+2026-12-31T23:23:25.5207264Z BUILD FAILED in 2m 51s
+2026-12-31T23:23:25.6880340Z 
+2026-12-31T23:23:25.6881204Z Publishing Build Scan to Develocity...
+2026-12-31T23:23:26.0884624Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/__run_4-1798759240603.json
+2026-12-31T23:23:26.2932753Z https://gradle.com/s/6ccyjbvznrkny
+2026-12-31T23:23:26.2967983Z 
+2026-12-31T23:23:26.2989087Z Configuration cache entry stored.
+2026-12-31T23:23:26.8462776Z ##[error]Process completed with exit code 1.
+2026-12-31T23:23:26.8562557Z ##[group]Run actions/upload-artifact@v4
+2026-12-31T23:23:26.8562913Z with:
+2026-12-31T23:23:26.8563183Z   name: slingshot-emulator-screenshots
+2026-12-31T23:23:26.8563533Z   path: out/screenshots
+2026-12-31T23:23:26.8563821Z   if-no-files-found: warn
+2026-12-31T23:23:26.8564112Z   compression-level: 6
+2026-12-31T23:23:26.8564383Z   overwrite: false
+2026-12-31T23:23:26.8564654Z   include-hidden-files: false
+2026-12-31T23:23:26.8564941Z env:
+2026-12-31T23:23:26.8565175Z   APP_NAME: slingshot
+2026-12-31T23:23:26.8565439Z   VERSION: 2.0.43
+2026-12-31T23:23:26.8565691Z   BUILD_NUMBER: 57
+2026-12-31T23:23:26.8565944Z   BUILD_TYPE: debug
+2026-12-31T23:23:26.8566618Z   SLINGSHOT_BUG_REPORT_TOKEN: ***
+2026-12-31T23:23:26.8567077Z   SLINGSHOT_BUG_REPORT_REPO: ***
+2026-12-31T23:23:26.8567498Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-31T23:23:26.8568320Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-31T23:23:26.8568841Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-31T23:23:26.8569207Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-31T23:23:26.8569556Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-31T23:23:26.8569911Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-31T23:23:26.8570408Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-31T23:23:26.8570953Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-31T23:23:26.8571326Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-31T23:23:26.8571652Z ##[endgroup]
+2026-12-31T23:23:27.0371534Z (node:3122) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T23:23:27.0372916Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T23:23:27.0391571Z ##[warning]No files were found with the provided path: out/screenshots. No artifacts will be uploaded.
+2026-12-31T23:23:27.0933716Z Post job cleanup.
+2026-12-31T23:23:27.3830166Z In post-action step
+2026-12-31T23:23:27.3841703Z Cache is read-only: will not save state for use in subsequent builds.
+2026-12-31T23:23:27.3849564Z Generating Job Summary
+2026-12-31T23:23:27.3868639Z Completed post-action step
+2026-12-31T23:23:27.4174209Z Post job cleanup.
+2026-12-31T23:23:27.5563437Z (node:3147) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T23:23:27.5564823Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T23:23:27.5781919Z Post job cleanup.
+2026-12-31T23:23:27.6718493Z [command]/usr/bin/git version
+2026-12-31T23:23:27.6757381Z git version 2.56.1
+2026-12-31T23:23:27.6805409Z Temporarily overriding HOME='/home/runner/work/_temp/4c02e6fc-7a73-4fb0-9385-6282b36a6cb4' before making global git config changes
+2026-12-31T23:23:27.6806487Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T23:23:27.6811867Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/slingshot-launcher/slingshot-launcher
+2026-12-31T23:23:27.6854713Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T23:23:27.6892468Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T23:23:27.7195584Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:23:27.7296542Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T23:23:27.7328633Z http.https://github.com/.extraheader
+2026-12-31T23:23:27.7342370Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-31T23:23:27.7397509Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T23:23:27.7716212Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:23:27.7749736Z http.https://github.com/.extraheader
+2026-12-31T23:23:27.7812585Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T23:23:27.7853030Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T23:23:27.8148774Z Entering 'platform_frameworks_libs_systemui'
+2026-12-31T23:23:27.8162814Z file:/home/runner/work/slingshot-launcher/slingshot-launcher/.git/modules/platform_frameworks_libs_systemui/config	remote.origin.url
+2026-12-31T23:23:27.8202972Z [command]/usr/bin/git config --file /home/runner/work/slingshot-launcher/slingshot-launcher/.git/modules/platform_frameworks_libs_systemui/config --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T23:23:27.8391093Z Cleaning up orphan processes
+2026-12-31T23:23:27.8708174Z Terminate orphan process: pid (3035) (java)
+2026-12-31T23:23:27.8771523Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
