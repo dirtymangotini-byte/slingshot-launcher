@@ -14,7 +14,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: fix/2.0.42-places
           submodules: recursive
           fetch-depth: 0
 
