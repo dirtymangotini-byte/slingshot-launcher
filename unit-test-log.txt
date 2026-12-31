@@ -1,238 +1,3 @@
-> Task :hidden-api:packageDebugResources FROM-CACHE
-> Task :hidden-api:processDebugNavigationResources FROM-CACHE
-> Task :hidden-api:parseDebugLocalResources FROM-CACHE
-> Task :hidden-api:generateDebugRFile FROM-CACHE
-> Task :hidden-api:compileDebugKotlin NO-SOURCE
-> Task :hidden-api:javaPreCompileDebug FROM-CACHE
-> Task :displaylib:kspDebugKotlin FROM-CACHE
-> Task :hidden-api:compileDebugJavaWithJavac FROM-CACHE
-> Task :hidden-api:bundleLibRuntimeToJarDebug
-> Task :hidden-api:compressDebugJavaRes FROM-CACHE
-> Task :hidden-api:createFullJarDebug
-> Task :displaylib:compileDebugKotlin FROM-CACHE
-> Task :log:generateDebugResources FROM-CACHE
-> Task :displaylib:compressDebugJavaRes FROM-CACHE
-> Task :log:packageDebugResources FROM-CACHE
-> Task :log:processDebugNavigationResources FROM-CACHE
-> Task :log:parseDebugLocalResources FROM-CACHE
-> Task :log:generateDebugRFile FROM-CACHE
-> Task :log:javaPreCompileDebug FROM-CACHE
-> Task :mechanics:preBuild UP-TO-DATE
-> Task :mechanics:preDebugBuild UP-TO-DATE
-> Task :mechanics:generateDebugResources FROM-CACHE
-> Task :mechanics:packageDebugResources FROM-CACHE
-> Task :mechanics:processDebugNavigationResources FROM-CACHE
-> Task :mechanics:parseDebugLocalResources FROM-CACHE
-> Task :mechanics:generateDebugRFile FROM-CACHE
-> Task :mechanics:compileDebugKotlin FROM-CACHE
-> Task :mechanics:javaPreCompileDebug FROM-CACHE
-> Task :mechanics:compileDebugJavaWithJavac NO-SOURCE
-> Task :mechanics:bundleLibRuntimeToJarDebug
-> Task :mechanics:compressDebugJavaRes FROM-CACHE
-> Task :mechanics:createFullJarDebug
-> Task :msdllib:bundleLibRuntimeToJarDebug
-> Task :msdllib:compressDebugJavaRes FROM-CACHE
-> Task :msdllib:createFullJarDebug
-> Task :plugin:generateDebugResources FROM-CACHE
-> Task :plugin:packageDebugResources FROM-CACHE
-> Task :plugin:processDebugNavigationResources FROM-CACHE
-> Task :plugin:parseDebugLocalResources FROM-CACHE
-> Task :plugin:generateDebugRFile FROM-CACHE
-> Task :plugincore:generateDebugResources FROM-CACHE
-> Task :plugincore:packageDebugResources FROM-CACHE
-> Task :plugincore:processDebugNavigationResources FROM-CACHE
-> Task :plugincore:parseDebugLocalResources FROM-CACHE
-> Task :plugincore:generateDebugRFile FROM-CACHE
-> Task :plugincore:javaPreCompileDebug FROM-CACHE
-> Task :plugin:javaPreCompileDebug FROM-CACHE
-> Task :searchuilib:preBuild UP-TO-DATE
-> Task :searchuilib:preDebugBuild UP-TO-DATE
-> Task :searchuilib:generateDebugResources FROM-CACHE
-> Task :searchuilib:packageDebugResources FROM-CACHE
-> Task :searchuilib:processDebugNavigationResources FROM-CACHE
-> Task :searchuilib:parseDebugLocalResources FROM-CACHE
-> Task :searchuilib:generateDebugRFile FROM-CACHE
-> Task :searchuilib:compileDebugKotlin NO-SOURCE
-> Task :searchuilib:javaPreCompileDebug FROM-CACHE
-> Task :searchuilib:compileDebugJavaWithJavac FROM-CACHE
-> Task :searchuilib:bundleLibRuntimeToJarDebug
-> Task :searchuilib:compressDebugJavaRes NO-SOURCE
-> Task :searchuilib:createFullJarDebug
-> Task :hidden-api:bundleLibCompileToJarDebug
-> Task :shared:generateDebugResources FROM-CACHE
-> Task :shared:packageDebugResources FROM-CACHE
-> Task :shared:processDebugNavigationResources FROM-CACHE
-> Task :shared:parseDebugLocalResources FROM-CACHE
-> Task :shared:generateDebugRFile FROM-CACHE
-> Task :androidx-lib:preBuild UP-TO-DATE
-> Task :androidx-lib:preDebugBuild UP-TO-DATE
-> Task :androidx-lib:generateDebugResources FROM-CACHE
-> Task :androidx-lib:packageDebugResources FROM-CACHE
-> Task :androidx-lib:processDebugNavigationResources FROM-CACHE
-> Task :androidx-lib:parseDebugLocalResources FROM-CACHE
-> Task :androidx-lib:generateDebugRFile FROM-CACHE
-> Task :androidx-lib:javaPreCompileDebug FROM-CACHE
-> Task :unfold:generateDebugResources FROM-CACHE
-> Task :unfold:packageDebugResources FROM-CACHE
-> Task :unfold:processDebugNavigationResources FROM-CACHE
-> Task :unfold:parseDebugLocalResources FROM-CACHE
-> Task :unfold:generateDebugRFile FROM-CACHE
-> Task :unfold:javaPreCompileDebug FROM-CACHE
-> Task :shared:javaPreCompileDebug FROM-CACHE
-> Task :viewcapturelib:processDebugProtoResources
-> Task :concurrent:bundleLibCompileToJarDebug
-> Task :dagger:bundleLibCompileToJarDebug
-> Task :modules:widgetpicker:preBuild UP-TO-DATE
-> Task :modules:widgetpicker:preDebugBuild UP-TO-DATE
-> Task :modules:widgetpicker:generateDebugResources FROM-CACHE
-> Task :modules:widgetpicker:packageDebugResources FROM-CACHE
-> Task :modules:widgetpicker:processDebugNavigationResources FROM-CACHE
-> Task :modules:widgetpicker:parseDebugLocalResources FROM-CACHE
-> Task :modules:widgetpicker:generateDebugRFile FROM-CACHE
-> Task :modules:widgetpicker:kspDebugKotlin FROM-CACHE
-> Task :modules:widgetpicker:compileDebugKotlin FROM-CACHE
-> Task :modules:widgetpicker:javaPreCompileDebug FROM-CACHE
-> Task :modules:widgetpicker:compileDebugJavaWithJavac FROM-CACHE
-> Task :modules:widgetpicker:bundleLibRuntimeToJarDebug
-> Task :modules:widgetpicker:compressDebugJavaRes FROM-CACHE
-> Task :modules:widgetpicker:createFullJarDebug
-> Task :extractLawnWithQuickstepGithubDebugProto
-> Task :extractWithQuickstepProto
-> Task :generateLawnWithQuickstepGithubDebugResValues FROM-CACHE
-> Task :animationlib:compileDebugJavaWithJavac FROM-CACHE
-> Task :animationlib:bundleLibCompileToJarDebug
-> Task :animationlib:bundleLibRuntimeToJarDebug
-> Task :animationlib:createFullJarDebug
-> Task :compatLib:compileDebugJavaWithJavac FROM-CACHE
-> Task :compatLib:bundleLibCompileToJarDebug
-> Task :compatLib:compatLibVQ:compileDebugKotlin NO-SOURCE
-> Task :mapLawnWithQuickstepGithubDebugSourceSetPaths
-> Task :compatLib:bundleLibRuntimeToJarDebug
-> Task :compatLib:createFullJarDebug
-> Task :compatLib:compatLibVQ:compressDebugJavaRes NO-SOURCE
-> Task :animation:extractDebugSupportedLocales FROM-CACHE
-> Task :animationlib:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:extractDebugSupportedLocales FROM-CACHE
-> Task :extractLawnWithQuickstepGithubDebugSupportedLocales
-> Task :concurrent:extractDebugSupportedLocales FROM-CACHE
-> Task :contextualeducationlib:extractDebugSupportedLocales FROM-CACHE
-> Task :dagger:extractDebugSupportedLocales FROM-CACHE
-> Task :displaylib:extractDebugSupportedLocales FROM-CACHE
-> Task :flags:extractDebugSupportedLocales FROM-CACHE
-> Task :iconloaderlib:extractDebugSupportedLocales FROM-CACHE
-> Task :log:extractDebugSupportedLocales FROM-CACHE
-> Task :msdllib:extractDebugSupportedLocales FROM-CACHE
-> Task :mechanics:extractDebugSupportedLocales FROM-CACHE
-> Task :searchuilib:extractDebugSupportedLocales FROM-CACHE
-> Task :plugincore:extractDebugSupportedLocales FROM-CACHE
-> Task :shared:extractDebugSupportedLocales FROM-CACHE
-> Task :unfold:extractDebugSupportedLocales FROM-CACHE
-> Task :viewcapturelib:extractDebugSupportedLocales FROM-CACHE
-> Task :wmshell:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVQ:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVBaklava:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVR:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVS:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVT:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVU:extractDebugSupportedLocales FROM-CACHE
-> Task :compatLib:compatLibVV:extractDebugSupportedLocales FROM-CACHE
-> Task :modules:widgetpicker:extractDebugSupportedLocales FROM-CACHE
-> Task :generateLawnWithQuickstepGithubDebugLocaleConfig FROM-CACHE
-> Task :displaylib:compileDebugJavaWithJavac FROM-CACHE
-> Task :generateLawnWithQuickstepGithubDebugResources
-> Task :displaylib:bundleLibRuntimeToJarDebug
-> Task :processLawnWithQuickstepGithubDebugNavigationResources
-> Task :displaylib:createFullJarDebug
-> Task :contextualeducationlib:bundleLibCompileToJarDebug
-> Task :displaylib:bundleLibCompileToJarDebug
-> Task :mechanics:bundleLibCompileToJarDebug
-> Task :searchuilib:bundleLibCompileToJarDebug
-> Task :javaPreCompileLawnWithQuickstepGithubDebug FROM-CACHE
-> Task :modules:widgetpicker:bundleLibCompileToJarDebug
-> Task :animationlib:writeDebugAarMetadata
-> Task :animation:writeDebugAarMetadata
-> Task :compatLib:writeDebugAarMetadata
-> Task :concurrent:writeDebugAarMetadata
-> Task :contextualeducationlib:writeDebugAarMetadata
-> Task :dagger:writeDebugAarMetadata
-> Task :flags:writeDebugAarMetadata
-> Task :displaylib:writeDebugAarMetadata
-> Task :iconloaderlib:writeDebugAarMetadata
-> Task :mechanics:writeDebugAarMetadata
-> Task :log:writeDebugAarMetadata
-> Task :msdllib:writeDebugAarMetadata
-> Task :searchuilib:writeDebugAarMetadata
-> Task :plugincore:writeDebugAarMetadata
-> Task :shared:writeDebugAarMetadata
-> Task :unfold:writeDebugAarMetadata
-> Task :viewcapturelib:writeDebugAarMetadata
-> Task :compatLib:compatLibVBaklava:writeDebugAarMetadata
-> Task :wmshell:writeDebugAarMetadata
-> Task :compatLib:compatLibVQ:writeDebugAarMetadata
-> Task :compatLib:compatLibVR:writeDebugAarMetadata
-> Task :compatLib:compatLibVS:writeDebugAarMetadata
-> Task :compatLib:compatLibVT:writeDebugAarMetadata
-> Task :compatLib:compatLibVU:writeDebugAarMetadata
-> Task :compatLib:compatLibVV:writeDebugAarMetadata
-> Task :modules:widgetpicker:writeDebugAarMetadata
-> Task :compileLawnWithQuickstepGithubDebugNavigationResources FROM-CACHE
-> Task :checkLawnWithQuickstepGithubDebugAarMetadata
-> Task :createLawnWithQuickstepGithubDebugCompatibleScreenManifests
-> Task :extractDeepLinksLawnWithQuickstepGithubDebug FROM-CACHE
-> Task :animation:extractDeepLinksDebug FROM-CACHE
-> Task :animation:processDebugManifest FROM-CACHE
-> Task :animationlib:extractDeepLinksDebug FROM-CACHE
-> Task :animationlib:processDebugManifest FROM-CACHE
-> Task :compatLib:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVQ:compileDebugJavaWithJavac FROM-CACHE
-> Task :compatLib:compatLibVQ:bundleLibCompileToJarDebug
-> Task :compatLib:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVQ:bundleLibRuntimeToJarDebug
-> Task :compatLib:compatLibVR:compileDebugKotlin NO-SOURCE
-> Task :compatLib:compatLibVQ:createFullJarDebug
-> Task :compatLib:compatLibVR:compressDebugJavaRes NO-SOURCE
-> Task :concurrent:extractDeepLinksDebug FROM-CACHE
-> Task :concurrent:processDebugManifest FROM-CACHE
-> Task :contextualeducationlib:extractDeepLinksDebug FROM-CACHE
-> Task :contextualeducationlib:processDebugManifest FROM-CACHE
-> Task :dagger:extractDeepLinksDebug FROM-CACHE
-> Task :dagger:processDebugManifest FROM-CACHE
-> Task :displaylib:extractDeepLinksDebug FROM-CACHE
-> Task :displaylib:processDebugManifest FROM-CACHE
-> Task :flags:extractDeepLinksDebug FROM-CACHE
-> Task :flags:processDebugManifest FROM-CACHE
-> Task :iconloaderlib:extractDeepLinksDebug FROM-CACHE
-> Task :iconloaderlib:processDebugManifest FROM-CACHE
-> Task :log:extractDeepLinksDebug FROM-CACHE
-> Task :log:processDebugManifest FROM-CACHE
-> Task :mechanics:extractDeepLinksDebug FROM-CACHE
-> Task :mechanics:processDebugManifest FROM-CACHE
-> Task :msdllib:extractDeepLinksDebug FROM-CACHE
-> Task :msdllib:processDebugManifest FROM-CACHE
-> Task :plugincore:extractDeepLinksDebug FROM-CACHE
-> Task :plugincore:processDebugManifest FROM-CACHE
-> Task :searchuilib:extractDeepLinksDebug FROM-CACHE
-> Task :searchuilib:processDebugManifest FROM-CACHE
-> Task :shared:extractDeepLinksDebug FROM-CACHE
-> Task :shared:processDebugManifest FROM-CACHE
-> Task :unfold:extractDeepLinksDebug FROM-CACHE
-> Task :unfold:processDebugManifest FROM-CACHE
-> Task :viewcapturelib:extractDeepLinksDebug FROM-CACHE
-> Task :viewcapturelib:processDebugManifest FROM-CACHE
-> Task :wmshell:extractDeepLinksDebug FROM-CACHE
-> Task :wmshell:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVBaklava:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVBaklava:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVQ:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVQ:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVR:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVR:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVS:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVS:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVT:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVT:processDebugManifest FROM-CACHE
-> Task :compatLib:compatLibVU:extractDeepLinksDebug FROM-CACHE
-> Task :compatLib:compatLibVU:processDebugManifest FROM-CACHE
 > Task :compatLib:compatLibVV:extractDeepLinksDebug FROM-CACHE
 > Task :compatLib:compatLibVV:processDebugManifest FROM-CACHE
 > Task :modules:widgetpicker:extractDeepLinksDebug FROM-CACHE
@@ -264,15 +29,9 @@
 > Task :mechanics:compileDebugLibraryResources FROM-CACHE
 > Task :msdllib:mapDebugSourceSetPaths
 > Task :msdllib:compileDebugLibraryResources FROM-CACHE
-> Task :compatLib:compatLibVR:compileDebugJavaWithJavac FROM-CACHE
 > Task :plugincore:mapDebugSourceSetPaths
-> Task :compatLib:compatLibVR:bundleLibRuntimeToJarDebug
-> Task :compatLib:compatLibVR:bundleLibCompileToJarDebug
-> Task :compatLib:compatLibVR:createFullJarDebug
 > Task :plugincore:compileDebugLibraryResources FROM-CACHE
-> Task :compatLib:compatLibVS:compileDebugKotlin NO-SOURCE
 > Task :searchuilib:mapDebugSourceSetPaths
-> Task :compatLib:compatLibVS:compressDebugJavaRes NO-SOURCE
 > Task :searchuilib:compileDebugLibraryResources FROM-CACHE
 > Task :shared:mapDebugSourceSetPaths
 > Task :shared:compileDebugLibraryResources FROM-CACHE
@@ -290,7 +49,13 @@
 > Task :compatLib:compatLibVR:compileDebugLibraryResources FROM-CACHE
 > Task :compatLib:compatLibVS:mapDebugSourceSetPaths
 > Task :compatLib:compatLibVS:compileDebugLibraryResources FROM-CACHE
+> Task :compatLib:compatLibVR:compileDebugJavaWithJavac FROM-CACHE
+> Task :compatLib:compatLibVR:bundleLibCompileToJarDebug
 > Task :compatLib:compatLibVT:mapDebugSourceSetPaths
+> Task :compatLib:compatLibVS:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVR:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVR:createFullJarDebug
+> Task :compatLib:compatLibVS:compressDebugJavaRes NO-SOURCE
 > Task :compatLib:compatLibVT:compileDebugLibraryResources FROM-CACHE
 > Task :compatLib:compatLibVU:mapDebugSourceSetPaths
 > Task :compatLib:compatLibVU:compileDebugLibraryResources FROM-CACHE
@@ -304,28 +69,27 @@
 > Task :compatLib:compatLibVS:compileDebugJavaWithJavac FROM-CACHE
 > Task :compatLib:compatLibVS:bundleLibCompileToJarDebug
 > Task :compatLib:compatLibVS:bundleLibRuntimeToJarDebug
-> Task :compatLib:compatLibVS:createFullJarDebug
 > Task :compatLib:compatLibVT:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVS:createFullJarDebug
 > Task :compatLib:compatLibVT:compressDebugJavaRes NO-SOURCE
-> Task :packageLawnWithQuickstepGithubDebugResources
 > Task :compatLib:compatLibVT:compileDebugJavaWithJavac FROM-CACHE
 > Task :compatLib:compatLibVT:bundleLibRuntimeToJarDebug
 > Task :compatLib:compatLibVT:bundleLibCompileToJarDebug
 > Task :compatLib:compatLibVT:createFullJarDebug
 > Task :compatLib:compatLibVU:compileDebugKotlin NO-SOURCE
 > Task :compatLib:compatLibVU:compressDebugJavaRes NO-SOURCE
-> Task :parseLawnWithQuickstepGithubDebugLocalResources
 > Task :compatLib:compatLibVU:compileDebugJavaWithJavac FROM-CACHE
+> Task :packageLawnWithQuickstepGithubDebugResources
 
 > Task :mergeLawnWithQuickstepGithubDebugResources
-/home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-pl-rPL/strings.xml:866:4: Multiple substitutions specified in non-positional format of string resource string/permission_desc_wallpaper_base. Did you mean to add the formatted="false" attribute?
 /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-fr-rFR/strings.xml:577:4: Multiple substitutions specified in non-positional format of string resource string/battery_charging_percentage_charging_time. Did you mean to add the formatted="false" attribute?
 
 > Task :compatLib:compatLibVU:bundleLibCompileToJarDebug
-> Task :compatLib:compatLibVV:compileDebugKotlin NO-SOURCE
 > Task :compatLib:compatLibVU:bundleLibRuntimeToJarDebug
+> Task :compatLib:compatLibVV:compileDebugKotlin NO-SOURCE
 > Task :compatLib:compatLibVU:createFullJarDebug
 > Task :compatLib:compatLibVV:compressDebugJavaRes NO-SOURCE
+> Task :parseLawnWithQuickstepGithubDebugLocalResources
 > Task :generateLawnWithQuickstepGithubDebugRFile
 > Task :compatLib:compatLibVV:compileDebugJavaWithJavac FROM-CACHE
 > Task :compatLib:compatLibVV:bundleLibRuntimeToJarDebug
@@ -334,70 +98,74 @@
 > Task :compatLib:compatLibVBaklava:compileDebugKotlin NO-SOURCE
 > Task :compatLib:compatLibVBaklava:compressDebugJavaRes NO-SOURCE
 > Task :compatLib:compatLibVBaklava:compileDebugJavaWithJavac FROM-CACHE
-> Task :compatLib:compatLibVBaklava:bundleLibRuntimeToJarDebug
 > Task :compatLib:compatLibVBaklava:bundleLibCompileToJarDebug
-> Task :androidx-lib:compileDebugKotlin NO-SOURCE
+> Task :compatLib:compatLibVBaklava:bundleLibRuntimeToJarDebug
 > Task :compatLib:compatLibVBaklava:createFullJarDebug
+> Task :androidx-lib:compileDebugKotlin NO-SOURCE
 > Task :androidx-lib:compileDebugJavaWithJavac FROM-CACHE
 > Task :androidx-lib:bundleLibCompileToJarDebug
 > Task :flags:compileDebugKotlin FROM-CACHE
 > Task :flags:compileDebugJavaWithJavac FROM-CACHE
 > Task :unfold:kspDebugKotlin FROM-CACHE
 > Task :flags:bundleLibCompileToJarDebug
+
+> Task :mergeLawnWithQuickstepGithubDebugResources
+/home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/res/values-pl-rPL/strings.xml:866:4: Multiple substitutions specified in non-positional format of string resource string/permission_desc_wallpaper_base. Did you mean to add the formatted="false" attribute?
+
 > Task :flags:bundleLibRuntimeToJarDebug
 > Task :flags:compressDebugJavaRes FROM-CACHE
 > Task :flags:createFullJarDebug
-> Task :iconloaderlib:compileDebugKotlin FROM-CACHE
 > Task :unfold:compileDebugKotlin FROM-CACHE
-> Task :iconloaderlib:compressDebugJavaRes FROM-CACHE
+> Task :iconloaderlib:compileDebugKotlin FROM-CACHE
 > Task :unfold:compileDebugJavaWithJavac FROM-CACHE
+> Task :iconloaderlib:compressDebugJavaRes FROM-CACHE
 > Task :unfold:bundleLibCompileToJarDebug
 > Task :iconloaderlib:compileDebugJavaWithJavac FROM-CACHE
 > Task :unfold:bundleLibRuntimeToJarDebug
 > Task :iconloaderlib:bundleLibCompileToJarDebug
 > Task :unfold:compressDebugJavaRes FROM-CACHE
-> Task :unfold:createFullJarDebug
 > Task :iconloaderlib:bundleLibRuntimeToJarDebug
+> Task :unfold:createFullJarDebug
 > Task :iconloaderlib:createFullJarDebug
 > Task :viewcapturelib:extractIncludeDebugProto
 > Task :viewcapturelib:generateDebugProto FROM-CACHE
 > Task :viewcapturelib:compileDebugKotlin FROM-CACHE
 > Task :viewcapturelib:compressDebugJavaRes FROM-CACHE
 > Task :viewcapturelib:compileDebugJavaWithJavac FROM-CACHE
-> Task :viewcapturelib:bundleLibCompileToJarDebug
 > Task :viewcapturelib:bundleLibRuntimeToJarDebug
+> Task :viewcapturelib:bundleLibCompileToJarDebug
 > Task :viewcapturelib:createFullJarDebug
 > Task :utils:compileDebugKotlin FROM-CACHE
-> Task :utils:compressDebugJavaRes FROM-CACHE
 > Task :utils:compileDebugJavaWithJavac NO-SOURCE
+> Task :utils:compressDebugJavaRes FROM-CACHE
 > Task :utils:bundleLibCompileToJarDebug
 > Task :utils:bundleLibRuntimeToJarDebug
 > Task :utils:createFullJarDebug
 > Task :common:compileDebugKotlin FROM-CACHE
-> Task :common:compressDebugJavaRes FROM-CACHE
 > Task :common:compileDebugJavaWithJavac NO-SOURCE
-> Task :wmshell:kspDebugKotlin FROM-CACHE
-> Task :common:bundleLibCompileToJarDebug
 > Task :common:bundleLibRuntimeToJarDebug
+> Task :common:compressDebugJavaRes FROM-CACHE
 > Task :common:createFullJarDebug
+> Task :common:bundleLibCompileToJarDebug
+> Task :wmshell:kspDebugKotlin FROM-CACHE
 > Task :log:compileDebugKotlin FROM-CACHE
 > Task :log:compressDebugJavaRes FROM-CACHE
 > Task :wmshell:compileDebugKotlin FROM-CACHE
-> Task :wmshell:compressDebugJavaRes FROM-CACHE
 > Task :log:compileDebugJavaWithJavac FROM-CACHE
-> Task :log:bundleLibCompileToJarDebug
+> Task :wmshell:compressDebugJavaRes FROM-CACHE
 > Task :log:bundleLibRuntimeToJarDebug
+> Task :log:bundleLibCompileToJarDebug
 > Task :log:createFullJarDebug
-> Task :plugincore:compileDebugKotlin FROM-CACHE
 > Task :wmshell:compileDebugJavaWithJavac FROM-CACHE
+> Task :plugincore:compileDebugKotlin FROM-CACHE
+> Task :wmshell:bundleLibRuntimeToJarDebug
+> Task :wmshell:bundleLibCompileToJarDebug
 > Task :plugincore:compressDebugJavaRes FROM-CACHE
 > Task :plugincore:compileDebugJavaWithJavac FROM-CACHE
 > Task :plugincore:bundleLibCompileToJarDebug
-> Task :wmshell:bundleLibCompileToJarDebug
-> Task :wmshell:bundleLibRuntimeToJarDebug
+> Task :wmshell:createFullJarDebug
 > Task :plugincore:bundleLibRuntimeToJarDebug
 > Task :plugincore:createFullJarDebug
-> Task :wmshell:createFullJarDebug
 > Task :animation:compileDebugKotlin FROM-CACHE
 > Task :animation:compressDebugJavaRes FROM-CACHE
 > Task :animation:compileDebugJavaWithJavac FROM-CACHE
@@ -407,15 +175,15 @@
 > Task :plugin:compileDebugKotlin FROM-CACHE
 > Task :plugin:compressDebugJavaRes FROM-CACHE
 > Task :plugin:compileDebugJavaWithJavac FROM-CACHE
-> Task :plugin:bundleLibRuntimeToJarDebug
 > Task :plugin:bundleLibCompileToJarDebug
+> Task :plugin:bundleLibRuntimeToJarDebug
 > Task :plugin:createFullJarDebug
 > Task :shared:kspDebugKotlin FROM-CACHE
 > Task :shared:compileDebugKotlin FROM-CACHE
 > Task :shared:compressDebugJavaRes FROM-CACHE
 > Task :shared:compileDebugJavaWithJavac FROM-CACHE
-> Task :shared:bundleLibRuntimeToJarDebug
 > Task :shared:bundleLibCompileToJarDebug
+> Task :shared:bundleLibRuntimeToJarDebug
 > Task :shared:createFullJarDebug
 > Task :extractIncludeLawnWithQuickstepGithubDebugProto
 > Task :generateLawnWithQuickstepGithubDebugProto FROM-CACHE
@@ -476,30 +244,462 @@ warn: removing resource com.mangotini.slingshot.debug:string/warn_files_permissi
 > Task :processLawnWithQuickstepGithubDebugResources
 > Task :kspLawnWithQuickstepGithubDebugKotlin
 > Task :compileLawnWithQuickstepGithubDebugKotlin
-e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:307:44 Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
-e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:336:20 Operator '==' cannot be applied to 'String' and 'Int'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/BlankActivity.kt:35:55 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/BlankActivity.kt:99:42 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/BlankActivity.kt:105:52 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/BlankActivity.kt:138:17 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/FeedBridge.kt:121:98 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/FeedBridge.kt:122:37 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/FeedBridge.kt:122:106 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/HeadlessWidgetsManager.kt:37:39 'fun getDevicePrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:37:27 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:46:31 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:48:26 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:50:37 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:55:9 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairActivityCachingLogic.kt:99:9 The corresponding parameter in the supertype 'CachingLogic' is named 'iconProvider'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairLauncher.kt:522:29 Unnecessary safe call on a non-null receiver of type 'ItemInflater<Launcher!>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairLauncher.kt:577:102 Unchecked cast of 'View!' to 'OptionsPopupView<T (of fun <T : Context?, ActivityContext?> show)>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairLauncher.kt:586:27 'fun setBackgroundDrawable(background: Drawable!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairLauncher.kt:760:9 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/LawnchairLauncher.kt:785:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt:378:48 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt:206:42 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt:315:85 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/views/SearchResultIcon.kt:220:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/allapps/views/SearchResultIcon.kt:278:19 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/animation/PhysicsAnimator.kt:850:29 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
 
-> Task :compileLawnWithQuickstepGithubDebugKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798738686888.json
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/animation/PhysicsAnimator.kt:881:28 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/backup/LawnchairBackup.kt:679:23 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/backup/LawnchairBackup.kt:731:69 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/backup/NovaBackupConverter.kt:268:35 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/backup/ui/CreateBackupViewModel.kt:65:23 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/bugreport/BugReportReceiver.kt:24:29 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/bugreport/UploaderService.kt:39:29 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/data/AppDatabase.kt:42:34 The corresponding parameter in the supertype 'Migration' is named 'db'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/data/AppDatabase.kt:87:34 The corresponding parameter in the supertype 'Migration' is named 'db'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/data/iconoverride/IconOverrideRepository.kt:90:9 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/data/iconoverride/IconOverrideRepository.kt:94:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/deck/AddFoldersWithItemsTask.kt:36:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/deck/AddFoldersWithItemsTask.kt:151:25 Condition is always 'true'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/deck/LawndeckManager.kt:94:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/deck/LawndeckManager.kt:110:46 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/deck/LawndeckManager.kt:115:38 Elvis operator (?:) always returns the left operand of non-nullable type 'LawnchairLauncher'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/flowerpot/rules/CodeRules.kt:11:90 'static field FLAG_IS_GAME: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/font/FontCache.kt:520:37 'static fun requestFont(p0: Context, p1: FontRequest, p2: FontsContractCompat.FontRequestCallback, p3: Handler): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/gestures/config/GestureHandlerConfig.kt:227:25 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/nexuslauncher/OverlayCallbackImpl.kt:27:5 'interface LauncherOverlay : LauncherOverlayManager.LauncherOverlayTouchProxy' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/nexuslauncher/OverlayCallbackImpl.kt:134:27 'fun getDevicePrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/override/CustomizeDialog.kt:153:28 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences/BasePreferenceManager.kt:29:47 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences/PreferenceManager.kt:53:29 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences2/PreferenceManager2.kt:962:17 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences2/ReloadHelper.kt:56:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences2/ReloadHelper.kt:57:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/preferences2/SharedPreferencesMigration.kt:86:81 Unchecked cast of 'Set<*>' to 'Set<String>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/qsb/providers/Google.kt:39:37 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/root/RootHelperManager.kt:27:19 'static fun rootAccess(): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchAdapterItem.kt:18:9 This property hides Java field 'field viewType: Int' thus making it inaccessible.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:67:23 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:116:22 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:227:22 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:250:22 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:284:22 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:308:22 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/adapter/SearchTargetFactory.kt:391:17 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairASISearchAlgorithm.kt:60:28 'fun destroy(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairASISearchAlgorithm.kt:73:28 'fun destroy(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairASISearchAlgorithm.kt:74:23 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairASISearchAlgorithm.kt:75:26 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairASISearchAlgorithm.kt:158:25 'fun destroy(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairAppSearchAlgorithm.kt:23:28 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairAppSearchAlgorithm.kt:109:60 Unnecessary safe call on a non-null receiver of type 'SearchTargetCompat'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/LawnchairLocalSearchAlgorithm.kt:55:28 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/engine/provider/PlayStoreSearchProvider.kt:53:56 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/search/algorithms/engine/provider/web/WebSuggestionProvider.kt:40:14 This declaration is in a preview state and can be changed in a backwards-incompatible manner with a best-effort migration. Its usage should be marked with '@kotlinx.coroutines.FlowPreview' or '@OptIn(kotlinx.coroutines.FlowPreview::class)' if you accept the drawback of relying on preview API
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/bugcapture/SlingshotBugCaptureSettings.kt:120:44 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/combo/SlingshotMediaListenerService.kt:36:28 'fun <T : Parcelable!> getParcelable(key: String?): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/extras/FeaturePolicies.kt:136:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/extras/OpenFolderActivity.kt:32:9 'fun overridePendingTransition(enterAnim: Int, exitAnim: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/extras/ThemePack.kt:285:31 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/FreePlacementActions.kt:42:40 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/FreePlacementBackup.kt:98:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/IconGroupActions.kt:205:17 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/IconGroupBackup.kt:30:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/IconGroupDb.kt:235:9 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/IconGroupModels.kt:166:42 The corresponding parameter in the supertype 'IconGroupStorage' is named 'apps'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/IconGroupPicker.kt:48:95 Unnecessary safe call on a non-null receiver of type 'CharSequence'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/MessageCentreShortcut.kt:39:36 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/home/SlingshotSettingsShortcut.kt:41:36 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageCentrePermissionActivity.kt:94:26 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/integrations/messages/MessageStore.kt:128:37 'fun getParcelableArray(key: String?): Array<(out) Parcelable!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/integrations/messages/SlingshotMessagesActivity.kt:184:26 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/integrations/messages/SlingshotMessagesActivity.kt:732:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/news/NewsFeedStatus.kt:90:52 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/news/NewsSearch.kt:88:52 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/news/NewsSourcePicker.kt:123:56 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/news/PageImageParser.kt:100:17 Condition is always 'true'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/nova/NovaBackupConverter.kt:399:35 Elvis operator (?:) always returns the left operand of non-nullable type 'File'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/nova/NovaBackupConverter.kt:927:54 Unnecessary safe call on a non-null receiver of type 'GestureHandlerConfig'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/nova/NovaBackupConverter.kt:934:54 Unnecessary safe call on a non-null receiver of type 'GestureHandlerConfig'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:182:75 Redundant call of conversion method.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:220:19 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:376:66 Redundant call of conversion method.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:389:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComponentName'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:456:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackActions.kt:534:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackBackup.kt:30:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackDb.kt:206:9 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/stack/WidgetStackView.kt:158:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/SlingshotMessageCentreSettings.kt:81:26 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/SlingshotPredictionSettings.kt:109:20 'fun unsafeCheckOpNoThrow(op: String, uid: Int, packageName: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/ui/SlingshotResetLayout.kt:122:23 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/widget/PopupWidgetController.kt:143:51 Redundant call of conversion method.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/widget/PopupWidgetController.kt:160:19 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/slingshot/widget/PopupWidgetController.kt:247:43 'fun updateAppWidgetSize(newOptions: Bundle!, minWidth: Int, minHeight: Int, maxWidth: Int, maxHeight: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/smartspace/BcSmartSpaceUtil.kt:35:33 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/smartspace/BcSmartspaceCard.kt:145:72 'field locale: Locale!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/smartspace/provider/OnboardingProvider.kt:40:25 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/taskbar/allapps/TaskbarAppsSearchContainerLayout.kt:23:24 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/ApplyIconPackActivity.kt:129:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/popup/WallpaperCarouselView.kt:207:35 Unnecessary safe call on a non-null receiver of type 'List<Wallpaper>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/PreferenceActivity.kt:61:23 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/AnnouncementPreference.kt:148:17 'fun rememberSwipeToDismissBoxState(initialValue: SwipeToDismissBoxValue = ..., confirmValueChange: (SwipeToDismissBoxValue) -> Boolean = ..., positionalThreshold: (Float) -> Float = ...): SwipeToDismissBoxState' is deprecated. confirmValueChange is deprecated without replacement. Rather than relying on a callback to veto state changes, the anchor set should not include disallowed anchors. See androidx.compose.foundation.samples.AnchoredDraggableDynamicAnchorsSample for an example of using dynamic anchors over confirmValueChange.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/LauncherPreview.kt:81:12 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/NotificationDotsPreference.kt:95:30 'fun bundleOf(vararg pairs: Pair<String, Any?>): Bundle' is deprecated. This method does not provide type safety at compile time. Use the platform `Bundle` class directly instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/colorpreference/ColorSlider.kt:82:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/colorpreference/ColorSlider.kt:182:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/controls/SliderPreference.kt:186:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/layout/PreferenceSearchScaffold.kt:147:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/layout/PreferenceSearchScaffold.kt:157:44 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/components/search/SearchProviderPreference.kt:179:25 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/CustomIconShapePreference.kt:335:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/FeatureFlagsPreference.kt:72:35 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/FeatureFlagsPreference.kt:134:44 'fun copy(containerColor: Color = ..., headlineColor: Color = ..., leadingIconColor: Color = ..., overlineColor: Color = ..., supportingTextColor: Color = ..., trailingIconColor: Color = ..., disabledHeadlineColor: Color = ..., disabledLeadingIconColor: Color = ..., disabledTrailingIconColor: Color = ...): ListItemColors' is deprecated. Use overload with parameters for selected and dragged colors.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/FeatureFlagsPreference.kt:186:44 'fun copy(containerColor: Color = ..., headlineColor: Color = ..., leadingIconColor: Color = ..., overlineColor: Color = ..., supportingTextColor: Color = ..., trailingIconColor: Color = ..., disabledHeadlineColor: Color = ..., disabledLeadingIconColor: Color = ..., disabledTrailingIconColor: Color = ...): ListItemColors' is deprecated. Use overload with parameters for selected and dragged colors.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/FeatureFlagsPreference.kt:205:48 'fun copy(containerColor: Color = ..., headlineColor: Color = ..., leadingIconColor: Color = ..., overlineColor: Color = ..., supportingTextColor: Color = ..., trailingIconColor: Color = ..., disabledHeadlineColor: Color = ..., disabledLeadingIconColor: Color = ..., disabledTrailingIconColor: Color = ...): ListItemColors' is deprecated. Use overload with parameters for selected and dragged colors.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/HomeScreenPreferences.kt:351:25 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/IconPickerPreference.kt:82:29 'fun <T : Parcelable!> getParcelableExtra(name: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/IconPickerPreference.kt:83:20 'static field EXTRA_SHORTCUT_ICON_RESOURCE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/preferences/destinations/SelectIconPreference.kt:47:28 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/util/NavigationResult.kt:21:9 Expression is unused.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/ui/util/ProvideBottomSheetHandler.kt:69:28 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:132:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:144:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:158:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:169:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:179:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:200:18 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRuleStore.kt:215:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/AutomationRules.kt:497:60 Unnecessary safe call on a non-null receiver of type 'RotationState'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:196:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:207:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:221:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:230:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:251:18 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuleStore.kt:272:22 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/PredictionRuntime.kt:412:50 'static field CONNECTIVITY_ACTION: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/AppsList.kt:84:9 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairUtils.kt:524:79 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairUtils.kt:530:25 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairWindowManagerProxy.kt:172:27 'val systemWindowInsetLeft: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairWindowManagerProxy.kt:173:27 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairWindowManagerProxy.kt:174:27 'val systemWindowInsetRight: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairWindowManagerProxy.kt:175:27 'val systemWindowInsetBottom: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/LawnchairWindowManagerProxy.kt:320:76 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/PackageManagerExtensions.kt:21:22 'field versionCode: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/Serializers.kt:17:1 @Serializer annotation has no effect on class 'object ComponentKeySerializer : KSerializer<ComponentKey>', because all members of KSerializer are already overridden.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/Serializers.kt:30:1 @Serializer annotation has no effect on class 'object IntentSerializer : KSerializer<Intent>', because all members of KSerializer are already overridden.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/Serializers.kt:43:1 @Serializer annotation has no effect on class 'object UserHandlerSerializer : KSerializer<UserHandle>', because all members of KSerializer are already overridden.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/SmartBorder.kt:106:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/util/SmartBorder.kt:168:55 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/views/LauncherPreviewView.kt:78:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/views/LawnchairFloatingSurfaceView.kt:73:22 'fun setZOrderOnTop(onTop: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/desktop/DesktopAppLaunchTransitionManager.kt:77:13 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/splitscreen/SplitShortcut.kt:76:17 'constructor(bitmap: Bitmap!): BitmapDrawable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:46:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:47:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:133:21 'var visibleDesktopTasksCountDeprecated: Int' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:134:21 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:136:21 'var visibleDesktopTasksCountDeprecated: Int' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:137:21 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:209:20 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:237:44 'var visibleDesktopTasksCountDeprecated: Int' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:655:56 'var visibleDesktopTasksCountDeprecated: Int' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:697:21 'var visibleDesktopTasksCountDeprecated: Int' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:702:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:731:33 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:732:32 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:762:32 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/statehandlers/DesktopVisibilityController.kt:763:32 'var isInDesktopModeDeprecated: Boolean' is deprecated. Does not work with multi-desks.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/BlurredBitmapDrawable.kt:29:21 'constructor(bitmap: Bitmap!): BitmapDrawable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/PinToTaskbarShortcut.kt:63:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarEduTooltipController.kt:83:5 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarEduTooltipController.kt:504:20 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarEduTooltipController.kt:504:52 'static fun <T : ResourceBasedOverride!> getObject(clazz: Class<T!>!, context: Context!, resId: Int): T!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarRecentAppsController.kt:53:9 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:27:8 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:30:45 'interface ResourceBasedOverride : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/allapps/TaskbarSearchSessionController.kt:64:23 'static fun <T : ResourceBasedOverride!> getObject(clazz: Class<T!>!, context: Context!, resId: Int): T!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/BubbleBarBackground.kt:194:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/animation/BubbleAnimator.kt:94:47 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/bubbles/flyout/BubbleBarFlyoutView.kt:63:80 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarAllAppsButtonContainer.kt:71:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarDividerContainer.kt:71:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/customization/TaskbarDividerContainer.kt:73:23 'fun getDrawable(id: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneLandscapeNavLayoutter.kt:163:9 The corresponding parameter in the supertype 'AbstractNavButtonLayoutter' is named 'barAxisMarginStart'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/navbutton/PhoneLandscapeNavLayoutter.kt:164:9 The corresponding parameter in the supertype 'AbstractNavButtonLayoutter' is named 'barAxisMarginEnd'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/SystemApiWrapper.kt:156:53 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/SystemApiWrapper.kt:182:53 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:146:27 Unchecked cast of 'DeviceConfigHelper.DebugInfo<*>' to 'DeviceConfigHelper.DebugInfo<Boolean>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:172:27 Unchecked cast of 'DeviceConfigHelper.DebugInfo<*>' to 'DeviceConfigHelper.DebugInfo<Int>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:181:25 Expression is unused.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:210:14 'static fun fromHtml(source: String!): Spanned!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:390:35 'fun getPrefs(context: Context): SharedPreferences' is deprecated. Don't use shared preferences directly. Use other LauncherPref methods.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/flags/DevOptionsUiHelper.kt:401:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/DesktopSystemShortcut.kt:87:26 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/ExternalDisplaySystemShortcut.kt:74:26 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/OverviewCommandHelper.kt:419:17 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:199:37 'static field MODE_BACKGROUND_ACTIVITY_START_ALLOWED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1068:82 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1221:9 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/SystemUiProxy.kt:1352:26 'fun removeDefaultDeskInDisplay(p0: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:312:16 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:313:23 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:314:26 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:458:40 Unchecked cast of 'FallbackWindowInterface' to 'T (of fun <T : BaseContainerInterface<*, *>?> getContainerInterface)'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/fallback/window/RecentsWindowManager.kt:462:28 Unchecked cast of 'FallbackRecentsView<RecentsWindowManager>?' to 'T (of fun <T : View?> getOverviewPanel)'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:216:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:229:70 The corresponding parameter in the supertype 'StatsLogger' is named 'v'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:575:22 'var isWork: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/logging/StatsLogCompatManager.kt:612:22 'var isWork: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/LandscapePagedViewHandler.kt:303:46 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt:269:50 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt:277:50 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/orientation/SeascapePagedViewHandler.kt:175:46 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/data/RecentsDeviceProfileRepositoryImpl.kt:33:39 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:162:57 Unchecked cast of 'Any?' to 'T? (of fun <T> getDependency)'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:167:19 Unchecked cast of 'Any?' to 'T? (of fun <T> getDependency)'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/di/RecentsDependencies.kt:309:49 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/recents/ui/viewmodel/TaskViewModel.kt:149:14 This declaration is in a preview state and can be changed in a backwards-incompatible manner with a best-effort migration. Its usage should be marked with '@kotlinx.coroutines.FlowPreview' or '@OptIn(kotlinx.coroutines.FlowPreview::class)' if you accept the drawback of relying on preview API
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/DesksUtils.kt:50:17 Condition is always 'false'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/GroupTask.kt:58:25 The corresponding parameter in the supertype 'Any' is named 'other'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/GroupTask.kt:105:29 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:208:21 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:337:45 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:648:23 'static fun composeRecentsSplitLaunchAnimatorLegacy(launchingTaskView: GroupedTaskView?, initialTaskId: Int, secondTaskId: Int, appTargets: Array<(out) RemoteAnimationTarget!>, wallpaperTargets: Array<(out) RemoteAnimationTarget!>, nonAppTargets: Array<(out) RemoteAnimationTarget!>, stateManager: (StateManager<BaseState<*>!, StatefulContainer<BaseState<*>!>!>..StateManager<*, *>), depthController: DepthController?, finishCallback: Runnable): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:869:15 Condition is always 'true'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SplitAnimationController.kt:1153:38 Condition is always 'true'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/TaskGridNavHelper.kt:111:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DesktopTaskView.kt:71:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DesktopTaskView.kt:94:22 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DigitalWellBeingToast.kt:189:40 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/DigitalWellBeingToast.kt:334:26 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/FloatingAppPairBackground.kt:369:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/GroupedTaskView.kt:214:81 'field leftTopTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/GroupedTaskView.kt:216:81 'field rightBottomTaskId: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt:64:8 'class DesktopModeStatus : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:75:44 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:76:41 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:96:34 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskContainer.kt:99:36 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuView.kt:224:41 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuView.kt:360:33 'class TaskThumbnailViewDeprecated : View, ViewPool.Reusable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/TaskMenuViewWithArrow.kt:202:41 'fun getColor(id: Int): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/DropTargetHandler.kt:101:29 'fun announceForAccessibility(text: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:80:87 This class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:82:83 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:84:83 This class is not recommended for use in Kotlin. Use 'kotlin.Float' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:86:81 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:152:87 This class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:154:83 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:156:83 This class is not recommended for use in Kotlin. Use 'kotlin.Float' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/LauncherPrefs.kt:158:81 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:229:38 The corresponding parameter in the supertype 'Callbacks' is named 'deepShortcutMap'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:273:33 The corresponding parameter in the supertype 'Callbacks' is named 'widgets'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/ModelCallbacks.kt:336:13 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/UtilitiesKt.kt:72:61 The corresponding parameter in the supertype 'ViewGroupAttrModifier' is named 'attr'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/UtilitiesKt.kt:85:61 The corresponding parameter in the supertype 'ViewGroupAttrModifier' is named 'attr'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/deviceprofile/BottomSheetProfile.kt:82:74 Redundant call of conversion method.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt:46:70 'static field GET_SIGNATURES: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt:46:87 'field signatures: Array<(out) Signature!>?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:96:31 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:99:26 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:101:27 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:103:37 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:105:67 The corresponding parameter in the supertype 'CachingLogic' is named 'item'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:110:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/icons/CacheableShortcutInfo.kt:132:9 The corresponding parameter in the supertype 'CachingLogic' is named 'iconProvider'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/BgDataModel.kt:111:9 'val extraItems: IntSparseArrayMap<BgDataModel.FixedContainerItems>' is deprecated. Use independent repository for each extra item.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/BgDataModel.kt:120:9 'val extraItems: IntSparseArrayMap<BgDataModel.FixedContainerItems>' is deprecated. Use independent repository for each extra item.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/DbEntry.kt:130:80 'fun toURI(): String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/FirstScreenBroadcastHelper.kt:187:61 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/FirstScreenBroadcastHelper.kt:207:37 Unchecked cast of 'MutableMap<String?, MutableList<ItemInfo>>' to 'Map<String, List<ItemInfo>>'.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/model/WorkspaceItemProcessor.kt:119:27 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewContext.kt:126:27 Java type mismatch: inferred type is 'Array<(out) File!>?', but 'Array<(out) File!>' was expected.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:52:90 'fun get(key: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:71:13 'val MESSAGE_ID_UPDATE_SHAPE: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:73:13 'val MESSAGE_ID_UPDATE_GRID: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/preview/PreviewLifecycleObserver.kt:75:13 'val MESSAGE_ID_UPDATE_ICON_THEMED: Int' is deprecated. Use [MESSAGE_ID_UPDATE_COMMAND] instead.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:58:33 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:70:23 'static field ITEM_TYPE_SHORTCUT: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/ItemInflater.kt:107:76 Cast is redundant.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LauncherLayoutBuilder.kt:175:13 The corresponding parameter in the supertype 'ItemTarget' is named 'children'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LayoutImportExportHelper.kt:55:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/LayoutImportExportHelper.kt:81:21 'data class LauncherAppState : Any' is deprecated. Inject the specific targets directly instead of using LauncherAppState.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/util/WallpaperThemeManager.kt:66:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/views/DoubleShadowIconDrawable.kt:115:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/slingshot-launcher/slingshot-launcher/src/com/android/launcher3/widget/util/WidgetSizeHandler.kt:70:42 'fun <T : Parcelable!> getParcelableArrayList(key: String?): ArrayList<T!>?' is deprecated. Deprecated in Java.
+
+> Task :compressLawnWithQuickstepGithubDebugJavaRes
+
+> Task :compileLawnWithQuickstepGithubDebugJavaWithJavac
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TopTaskTracker.java:36: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.canEnterDesktopMode;
+                                                     ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TopTaskTracker.java:37: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+                                                     ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RemoteTargetGluer.java:19: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+                                                     ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java:43: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+import static com.android.wm.shell.shared.desktopmode.DesktopModeStatus.enableMultipleDesktops;
+                                                     ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java:1643: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        return DesktopModeStatus.canEnterDesktopMode(mLauncher.getApplicationContext())
+               ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TaskViewUtils.java:509: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static void composeRecentsSplitLaunchAnimatorLegacy(
+                       ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:951: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+            isMultipleDesktopFrontendEnabledOnDisplay = DesktopModeStatus.isMultipleDesktopFrontendEnabledOnDisplay(mContext,
+                                                        ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:979: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        int desktopViewPoolInitialSize = DesktopModeStatus.canEnterDesktopMode(mContext) ? 1 : 0;
+                                         ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:5948: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.enableMultipleDesktops(getContext())) {
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:7002: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.canEnterDesktopMode(mContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/views/RecentsView.java:7023: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.canEnterDesktopMode(mContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:978: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.enableMultipleDesktops(mContext)) {
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1333: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(mContext)
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1509: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(mContext)
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:1565: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+                if (targetTaskView != null && DesktopModeStatus.canEnterDesktopMode(mContext)
+                                              ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java:2442: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(mContext)
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java:333: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(this) && LawnchairApp.isRecentsEnabled()) {
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java:355: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopModeOrShowAppHandle(this)) {
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/AppPairsController.java:453: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+                        if (DesktopModeStatus.canEnterDesktopMode(context) && (isFreeformTask(
+                            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/taskbar/TaskbarPopupController.java:216: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+                && DesktopModeStatus.canEnterDesktopMode(mContext)
+                   ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentTasksList.java:469: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+                if (DesktopModeStatus.canEnterDesktopMode(mContext)) {
+                    ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentsAnimationTargets.java:60: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.canEnterDesktopMode(context)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/TaskShortcutFactory.java:425: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+                    && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
+                        ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:99: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.canEnterDesktopMode(displayInfoContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:102: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.enterDesktopByDefaultOnFreeformDisplay(displayInfoContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:111: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.canEnterDesktopMode(displayInfoContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/util/SystemWindowManagerProxy.java:115: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (!DesktopModeStatus.enterDesktopByDefaultOnFreeformDisplay(displayInfoContext)) {
+             ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/quickstep/RecentsActivity.java:155: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(this)) {
+            ^
+/home/runner/work/slingshot-launcher/slingshot-launcher/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonQuickSwitchTouchController.java:190: warning: [removal] DesktopModeStatus in com.android.wm.shell.shared.desktopmode has been deprecated and marked for removal
+        if (DesktopModeStatus.canEnterDesktopMode(mLauncher)
+            ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+29 warnings
+
+> Task :bundleLawnWithQuickstepGithubDebugClassesToCompileJar
+> Task :extractIncludeLawnWithQuickstepGithubDebugUnitTestProto
+> Task :generateLawnWithQuickstepGithubDebugUnitTestProto NO-SOURCE
+> Task :kspLawnWithQuickstepGithubDebugUnitTestKotlin
+
+> Task :compileLawnWithQuickstepGithubDebugUnitTestKotlin FAILED
+e: file:///home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/usage/PlaceRulesTest.kt:222:61 Argument type mismatch: actual type is 'String', but 'JsonObject' was expected.
+
+> Task :transformLawnWithQuickstepGithubDebugClassesWithAsm
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798738997390.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/slingshot-launcher/slingshot-launcher/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':compileLawnWithQuickstepGithubDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Kotlin compiler: ARGUMENT_TYPE_MISMATCH
        Kotlin compiler error
-         Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
-         Location: /home/runner/work/slingshot-launcher/slingshot-launcher/lawnchair/src/app/lawnchair/usage/SlingshotUsage.kt:307
+         Argument type mismatch: actual type is 'String', but 'JsonObject' was expected.
+         Location: /home/runner/work/slingshot-launcher/slingshot-launcher/tests/unit/app/lawnchair/slingshot/usage/PlaceRulesTest.kt:222
 
 * Try:
 > Run with --info or --debug option to get more log output.
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileLawnWithQuickstepGithubDebugKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileLawnWithQuickstepGithubDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
@@ -647,7 +847,7 @@ Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionExcept
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
 	... 25 more
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Argument type mismatch: actual type is 'String?', but 'Int?' was expected.
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Argument type mismatch: actual type is 'String', but 'JsonObject' was expected.
 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
 	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:251)
@@ -690,11 +890,11 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 2m 5s
-544 actionable tasks: 167 executed, 377 from cache
+BUILD FAILED in 3m 46s
+551 actionable tasks: 174 executed, 377 from cache
 
 Publishing Build Scan to Develocity...
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/__run_2-1798738686888.json
-https://gradle.com/s/pj4dlepvwkbuo
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-scans/__run_3-1798738997390.json
+https://gradle.com/s/cztctkvgieoj6
 
 Configuration cache entry stored.
