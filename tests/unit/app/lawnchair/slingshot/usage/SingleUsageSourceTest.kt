@@ -94,4 +94,34 @@ class SingleUsageSourceTest {
         assertTrue(adapter.contains("icon.setOnClickListener(mOnIconClickListener)"))
         assertTrue(adapter.contains("icon.setOnLongClickListener(mOnIconLongClickListener)"))
     }
+
+    @Test
+    fun `places screen is event driven accessible and asks for location permission`() {
+        val places = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotPlacesSettings.kt").readText()
+        assertTrue(places.contains("PlaceAccess.state("))
+        assertTrue(places.contains("R.string.slingshot_places_need_location"))
+        assertTrue(places.contains("RequestPermission()"))
+        assertTrue(places.contains("heightIn(min = 48.dp)"))
+        assertTrue(places.contains("contentDescription = rowLabel"))
+        assertTrue(places.contains("contentDescription = mapLabel"))
+        assertTrue(places.contains("R.string.slingshot_places_row_label"))
+        assertTrue(places.contains("usageStore.addListener(listener)"))
+        assertFalse(places.contains("delay("))
+        val builder = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotRuleBuilder.kt").readText()
+        assertTrue(builder.contains("PlaceStore.getInstance(context).apply("))
+        assertTrue(builder.contains("placeId = learned.id"))
+        assertTrue(builder.contains("placeName = learned.name"))
+        val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
+        listOf(
+            "slingshot_places_title",
+            "slingshot_places_desc",
+            "slingshot_places_need_location",
+            "slingshot_places_allow_location",
+            "slingshot_places_rename",
+            "slingshot_places_forget",
+            "slingshot_places_row_label",
+            "slingshot_places_launches",
+            "slingshot_places_distance_here_m",
+        ).forEach { key -> assertTrue("Missing string $key", strings.contains("name=\"$key\"")) }
+    }
 }

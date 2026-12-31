@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Joylar</string>
+    <string name="slingshot_places_desc">Ilovalarni ochgan joyingizdan bu telefonda oʻrganilgan joylar. Ularning nomini o\'zgartiring yoki unuting. Joylar telefonda qoladi.</string>
+    <string name="slingshot_places_heading">Bu telefonda oʻrganilgan joylar</string>
+    <string name="slingshot_places_location_heading">Joylashuv</string>
+    <string name="slingshot_places_need_location">Joylarga joy kerak. Bashorat qilish uchun joylashuvdan foydalanishni yoqing va joylashuvga ruxsat bering.</string>
+    <string name="slingshot_places_need_location_setting">Joylarga joy kerak. Android sozlamalarida joylashuvni yoqing.</string>
+    <string name="slingshot_places_allow_location">Joylashuvga ruxsat bering</string>
+    <string name="slingshot_places_open_location_settings">Joylashuv sozlamalari</string>
+    <string name="slingshot_places_empty_title">Hech qanday joy o\'rganilmagan</string>
+    <string name="slingshot_places_empty_body">Joylashuvni yoqing va uni oʻrganish uchun bir joyda ilovalarni oching.</string>
+    <string name="slingshot_places_last_seen">Oxirgi koʻrilgan: %1$s</string>
+    <string name="slingshot_places_never_seen">Oxirgi ko\'rish: hali emas</string>
+    <string name="slingshot_places_distance_here_m">Bu yerdan %1$d m haqida</string>
+    <string name="slingshot_places_distance_here_km">Bu yerdan taxminan %1$.1f km</string>
+    <string name="slingshot_places_distance_home_m">Uydan %1$d m haqida</string>
+    <string name="slingshot_places_distance_home_km">Uydan taxminan %1$.1f km</string>
+    <string name="slingshot_places_distance_unknown">Masofa: hali ma\'lum emas</string>
+    <string name="slingshot_places_map_desc">O\'rganilgan joylarning kichik xaritasi</string>
+    <string name="slingshot_places_map_desc_for">Xaritada %1$s koʻrsatilgan</string>
+    <string name="slingshot_places_rename">%1$s nomini o\'zgartiring</string>
+    <string name="slingshot_places_forget">%1$s unuting</string>
+    <string name="slingshot_places_rename_title">%1$s nomini o\'zgartiring</string>
+    <string name="slingshot_places_rename_hint">Joy nomi</string>
+    <string name="slingshot_places_rename_note">Avtomatik nomga qaytish uchun bo\'sh qoldiring. Uy va ish bir xil o\'rganilgan joyga bog\'langan holda qoladi.</string>
+    <string name="slingshot_places_rename_save">Saqlash</string>
+    <string name="slingshot_places_forget_title">%1$s unutasizmi?</string>
+    <string name="slingshot_places_forget_body">Bu joy uchun saqlangan joylashuv tarixini olib tashlaydi. Boshqa joylar va sizning qoidalaringiz qoladi.</string>
+    <string name="slingshot_places_forget_confirm">Unut</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d ishga tushirish</item>
+        <item quantity="other">%1$d ishga tushiriladi</item>
+    </plurals>
+</resources>

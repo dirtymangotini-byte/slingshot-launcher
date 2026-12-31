@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">מקומות</string>
+    <string name="slingshot_places_desc">מקומות שנלמדו בטלפון הזה מהם אתה פותח אפליקציות. שנה את שמם או שכח אותם. מיקומים נשארים בטלפון.</string>
+    <string name="slingshot_places_heading">מקומות שנלמדו בטלפון הזה</string>
+    <string name="slingshot_places_location_heading">מיקום</string>
+    <string name="slingshot_places_need_location">מקומות צריכים מיקום. הפעל את השתמש במיקום לחיזויים ואפשר הרשאת מיקום.</string>
+    <string name="slingshot_places_need_location_setting">מקומות צריכים מיקום. הפעל את המיקום בהגדרות אנדרואיד.</string>
+    <string name="slingshot_places_allow_location">אפשר מיקום</string>
+    <string name="slingshot_places_open_location_settings">הגדרות מיקום</string>
+    <string name="slingshot_places_empty_title">עדיין לא למדו מקומות</string>
+    <string name="slingshot_places_empty_body">הפעל את המיקום ופתח אפליקציות במקום כדי ללמוד אותו.</string>
+    <string name="slingshot_places_last_seen">נראה לאחרונה: %1$s</string>
+    <string name="slingshot_places_never_seen">נראה לאחרונה: עדיין לא</string>
+    <string name="slingshot_places_distance_here_m">בערך %1$d מ\' מכאן</string>
+    <string name="slingshot_places_distance_here_km">בערך %1$.1f ק\"מ מכאן</string>
+    <string name="slingshot_places_distance_home_m">בערך %1$d מ\' מהבית</string>
+    <string name="slingshot_places_distance_home_km">בערך %1$.1f ק\"מ מהבית</string>
+    <string name="slingshot_places_distance_unknown">מרחק: עדיין לא ידוע</string>
+    <string name="slingshot_places_map_desc">מפה קטנה של מקומות נלמדים</string>
+    <string name="slingshot_places_map_desc_for">המפה מציגה %1$s</string>
+    <string name="slingshot_places_rename">שנה שם %1$s</string>
+    <string name="slingshot_places_forget">שכח את %1$s</string>
+    <string name="slingshot_places_rename_title">שנה שם %1$s</string>
+    <string name="slingshot_places_rename_hint">שם מקום</string>
+    <string name="slingshot_places_rename_note">השאר ריק כדי לחזור לשם האוטומטי. הבית והעבודה נשארים קשורים לאותו מקום מלומד.</string>
+    <string name="slingshot_places_rename_save">שמור</string>
+    <string name="slingshot_places_forget_title">לשכוח את %1$s?</string>
+    <string name="slingshot_places_forget_body">מסיר את היסטוריית המיקומים השמורה עבור המקום הזה. מקומות אחרים והכללים שלך נשארים.</string>
+    <string name="slingshot_places_forget_confirm">לִשְׁכּוֹחַ</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d השקה</item>
+        <item quantity="other">%1$d מופעל</item>
+    </plurals>
+</resources>

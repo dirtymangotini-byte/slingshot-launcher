@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">地點</string>
+    <string name="slingshot_places_desc">在此手機上從您打開應用程式的位置了解到的位置。重新命名或忘記它們。地點保留在電話上。</string>
+    <string name="slingshot_places_heading">透過這支手機學到的地方</string>
+    <string name="slingshot_places_location_heading">地點</string>
+    <string name="slingshot_places_need_location">地方需要位置。開啟使用位置進行預測並允許位置權限。</string>
+    <string name="slingshot_places_need_location_setting">地方需要位置。在 Android 設定中開啟位置。</string>
+    <string name="slingshot_places_allow_location">允許定位</string>
+    <string name="slingshot_places_open_location_settings">位置設定</string>
+    <string name="slingshot_places_empty_title">還沒學到地方</string>
+    <string name="slingshot_places_empty_body">打開位置並在某個地方打開應用程式以了解它。</string>
+    <string name="slingshot_places_last_seen">最後上線時間：%1$s</string>
+    <string name="slingshot_places_never_seen">最後一次見到：還沒有</string>
+    <string name="slingshot_places_distance_here_m">關於%1$d m 從這裡</string>
+    <string name="slingshot_places_distance_here_km">距離此處約 %1$.1f 公里</string>
+    <string name="slingshot_places_distance_home_m">關於 %1$d m from Home</string>
+    <string name="slingshot_places_distance_home_km">距離家約 %1$.1f 公里</string>
+    <string name="slingshot_places_distance_unknown">距離： 未知</string>
+    <string name="slingshot_places_map_desc">學習地點小地圖</string>
+    <string name="slingshot_places_map_desc_for">地圖顯示%1$s</string>
+    <string name="slingshot_places_rename">重新命名%1$s</string>
+    <string name="slingshot_places_forget">忘記%1$s</string>
+    <string name="slingshot_places_rename_title">重新命名%1$s</string>
+    <string name="slingshot_places_rename_hint">地名</string>
+    <string name="slingshot_places_rename_note">留空可返回自動名稱。家庭和工作與同一個學習場所保持聯繫。</string>
+    <string name="slingshot_places_rename_save">儲存</string>
+    <string name="slingshot_places_forget_title">忘記%1$s？</string>
+    <string name="slingshot_places_forget_body">刪除該地點已儲存的位置歷史記錄。其他地方和您的規則保留。</string>
+    <string name="slingshot_places_forget_confirm">忘記</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d發射</item>
+        <item quantity="other">%1$d 發射</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Místa</string>
+    <string name="slingshot_places_desc">Místa naučená v tomto telefonu z míst, kde otevíráte aplikace. Přejmenujte je nebo je zapomeňte. Místa zůstávají na telefonu.</string>
+    <string name="slingshot_places_heading">Místa naučená na tomto telefonu</string>
+    <string name="slingshot_places_location_heading">Umístění</string>
+    <string name="slingshot_places_need_location">Místa potřebují umístění. Zapněte možnost Používat polohu pro předpovědi a povolte přístup k poloze.</string>
+    <string name="slingshot_places_need_location_setting">Místa potřebují umístění. Zapněte polohu v nastavení Androidu.</string>
+    <string name="slingshot_places_allow_location">Povolit polohu</string>
+    <string name="slingshot_places_open_location_settings">Nastavení polohy</string>
+    <string name="slingshot_places_empty_title">Dosud nebyla zjištěna žádná místa</string>
+    <string name="slingshot_places_empty_body">Zapněte polohu a otevřete aplikace na místě, abyste se to naučili.</string>
+    <string name="slingshot_places_last_seen">Naposledy viděn: %1$s</string>
+    <string name="slingshot_places_never_seen">Naposledy viděno: zatím ne</string>
+    <string name="slingshot_places_distance_here_m">Asi %1$d m odtud</string>
+    <string name="slingshot_places_distance_here_km">Přibližně %1$.1f km odtud</string>
+    <string name="slingshot_places_distance_home_m">Asi %1$d m od domova</string>
+    <string name="slingshot_places_distance_home_km">Přibližně %1$.1f km od domova</string>
+    <string name="slingshot_places_distance_unknown">Vzdálenost: zatím není známa</string>
+    <string name="slingshot_places_map_desc">Malá mapa naučených míst</string>
+    <string name="slingshot_places_map_desc_for">Mapa ukazuje %1$s</string>
+    <string name="slingshot_places_rename">Přejmenovat %1$s</string>
+    <string name="slingshot_places_forget">Zapomeňte na %1$s</string>
+    <string name="slingshot_places_rename_title">Přejmenovat %1$s</string>
+    <string name="slingshot_places_rename_hint">Název místa</string>
+    <string name="slingshot_places_rename_note">Chcete-li se vrátit k automatickému názvu, ponechte prázdné. Domov a práce zůstávají vázány na stejné naučené místo.</string>
+    <string name="slingshot_places_rename_save">Uložit</string>
+    <string name="slingshot_places_forget_title">Zapomenout na %1$s?</string>
+    <string name="slingshot_places_forget_body">Odebere uloženou historii polohy pro toto místo. Ostatní místa a vaše pravidla zůstávají.</string>
+    <string name="slingshot_places_forget_confirm">Zapomenout</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d spuštění</item>
+        <item quantity="other">Spustí se %1$d</item>
+    </plurals>
+</resources>

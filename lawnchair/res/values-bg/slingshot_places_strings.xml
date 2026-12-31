@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Места</string>
+    <string name="slingshot_places_desc">Места, научени на този телефон, откъдето отваряте приложения. Преименувайте ги или ги забравете. Местоположенията остават на телефона.</string>
+    <string name="slingshot_places_heading">Места, научени на този телефон</string>
+    <string name="slingshot_places_location_heading">Местоположение</string>
+    <string name="slingshot_places_need_location">Местата се нуждаят от местоположение. Включете Използване на местоположение за прогнози и разрешете разрешение за местоположение.</string>
+    <string name="slingshot_places_need_location_setting">Местата се нуждаят от местоположение. Включете местоположението в настройките на Android.</string>
+    <string name="slingshot_places_allow_location">Разрешаване на местоположението</string>
+    <string name="slingshot_places_open_location_settings">Настройки за местоположение</string>
+    <string name="slingshot_places_empty_title">Все още няма научени места</string>
+    <string name="slingshot_places_empty_body">Включете местоположението и отворете приложения на място, за да го научите.</string>
+    <string name="slingshot_places_last_seen">Последно виждан: %1$s</string>
+    <string name="slingshot_places_never_seen">Последно виждане: все още не</string>
+    <string name="slingshot_places_distance_here_m">На около %1$d м от тук</string>
+    <string name="slingshot_places_distance_here_km">На около %1$.1f км от тук</string>
+    <string name="slingshot_places_distance_home_m">Около %1$d m от дома</string>
+    <string name="slingshot_places_distance_home_km">На около %1$.1f км от дома</string>
+    <string name="slingshot_places_distance_unknown">Разстояние: все още не е известно</string>
+    <string name="slingshot_places_map_desc">Малка карта на изучените места</string>
+    <string name="slingshot_places_map_desc_for">Картата показва %1$s</string>
+    <string name="slingshot_places_rename">Преименуване на %1$s</string>
+    <string name="slingshot_places_forget">Забравете %1$s</string>
+    <string name="slingshot_places_rename_title">Преименуване на %1$s</string>
+    <string name="slingshot_places_rename_hint">Име на място</string>
+    <string name="slingshot_places_rename_note">Оставете празно, за да се върнете към автоматичното име. Домът и работата остават свързани с едно и също научено място.</string>
+    <string name="slingshot_places_rename_save">Запазване</string>
+    <string name="slingshot_places_forget_title">Забравете %1$s?</string>
+    <string name="slingshot_places_forget_body">Премахва запазената история на местоположенията за това място. Другите места и вашите правила остават.</string>
+    <string name="slingshot_places_forget_confirm">Забравете</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d стартиране</item>
+        <item quantity="other">%1$d стартира</item>
+    </plurals>
+</resources>

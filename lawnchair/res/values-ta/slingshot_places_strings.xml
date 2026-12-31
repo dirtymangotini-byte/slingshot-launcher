@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">இடங்கள்</string>
+    <string name="slingshot_places_desc">நீங்கள் ஆப்ஸைத் திறக்கும் இடங்களிலிருந்து இந்த மொபைலில் கற்றுக்கொண்ட இடங்கள். அவற்றை மறுபெயரிடுங்கள் அல்லது மறந்துவிடுங்கள். இருப்பிடங்கள் தொலைபேசியில் இருக்கும்.</string>
+    <string name="slingshot_places_heading">இந்த போனில் கற்றுக்கொண்ட இடங்கள்</string>
+    <string name="slingshot_places_location_heading">இடம்</string>
+    <string name="slingshot_places_need_location">இடங்களுக்கு இடம் தேவை. கணிப்புகளுக்கு இருப்பிடத்தைப் பயன்படுத்து என்பதை இயக்கி, இருப்பிட அனுமதியை அனுமதிக்கவும்.</string>
+    <string name="slingshot_places_need_location_setting">இடங்களுக்கு இடம் தேவை. Android அமைப்புகளில் இருப்பிடத்தை இயக்கவும்.</string>
+    <string name="slingshot_places_allow_location">இருப்பிடத்தை அனுமதிக்கவும்</string>
+    <string name="slingshot_places_open_location_settings">இருப்பிட அமைப்புகள்</string>
+    <string name="slingshot_places_empty_title">இதுவரை எந்த இடமும் கற்கவில்லை</string>
+    <string name="slingshot_places_empty_body">இருப்பிடத்தை இயக்கி, அதைக் கற்றுக்கொள்ள ஒரு இடத்தில் ஆப்ஸைத் திறக்கவும்.</string>
+    <string name="slingshot_places_last_seen">கடைசியாகப் பார்த்தது: %1$s</string>
+    <string name="slingshot_places_never_seen">கடைசியாகப் பார்த்தது: இன்னும் இல்லை</string>
+    <string name="slingshot_places_distance_here_m">இங்கிருந்து சுமார் %1$d மீ</string>
+    <string name="slingshot_places_distance_here_km">இங்கிருந்து சுமார் %1$.1f கி.மீ</string>
+    <string name="slingshot_places_distance_home_m">வீட்டிலிருந்து சுமார் %1$d மீ</string>
+    <string name="slingshot_places_distance_home_km">வீட்டிலிருந்து சுமார் %1$.1f கி.மீ</string>
+    <string name="slingshot_places_distance_unknown">தூரம்: இன்னும் தெரியவில்லை</string>
+    <string name="slingshot_places_map_desc">கற்றுக்கொண்ட இடங்களின் சிறிய வரைபடம்</string>
+    <string name="slingshot_places_map_desc_for">வரைபடம் காட்டுகிறது %1$s</string>
+    <string name="slingshot_places_rename">மறுபெயரிடவும் %1$s</string>
+    <string name="slingshot_places_forget">%1$s மறந்துவிடு</string>
+    <string name="slingshot_places_rename_title">மறுபெயரிடவும் %1$s</string>
+    <string name="slingshot_places_rename_hint">இடப் பெயர்</string>
+    <string name="slingshot_places_rename_note">தானியங்கு பெயருக்குச் செல்ல, காலியாக விடவும். வீடும் வேலையும் ஒரே கற்றலுடன் இணைந்திருக்கும்.</string>
+    <string name="slingshot_places_rename_save">சேமிக்கவும்</string>
+    <string name="slingshot_places_forget_title">%1$s ஐ மறந்துவிடவா?</string>
+    <string name="slingshot_places_forget_body">இந்த இடத்திற்கான சேமிக்கப்பட்ட இருப்பிட வரலாற்றை நீக்குகிறது. மற்ற இடங்கள் மற்றும் உங்கள் விதிகள் இருக்கும்.</string>
+    <string name="slingshot_places_forget_confirm">மறந்துவிடு</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d துவக்கம்</item>
+        <item quantity="other">%1$d தொடங்குகிறது</item>
+    </plurals>
+</resources>

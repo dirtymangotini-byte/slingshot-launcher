@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ସ୍ଥାନଗୁଡିକ</string>
+    <string name="slingshot_places_desc">ଏହି ଫୋନରେ ଶିଖାଯାଇଥିବା ସ୍ଥାନଗୁଡିକ ଯେଉଁଠାରୁ ଆପଣ ଆପ୍ ଖୋଲନ୍ତି | ସେଗୁଡିକର ନାମ ପରିବର୍ତ୍ତନ କିମ୍ବା ଭୁଲିଯାଅ | ଅବସ୍ଥାନଗୁଡିକ ଫୋନରେ ରହିଥାଏ |</string>
+    <string name="slingshot_places_heading">ଏହି ଫୋନରେ ସ୍ଥାନଗୁଡିକ ଶିଖିଲା |</string>
+    <string name="slingshot_places_location_heading">ଅବସ୍ଥାନ</string>
+    <string name="slingshot_places_need_location">ସ୍ଥାନଗୁଡିକ ଅବସ୍ଥାନ ଆବଶ୍ୟକ କରେ | ଭବିଷ୍ୟବାଣୀ ପାଇଁ ଅବସ୍ଥାନ ବ୍ୟବହାର କରନ୍ତୁ ଏବଂ ଅବସ୍ଥାନ ଅନୁମତି ଦିଅନ୍ତୁ |</string>
+    <string name="slingshot_places_need_location_setting">ସ୍ଥାନଗୁଡିକ ଅବସ୍ଥାନ ଆବଶ୍ୟକ କରେ | ଆଣ୍ଡ୍ରଏଡ୍ ସେଟିଙ୍ଗରେ ଅବସ୍ଥାନ ଟର୍ନ୍ ଅନ୍ କରନ୍ତୁ |</string>
+    <string name="slingshot_places_allow_location">ଅବସ୍ଥାନ ଅନୁମତି ଦିଅନ୍ତୁ |</string>
+    <string name="slingshot_places_open_location_settings">ଅବସ୍ଥାନ ସେଟିଂସମୂହ |</string>
+    <string name="slingshot_places_empty_title">ଏପର୍ଯ୍ୟନ୍ତ କ places ଣସି ସ୍ଥାନ ଶିଖି ନାହିଁ |</string>
+    <string name="slingshot_places_empty_body">ଏହାକୁ ଶିଖିବା ପାଇଁ ଅବସ୍ଥାନ ଟର୍ନ୍ ଅନ୍ କରନ୍ତୁ ଏବଂ ଆପ୍ ଖୋଲନ୍ତୁ |</string>
+    <string name="slingshot_places_last_seen">ଶେଷ ଦର୍ଶନ: @@ T2 @@</string>
+    <string name="slingshot_places_never_seen">ଶେଷ ଦେଖା: ଏପର୍ଯ୍ୟନ୍ତ ନୁହେଁ |</string>
+    <string name="slingshot_places_distance_here_m">ଏଠାରୁ @@ T3 @@ m ବିଷୟରେ |</string>
+    <string name="slingshot_places_distance_here_km">ଏଠାରୁ ପ୍ରାୟ% 1 $ .1f କିମି |</string>
+    <string name="slingshot_places_distance_home_m">ଘରୁ ପ୍ରାୟ @@ T0 @@ ମି</string>
+    <string name="slingshot_places_distance_home_km">ଘରଠାରୁ ପ୍ରାୟ% 1 $ .1f କିମି |</string>
+    <string name="slingshot_places_distance_unknown">ଦୂରତା: ଏପର୍ଯ୍ୟନ୍ତ ଜଣା ନାହିଁ |</string>
+    <string name="slingshot_places_map_desc">ଶିକ୍ଷିତ ସ୍ଥାନଗୁଡିକର ଛୋଟ ମାନଚିତ୍ର |</string>
+    <string name="slingshot_places_map_desc_for">ମାନଚିତ୍ର ଦେଖାଏ @@ T1 @@</string>
+    <string name="slingshot_places_rename">@@ T2 @@ ନାମ ପରିବର୍ତ୍ତନ କରନ୍ତୁ |</string>
+    <string name="slingshot_places_forget">@@ T3 @@ ଭୁଲିଯାଅ |</string>
+    <string name="slingshot_places_rename_title">@@ T2 @@ ନାମ ପରିବର୍ତ୍ତନ କରନ୍ତୁ |</string>
+    <string name="slingshot_places_rename_hint">ସ୍ଥାନ ନାମ</string>
+    <string name="slingshot_places_rename_note">ସ୍ୱୟଂଚାଳିତ ନାମକୁ ଫେରିବା ପାଇଁ ଖାଲି ଛାଡିଦିଅ | ଘର ଏବଂ କାର୍ଯ୍ୟ ସମାନ ଶିକ୍ଷିତ ସ୍ଥାନରେ ବନ୍ଧା ରୁହ |</string>
+    <string name="slingshot_places_rename_save">ସଞ୍ଚୟ କରନ୍ତୁ |</string>
+    <string name="slingshot_places_forget_title">@@ T5 @@ ଭୁଲିଯାଅ?</string>
+    <string name="slingshot_places_forget_body">ଏହି ସ୍ଥାନ ପାଇଁ ସଞ୍ଚିତ ଅବସ୍ଥାନ ଇତିହାସ ଅପସାରଣ କରେ | ଅନ୍ୟ ସ୍ଥାନ ଏବଂ ତୁମର ନିୟମ ରହିଥାଏ |</string>
+    <string name="slingshot_places_forget_confirm">ଭୁଲିଯାଅ |</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">@@ T0 @@ ଲଞ୍ଚ୍ |</item>
+        <item quantity="other">@@ T1 @@ ଲଞ୍ଚ୍ |</item>
+    </plurals>
+</resources>

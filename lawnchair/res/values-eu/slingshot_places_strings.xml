@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Lekuak</string>
+    <string name="slingshot_places_desc">Aplikazioak irekitzen dituzun telefono honetan ikasitako tokiak. Aldatu izena edo ahaztu. Kokapenak telefonoan geratzen dira.</string>
+    <string name="slingshot_places_heading">Telefono honetan ikasitako tokiak</string>
+    <string name="slingshot_places_location_heading">Kokapena</string>
+    <string name="slingshot_places_need_location">Lekuek kokapena behar dute. Aktibatu Erabili kokapena iragarpenetarako eta baimendu kokapen-baimena.</string>
+    <string name="slingshot_places_need_location_setting">Lekuek kokapena behar dute. Aktibatu kokapena Android ezarpenetan.</string>
+    <string name="slingshot_places_allow_location">Baimendu kokapena</string>
+    <string name="slingshot_places_open_location_settings">Kokapen-ezarpenak</string>
+    <string name="slingshot_places_empty_title">Oraindik ez da lekurik ikasi</string>
+    <string name="slingshot_places_empty_body">Aktibatu kokapena eta ireki aplikazioak leku batean hura ikasteko.</string>
+    <string name="slingshot_places_last_seen">Azken ikusia: %1$s</string>
+    <string name="slingshot_places_never_seen">Azken ikusia: oraindik ez</string>
+    <string name="slingshot_places_distance_here_m">%1$d m-i buruz hemendik</string>
+    <string name="slingshot_places_distance_here_km">Hemendik %1$,1f km inguru</string>
+    <string name="slingshot_places_distance_home_m">%1$d m from Home-ri buruz</string>
+    <string name="slingshot_places_distance_home_km">Etxetik %1$,1f km inguru</string>
+    <string name="slingshot_places_distance_unknown">Distantzia: oraindik ez da ezagutzen</string>
+    <string name="slingshot_places_map_desc">Ikasitako lekuen mapa txikia</string>
+    <string name="slingshot_places_map_desc_for">Mapak %1$s erakusten du</string>
+    <string name="slingshot_places_rename">Aldatu izena %1$s</string>
+    <string name="slingshot_places_forget">Ahaztu %1$s</string>
+    <string name="slingshot_places_rename_title">Aldatu izena %1$s</string>
+    <string name="slingshot_places_rename_hint">Leku izena</string>
+    <string name="slingshot_places_rename_note">Utzi hutsik izen automatikora itzultzeko. Etxea eta Lana ikasitako leku berean lotuta geratzen dira.</string>
+    <string name="slingshot_places_rename_save">Gorde</string>
+    <string name="slingshot_places_forget_title">%1$s ahaztu?</string>
+    <string name="slingshot_places_forget_body">Leku honen gordetako kokapen-historia kentzen du. Beste leku batzuk eta zure arauak geratzen dira.</string>
+    <string name="slingshot_places_forget_confirm">Ahaztu</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d abiarazi</item>
+        <item quantity="other">%1$d abiarazten da</item>
+    </plurals>
+</resources>

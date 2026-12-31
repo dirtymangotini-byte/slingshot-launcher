@@ -73,16 +73,19 @@ object CardConditions {
         if (rules.isEmpty()) return items.toList()
         val usage = UsageStore.getInstance(context)
         val now = System.currentTimeMillis()
+        val currentPlace = if (AutomationRules.needsPlace(rules)) {
+            RuleSignals.currentPlaceModel(context, usage.getEvents(), now)
+        } else {
+            null
+        }
         val evalContext = RuleSignals.collect(
             context = context,
             rules = rules.filter { it.enabled },
             recentApps = usage.getLastLaunch(),
             nowMillis = now,
-            place = if (AutomationRules.needsPlace(rules)) {
-                RuleSignals.currentPlace(context, usage.getEvents(), now)
-            } else {
-                null
-            },
+            place = currentPlace?.label,
+            placeId = currentPlace?.id,
+            placeName = currentPlace?.name,
         )
         return items.filter { item ->
             val id = p.getLong(key(widgetId, keyOf(item)), 0L)

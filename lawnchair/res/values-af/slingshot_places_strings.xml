@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Plekke</string>
+    <string name="slingshot_places_desc">Plekke wat op hierdie foon geleer word van waar jy programme oopmaak. Hernoem of vergeet hulle. Plekke bly op die telefoon.</string>
+    <string name="slingshot_places_heading">Plekke wat op hierdie foon geleer is</string>
+    <string name="slingshot_places_location_heading">Ligging</string>
+    <string name="slingshot_places_need_location">Plekke benodig ligging. Skakel Gebruik ligging vir voorspellings aan en laat liggingtoestemming toe.</string>
+    <string name="slingshot_places_need_location_setting">Plekke benodig ligging. Skakel ligging aan in Android-instellings.</string>
+    <string name="slingshot_places_allow_location">Laat ligging toe</string>
+    <string name="slingshot_places_open_location_settings">Ligginginstellings</string>
+    <string name="slingshot_places_empty_title">Nog geen plekke geleer nie</string>
+    <string name="slingshot_places_empty_body">Skakel ligging aan en maak toepassings op \'n plek oop om dit te leer.</string>
+    <string name="slingshot_places_last_seen">Laas gesien: %1$s</string>
+    <string name="slingshot_places_never_seen">Laas gesien: nog nie</string>
+    <string name="slingshot_places_distance_here_m">Ongeveer %1$d m van hier af</string>
+    <string name="slingshot_places_distance_here_km">Ongeveer %1$.1f km hiervandaan</string>
+    <string name="slingshot_places_distance_home_m">Ongeveer %1$d m van die huis af</string>
+    <string name="slingshot_places_distance_home_km">Ongeveer %1$.1f km vanaf Tuis</string>
+    <string name="slingshot_places_distance_unknown">Afstand: nog nie bekend nie</string>
+    <string name="slingshot_places_map_desc">Klein kaart van geleerde plekke</string>
+    <string name="slingshot_places_map_desc_for">Kaart wys %1$s</string>
+    <string name="slingshot_places_rename">Hernoem %1$s</string>
+    <string name="slingshot_places_forget">Vergeet %1$s</string>
+    <string name="slingshot_places_rename_title">Hernoem %1$s</string>
+    <string name="slingshot_places_rename_hint">Pleknaam</string>
+    <string name="slingshot_places_rename_note">Laat leeg om terug te gaan na die outomatiese naam. Huis en Werk bly gekoppel aan dieselfde geleerde plek.</string>
+    <string name="slingshot_places_rename_save">Stoor</string>
+    <string name="slingshot_places_forget_title">Vergeet %1$s?</string>
+    <string name="slingshot_places_forget_body">Verwyder die gestoorde ligginggeskiedenis vir hierdie plek. Ander plekke en jou reëls bly.</string>
+    <string name="slingshot_places_forget_confirm">Vergeet</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d bekendstelling</item>
+        <item quantity="other">%1$d word bekendgestel</item>
+    </plurals>
+</resources>

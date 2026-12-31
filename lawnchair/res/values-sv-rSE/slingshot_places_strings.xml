@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Platser</string>
+    <string name="slingshot_places_desc">Platser som du lärt dig på den här telefonen där du öppnar appar. Byt namn på eller glöm dem. Platser stannar på telefonen.</string>
+    <string name="slingshot_places_heading">Platser lärde sig på den här telefonen</string>
+    <string name="slingshot_places_location_heading">Plats</string>
+    <string name="slingshot_places_need_location">Platser behöver plats. Aktivera Använd plats för förutsägelser och tillåt platsbehörighet.</string>
+    <string name="slingshot_places_need_location_setting">Platser behöver plats. Aktivera plats i Android-inställningarna.</string>
+    <string name="slingshot_places_allow_location">Tillåt plats</string>
+    <string name="slingshot_places_open_location_settings">Platsinställningar</string>
+    <string name="slingshot_places_empty_title">Inga platser inlärda ännu</string>
+    <string name="slingshot_places_empty_body">Slå på plats och öppna appar på en plats för att lära dig det.</string>
+    <string name="slingshot_places_last_seen">Senast sett: %1$s</string>
+    <string name="slingshot_places_never_seen">Senast sett: inte än</string>
+    <string name="slingshot_places_distance_here_m">Om %1$d m härifrån</string>
+    <string name="slingshot_places_distance_here_km">Cirka %1$.1f km härifrån</string>
+    <string name="slingshot_places_distance_home_m">Om %1$d m hemifrån</string>
+    <string name="slingshot_places_distance_home_km">Cirka %1$.1f km från hemmet</string>
+    <string name="slingshot_places_distance_unknown">Avstånd: ej känt ännu</string>
+    <string name="slingshot_places_map_desc">Liten karta över lärda platser</string>
+    <string name="slingshot_places_map_desc_for">Kartan visar %1$s</string>
+    <string name="slingshot_places_rename">Byt namn på %1$s</string>
+    <string name="slingshot_places_forget">Glöm %1$s</string>
+    <string name="slingshot_places_rename_title">Byt namn på %1$s</string>
+    <string name="slingshot_places_rename_hint">Ortsnamn</string>
+    <string name="slingshot_places_rename_note">Lämna tomt för att gå tillbaka till det automatiska namnet. Hem och arbete förblir knutna till samma inlärda plats.</string>
+    <string name="slingshot_places_rename_save">Spara</string>
+    <string name="slingshot_places_forget_title">Glömt %1$s?</string>
+    <string name="slingshot_places_forget_body">Tar bort den sparade platshistoriken för denna plats. Andra platser och dina regler stannar.</string>
+    <string name="slingshot_places_forget_confirm">Glömma</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d lansering</item>
+        <item quantity="other">%1$d startar</item>
+    </plurals>
+</resources>

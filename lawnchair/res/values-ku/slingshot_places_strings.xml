@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Places</string>
+    <string name="slingshot_places_desc">Cihên ku li ser vê têlefonê ji cihê ku hûn sepanan vedikin fêr bûne. Navê wan biguherînin an ji bîr bikin. Cih li ser têlefonê dimînin.</string>
+    <string name="slingshot_places_heading">Cihên ku li ser vê têlefonê fêr bûne</string>
+    <string name="slingshot_places_location_heading">Cih</string>
+    <string name="slingshot_places_need_location">Cihan hewceyê cîhê ye. Ji bo pêşbîniyan cîh bikar bînin çalak bikin û destûr bidin cîh.</string>
+    <string name="slingshot_places_need_location_setting">Cihan hewceyê cîhê ye. Di mîhengên Androidê de cîhê çalak bikin.</string>
+    <string name="slingshot_places_allow_location">Destûrê bide cîh</string>
+    <string name="slingshot_places_open_location_settings">Mîhengên cihan</string>
+    <string name="slingshot_places_empty_title">Hîn cîh nehat hînbûn</string>
+    <string name="slingshot_places_empty_body">Cih vekin û li cîhek sepanan vekin da ku wê fêr bibin.</string>
+    <string name="slingshot_places_last_seen">Dawîn dîtin: %1$s</string>
+    <string name="slingshot_places_never_seen">Dawî hat dîtin: hîn ne</string>
+    <string name="slingshot_places_distance_here_m">Li ser %1$d m ji vir</string>
+    <string name="slingshot_places_distance_here_km">Nêzîkî %1$.1f km ji vir</string>
+    <string name="slingshot_places_distance_home_m">Der barê %1$d m ji Malê</string>
+    <string name="slingshot_places_distance_home_km">Nêzîkî %1$.1f km ji Malê</string>
+    <string name="slingshot_places_distance_unknown">Dûr: hîn nayê zanîn</string>
+    <string name="slingshot_places_map_desc">Nexşeya piçûk a cihên fêrbûyî</string>
+    <string name="slingshot_places_map_desc_for">Nexşe nîşan dide %1$s</string>
+    <string name="slingshot_places_rename">Biguherîne %1$s</string>
+    <string name="slingshot_places_forget">%1$s ji bîr bike</string>
+    <string name="slingshot_places_rename_title">Biguherîne %1$s</string>
+    <string name="slingshot_places_rename_hint">Navê cih</string>
+    <string name="slingshot_places_rename_note">Vala bihêlin da ku vegerin ser navê otomatîk. Mal û Kar bi heman cîhê fêrbûyî ve girêdayî dimînin.</string>
+    <string name="slingshot_places_rename_save">Save</string>
+    <string name="slingshot_places_forget_title">%1$s ji bîr bike?</string>
+    <string name="slingshot_places_forget_body">Dîroka cîhê tomarkirî ji bo vê cîhê jê dike. Cihên din û qaîdeyên we dimînin.</string>
+    <string name="slingshot_places_forget_confirm">Jibîrkirin</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d destpêkirin</item>
+        <item quantity="other">%1$d dest pê dike</item>
+    </plurals>
+</resources>

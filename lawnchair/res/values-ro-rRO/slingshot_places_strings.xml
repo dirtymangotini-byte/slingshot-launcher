@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Locuri</string>
+    <string name="slingshot_places_desc">Locații învățate pe acest telefon de unde deschideți aplicații. Redenumiți-le sau uitați-le. Locațiile rămân pe telefon.</string>
+    <string name="slingshot_places_heading">Locuri învățate pe acest telefon</string>
+    <string name="slingshot_places_location_heading">Locație</string>
+    <string name="slingshot_places_need_location">Locurile au nevoie de locație. Activați Folosiți locația pentru predicții și permiteți permisiunea locației.</string>
+    <string name="slingshot_places_need_location_setting">Locurile au nevoie de locație. Activați locația în setările Android.</string>
+    <string name="slingshot_places_allow_location">Permite locația</string>
+    <string name="slingshot_places_open_location_settings">Setări de locație</string>
+    <string name="slingshot_places_empty_title">Nu s-a învățat încă locuri</string>
+    <string name="slingshot_places_empty_body">Activați locația și deschideți aplicații într-un loc pentru a o învăța.</string>
+    <string name="slingshot_places_last_seen">Ultima vedere: %1$s</string>
+    <string name="slingshot_places_never_seen">Ultimul văzut: nu încă</string>
+    <string name="slingshot_places_distance_here_m">Despre %1$d m de aici</string>
+    <string name="slingshot_places_distance_here_km">Aproximativ %1$.1f km de aici</string>
+    <string name="slingshot_places_distance_home_m">Despre %1$d m de Acasă</string>
+    <string name="slingshot_places_distance_home_km">Aproximativ %1$,1f km de Acasă</string>
+    <string name="slingshot_places_distance_unknown">Distanța: nu se cunoaște încă</string>
+    <string name="slingshot_places_map_desc">Harta mica a locurilor invatate</string>
+    <string name="slingshot_places_map_desc_for">Harta arată %1$s</string>
+    <string name="slingshot_places_rename">Redenumiți %1$s</string>
+    <string name="slingshot_places_forget">Uită de %1$s</string>
+    <string name="slingshot_places_rename_title">Redenumiți %1$s</string>
+    <string name="slingshot_places_rename_hint">Numele locului</string>
+    <string name="slingshot_places_rename_note">Lăsați gol pentru a reveni la numele automat. Acasă și serviciu rămân legate de același loc învățat.</string>
+    <string name="slingshot_places_rename_save">Salvați</string>
+    <string name="slingshot_places_forget_title">Ați uitat de %1$s?</string>
+    <string name="slingshot_places_forget_body">Elimină istoricul locațiilor salvate pentru această locație. Alte locuri și regulile tale rămân.</string>
+    <string name="slingshot_places_forget_confirm">Uita</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d lansare</item>
+        <item quantity="other">%1$d se lansează</item>
+    </plurals>
+</resources>

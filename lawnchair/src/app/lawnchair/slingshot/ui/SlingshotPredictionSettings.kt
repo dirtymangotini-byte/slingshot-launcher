@@ -65,6 +65,7 @@ import app.lawnchair.usage.PredictionRules
 import app.lawnchair.usage.PredictionSignalState
 import app.lawnchair.usage.RuleSignals
 import app.lawnchair.usage.PlaceLabel
+import app.lawnchair.usage.PlaceStore
 import app.lawnchair.usage.RuleConflictKind
 import app.lawnchair.usage.UsageStore
 import com.android.launcher3.R
@@ -187,15 +188,19 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
     }
     val automationStore = remember { AutomationRuleStore.getInstance(context) }
     val automationRules = remember(tick) { runCatching { automationStore.reload() }.getOrDefault(automationStore.rules) }
+    val placeStore = remember { PlaceStore.getInstance(context) }
     val firedRule = remember(tick, automationRules, snapshot) {
         val now = System.currentTimeMillis()
         val events = snapshot?.events.orEmpty()
+        val currentPlace = RuleSignals.currentPlaceModel(context, events, now)
         val evalContext = RuleSignals.collect(
             context = context,
             rules = automationRules,
             recentApps = snapshot?.lastLaunch.orEmpty(),
             nowMillis = now,
-            place = RuleSignals.currentPlace(context, events, now),
+            place = currentPlace?.label,
+            placeId = currentPlace?.id,
+            placeName = currentPlace?.name,
         )
         AutomationRules.firstMatch(automationRules, evalContext)
     }
@@ -235,7 +240,7 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
             InfoRow(
                 title = stringResource(R.string.slingshot_prediction_signal_place),
                 body = when {
-                    signals.placeOn -> "On. Uses learned places (home, work, other)."
+                    signals.placeOn -> "On. Uses places learned on this phone."
                     !signals.locationPermissionGranted && locationPref ->
                         "Off. Location permission is not granted."
                     !locationPref -> "Off. Use location for predictions is off."
@@ -294,7 +299,7 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
                         )
                         if (app.places.isNotEmpty()) {
                             Text(
-                                text = "Opened at: ${app.places.joinToString(", ") { placeLabelText(it) }}.",
+                                text = "Opened at: ${app.places.joinToString(", ") { placeStore.nameOf(it) }}.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -314,9 +319,9 @@ fun SlingshotPredictionDataPreference(modifier: Modifier = Modifier) {
                     title = "No learned places yet",
                     body = "Places are learned from app launches while location is on.",
                 )
-                else -> summary.places.forEach { place ->
+                else -> placeStore.apply(summary.places).forEach { place ->
                     InfoRow(
-                        title = placeLabelText(place.label).replaceFirstChar { it.uppercase() },
+                        title = place.name,
                         body = "${place.launches} launch(es) learned at this place.",
                     )
                 }

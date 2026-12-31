@@ -47,6 +47,10 @@ data class PredictionRule(
     val startMinute: Int = 7 * 60,
     val endMinute: Int = 9 * 60,
     val enabled: Boolean = true,
+    // 2.0.42: a place rule can target one learned place by id plus its display name.
+    // Older rules have only [place] (HOME, WORK, OTHER) and stay valid.
+    val placeId: String? = null,
+    val placeName: String? = null,
 )
 
 /** Why two enabled rules for the same app disagree. The UI turns each kind into one line. */
@@ -90,7 +94,7 @@ data class AppLearned(
     val lastLaunch: Long?,
     val hours: List<Int>,
     val days: List<DayOfWeek>,
-    val places: List<PlaceLabel>,
+    val places: List<Place>,
 )
 
 /** Plain summary of all learned data and signals, for the prediction data screen. */
@@ -118,6 +122,24 @@ object UsageEdits {
 
     fun clearLearned(snapshot: UsageSnapshot): UsageSnapshot = UsageSnapshot(emptyMap(), emptyMap(), emptyList())
 
+    /**
+     * Forgets one learned place: removes the launch events that belong to that place and
+     * keeps events at other places, even a different place near it. Launch counts stay.
+     */
+    fun forgetPlace(snapshot: UsageSnapshot, placeId: String, zone: ZoneId): UsageSnapshot {
+        val places = SlingshotUsage.learnPlaces(snapshot.events, zone)
+        if (places.none { it.id == placeId }) return snapshot
+        val remaining = snapshot.events.filter { event ->
+            if (event.latitude == null || event.longitude == null) {
+                true
+            } else {
+                val nearest = SlingshotUsage.nearestPlace(places, event.latitude, event.longitude)
+                nearest?.id != placeId
+            }
+        }
+        return snapshot.copy(events = remaining)
+    }
+
     /** Reset predictions to empty: remove all learned data and all app rules. */
     fun resetPredictions(snapshot: UsageSnapshot, rules: List<PredictionRule>): Pair<UsageSnapshot, List<PredictionRule>> =
         clearLearned(snapshot) to emptyList()
@@ -136,10 +158,16 @@ object PredictionRules {
     fun describeRule(rule: PredictionRule): String = when (rule.type) {
         PredictionRuleType.ALWAYS_SHOW -> "Pinned: always"
         PredictionRuleType.NEVER_SUGGEST -> "Never suggest"
-        PredictionRuleType.PLACE -> when (rule.place) {
-            PlaceLabel.HOME -> "Pinned: at home"
-            PlaceLabel.WORK -> "Pinned: at work"
-            PlaceLabel.OTHER, null -> "Pinned: at another place"
+        PredictionRuleType.PLACE -> {
+            if (!rule.placeId.isNullOrBlank()) {
+                "Pinned: at ${rule.placeName?.takeIf { it.isNotBlank() } ?: "a saved place"}"
+            } else {
+                when (rule.place) {
+                    PlaceLabel.HOME -> "Pinned: at home"
+                    PlaceLabel.WORK -> "Pinned: at work"
+                    PlaceLabel.OTHER, null -> "Pinned: at another place"
+                }
+            }
         }
         PredictionRuleType.TIME_WINDOW -> describeTimeWindow(rule)
     }
@@ -246,7 +274,7 @@ object PredictionRules {
             .forEach { addLocked(it) }
         if (currentPlace != null) {
             active.filter { it.type == PredictionRuleType.PLACE }
-                .filter { it.place == currentPlace.label }
+                .filter { SlingshotUsage.placeMatches(it.place, it.placeId, currentPlace) }
                 .forEach { addLocked(it) }
         }
 
@@ -308,7 +336,10 @@ object PredictionRules {
             }
             conditional.filter { it.type == PredictionRuleType.PLACE }.forEachIndexed { index, first ->
                 list.dropWhile { it != first }.drop(1)
-                    .filter { it.type == PredictionRuleType.PLACE && it.place == first.place }
+                    .filter {
+                        it.type == PredictionRuleType.PLACE &&
+                            it.place == first.place && it.placeId == first.placeId
+                    }
                     .forEach { other ->
                         conflicts.add(RuleConflict(app, RuleConflictKind.DUPLICATE_RULE, first.id, other.id))
                     }
@@ -345,14 +376,14 @@ object PredictionRules {
             val appEvents = events.filter { it.key == key }
             val hourCounts = IntArray(24)
             val dayCounts = IntArray(8)
-            val seenPlaces = LinkedHashSet<PlaceLabel>()
+            val seenPlaces = LinkedHashMap<String, Place>()
             appEvents.forEach { event ->
                 val dateTime = Instant.ofEpochMilli(event.timestamp).atZone(zone)
                 hourCounts[dateTime.hour]++
                 dayCounts[dateTime.dayOfWeek.value]++
                 if (event.latitude != null && event.longitude != null) {
                     SlingshotUsage.nearestPlace(places, event.latitude, event.longitude)
-                        ?.let { seenPlaces.add(it.label) }
+                        ?.let { seenPlaces.putIfAbsent(it.id, it) }
                 }
             }
             val hours = hourCounts.indices.filter { hourCounts[it] > 0 }
@@ -365,7 +396,7 @@ object PredictionRules {
                 lastLaunch = lastLaunch[key],
                 hours = hours,
                 days = days,
-                places = seenPlaces.toList(),
+                places = seenPlaces.values.toList(),
             )
         }.sortedWith(
             compareByDescending<AppLearned> { it.launchCount }

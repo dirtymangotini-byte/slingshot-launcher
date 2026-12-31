@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">កន្លែង</string>
+    <string name="slingshot_places_desc">កន្លែងដែលបានរៀននៅលើទូរសព្ទនេះពីកន្លែងដែលអ្នកបើកកម្មវិធី។ ប្តូរឈ្មោះ ឬបំភ្លេចពួកគេ។ ទីតាំងស្ថិតនៅលើទូរសព្ទ។</string>
+    <string name="slingshot_places_heading">កន្លែងរៀននៅលើទូរសព្ទនេះ។</string>
+    <string name="slingshot_places_location_heading">ទីតាំង</string>
+    <string name="slingshot_places_need_location">កន្លែងត្រូវការទីតាំង។ បើកប្រើប្រាស់ទីតាំងសម្រាប់ការទស្សន៍ទាយ និងអនុញ្ញាតការអនុញ្ញាតទីតាំង។</string>
+    <string name="slingshot_places_need_location_setting">កន្លែងត្រូវការទីតាំង។ បើកទីតាំងនៅក្នុងការកំណត់ Android ។</string>
+    <string name="slingshot_places_allow_location">អនុញ្ញាតទីតាំង</string>
+    <string name="slingshot_places_open_location_settings">ការកំណត់ទីតាំង</string>
+    <string name="slingshot_places_empty_title">មិនទាន់មានកន្លែងរៀននៅឡើយទេ</string>
+    <string name="slingshot_places_empty_body">បើកទីតាំង និងបើកកម្មវិធីនៅកន្លែងណាមួយដើម្បីស្វែងយល់ពីវា។</string>
+    <string name="slingshot_places_last_seen">បានឃើញចុងក្រោយ៖ %1$s</string>
+    <string name="slingshot_places_never_seen">ឃើញចុងក្រោយ៖ មិនទាន់</string>
+    <string name="slingshot_places_distance_here_m">អំពី %1$d m ពីទីនេះ</string>
+    <string name="slingshot_places_distance_here_km">ប្រហែល %1$.1f គីឡូម៉ែត្រពីទីនេះ</string>
+    <string name="slingshot_places_distance_home_m">អំពី %1$d m ពីផ្ទះ</string>
+    <string name="slingshot_places_distance_home_km">ប្រហែល %1$.1f គីឡូម៉ែត្រពីផ្ទះ</string>
+    <string name="slingshot_places_distance_unknown">ចម្ងាយ៖ មិនទាន់ដឹងនៅឡើយ</string>
+    <string name="slingshot_places_map_desc">ផែនទីតូចនៃកន្លែងសិក្សា</string>
+    <string name="slingshot_places_map_desc_for">ផែនទីបង្ហាញ %1$s</string>
+    <string name="slingshot_places_rename">ប្តូរឈ្មោះ %1$s</string>
+    <string name="slingshot_places_forget">ភ្លេច %1$s</string>
+    <string name="slingshot_places_rename_title">ប្តូរឈ្មោះ %1$s</string>
+    <string name="slingshot_places_rename_hint">ឈ្មោះទីកន្លែង</string>
+    <string name="slingshot_places_rename_note">ទុក​ទទេ​ដើម្បី​ត្រឡប់​ទៅ​ឈ្មោះ​ស្វ័យប្រវត្តិ។ ការស្នាក់នៅផ្ទះ និងកន្លែងធ្វើការភ្ជាប់ជាមួយកន្លែងរៀនដូចគ្នា។</string>
+    <string name="slingshot_places_rename_save">រក្សាទុក</string>
+    <string name="slingshot_places_forget_title">ភ្លេច %1$s?</string>
+    <string name="slingshot_places_forget_body">លុបប្រវត្តិទីតាំងដែលបានរក្សាទុកសម្រាប់កន្លែងនេះ។ កន្លែងផ្សេងទៀត និងច្បាប់របស់អ្នកស្នាក់នៅ។</string>
+    <string name="slingshot_places_forget_confirm">ភ្លេច</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d បើកដំណើរការ</item>
+        <item quantity="other">%1$d បើកដំណើរការ</item>
+    </plurals>
+</resources>

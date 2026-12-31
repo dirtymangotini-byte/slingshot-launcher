@@ -57,14 +57,19 @@ object RuleSignals {
     fun hasPermission(context: Context, permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-    fun currentPlace(context: Context, events: List<LaunchEvent>, nowMillis: Long): PlaceLabel? {
+    /** The learned place the phone is at now, with its id and display name, or null. */
+    fun currentPlaceModel(context: Context, events: List<LaunchEvent>, nowMillis: Long): Place? {
         if (events.isEmpty()) return null
         val enabled = runCatching { PreferenceManager.getInstance(context).usageLocationEnabled.get() }.getOrDefault(false)
         if (!enabled) return null
         val location = LocationSignal.currentLocation(context) ?: return null
         val places = SlingshotUsage.learnPlaces(events, ZoneId.systemDefault())
-        return SlingshotUsage.nearestPlace(places, location.latitude, location.longitude)?.label
+        val place = SlingshotUsage.nearestPlace(places, location.latitude, location.longitude) ?: return null
+        return PlaceStore.getInstance(context).apply(listOf(place)).first()
     }
+
+    fun currentPlace(context: Context, events: List<LaunchEvent>, nowMillis: Long): PlaceLabel? =
+        currentPlaceModel(context, events, nowMillis)?.label
 
     fun collect(
         context: Context,
@@ -72,6 +77,8 @@ object RuleSignals {
         recentApps: Map<String, Long> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis(),
         place: PlaceLabel? = null,
+        placeId: String? = null,
+        placeName: String? = null,
     ): RuleEvalContext {
         val app = context.applicationContext
         val zone = ZoneId.systemDefault()
@@ -205,6 +212,8 @@ object RuleSignals {
             calendarEventInProgress = calendarEvent,
             rotation = rotation,
             place = place,
+            placeId = placeId,
+            placeName = placeName,
         )
     }
 

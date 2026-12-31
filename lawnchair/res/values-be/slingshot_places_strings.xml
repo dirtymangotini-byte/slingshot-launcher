@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Месцы</string>
+    <string name="slingshot_places_desc">Месцы, вывучаныя на гэтым тэлефоне, адкуль вы адкрываеце праграмы. Перайменаваць або забыць іх. Месцазнаходжанне застаецца на тэлефоне.</string>
+    <string name="slingshot_places_heading">Месцы, вывучаныя на гэтым тэлефоне</string>
+    <string name="slingshot_places_location_heading">Размяшчэнне</string>
+    <string name="slingshot_places_need_location">Месцы патрабуюць размяшчэння. Уключыце Выкарыстоўваць месцазнаходжанне для прагнозаў і дазвольце доступ да месцазнаходжання.</string>
+    <string name="slingshot_places_need_location_setting">Месцы патрабуюць размяшчэння. Уключыце вызначэнне месцазнаходжання ў наладах Android.</string>
+    <string name="slingshot_places_allow_location">Дазволіць месцазнаходжанне</string>
+    <string name="slingshot_places_open_location_settings">Налады месцазнаходжання</string>
+    <string name="slingshot_places_empty_title">Месцы яшчэ не вывучаны</string>
+    <string name="slingshot_places_empty_body">Уключыце месцазнаходжанне і адкрывайце праграмы ў месцы, каб даведацца пра гэта.</string>
+    <string name="slingshot_places_last_seen">Апошні раз бачылі: %1$s</string>
+    <string name="slingshot_places_never_seen">Апошні раз бачылі: яшчэ не</string>
+    <string name="slingshot_places_distance_here_m">Прыкладна %1$d м адсюль</string>
+    <string name="slingshot_places_distance_here_km">Прыкладна %1$.1f км адсюль</string>
+    <string name="slingshot_places_distance_home_m">Каля %1$d м ад дома</string>
+    <string name="slingshot_places_distance_home_km">Каля %1$.1f км ад дома</string>
+    <string name="slingshot_places_distance_unknown">Адлегласць: пакуль не вядома</string>
+    <string name="slingshot_places_map_desc">Невялікая карта вывучаных месцаў</string>
+    <string name="slingshot_places_map_desc_for">Карта паказвае %1$s</string>
+    <string name="slingshot_places_rename">Перайменаваць %1$s</string>
+    <string name="slingshot_places_forget">Забыць %1$s</string>
+    <string name="slingshot_places_rename_title">Перайменаваць %1$s</string>
+    <string name="slingshot_places_rename_hint">Назва месца</string>
+    <string name="slingshot_places_rename_note">Пакіньце пустым, каб вярнуцца да аўтаматычнай назвы. Дом і праца застаюцца прывязанымі да аднаго вывучанага месца.</string>
+    <string name="slingshot_places_rename_save">Захаваць</string>
+    <string name="slingshot_places_forget_title">Забыць %1$s?</string>
+    <string name="slingshot_places_forget_body">Выдаляе захаваную гісторыю месцазнаходжанняў для гэтага месца. Іншыя месцы і вашы правілы застаюцца.</string>
+    <string name="slingshot_places_forget_confirm">Забыць</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d запуск</item>
+        <item quantity="other">%1$d запускаецца</item>
+    </plurals>
+</resources>

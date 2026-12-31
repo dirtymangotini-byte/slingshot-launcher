@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">장소</string>
+    <string name="slingshot_places_desc">앱을 여는 위치를 통해 이 휴대전화에서 학습된 장소입니다. 이름을 바꾸거나 잊어버리세요. 위치는 전화상에 남아 있습니다.</string>
+    <string name="slingshot_places_heading">이 휴대전화에서 배운 장소</string>
+    <string name="slingshot_places_location_heading">위치</string>
+    <string name="slingshot_places_need_location">장소에는 위치가 필요합니다. 예측에 위치 사용을 켜고 위치 권한을 허용합니다.</string>
+    <string name="slingshot_places_need_location_setting">장소에는 위치가 필요합니다. Android 설정에서 위치를 켜세요.</string>
+    <string name="slingshot_places_allow_location">위치 허용</string>
+    <string name="slingshot_places_open_location_settings">위치 설정</string>
+    <string name="slingshot_places_empty_title">아직 배운 장소가 없습니다.</string>
+    <string name="slingshot_places_empty_body">위치를 사용 설정하고 해당 장소에서 앱을 열어 학습하세요.</string>
+    <string name="slingshot_places_last_seen">마지막으로 본 시간: %1$s</string>
+    <string name="slingshot_places_never_seen">마지막으로 본 날짜: 아직 아님</string>
+    <string name="slingshot_places_distance_here_m">여기에서 %1$dm에 대해</string>
+    <string name="slingshot_places_distance_here_km">여기에서 약 %1$.1fkm</string>
+    <string name="slingshot_places_distance_home_m">집에서 %1$dm 소개</string>
+    <string name="slingshot_places_distance_home_km">집에서 약 %1$.1fkm</string>
+    <string name="slingshot_places_distance_unknown">거리 : 아직 알려지지 않음</string>
+    <string name="slingshot_places_map_desc">배운 장소의 작은 지도</string>
+    <string name="slingshot_places_map_desc_for">지도에는 %1$s이 표시됩니다.</string>
+    <string name="slingshot_places_rename">%1$s 이름 바꾸기</string>
+    <string name="slingshot_places_forget">%1$s 잊어버리세요</string>
+    <string name="slingshot_places_rename_title">%1$s 이름 바꾸기</string>
+    <string name="slingshot_places_rename_hint">지명</string>
+    <string name="slingshot_places_rename_note">자동 이름으로 돌아가려면 비워 두세요. 집과 직장은 같은 학습 장소에 묶여 있습니다.</string>
+    <string name="slingshot_places_rename_save">저장</string>
+    <string name="slingshot_places_forget_title">%1$s을 잊어버리셨나요?</string>
+    <string name="slingshot_places_forget_body">이 장소에 대해 저장된 위치 기록을 삭제합니다. 다른 장소와 규칙은 그대로 유지됩니다.</string>
+    <string name="slingshot_places_forget_confirm">잊다</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d 출시</item>
+        <item quantity="other">%1$d 출시</item>
+    </plurals>
+</resources>

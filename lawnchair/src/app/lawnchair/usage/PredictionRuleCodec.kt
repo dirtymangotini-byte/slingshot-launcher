@@ -53,6 +53,8 @@ object PredictionRuleCodec {
                                 put("app", rule.appKey)
                                 put("type", rule.type.storageKey)
                                 rule.place?.let { put("place", it.name.lowercase()) }
+                                rule.placeId?.takeIf { it.isNotBlank() }?.let { put("placeId", it) }
+                                rule.placeName?.takeIf { it.isNotBlank() }?.let { put("placeName", it) }
                                 if (rule.type == PredictionRuleType.TIME_WINDOW) {
                                     put("days", rule.days.sortedBy { it.value }.joinToString(",") { it.name.take(3) })
                                     put("startMinute", rule.startMinute)
@@ -105,18 +107,26 @@ object PredictionRuleCodec {
         if (rule.appKey.isBlank()) return null
         return when (rule.type) {
             PredictionRuleType.ALWAYS_SHOW, PredictionRuleType.NEVER_SUGGEST -> rule.copy(
-                place = null, days = emptySet(), startMinute = 0, endMinute = 0,
-            )
-            PredictionRuleType.PLACE -> rule.copy(
-                place = rule.place ?: return null,
+                place = null, placeId = null, placeName = null,
                 days = emptySet(), startMinute = 0, endMinute = 0,
             )
+            PredictionRuleType.PLACE -> {
+                val placeId = rule.placeId?.trim()?.takeIf { it.isNotEmpty() }
+                val placeName = rule.placeName?.trim()?.takeIf { it.isNotEmpty() }
+                val label = rule.place ?: if (placeId != null) PlaceLabel.OTHER else return null
+                rule.copy(
+                    place = label,
+                    placeId = placeId,
+                    placeName = placeName,
+                    days = emptySet(), startMinute = 0, endMinute = 0,
+                )
+            }
             PredictionRuleType.TIME_WINDOW -> {
                 if (rule.days.isEmpty()) return null
                 if (rule.startMinute !in 0..(24 * 60 - 1)) return null
                 if (rule.endMinute !in 1..(24 * 60)) return null
                 if (rule.endMinute <= rule.startMinute) return null
-                rule.copy(place = null)
+                rule.copy(place = null, placeId = null, placeName = null)
             }
         }
     }
@@ -127,6 +137,8 @@ object PredictionRuleCodec {
         val place = obj["place"]?.jsonPrimitive?.content?.let { value ->
             PlaceLabel.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
         }
+        val placeId = obj["placeId"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val placeName = obj["placeName"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
         val days = obj["days"]?.jsonPrimitive?.content?.split(',')?.mapNotNull { name ->
             DayOfWeek.entries.firstOrNull { it.name.take(3).equals(name.trim(), ignoreCase = true) }
         }?.toSet() ?: emptySet()
@@ -139,6 +151,8 @@ object PredictionRuleCodec {
             startMinute = obj["startMinute"]?.jsonPrimitive?.intOrNull ?: PredictionRules.DEFAULT_START_MINUTE,
             endMinute = obj["endMinute"]?.jsonPrimitive?.intOrNull ?: PredictionRules.DEFAULT_END_MINUTE,
             enabled = obj["enabled"]?.jsonPrimitive?.booleanOrNull ?: true,
+            placeId = placeId,
+            placeName = placeName,
         )
         return normalize(rule)
     }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Vietas</string>
+    <string name="slingshot_places_desc">Vietas, kas apgūtas šajā tālrunī, kur atverat lietotnes. Pārdēvējiet vai aizmirstiet tos. Atrašanās vietas paliek tālrunī.</string>
+    <string name="slingshot_places_heading">Šajā tālrunī apgūtās vietas</string>
+    <string name="slingshot_places_location_heading">Atrašanās vieta</string>
+    <string name="slingshot_places_need_location">Vietām ir nepieciešama atrašanās vieta. Ieslēdziet opciju Izmantot atrašanās vietu prognozēm un atļaujiet atrašanās vietas atļauju.</string>
+    <string name="slingshot_places_need_location_setting">Vietām ir nepieciešama atrašanās vieta. Android iestatījumos ieslēdziet atrašanās vietu.</string>
+    <string name="slingshot_places_allow_location">Atļaut atrašanās vietu</string>
+    <string name="slingshot_places_open_location_settings">Atrašanās vietas iestatījumi</string>
+    <string name="slingshot_places_empty_title">Vēl nav apgūta neviena vieta</string>
+    <string name="slingshot_places_empty_body">Ieslēdziet atrašanās vietu un atveriet lietotnes vietā, lai uzzinātu to.</string>
+    <string name="slingshot_places_last_seen">Pēdējoreiz redzēts: %1$s</string>
+    <string name="slingshot_places_never_seen">Pēdējo reizi redzēts: vēl nav</string>
+    <string name="slingshot_places_distance_here_m">Apmēram %1$d m no šejienes</string>
+    <string name="slingshot_places_distance_here_km">Apmēram %1$.1f km no šejienes</string>
+    <string name="slingshot_places_distance_home_m">Aptuveni %1$d m attālumā no mājām</string>
+    <string name="slingshot_places_distance_home_km">Apmēram %1$.1f km no mājām</string>
+    <string name="slingshot_places_distance_unknown">Attālums: vēl nav zināms</string>
+    <string name="slingshot_places_map_desc">Maza apgūto vietu karte</string>
+    <string name="slingshot_places_map_desc_for">Karte rāda %1$s</string>
+    <string name="slingshot_places_rename">Pārdēvēt %1$s</string>
+    <string name="slingshot_places_forget">Aizmirsti %1$s</string>
+    <string name="slingshot_places_rename_title">Pārdēvēt %1$s</string>
+    <string name="slingshot_places_rename_hint">Vietas nosaukums</string>
+    <string name="slingshot_places_rename_note">Atstājiet tukšu, lai atgrieztos pie automātiskā nosaukuma. Mājas un darbs ir saistīti ar vienu un to pašu apgūto vietu.</string>
+    <string name="slingshot_places_rename_save">Saglabāt</string>
+    <string name="slingshot_places_forget_title">Aizmirsāt %1$s?</string>
+    <string name="slingshot_places_forget_body">Noņem šīs vietas saglabāto atrašanās vietu vēsturi. Citas vietas un jūsu noteikumi paliek.</string>
+    <string name="slingshot_places_forget_confirm">Aizmirsti</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d palaišana</item>
+        <item quantity="other">%1$d tiek palaists</item>
+    </plurals>
+</resources>

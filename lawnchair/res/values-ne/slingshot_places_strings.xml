@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ठाउँहरू</string>
+    <string name="slingshot_places_desc">यस फोनमा सिकेका ठाउँहरू जहाँबाट तपाईंले एपहरू खोल्नुभयो। पुन: नामाकरण गर्नुहोस् वा तिनीहरूलाई बिर्सनुहोस्। स्थानहरू फोनमा रहन्छन्।</string>
+    <string name="slingshot_places_heading">यस फोनमा सिकेका ठाउँहरू</string>
+    <string name="slingshot_places_location_heading">स्थान</string>
+    <string name="slingshot_places_need_location">ठाउँहरूलाई स्थान चाहिन्छ। भविष्यवाणीहरूको लागि स्थान प्रयोग गर्नुहोस् सक्रिय गर्नुहोस् र स्थान अनुमति दिनुहोस्।</string>
+    <string name="slingshot_places_need_location_setting">ठाउँहरूलाई स्थान चाहिन्छ। एन्ड्रोइड सेटिङहरूमा स्थान खोल्नुहोस्।</string>
+    <string name="slingshot_places_allow_location">स्थान अनुमति दिनुहोस्</string>
+    <string name="slingshot_places_open_location_settings">स्थान सेटिङहरू</string>
+    <string name="slingshot_places_empty_title">कुनै ठाउँहरू अझै सिकेका छैनन्</string>
+    <string name="slingshot_places_empty_body">यो जान्नको लागि स्थान खोल्नुहोस् र एपहरू खोल्नुहोस्।</string>
+    <string name="slingshot_places_last_seen">पछिल्लो पटक हेरिएको: %1$s</string>
+    <string name="slingshot_places_never_seen">पछिल्लो पटक हेरिएको: अझै छैन</string>
+    <string name="slingshot_places_distance_here_m">यहाँबाट %1$d मिटर बारे</string>
+    <string name="slingshot_places_distance_here_km">यहाँबाट लगभग %1$.1f किमी</string>
+    <string name="slingshot_places_distance_home_m">घरबाट %1$d मिटर बारे</string>
+    <string name="slingshot_places_distance_home_km">घरबाट लगभग %1$.1f किमी</string>
+    <string name="slingshot_places_distance_unknown">दूरी: अझै थाहा छैन</string>
+    <string name="slingshot_places_map_desc">सिकेका ठाउँहरूको सानो नक्सा</string>
+    <string name="slingshot_places_map_desc_for">नक्सा देखाउँछ %1$s</string>
+    <string name="slingshot_places_rename">%1$s नाम परिवर्तन गर्नुहोस्</string>
+    <string name="slingshot_places_forget">बिर्सनुहोस् %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s नाम परिवर्तन गर्नुहोस्</string>
+    <string name="slingshot_places_rename_hint">ठाउँको नाम</string>
+    <string name="slingshot_places_rename_note">स्वचालित नाममा फर्कन खाली छोड्नुहोस्। घर र काम एउटै सिकेको ठाउँमा बाँधिएको हुन्छ।</string>
+    <string name="slingshot_places_rename_save">बचत गर्नुहोस्</string>
+    <string name="slingshot_places_forget_title">%1$s बिर्सनुभयो?</string>
+    <string name="slingshot_places_forget_body">यस ठाउँको लागि सुरक्षित स्थान इतिहास हटाउँछ। अन्य ठाउँहरू र तपाईंको नियमहरू रहन्छन्।</string>
+    <string name="slingshot_places_forget_confirm">बिर्सनुहोस्</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d प्रक्षेपण</item>
+        <item quantity="other">%1$d प्रक्षेपण</item>
+    </plurals>
+</resources>

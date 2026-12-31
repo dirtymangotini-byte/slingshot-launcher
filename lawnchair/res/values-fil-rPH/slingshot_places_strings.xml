@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Mga lugar</string>
+    <string name="slingshot_places_desc">Mga lugar na natutunan sa teleponong ito kung saan ka nagbubukas ng mga app. Palitan ang pangalan o kalimutan ang mga ito. Ang mga lokasyon ay nananatili sa telepono.</string>
+    <string name="slingshot_places_heading">Mga lugar na natutunan sa teleponong ito</string>
+    <string name="slingshot_places_location_heading">Lokasyon</string>
+    <string name="slingshot_places_need_location">Ang mga lugar ay nangangailangan ng lokasyon. I-on ang Gamitin ang lokasyon para sa mga hula at payagan ang pahintulot sa lokasyon.</string>
+    <string name="slingshot_places_need_location_setting">Ang mga lugar ay nangangailangan ng lokasyon. I-on ang lokasyon sa mga setting ng Android.</string>
+    <string name="slingshot_places_allow_location">Payagan ang lokasyon</string>
+    <string name="slingshot_places_open_location_settings">Mga setting ng lokasyon</string>
+    <string name="slingshot_places_empty_title">Wala pang lugar na natutunan</string>
+    <string name="slingshot_places_empty_body">I-on ang lokasyon at magbukas ng mga app sa isang lugar para matutunan ito.</string>
+    <string name="slingshot_places_last_seen">Huling nakita: %1$s</string>
+    <string name="slingshot_places_never_seen">Huling nakita: hindi pa</string>
+    <string name="slingshot_places_distance_here_m">Tungkol sa %1$d m mula dito</string>
+    <string name="slingshot_places_distance_here_km">Humigit-kumulang %1$.1f km mula rito</string>
+    <string name="slingshot_places_distance_home_m">Tungkol sa %1$d m mula sa Bahay</string>
+    <string name="slingshot_places_distance_home_km">Humigit-kumulang %1$.1f km mula sa Home</string>
+    <string name="slingshot_places_distance_unknown">Distansya: hindi pa alam</string>
+    <string name="slingshot_places_map_desc">Maliit na mapa ng mga natutunang lugar</string>
+    <string name="slingshot_places_map_desc_for">Ipinapakita ng mapa ang %1$s</string>
+    <string name="slingshot_places_rename">Palitan ang pangalan %1$s</string>
+    <string name="slingshot_places_forget">Kalimutan ang %1$s</string>
+    <string name="slingshot_places_rename_title">Palitan ang pangalan %1$s</string>
+    <string name="slingshot_places_rename_hint">Pangalan ng lugar</string>
+    <string name="slingshot_places_rename_note">Iwanang walang laman upang bumalik sa awtomatikong pangalan. Ang Tahanan at Trabaho ay mananatiling nakatali sa parehong natutunang lugar.</string>
+    <string name="slingshot_places_rename_save">I-save</string>
+    <string name="slingshot_places_forget_title">Kalimutan ang %1$s?</string>
+    <string name="slingshot_places_forget_body">Inaalis ang naka-save na history ng lokasyon para sa lugar na ito. Nananatili ang ibang mga lugar at ang iyong mga panuntunan.</string>
+    <string name="slingshot_places_forget_confirm">Kalimutan</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d paglulunsad</item>
+        <item quantity="other">%1$d inilunsad</item>
+    </plurals>
+</resources>

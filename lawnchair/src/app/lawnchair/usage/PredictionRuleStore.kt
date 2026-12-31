@@ -70,8 +70,23 @@ object PredictionRuleDb {
                     val type = PredictionRuleType.fromDb(cursor.getInt(2)) ?: continue
                     val app = cursor.getString(1) ?: continue
                     if (app.isBlank()) continue
-                    val place = cursor.getString(3)?.let { value ->
-                        PlaceLabel.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+                    val rawPlace = cursor.getString(3)
+                    val placeId: String?
+                    val placeName: String?
+                    val place: PlaceLabel?
+                    if (rawPlace != null && rawPlace.startsWith("id:")) {
+                        val body = rawPlace.removePrefix("id:")
+                        val split = body.split("|", limit = 2)
+                        placeId = split[0].trim().takeIf { it.isNotEmpty() }
+                        placeName = split.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
+                        place = PlaceLabel.entries.firstOrNull { it.name.equals(split.getOrNull(1)?.trim(), ignoreCase = true) }
+                            ?: PlaceLabel.OTHER
+                    } else {
+                        placeId = null
+                        placeName = null
+                        place = rawPlace?.let { value ->
+                            PlaceLabel.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+                        }
                     }
                     val days = (cursor.getString(4) ?: "").split(',').mapNotNull { value ->
                         value.trim().toIntOrNull()?.let { day -> DayOfWeek.entries.firstOrNull { it.value == day } }
@@ -86,6 +101,8 @@ object PredictionRuleDb {
                             startMinute = cursor.getInt(5),
                             endMinute = cursor.getInt(6),
                             enabled = cursor.getInt(7) != 0,
+                            placeId = placeId,
+                            placeName = placeName,
                         ),
                     ) ?: continue
                     rules.add(rule)
@@ -128,7 +145,15 @@ object PredictionRuleDb {
         val values = ContentValues()
         values.put(COLUMN_APP, rule.appKey)
         values.put(COLUMN_TYPE, rule.type.dbValue)
-        values.put(COLUMN_PLACE, rule.place?.name?.lowercase())
+        val placeId = rule.placeId?.trim()?.takeIf { it.isNotEmpty() }
+        values.put(
+            COLUMN_PLACE,
+            if (placeId != null) {
+                "id:" + placeId + "|" + (rule.placeName?.trim().orEmpty())
+            } else {
+                rule.place?.name?.lowercase()
+            },
+        )
         values.put(
             COLUMN_DAYS,
             if (rule.type == PredictionRuleType.TIME_WINDOW) {

@@ -8,6 +8,7 @@ import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.SlingshotPredictionData
+import app.lawnchair.ui.preferences.navigation.SlingshotPredictionPlaces
 import app.lawnchair.ui.preferences.navigation.SlingshotPredictionRules
 import com.android.launcher3.R
 
@@ -35,6 +36,11 @@ fun PredictionsPreferences(
                 label = stringResource(R.string.slingshot_app_rules_title),
                 subtitle = stringResource(R.string.slingshot_app_rules_desc),
                 destination = SlingshotPredictionRules,
+            )
+            NavigationActionPreference(
+                label = stringResource(R.string.slingshot_places_title),
+                subtitle = stringResource(R.string.slingshot_places_desc),
+                destination = SlingshotPredictionPlaces,
             )
         }
     }

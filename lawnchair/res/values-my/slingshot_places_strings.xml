@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">နေရာများ</string>
+    <string name="slingshot_places_desc">သင် အက်ပ်များဖွင့်သည့်နေရာမှ ဤဖုန်းတွင် လေ့လာနိုင်သော နေရာများ။ အမည်ပြောင်း သို့မဟုတ် မေ့ပစ်ပါ။ တည်နေရာတွေက ဖုန်းထဲမှာရှိနေတယ်။</string>
+    <string name="slingshot_places_heading">ဤဖုန်းတွင် လေ့လာနိုင်သော နေရာများ</string>
+    <string name="slingshot_places_location_heading">တည်နေရာ</string>
+    <string name="slingshot_places_need_location">နေရာတွေက တည်နေရာလိုတယ်။ ခန့်မှန်းချက်များကို အသုံးပြုရန် တည်နေရာကိုဖွင့်ပြီး တည်နေရာခွင့်ပြုချက်ကို ခွင့်ပြုပါ။</string>
+    <string name="slingshot_places_need_location_setting">နေရာတွေက တည်နေရာလိုတယ်။ Android ဆက်တင်များတွင် တည်နေရာကို ဖွင့်ပါ။</string>
+    <string name="slingshot_places_allow_location">တည်နေရာကို ခွင့်ပြုပါ။</string>
+    <string name="slingshot_places_open_location_settings">တည်နေရာဆက်တင်များ</string>
+    <string name="slingshot_places_empty_title">သင်ယူစရာနေရာတွေ မရှိသေးပါဘူး။</string>
+    <string name="slingshot_places_empty_body">တည်နေရာကိုဖွင့်ပြီး ၎င်းကိုလေ့လာရန် နေရာတစ်ခုတွင် အက်ပ်များကိုဖွင့်ပါ။</string>
+    <string name="slingshot_places_last_seen">နောက်ဆုံးတွေ့ခဲ့သည်- %1$s</string>
+    <string name="slingshot_places_never_seen">နောက်ဆုံးမြင်: မရှိသေးပါ။</string>
+    <string name="slingshot_places_distance_here_m">%1$d မီတာ အကြောင်း</string>
+    <string name="slingshot_places_distance_here_km">ဤနေရာမှ %1$.1f ကီလိုမီတာခန့်</string>
+    <string name="slingshot_places_distance_home_m">ပင်မမှ %1$d မီတာအကြောင်း</string>
+    <string name="slingshot_places_distance_home_km">အိမ်မှ %1$.1f ကီလိုမီတာခန့်</string>
+    <string name="slingshot_places_distance_unknown">အကွာအဝေး: မသိရသေးပါ။</string>
+    <string name="slingshot_places_map_desc">သင်ယူစရာနေရာများ၏ မြေပုံလေးများ</string>
+    <string name="slingshot_places_map_desc_for">မြေပုံပြသည် %1$s</string>
+    <string name="slingshot_places_rename">%1$s အမည်ပြောင်း</string>
+    <string name="slingshot_places_forget">မေ့လိုက်ပါ %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s အမည်ပြောင်း</string>
+    <string name="slingshot_places_rename_hint">နေရာအမည်</string>
+    <string name="slingshot_places_rename_note">အလိုအလျောက်အမည်သို့ ပြန်သွားရန် ဗလာချန်ထားပါ။ အိမ်နှင့်အလုပ်သည် သင်ယူလေ့လာထားသည့်နေရာနှင့် ဆက်စပ်နေပါသည်။</string>
+    <string name="slingshot_places_rename_save">သိမ်းဆည်းပါ။</string>
+    <string name="slingshot_places_forget_title">%1$s ကို မေ့လိုက်ပါ ။</string>
+    <string name="slingshot_places_forget_body">ဤနေရာအတွက် သိမ်းဆည်းထားသော တည်နေရာမှတ်တမ်းကို ဖယ်ရှားပါ။ အခြားနေရာများနှင့် သင်၏ စည်းမျဉ်းများ တည်ရှိနေပါသည်။</string>
+    <string name="slingshot_places_forget_confirm">မေ့လိုက်ပါ။</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d စတင်ရောင်းချခြင်း။</item>
+        <item quantity="other">%1$d လွှင့်တင်သည်။</item>
+    </plurals>
+</resources>

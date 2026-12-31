@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Staðir</string>
+    <string name="slingshot_places_desc">Staðir lærðir í þessum síma þar sem þú opnar forrit. Endurnefna eða gleyma þeim. Staðsetningar eru áfram í símanum.</string>
+    <string name="slingshot_places_heading">Staðir lærðir í þessum síma</string>
+    <string name="slingshot_places_location_heading">Staðsetning</string>
+    <string name="slingshot_places_need_location">Staðir þurfa staðsetningu. Kveiktu á Nota staðsetningu fyrir spár og leyfa staðsetningarheimild.</string>
+    <string name="slingshot_places_need_location_setting">Staðir þurfa staðsetningu. Kveiktu á staðsetningu í Android stillingum.</string>
+    <string name="slingshot_places_allow_location">Leyfa staðsetningu</string>
+    <string name="slingshot_places_open_location_settings">Staðsetningarstillingar</string>
+    <string name="slingshot_places_empty_title">Engir staðir lærðir ennþá</string>
+    <string name="slingshot_places_empty_body">Kveiktu á staðsetningu og opnaðu forrit á stað til að læra það.</string>
+    <string name="slingshot_places_last_seen">Síðast sást: %1$s</string>
+    <string name="slingshot_places_never_seen">Síðast séð: ekki enn</string>
+    <string name="slingshot_places_distance_here_m">Um %1$d m héðan</string>
+    <string name="slingshot_places_distance_here_km">Um %1$.1f km héðan</string>
+    <string name="slingshot_places_distance_home_m">Um %1$d m frá Heimili</string>
+    <string name="slingshot_places_distance_home_km">Um %1$.1f km frá heimili</string>
+    <string name="slingshot_places_distance_unknown">Fjarlægð: ekki þekkt enn</string>
+    <string name="slingshot_places_map_desc">Lítið kort af lærðum stöðum</string>
+    <string name="slingshot_places_map_desc_for">Kort sýnir %1$s</string>
+    <string name="slingshot_places_rename">Endurnefna %1$s</string>
+    <string name="slingshot_places_forget">Gleymdu %1$s</string>
+    <string name="slingshot_places_rename_title">Endurnefna %1$s</string>
+    <string name="slingshot_places_rename_hint">Örnefni</string>
+    <string name="slingshot_places_rename_note">Skildu eftir autt til að fara aftur í sjálfvirka nafnið. Heimili og Vinna eru bundin við sama lærða stað.</string>
+    <string name="slingshot_places_rename_save">Vista</string>
+    <string name="slingshot_places_forget_title">Gleymdu %1$s?</string>
+    <string name="slingshot_places_forget_body">Fjarlægir vistaðan staðsetningarferil fyrir þennan stað. Aðrir staðir og reglur þínar haldast.</string>
+    <string name="slingshot_places_forget_confirm">Gleymdu</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d ræst</item>
+        <item quantity="other">%1$d ræsir</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Kohad</string>
+    <string name="slingshot_places_desc">Selles telefonis õpitud kohad, kust avate rakendusi. Nimetage need ümber või unustage. Asukohad jäävad telefoni.</string>
+    <string name="slingshot_places_heading">Selle telefoniga õpitud kohad</string>
+    <string name="slingshot_places_location_heading">Asukoht</string>
+    <string name="slingshot_places_need_location">Kohad vajavad asukohta. Lülitage sisse valik Kasuta asukohta prognoosimiseks ja luba asukoha luba.</string>
+    <string name="slingshot_places_need_location_setting">Kohad vajavad asukohta. Lülitage asukoht Androidi seadetes sisse.</string>
+    <string name="slingshot_places_allow_location">Luba asukoht</string>
+    <string name="slingshot_places_open_location_settings">Asukoha seaded</string>
+    <string name="slingshot_places_empty_title">Ühtegi kohta pole veel õpitud</string>
+    <string name="slingshot_places_empty_body">Selle õppimiseks lülitage asukoht sisse ja avage kohas rakendused.</string>
+    <string name="slingshot_places_last_seen">Viimati nähtud: %1$s</string>
+    <string name="slingshot_places_never_seen">Viimati nähtud: veel mitte</string>
+    <string name="slingshot_places_distance_here_m">Umbes %1$d m kaugusel siit</string>
+    <string name="slingshot_places_distance_here_km">Siit umbes %1$.1f km</string>
+    <string name="slingshot_places_distance_home_m">Umbes %1$d m kaugusel kodust</string>
+    <string name="slingshot_places_distance_home_km">Kodust umbes %1$.1f km</string>
+    <string name="slingshot_places_distance_unknown">Kaugus: pole veel teada</string>
+    <string name="slingshot_places_map_desc">Väike õpitud kohtade kaart</string>
+    <string name="slingshot_places_map_desc_for">Kaart näitab %1$s</string>
+    <string name="slingshot_places_rename">Nimeta ümber %1$s</string>
+    <string name="slingshot_places_forget">Unusta %1$s</string>
+    <string name="slingshot_places_rename_title">Nimeta ümber %1$s</string>
+    <string name="slingshot_places_rename_hint">Kohanimi</string>
+    <string name="slingshot_places_rename_note">Automaatse nime juurde naasmiseks jätke tühjaks. Kodu ja töö on seotud sama õpitud kohaga.</string>
+    <string name="slingshot_places_rename_save">Salvesta</string>
+    <string name="slingshot_places_forget_title">Kas unustate %1$s?</string>
+    <string name="slingshot_places_forget_body">Eemaldab selle koha salvestatud asukohaajaloo. Muud kohad ja teie reeglid jäävad.</string>
+    <string name="slingshot_places_forget_confirm">Unusta</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d käivitamine</item>
+        <item quantity="other">%1$d käivitub</item>
+    </plurals>
+</resources>

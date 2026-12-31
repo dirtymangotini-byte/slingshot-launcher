@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">স্থান</string>
+    <string name="slingshot_places_desc">এই ফোনে শেখা জায়গাগুলি যেখান থেকে আপনি অ্যাপস খুলুন। তাদের নাম পরিবর্তন করুন বা ভুলে যান। অবস্থানগুলি ফোনে থাকে।</string>
+    <string name="slingshot_places_heading">এই ফোনে শেখা জায়গাগুলো</string>
+    <string name="slingshot_places_location_heading">অবস্থান</string>
+    <string name="slingshot_places_need_location">স্থানের অবস্থান প্রয়োজন। পূর্বাভাসের জন্য অবস্থান ব্যবহার করুন চালু করুন এবং অবস্থানের অনুমতি দিন।</string>
+    <string name="slingshot_places_need_location_setting">স্থানের অবস্থান প্রয়োজন। Android সেটিংসে অবস্থান চালু করুন।</string>
+    <string name="slingshot_places_allow_location">অবস্থানের অনুমতি দিন</string>
+    <string name="slingshot_places_open_location_settings">অবস্থান সেটিংস</string>
+    <string name="slingshot_places_empty_title">কোন জায়গা এখনও শেখা</string>
+    <string name="slingshot_places_empty_body">অবস্থান চালু করুন এবং এটি শিখতে একটি জায়গায় অ্যাপ খুলুন।</string>
+    <string name="slingshot_places_last_seen">সর্বশেষ দেখা: %1$s</string>
+    <string name="slingshot_places_never_seen">শেষ দেখা: এখনও না</string>
+    <string name="slingshot_places_distance_here_m">এখান থেকে প্রায় %1$d মি</string>
+    <string name="slingshot_places_distance_here_km">এখান থেকে প্রায় %1$.1f কিমি</string>
+    <string name="slingshot_places_distance_home_m">বাড়ি থেকে প্রায় %1$d মি</string>
+    <string name="slingshot_places_distance_home_km">বাড়ি থেকে প্রায় %1$.1f কিমি</string>
+    <string name="slingshot_places_distance_unknown">দূরত্ব: এখনও জানা যায়নি</string>
+    <string name="slingshot_places_map_desc">শেখা জায়গাগুলির ছোট মানচিত্র</string>
+    <string name="slingshot_places_map_desc_for">মানচিত্র দেখায় %1$s</string>
+    <string name="slingshot_places_rename">%1$s নাম পরিবর্তন করুন</string>
+    <string name="slingshot_places_forget">ভুলে যান %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s নাম পরিবর্তন করুন</string>
+    <string name="slingshot_places_rename_hint">স্থানের নাম</string>
+    <string name="slingshot_places_rename_note">স্বয়ংক্রিয় নামে ফিরে যেতে খালি ছেড়ে দিন। বাড়ি এবং কাজ একই শেখার জায়গায় বাঁধা থাকে।</string>
+    <string name="slingshot_places_rename_save">সংরক্ষণ করুন</string>
+    <string name="slingshot_places_forget_title">%1$s ভুলে গেছেন?</string>
+    <string name="slingshot_places_forget_body">এই স্থানের জন্য সংরক্ষিত অবস্থানের ইতিহাস মুছে দেয়৷ অন্যান্য জায়গা এবং আপনার নিয়ম থাকুন.</string>
+    <string name="slingshot_places_forget_confirm">ভুলে যাও</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d লঞ্চ</item>
+        <item quantity="other">%1$d লঞ্চ</item>
+    </plurals>
+</resources>

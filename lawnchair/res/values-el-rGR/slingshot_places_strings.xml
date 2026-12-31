@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Μέρη</string>
+    <string name="slingshot_places_desc">Μέρη που μαθαίνετε σε αυτό το τηλέφωνο από όπου ανοίγετε εφαρμογές. Μετονομάστε ή ξεχάστε τα. Οι τοποθεσίες παραμένουν στο τηλέφωνο.</string>
+    <string name="slingshot_places_heading">Μέρη που μαθαίνονται σε αυτό το τηλέφωνο</string>
+    <string name="slingshot_places_location_heading">Τοποθεσία</string>
+    <string name="slingshot_places_need_location">Τα μέρη χρειάζονται τοποθεσία. Ενεργοποιήστε τη Χρήση τοποθεσίας για προβλέψεις και επιτρέψτε την άδεια τοποθεσίας.</string>
+    <string name="slingshot_places_need_location_setting">Τα μέρη χρειάζονται τοποθεσία. Ενεργοποιήστε την τοποθεσία στις ρυθμίσεις Android.</string>
+    <string name="slingshot_places_allow_location">Να επιτρέπεται η τοποθεσία</string>
+    <string name="slingshot_places_open_location_settings">Ρυθμίσεις τοποθεσίας</string>
+    <string name="slingshot_places_empty_title">Δεν έχουν μάθει ακόμη μέρη</string>
+    <string name="slingshot_places_empty_body">Ενεργοποιήστε την τοποθεσία και ανοίξτε εφαρμογές σε ένα μέρος για να το μάθετε.</string>
+    <string name="slingshot_places_last_seen">Τελευταία επίσκεψη: %1$s</string>
+    <string name="slingshot_places_never_seen">Τελευταία επίσκεψη: όχι ακόμα</string>
+    <string name="slingshot_places_distance_here_m">Περίπου %1$d m από εδώ</string>
+    <string name="slingshot_places_distance_here_km">Περίπου %1$.1f χλμ από εδώ</string>
+    <string name="slingshot_places_distance_home_m">Περίπου %1$d m από το σπίτι</string>
+    <string name="slingshot_places_distance_home_km">Περίπου %1$.1f χλμ από το σπίτι</string>
+    <string name="slingshot_places_distance_unknown">Απόσταση: άγνωστη ακόμα</string>
+    <string name="slingshot_places_map_desc">Μικρός χάρτης με μαθησιακά μέρη</string>
+    <string name="slingshot_places_map_desc_for">Ο χάρτης δείχνει %1$s</string>
+    <string name="slingshot_places_rename">Μετονομασία %1$s</string>
+    <string name="slingshot_places_forget">Ξεχάστε %1$s</string>
+    <string name="slingshot_places_rename_title">Μετονομασία %1$s</string>
+    <string name="slingshot_places_rename_hint">Τοπωνύμιο</string>
+    <string name="slingshot_places_rename_note">Αφήστε κενό για να επιστρέψετε στο αυτόματο όνομα. Το Σπίτι και η Εργασία μένουν δεμένα στο ίδιο μαθημένο μέρος.</string>
+    <string name="slingshot_places_rename_save">Αποθήκευση</string>
+    <string name="slingshot_places_forget_title">Ξεχάσατε το %1$s;</string>
+    <string name="slingshot_places_forget_body">Καταργεί το αποθηκευμένο ιστορικό τοποθεσίας για αυτό το μέρος. Άλλα μέρη και οι κανόνες σας παραμένουν.</string>
+    <string name="slingshot_places_forget_confirm">Ξεχνώ</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">Εκκίνηση %1$d</item>
+        <item quantity="other">Το %1$d κυκλοφορεί</item>
+    </plurals>
+</resources>

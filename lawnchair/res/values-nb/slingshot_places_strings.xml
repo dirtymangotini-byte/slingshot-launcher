@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Steder</string>
+    <string name="slingshot_places_desc">Steder du har lært på denne telefonen hvor du åpner apper. Gi nytt navn eller glem dem. Steder forblir på telefonen.</string>
+    <string name="slingshot_places_heading">Steder lært på denne telefonen</string>
+    <string name="slingshot_places_location_heading">Beliggenhet</string>
+    <string name="slingshot_places_need_location">Steder trenger plassering. Slå på Bruk plassering for spådommer og tillat plasseringstillatelse.</string>
+    <string name="slingshot_places_need_location_setting">Steder trenger plassering. Slå på plassering i Android-innstillingene.</string>
+    <string name="slingshot_places_allow_location">Tillat plassering</string>
+    <string name="slingshot_places_open_location_settings">Plasseringsinnstillinger</string>
+    <string name="slingshot_places_empty_title">Ingen steder lært ennå</string>
+    <string name="slingshot_places_empty_body">Slå på plassering og åpne apper på et sted for å lære det.</string>
+    <string name="slingshot_places_last_seen">Sist sett: %1$s</string>
+    <string name="slingshot_places_never_seen">Sist sett: ikke ennå</string>
+    <string name="slingshot_places_distance_here_m">Om %1$d m herfra</string>
+    <string name="slingshot_places_distance_here_km">Omtrent %1$.1f km herfra</string>
+    <string name="slingshot_places_distance_home_m">Om %1$d m fra hjemmet</string>
+    <string name="slingshot_places_distance_home_km">Omtrent %1$.1f km fra hjemmet</string>
+    <string name="slingshot_places_distance_unknown">Avstand: ikke kjent ennå</string>
+    <string name="slingshot_places_map_desc">Lite kart over lærde steder</string>
+    <string name="slingshot_places_map_desc_for">Kart viser %1$s</string>
+    <string name="slingshot_places_rename">Gi nytt navn til %1$s</string>
+    <string name="slingshot_places_forget">Glem %1$s</string>
+    <string name="slingshot_places_rename_title">Gi nytt navn til %1$s</string>
+    <string name="slingshot_places_rename_hint">Stedsnavn</string>
+    <string name="slingshot_places_rename_note">La stå tomt for å gå tilbake til det automatiske navnet. Hjem og Arbeid forblir knyttet til samme lærde sted.</string>
+    <string name="slingshot_places_rename_save">Lagre</string>
+    <string name="slingshot_places_forget_title">Glem %1$s?</string>
+    <string name="slingshot_places_forget_body">Fjerner den lagrede posisjonsloggen for dette stedet. Andre steder og reglene dine forblir.</string>
+    <string name="slingshot_places_forget_confirm">Glemme</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d lansering</item>
+        <item quantity="other">%1$d lanseres</item>
+    </plurals>
+</resources>

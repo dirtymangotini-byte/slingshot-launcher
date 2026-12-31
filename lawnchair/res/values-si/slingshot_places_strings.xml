@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ස්ථාන</string>
+    <string name="slingshot_places_desc">ඔබ යෙදුම් විවෘත කරන ස්ථානයෙන් මෙම දුරකථනයෙන් ඉගෙන ගත් ස්ථාන. ඒවා නැවත නම් කරන්න හෝ අමතක කරන්න. ස්ථාන දුරකථනයේ පවතී.</string>
+    <string name="slingshot_places_heading">මෙම දුරකථනයෙන් ඉගෙන ගත් ස්ථාන</string>
+    <string name="slingshot_places_location_heading">ස්ථානය</string>
+    <string name="slingshot_places_need_location">ස්ථාන සඳහා ස්ථානය අවශ්ය වේ. අනාවැකි සඳහා ස්ථානය භාවිත කිරීම ක්‍රියාත්මක කර ස්ථාන අවසරයට ඉඩ දෙන්න.</string>
+    <string name="slingshot_places_need_location_setting">ස්ථාන සඳහා ස්ථානය අවශ්ය වේ. Android සැකසුම් තුළ ස්ථානය සක්‍රිය කරන්න.</string>
+    <string name="slingshot_places_allow_location">ස්ථානයට ඉඩ දෙන්න</string>
+    <string name="slingshot_places_open_location_settings">ස්ථාන සැකසුම්</string>
+    <string name="slingshot_places_empty_title">තාම ඉගෙන ගත්තු තැන් නෑ</string>
+    <string name="slingshot_places_empty_body">ස්ථානය ක්‍රියාත්මක කර එය ඉගෙන ගැනීමට ස්ථානයක යෙදුම් විවෘත කරන්න.</string>
+    <string name="slingshot_places_last_seen">අවසන් වරට දුටුවේ: %1$s</string>
+    <string name="slingshot_places_never_seen">අවසන් වරට දුටුවේ: තවම නැත</string>
+    <string name="slingshot_places_distance_here_m">මෙතනින් %1$d මීටර් ගැන</string>
+    <string name="slingshot_places_distance_here_km">මෙතැන් සිට කිලෝමීටර් %1$.1f පමණ</string>
+    <string name="slingshot_places_distance_home_m">නිවසේ සිට මීටර් %1$d පමණ</string>
+    <string name="slingshot_places_distance_home_km">නිවසේ සිට කිලෝමීටර් %1$.1f පමණ</string>
+    <string name="slingshot_places_distance_unknown">දුර: තවමත් නොදනී</string>
+    <string name="slingshot_places_map_desc">උගත් ස්ථානවල කුඩා සිතියම</string>
+    <string name="slingshot_places_map_desc_for">සිතියම පෙන්වන්නේ %1$s</string>
+    <string name="slingshot_places_rename">%1$s නැවත නම් කරන්න</string>
+    <string name="slingshot_places_forget">අමතක කරන්න %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s නැවත නම් කරන්න</string>
+    <string name="slingshot_places_rename_hint">ස්ථානයේ නම</string>
+    <string name="slingshot_places_rename_note">ස්වයංක්‍රීය නම වෙත ආපසු යාමට හිස්ව තබන්න. නිවස සහ රැකියාව එකම උගත් ස්ථානයට බැඳී පවතී.</string>
+    <string name="slingshot_places_rename_save">සුරකින්න</string>
+    <string name="slingshot_places_forget_title">%1$s අමතකද?</string>
+    <string name="slingshot_places_forget_body">මෙම ස්ථානය සඳහා සුරැකි ස්ථාන ඉතිහාසය ඉවත් කරයි. වෙනත් ස්ථාන සහ ඔබේ නීති රැඳී සිටින්න.</string>
+    <string name="slingshot_places_forget_confirm">අමතක කරන්න</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d දියත් කිරීම</item>
+        <item quantity="other">%1$d දියත් කරයි</item>
+    </plurals>
+</resources>

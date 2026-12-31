@@ -108,7 +108,13 @@ object AutomationRuleCodec {
                     condition.days.sortedBy { it.value }.forEach { add(JsonPrimitive(it.name.take(3))) }
                 },
             )
-            ConditionType.PLACE -> put("place", condition.place?.name?.lowercase().orEmpty())
+            ConditionType.PLACE -> {
+                put("place", condition.place?.name?.lowercase().orEmpty())
+                if (condition.placeId.isNotBlank()) {
+                    put("placeId", condition.placeId)
+                    put("placeName", condition.placeName)
+                }
+            }
             ConditionType.WIFI, ConditionType.BLUETOOTH -> {
                 put("option", condition.option)
                 put("device", condition.device)
@@ -128,7 +134,7 @@ object AutomationRuleCodec {
         }
     }
 
-    private fun decodeCondition(obj: JsonObject): RuleCondition? {
+    fun decodeCondition(obj: JsonObject): RuleCondition? {
         val type = ConditionType.fromStorage(obj["type"]?.jsonPrimitive?.contentOrNull) ?: return null
         val condition = when (type) {
             ConditionType.TIME_RANGE -> {
@@ -154,8 +160,16 @@ object AutomationRuleCodec {
             }
             ConditionType.PLACE -> {
                 val value = obj["place"]?.jsonPrimitive?.contentOrNull
-                val place = PlaceLabel.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: return null
-                RuleCondition(ConditionType.PLACE, place = place)
+                val placeId = obj["placeId"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                val placeName = obj["placeName"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                val label = PlaceLabel.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+                    ?: if (placeId.isNotBlank()) PlaceLabel.OTHER else return null
+                RuleCondition(
+                    ConditionType.PLACE,
+                    place = label,
+                    placeId = placeId,
+                    placeName = placeName,
+                )
             }
             ConditionType.WIFI, ConditionType.BLUETOOTH -> RuleCondition(
                 type,

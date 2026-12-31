@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Vendet</string>
+    <string name="slingshot_places_desc">Vendet e mësuara në këtë telefon nga ku hap aplikacionet. Riemërto ose harro ato. Vendndodhjet qëndrojnë në telefon.</string>
+    <string name="slingshot_places_heading">Vendet e mësuara në këtë telefon</string>
+    <string name="slingshot_places_location_heading">Vendndodhja</string>
+    <string name="slingshot_places_need_location">Vendet kanë nevojë për vendndodhje. Aktivizo Përdor vendndodhjen për parashikime dhe lejo lejen e vendndodhjes.</string>
+    <string name="slingshot_places_need_location_setting">Vendet kanë nevojë për vendndodhje. Aktivizo vendndodhjen te cilësimet e Android.</string>
+    <string name="slingshot_places_allow_location">Lejo vendndodhjen</string>
+    <string name="slingshot_places_open_location_settings">Cilësimet e vendndodhjes</string>
+    <string name="slingshot_places_empty_title">Nuk mësohet ende asnjë vend</string>
+    <string name="slingshot_places_empty_body">Aktivizo vendndodhjen dhe hap aplikacionet në një vend për ta mësuar atë.</string>
+    <string name="slingshot_places_last_seen">Parë për herë të fundit: %1$s</string>
+    <string name="slingshot_places_never_seen">Parë për herë të fundit: ende jo</string>
+    <string name="slingshot_places_distance_here_m">Rreth %1$d m nga këtu</string>
+    <string name="slingshot_places_distance_here_km">Rreth %1$.1f km nga këtu</string>
+    <string name="slingshot_places_distance_home_m">Rreth %1$d m nga shtëpia</string>
+    <string name="slingshot_places_distance_home_km">Rreth %1$.1f km nga shtëpia</string>
+    <string name="slingshot_places_distance_unknown">Largësia: ende nuk dihet</string>
+    <string name="slingshot_places_map_desc">Harta e vogël e vendeve të mësuara</string>
+    <string name="slingshot_places_map_desc_for">Harta tregon %1$s</string>
+    <string name="slingshot_places_rename">Riemërto %1$s</string>
+    <string name="slingshot_places_forget">Harro %1$s</string>
+    <string name="slingshot_places_rename_title">Riemërto %1$s</string>
+    <string name="slingshot_places_rename_hint">Emri i vendit</string>
+    <string name="slingshot_places_rename_note">Lëreni bosh për t\'u kthyer te emri automatik. Shtëpia dhe Puna qëndrojnë të lidhura me të njëjtin vend të mësuar.</string>
+    <string name="slingshot_places_rename_save">Ruaj</string>
+    <string name="slingshot_places_forget_title">Harroni %1$s?</string>
+    <string name="slingshot_places_forget_body">Heq historikun e ruajtur të vendndodhjes për këtë vend. Vendet e tjera dhe rregullat tuaja qëndrojnë.</string>
+    <string name="slingshot_places_forget_confirm">Harrojeni</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">Nisja %1$d</item>
+        <item quantity="other">Nis %1$d</item>
+    </plurals>
+</resources>

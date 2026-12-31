@@ -71,6 +71,10 @@ data class RuleCondition(
     val appKey: String = "",
     val number: Int = 0,
     val minutes: Int = 5,
+    // 2.0.42: a place condition can target one learned place by id plus its display name.
+    // Older conditions have only [place] (HOME, WORK, OTHER) and stay valid.
+    val placeId: String = "",
+    val placeName: String = "",
 ) {
     companion object {
         const val WIFI_SPECIFIC = "specific"
@@ -109,6 +113,12 @@ data class RuleCondition(
         fun time(vararg ranges: TimeRange) = RuleCondition(ConditionType.TIME_RANGE, timeRanges = ranges.toList())
         fun days(days: Set<DayOfWeek>) = RuleCondition(ConditionType.DAYS, days = days)
         fun place(place: PlaceLabel) = RuleCondition(ConditionType.PLACE, place = place)
+        fun place(place: Place) = RuleCondition(
+            ConditionType.PLACE,
+            place = place.label,
+            placeId = place.id,
+            placeName = place.name,
+        )
         fun wifi(option: String, ssid: String = "") =
             RuleCondition(ConditionType.WIFI, option = option, device = ssid.trim())
         fun bluetooth(option: String, device: String = "") =
@@ -186,6 +196,8 @@ data class RuleEvalContext(
     val calendarEventInProgress: Boolean = false,
     val rotation: RotationState? = null,
     val place: PlaceLabel? = null,
+    val placeId: String? = null,
+    val placeName: String? = null,
 )
 
 data class ConditionResult(
@@ -268,7 +280,17 @@ object AutomationRules {
             RuleCondition(ConditionType.TIME_RANGE, timeRanges = condition.timeRanges)
         }
         ConditionType.DAYS -> if (condition.days.isEmpty()) null else RuleCondition(ConditionType.DAYS, days = condition.days)
-        ConditionType.PLACE -> condition.place?.let { RuleCondition(ConditionType.PLACE, place = it) }
+        ConditionType.PLACE -> {
+            val placeId = condition.placeId.trim()
+            val placeName = condition.placeName.trim()
+            val label = condition.place ?: if (placeId.isNotEmpty()) PlaceLabel.OTHER else return null
+            RuleCondition(
+                ConditionType.PLACE,
+                place = label,
+                placeId = placeId,
+                placeName = placeName,
+            )
+        }
         ConditionType.WIFI -> when (condition.option) {
             RuleCondition.WIFI_SPECIFIC -> if (condition.device.isBlank()) null else condition.copy(device = condition.device.trim())
             RuleCondition.WIFI_ANY, RuleCondition.WIFI_MOBILE -> RuleCondition(ConditionType.WIFI, option = condition.option)
@@ -355,9 +377,22 @@ object AutomationRules {
                     "today is ${dayName(today)}, which is not in ${describeDays(condition.days)}"
             }
             ConditionType.PLACE -> {
-                val match = condition.place != null && context.place == condition.place
-                val expected = placeName(condition.place)
-                val actual = context.place?.let { placeName(it) } ?: "not known"
+                val ruleId = condition.placeId.takeIf { it.isNotBlank() }
+                val match = if (ruleId != null) {
+                    context.placeId == ruleId
+                } else {
+                    when (condition.place) {
+                        PlaceLabel.HOME -> context.place == PlaceLabel.HOME
+                        PlaceLabel.WORK -> context.place == PlaceLabel.WORK
+                        PlaceLabel.OTHER -> context.place == PlaceLabel.OTHER
+                        null -> false
+                    }
+                }
+                val expected = condition.placeName.takeIf { it.isNotBlank() }
+                    ?: placeName(condition.place)
+                val actual = context.placeName?.takeIf { it.isNotBlank() }
+                    ?: context.place?.let { placeName(it) }
+                    ?: "not known"
                 match to if (match) "the place is $expected" else "the place is $actual, not $expected"
             }
             ConditionType.WIFI -> when (condition.option) {
@@ -550,7 +585,11 @@ object AutomationRules {
             "${formatTimePlain(it.startMinute)} to ${formatTimePlain(it.endMinute)}"
         }
         ConditionType.DAYS -> describeDays(condition.days)
-        ConditionType.PLACE -> "at ${placeName(condition.place)}"
+        ConditionType.PLACE -> if (condition.placeId.isNotBlank()) {
+            "at ${condition.placeName.ifBlank { "a saved place" }}"
+        } else {
+            "at ${placeName(condition.place)}"
+        }
         ConditionType.WIFI -> when (condition.option) {
             RuleCondition.WIFI_SPECIFIC -> "on Wi-Fi \"${condition.device}\""
             RuleCondition.WIFI_ANY -> "on Wi-Fi"

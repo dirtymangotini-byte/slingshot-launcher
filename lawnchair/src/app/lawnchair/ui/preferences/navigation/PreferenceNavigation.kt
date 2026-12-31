@@ -74,6 +74,7 @@ import app.lawnchair.slingshot.ui.SlingshotDrawerTabsPreference
 import app.lawnchair.slingshot.ui.SlingshotTabOrderPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
 import app.lawnchair.slingshot.ui.SlingshotMessageCentrePreference
+import app.lawnchair.slingshot.ui.SlingshotPlacesPreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionDataPreference
 import app.lawnchair.slingshot.ui.SlingshotPredictionRulesPreference
 import app.lawnchair.slingshot.ui.SlingshotNewsPreference
@@ -290,6 +291,9 @@ fun PreferenceNavigation(
         composable<SlingshotPredictionRules>(
             deepLinks = getDeepLink(SlingshotPredictionRules),
         ) { SlingshotPredictionRulesPreference() }
+        composable<SlingshotPredictionPlaces>(
+            deepLinks = getDeepLink(SlingshotPredictionPlaces),
+        ) { SlingshotPlacesPreference() }
         composable<SlingshotDockSearch>(
             deepLinks = getDeepLink(SlingshotDockSearch),
         ) { SlingshotDockSearchPreference() }

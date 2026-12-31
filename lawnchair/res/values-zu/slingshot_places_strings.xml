@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Izindawo</string>
+    <string name="slingshot_places_desc">Izindawo ezifundwe kule foni lapho uvula khona izinhlelo zokusebenza. Ziqambe kabusha noma uzikhohlwe. Izindawo zihlala ocingweni.</string>
+    <string name="slingshot_places_heading">Izindawo ezifundwe kule foni</string>
+    <string name="slingshot_places_location_heading">Indawo</string>
+    <string name="slingshot_places_need_location">Izindawo zidinga indawo. Vula Sebenzisa indawo ngokuqagela futhi uvumele imvume yendawo.</string>
+    <string name="slingshot_places_need_location_setting">Izindawo zidinga indawo. Vula indawo kuzilungiselelo ze-Android.</string>
+    <string name="slingshot_places_allow_location">Vumela indawo</string>
+    <string name="slingshot_places_open_location_settings">Izilungiselelo zendawo</string>
+    <string name="slingshot_places_empty_title">Azikho izindawo ezifundiwe okwamanje</string>
+    <string name="slingshot_places_empty_body">Vula indawo futhi uvule izinhlelo zokusebenza endaweni ukuze uyifunde.</string>
+    <string name="slingshot_places_last_seen">Ugcine ukubonakala: %1$s</string>
+    <string name="slingshot_places_never_seen">Ugcine ukubonakala: hhayi okwamanje</string>
+    <string name="slingshot_places_distance_here_m">Mayelana %1$d m kusuka lapha</string>
+    <string name="slingshot_places_distance_here_km">Cishe u-%1$.1f km ukusuka lapha</string>
+    <string name="slingshot_places_distance_home_m">Mayelana %1$d m kusukela Ekhaya</string>
+    <string name="slingshot_places_distance_home_km">Cishe u-%1$.1f km ukusuka Ekhaya</string>
+    <string name="slingshot_places_distance_unknown">Distance: akwaziwa okwamanje</string>
+    <string name="slingshot_places_map_desc">Imephu encane yezindawo ezifundiwe</string>
+    <string name="slingshot_places_map_desc_for">Imephu ibonisa %1$s</string>
+    <string name="slingshot_places_rename">Qamba kabusha %1$s</string>
+    <string name="slingshot_places_forget">Khohlwa %1$s</string>
+    <string name="slingshot_places_rename_title">Qamba kabusha %1$s</string>
+    <string name="slingshot_places_rename_hint">Igama lendawo</string>
+    <string name="slingshot_places_rename_note">Shiya kungenalutho ukuze ubuyele emuva egameni elizenzakalelayo. Ukuhlala ekhaya nasemsebenzini kuxhumene endaweni eyodwa yokufunda.</string>
+    <string name="slingshot_places_rename_save">Londoloza</string>
+    <string name="slingshot_places_forget_title">Khohlwa %1$s?</string>
+    <string name="slingshot_places_forget_body">Isusa umlando wendawo olondoloziwe wale ndawo. Ezinye izindawo nemithetho yakho ihlala.</string>
+    <string name="slingshot_places_forget_confirm">Khohlwa</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d kwethulwa</item>
+        <item quantity="other">%1$d iqala</item>
+    </plurals>
+</resources>

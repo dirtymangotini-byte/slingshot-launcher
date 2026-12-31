@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">場所</string>
+    <string name="slingshot_places_desc">アプリを開いた場所からこのスマートフォンで場所を学習します。名前を変更するか、忘れてください。位置情報は電話に残ります。</string>
+    <string name="slingshot_places_heading">この電話で学んだ場所</string>
+    <string name="slingshot_places_location_heading">場所</string>
+    <string name="slingshot_places_need_location">場所には場所が必要です。予測に位置情報を使用するをオンにし、位置情報の許可を許可します。</string>
+    <string name="slingshot_places_need_location_setting">場所には場所が必要です。 Android の設定で位置情報をオンにします。</string>
+    <string name="slingshot_places_allow_location">位置情報を許可する</string>
+    <string name="slingshot_places_open_location_settings">位置情報の設定</string>
+    <string name="slingshot_places_empty_title">まだ学習した場所はありません</string>
+    <string name="slingshot_places_empty_body">位置情報をオンにして、位置情報を学習する場所でアプリを開いてください。</string>
+    <string name="slingshot_places_last_seen">最後に見た: %1$s</string>
+    <string name="slingshot_places_never_seen">最後に見た: まだ</string>
+    <string name="slingshot_places_distance_here_m">%1$d ここからmについて</string>
+    <string name="slingshot_places_distance_here_km">ここから約 %1$.1f km</string>
+    <string name="slingshot_places_distance_home_m">自宅から約 %1$d m</string>
+    <string name="slingshot_places_distance_home_km">自宅から約 %1$.1f km</string>
+    <string name="slingshot_places_distance_unknown">距離：まだ不明</string>
+    <string name="slingshot_places_map_desc">学んだ場所の小さな地図</string>
+    <string name="slingshot_places_map_desc_for">地図は %1$s を示しています</string>
+    <string name="slingshot_places_rename">%1$s の名前を変更</string>
+    <string name="slingshot_places_forget">%1$s は忘れてください</string>
+    <string name="slingshot_places_rename_title">%1$s の名前を変更</string>
+    <string name="slingshot_places_rename_hint">地名</string>
+    <string name="slingshot_places_rename_note">自動名に戻るには、空のままにします。家庭と職場は同じ学習場所に結びつき続けます。</string>
+    <string name="slingshot_places_rename_save">保存</string>
+    <string name="slingshot_places_forget_title">%1$s のことは忘れませんか?</string>
+    <string name="slingshot_places_forget_body">この場所に保存されているロケーション履歴を削除します。他の場所やあなたのルールは残ります。</string>
+    <string name="slingshot_places_forget_confirm">忘れる</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d 起動</item>
+        <item quantity="other">%1$d が起動</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Վայրեր</string>
+    <string name="slingshot_places_desc">Այս հեռախոսում սովորած վայրերը, որտեղից դուք բացում եք հավելվածներ: Վերանվանեք կամ մոռացեք դրանք: Տեղադրությունները մնում են հեռախոսով:</string>
+    <string name="slingshot_places_heading">Այս հեռախոսում սովորած վայրերը</string>
+    <string name="slingshot_places_location_heading">Գտնվելու վայրը</string>
+    <string name="slingshot_places_need_location">Վայրերը տեղադրության կարիք ունեն: Միացրեք «Օգտագործել տեղադրությունը կանխատեսումների համար» և թույլատրեք տեղադրության թույլտվությունը:</string>
+    <string name="slingshot_places_need_location_setting">Վայրերը տեղադրության կարիք ունեն: Միացրեք տեղադրությունը Android-ի կարգավորումներում:</string>
+    <string name="slingshot_places_allow_location">Թույլատրել տեղադրությունը</string>
+    <string name="slingshot_places_open_location_settings">Տեղադրության կարգավորումներ</string>
+    <string name="slingshot_places_empty_title">Տեղեր դեռ չեն սովորել</string>
+    <string name="slingshot_places_empty_body">Միացրեք տեղադրությունը և բացեք հավելվածները այն վայրում, որտեղ այն սովորեք:</string>
+    <string name="slingshot_places_last_seen">Վերջին անգամ դիտվել է՝ %1$s</string>
+    <string name="slingshot_places_never_seen">Վերջին անգամ դիտվել է: Դեռ ոչ</string>
+    <string name="slingshot_places_distance_here_m">Այստեղից %1$d մ-ի մասին</string>
+    <string name="slingshot_places_distance_here_km">Մոտ %1$.1f կմ այստեղից</string>
+    <string name="slingshot_places_distance_home_m">Մոտ %1$d մ տնից</string>
+    <string name="slingshot_places_distance_home_km">Մոտ %1$.1f կմ տանից</string>
+    <string name="slingshot_places_distance_unknown">Հեռավորությունը՝ դեռ հայտնի չէ</string>
+    <string name="slingshot_places_map_desc">Սովորած վայրերի փոքր քարտեզ</string>
+    <string name="slingshot_places_map_desc_for">Քարտեզը ցույց է տալիս %1$s</string>
+    <string name="slingshot_places_rename">Վերանվանել %1$s</string>
+    <string name="slingshot_places_forget">Մոռացեք %1$s</string>
+    <string name="slingshot_places_rename_title">Վերանվանել %1$s</string>
+    <string name="slingshot_places_rename_hint">Տեղանունը</string>
+    <string name="slingshot_places_rename_note">Դատարկ թողեք՝ ավտոմատ անվանմանը վերադառնալու համար: Տունն ու Աշխատանքը կապված են նույն սովորած վայրի հետ:</string>
+    <string name="slingshot_places_rename_save">Պահպանել</string>
+    <string name="slingshot_places_forget_title">Մոռացե՞լ եք %1$s-ին:</string>
+    <string name="slingshot_places_forget_body">Հեռացնում է այս վայրի պահված տեղադրության պատմությունը: Մնացած վայրերը և ձեր կանոնները մնում են:</string>
+    <string name="slingshot_places_forget_confirm">Մոռացեք</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d գործարկում</item>
+        <item quantity="other">%1$d մեկնարկում է</item>
+    </plurals>
+</resources>
