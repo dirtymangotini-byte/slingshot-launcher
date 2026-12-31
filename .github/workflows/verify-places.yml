@@ -1,28 +1,30 @@
-name: Apply compile fix
+name: Fetch CI log
 
 on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
-  apply_fix:
+  fetch_log:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: fix/2.0.43-groups
           fetch-depth: 0
-      - name: Apply fix patch
+      - name: Fetch failed job log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          curl -fsSL 'https://tmpfiles.org/dl/1798759909.05c0c5f3b328c4f3/wKe8AL8VIhXv/fix1.patch.gz.b64' -o /tmp/fix.b64
-          base64 -d /tmp/fix.b64 | gunzip > /tmp/fix.patch
-          git apply --whitespace=nowarn /tmp/fix.patch
-          rm -f ci-log.txt
+          curl -sL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/jobs/164287981243/logs" -o /tmp/job.log
+          wc -c /tmp/job.log
+          tail -n 700 /tmp/job.log > ci-log.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -m 'Fix compile errors in groups UI and tab drag'
+          git add ci-log.txt
+          git commit -m 'Temp CI log 2'
           git push origin HEAD:fix/2.0.43-groups
