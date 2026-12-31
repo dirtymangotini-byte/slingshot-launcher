@@ -45,15 +45,21 @@ data class LaunchEvent(
 
 enum class PlaceLabel { HOME, WORK, OTHER }
 
-/** A place learned on the phone from event locations. */
+/**
+ * A place learned on the phone from event locations. [id] is a stable key built from the
+ * place coordinates, so a rule can target this one place. [name] is the automatic name
+ * (Home, Work, or "Place 1", "Place 2", ...). A custom name is kept by [PlaceBook].
+ */
 data class Place(
-    val id: Int,
+    val id: String,
     val latitude: Double,
     val longitude: Double,
     val launches: Int,
     val nightLaunches: Int,
     val workTimeLaunches: Int,
     val label: PlaceLabel,
+    val name: String = "",
+    val lastLaunch: Long? = null,
 )
 
 object SlingshotUsage {
@@ -136,10 +142,34 @@ object SlingshotUsage {
         return if (eventWeekend == nowWeekend) 1.1 else 0.7
     }
 
+    /** Stable place key from coordinates, rounded to about 11 meters. */
+    fun placeId(latitude: Double, longitude: Double): String {
+        val lat = Math.round(latitude * 10_000.0)
+        val lon = Math.round(longitude * 10_000.0)
+        return "p_${lat}_${lon}"
+    }
+
+    /**
+     * True when [current] matches a rule place. A rule with [rulePlaceId] matches only that
+     * one learned place. Older rules without an id match by label: Home, Work, or OTHER
+     * (any learned place that is not Home or Work).
+     */
+    fun placeMatches(rulePlace: PlaceLabel?, rulePlaceId: String?, current: Place?): Boolean {
+        if (current == null) return false
+        if (!rulePlaceId.isNullOrBlank()) return current.id == rulePlaceId
+        return when (rulePlace) {
+            PlaceLabel.HOME -> current.label == PlaceLabel.HOME
+            PlaceLabel.WORK -> current.label == PlaceLabel.WORK
+            PlaceLabel.OTHER -> current.label == PlaceLabel.OTHER
+            null -> false
+        }
+    }
+
     /**
      * Learn places from where apps were opened. Places are clusters of events within
      * [PLACE_RADIUS_METERS]. The place with the most late night launches is Home; the other
      * place with the most weekday work hour launches (09:00 to 16:59, Monday to Friday) is Work.
+     * Every other place gets its own stable id and its own automatic name ("Place 1", ...).
      */
     fun learnPlaces(events: List<LaunchEvent>, zone: ZoneId): List<Place> {
         data class Cluster(
@@ -148,6 +178,7 @@ object SlingshotUsage {
             var launches: Int = 0,
             var night: Int = 0,
             var workTime: Int = 0,
+            var lastLaunch: Long? = null,
         )
 
         val clusters = ArrayList<Cluster>()
@@ -164,6 +195,9 @@ object SlingshotUsage {
             cluster.launches++
             if (isNight) cluster.night++
             if (isWorkTime) cluster.workTime++
+            if (cluster.lastLaunch == null || event.timestamp > cluster.lastLaunch!!) {
+                cluster.lastLaunch = event.timestamp
+            }
         }
 
         var homeIndex = -1
@@ -193,20 +227,37 @@ object SlingshotUsage {
             }
         }
 
+        var otherNumber = 0
+        val usedIds = HashSet<String>()
         return clusters.mapIndexed { index, cluster ->
             val label = when (index) {
                 homeIndex -> PlaceLabel.HOME
                 workIndex -> PlaceLabel.WORK
                 else -> PlaceLabel.OTHER
             }
+            val name = when (label) {
+                PlaceLabel.HOME -> "Home"
+                PlaceLabel.WORK -> "Work"
+                PlaceLabel.OTHER -> {
+                    otherNumber++
+                    "Place $otherNumber"
+                }
+            }
+            var id = placeId(cluster.latitude, cluster.longitude)
+            if (!usedIds.add(id)) {
+                id = "${id}_$index"
+                usedIds.add(id)
+            }
             Place(
-                id = index,
+                id = id,
                 latitude = cluster.latitude,
                 longitude = cluster.longitude,
                 launches = cluster.launches,
                 nightLaunches = cluster.night,
                 workTimeLaunches = cluster.workTime,
                 label = label,
+                name = name,
+                lastLaunch = cluster.lastLaunch,
             )
         }
     }

@@ -98,6 +98,18 @@ class UsageStore private constructor(context: Context) {
         notifyListeners()
     }
 
+    /** Forget one learned place: removes the launch events that learned it. Counts stay. */
+    fun forgetPlace(placeId: String, zone: ZoneId = ZoneId.systemDefault()) {
+        synchronized(lock) {
+            val before = UsageSnapshot(HashMap(counts), HashMap(lastLaunch), ArrayList(events))
+            val after = UsageEdits.forgetPlace(before, placeId, zone)
+            events.clear()
+            events.addAll(after.events)
+            save()
+        }
+        notifyListeners()
+    }
+
     /** Reset predictions to empty: delete all learned data and all user rules. */
     fun resetPredictions(context: Context) {
         reset()
@@ -134,16 +146,19 @@ class UsageStore private constructor(context: Context) {
         val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
         val automation = runCatching { AutomationRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
         val now = System.currentTimeMillis()
+        val currentPlace = if (AutomationRules.needsPlace(automation)) {
+            RuleSignals.currentPlaceModel(context, getEvents(), now)
+        } else {
+            null
+        }
         val contextNow = RuleSignals.collect(
             context = context,
             rules = automation,
             recentApps = getLastLaunch(),
             nowMillis = now,
-            place = if (AutomationRules.needsPlace(automation)) {
-                RuleSignals.currentPlace(context, getEvents(), now)
-            } else {
-                null
-            },
+            place = currentPlace?.label,
+            placeId = currentPlace?.id,
+            placeName = currentPlace?.name,
         )
         val hidden = PredictionRules.suppressedFromMostUsed(rules, visibleKeys) +
             AutomationRules.hiddenApps(automation, contextNow)
@@ -160,10 +175,15 @@ class UsageStore private constructor(context: Context) {
         val rules = runCatching { PredictionRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
         val automation = runCatching { AutomationRuleStore.getInstance(context).rules }.getOrDefault(emptyList())
         val events = getEvents()
-        val place = if (location != null) {
-            SlingshotUsage.nearestPlace(SlingshotUsage.learnPlaces(events, ZoneId.systemDefault()), location.latitude, location.longitude)?.label
+        val currentPlace = if (location != null) {
+            val place = SlingshotUsage.nearestPlace(
+                SlingshotUsage.learnPlaces(events, ZoneId.systemDefault()),
+                location.latitude,
+                location.longitude,
+            )
+            place?.let { PlaceStore.getInstance(context).apply(listOf(it)).first() }
         } else if (AutomationRules.needsPlace(automation)) {
-            RuleSignals.currentPlace(context, events, nowMillis)
+            RuleSignals.currentPlaceModel(context, events, nowMillis)
         } else {
             null
         }
@@ -172,7 +192,9 @@ class UsageStore private constructor(context: Context) {
             rules = automation,
             recentApps = getLastLaunch(),
             nowMillis = nowMillis,
-            place = place,
+            place = currentPlace?.label,
+            placeId = currentPlace?.id,
+            placeName = currentPlace?.name,
         )
         val hidden = AutomationRules.hiddenApps(automation, contextNow)
         val suggested = AutomationRules.suggestedApps(automation, contextNow)?.let { (rule, apps) ->

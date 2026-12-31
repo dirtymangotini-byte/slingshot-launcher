@@ -60,6 +60,8 @@ import app.lawnchair.usage.AutomationRules
 import app.lawnchair.usage.ConditionType
 import app.lawnchair.usage.KnownSignalsStore
 import app.lawnchair.usage.PlaceLabel
+import app.lawnchair.usage.PlaceStore
+import app.lawnchair.usage.SlingshotUsage
 import app.lawnchair.usage.PredictionRule
 import app.lawnchair.usage.PredictionRuleStore
 import app.lawnchair.usage.PredictionRules
@@ -74,6 +76,7 @@ import app.lawnchair.usage.TimeRange
 import app.lawnchair.usage.UsageStore
 import com.android.launcher3.R
 import java.time.DayOfWeek
+import java.time.ZoneId
 import java.util.Locale
 
 private data class BuilderApp(val key: String, val label: String)
@@ -95,13 +98,15 @@ private fun evaluateNow(context: Context, rule: AutomationRule): RuleEvaluation 
     val usage = UsageStore.getInstance(context)
     val now = System.currentTimeMillis()
     val events = usage.getEvents()
-    val place = RuleSignals.currentPlace(context, events, now)
+    val place = RuleSignals.currentPlaceModel(context, events, now)
     val evalContext = RuleSignals.collect(
         context = context,
         rules = listOf(rule),
         recentApps = usage.getLastLaunch(),
         nowMillis = now,
-        place = place,
+        place = place?.label,
+        placeId = place?.id,
+        placeName = place?.name,
     )
     return AutomationRules.evaluate(rule, evalContext)
 }
@@ -400,7 +405,7 @@ fun AutomationRulesPreference(modifier: Modifier = Modifier) {
         val options = listOf(
             "Time range" to ConditionType.TIME_RANGE,
             "Days of the week" to ConditionType.DAYS,
-            "Place (home, work, other)" to ConditionType.PLACE,
+            "Place (home, work, or a named place)" to ConditionType.PLACE,
             "Wi-Fi" to ConditionType.WIFI,
             "Bluetooth" to ConditionType.BLUETOOTH,
             "Charging and battery" to ConditionType.CHARGING,
@@ -631,6 +636,18 @@ private fun ConditionEditorDialog(
     var place by remember(type, initial) {
         mutableStateOf(initial?.place ?: PlaceLabel.HOME)
     }
+    var placeId by remember(type, initial) { mutableStateOf(initial?.placeId.orEmpty()) }
+    var placeName by remember(type, initial) { mutableStateOf(initial?.placeName.orEmpty()) }
+    val learnedPlaces = remember(type, namesTick) {
+        if (type == ConditionType.PLACE) {
+            val usage = UsageStore.getInstance(context)
+            PlaceStore.getInstance(context).apply(
+                SlingshotUsage.learnPlaces(usage.getEvents(), ZoneId.systemDefault()),
+            )
+        } else {
+            emptyList()
+        }
+    }
     var option by remember(type, initial) {
         mutableStateOf(
             initial?.option.orEmpty().ifBlank {
@@ -717,13 +734,45 @@ private fun ConditionEditorDialog(
                     }
                     ConditionType.PLACE -> {
                         Text(
-                            text = "Uses learned places and the Use location for predictions setting. Location is read only when this rule is checked.",
+                            text = "Uses places learned on this phone and the Use location for predictions setting. Location is read only when this rule is checked.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        ChoiceRow("At home", place == PlaceLabel.HOME) { place = PlaceLabel.HOME }
-                        ChoiceRow("At work", place == PlaceLabel.WORK) { place = PlaceLabel.WORK }
-                        ChoiceRow("At another learned place", place == PlaceLabel.OTHER) { place = PlaceLabel.OTHER }
+                        PermissionNote(
+                            context = context,
+                            permission = Manifest.permission.ACCESS_COARSE_LOCATION,
+                            plainText = "Places need location permission. Nothing leaves the phone.",
+                            onChanged = { namesTick++ },
+                        )
+                        if (learnedPlaces.isEmpty()) {
+                            Text(
+                                text = "No learned places yet. Turn on location and open apps at a place to learn it.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 4.dp),
+                            )
+                        }
+                        learnedPlaces.forEach { learned ->
+                            ChoiceRow("At ${learned.name}", placeId == learned.id) {
+                                place = learned.label
+                                placeId = learned.id
+                                placeName = learned.name
+                                error = null
+                            }
+                        }
+                        if (learnedPlaces.none { it.label == PlaceLabel.HOME }) {
+                            ChoiceRow("At home", placeId.isBlank() && place == PlaceLabel.HOME) {
+                                place = PlaceLabel.HOME; placeId = ""; placeName = ""; error = null
+                            }
+                        }
+                        if (learnedPlaces.none { it.label == PlaceLabel.WORK }) {
+                            ChoiceRow("At work", placeId.isBlank() && place == PlaceLabel.WORK) {
+                                place = PlaceLabel.WORK; placeId = ""; placeName = ""; error = null
+                            }
+                        }
+                        ChoiceRow("At another learned place", placeId.isBlank() && place == PlaceLabel.OTHER) {
+                            place = PlaceLabel.OTHER; placeId = ""; placeName = ""; error = null
+                        }
                     }
                     ConditionType.WIFI -> {
                         ChoiceRow("A given network is connected", option == RuleCondition.WIFI_SPECIFIC) {
@@ -933,7 +982,12 @@ private fun ConditionEditorDialog(
                 val condition = when (type) {
                     ConditionType.TIME_RANGE -> RuleCondition(ConditionType.TIME_RANGE, timeRanges = ranges)
                     ConditionType.DAYS -> RuleCondition(ConditionType.DAYS, days = days)
-                    ConditionType.PLACE -> RuleCondition(ConditionType.PLACE, place = place)
+                    ConditionType.PLACE -> RuleCondition(
+                        ConditionType.PLACE,
+                        place = place,
+                        placeId = placeId.trim(),
+                        placeName = placeName.trim(),
+                    )
                     ConditionType.WIFI -> RuleCondition(ConditionType.WIFI, option = option, device = device.trim())
                     ConditionType.BLUETOOTH -> RuleCondition(ConditionType.BLUETOOTH, option = option, device = device.trim())
                     ConditionType.CHARGING -> RuleCondition(ConditionType.CHARGING, option = option, number = number)
