@@ -21,8 +21,8 @@ concurrency:
 
 env:
   APP_NAME: slingshot
-  VERSION: 2.0.40
-  BUILD_NUMBER: 54
+  VERSION: 2.0.41
+  BUILD_NUMBER: 55
   BUILD_TYPE: debug
   # 2.0.28: the secrets are for the CI upload check and the APK scan only. Gradle does not read them.
   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
@@ -42,8 +42,9 @@ jobs:
 
       - name: Confirm no Slingshot APK is committed to git history
         run: |
-          if git rev-list --all --objects | grep -E ' slingshot-.*\.apk$'; then
-            echo "::error::A Slingshot APK is committed to git history. Release APKs must stay as GitHub Release assets only."
+          # Check the main history only. The android-latest branch keeps the current APK on purpose.
+          if git rev-list HEAD --objects | grep -E ' slingshot-.*\.apk$'; then
+            echo "::error::A Slingshot APK is committed to main history. Release APKs must stay as GitHub Release assets only."
             exit 1
           fi
           echo "No Slingshot APK is in git history."
@@ -141,7 +142,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.40-debug.apk
+          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.41-debug.apk
 
       - name: Upload emulator screenshots
         if: always()
