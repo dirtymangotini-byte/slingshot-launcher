@@ -63,7 +63,7 @@ jobs:
           mkdir -p out
           APK=$(find build/outputs/apk -name '*.apk' | head -n 1)
           test -n "$APK"
-          cp "$APK" "out/slingshot-2.0.42-debug.apk"
+          cp "$APK" "out/slingshot-2.0.43-debug.apk"
           ls -la out
 
       - name: Enable KVM for the Android emulator
@@ -84,7 +84,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           disable-animations: true
-          script: bash scripts/ci-usage-overlap-check.sh out/slingshot-2.0.42-debug.apk out/screenshots
+          script: bash scripts/ci-usage-overlap-check.sh out/slingshot-2.0.43-debug.apk out/screenshots
 
       - name: Upload usage overlap screenshots and check log
         if: always()
