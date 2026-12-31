@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Llocs</string>
+    <string name="slingshot_places_desc">Llocs apresos en aquest telèfon des d\'on obriu aplicacions. Canvieu-los el nom o oblideu-los. Les ubicacions es mantenen al telèfon.</string>
+    <string name="slingshot_places_heading">Llocs apresos en aquest telèfon</string>
+    <string name="slingshot_places_location_heading">Ubicació</string>
+    <string name="slingshot_places_need_location">Els llocs necessiten ubicació. Activa Utilitza la ubicació per a prediccions i permet el permís d\'ubicació.</string>
+    <string name="slingshot_places_need_location_setting">Els llocs necessiten ubicació. Activa la ubicació a la configuració d\'Android.</string>
+    <string name="slingshot_places_allow_location">Permet la ubicació</string>
+    <string name="slingshot_places_open_location_settings">Configuració d\'ubicació</string>
+    <string name="slingshot_places_empty_title">Encara no s\'han après llocs</string>
+    <string name="slingshot_places_empty_body">Activa la ubicació i obriu aplicacions en un lloc per aprendre-la.</string>
+    <string name="slingshot_places_last_seen">Última visita: %1$s</string>
+    <string name="slingshot_places_never_seen">Última visita: encara no</string>
+    <string name="slingshot_places_distance_here_m">Sobre %1$d m des d\'aquí</string>
+    <string name="slingshot_places_distance_here_km">Uns %1$,1f km d\'aquí</string>
+    <string name="slingshot_places_distance_home_m">Sobre %1$d m from Home</string>
+    <string name="slingshot_places_distance_home_km">Uns %1$,1f km de casa</string>
+    <string name="slingshot_places_distance_unknown">Distància: encara no es coneix</string>
+    <string name="slingshot_places_map_desc">Petit mapa de llocs apresos</string>
+    <string name="slingshot_places_map_desc_for">El mapa mostra %1$s</string>
+    <string name="slingshot_places_rename">Canvia el nom de %1$s</string>
+    <string name="slingshot_places_forget">Oblida\'t de %1$s</string>
+    <string name="slingshot_places_rename_title">Canvia el nom de %1$s</string>
+    <string name="slingshot_places_rename_hint">Nom del lloc</string>
+    <string name="slingshot_places_rename_note">Deixeu-lo en blanc per tornar al nom automàtic. La llar i la feina es mantenen lligades al mateix lloc d\'aprenentatge.</string>
+    <string name="slingshot_places_rename_save">Desa</string>
+    <string name="slingshot_places_forget_title">Us oblideu de %1$s?</string>
+    <string name="slingshot_places_forget_body">Suprimeix l\'historial d\'ubicacions desat d\'aquest lloc. Altres llocs i les teves regles es queden.</string>
+    <string name="slingshot_places_forget_confirm">Oblida\'t</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d llançament</item>
+        <item quantity="other">Llançament de %1$d</item>
+    </plurals>
+</resources>

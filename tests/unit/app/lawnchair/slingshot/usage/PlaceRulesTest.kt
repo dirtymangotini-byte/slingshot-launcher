@@ -36,6 +36,8 @@ import app.lawnchair.usage.RuleEvalContext
 import app.lawnchair.usage.SlingshotUsage
 import app.lawnchair.usage.UsageEdits
 import app.lawnchair.usage.UsageSnapshot
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -219,7 +221,7 @@ class PlaceRulesTest {
         assertEquals(PlaceLabel.OTHER, decoded[0].place)
         assertNull(decoded[0].placeId)
         val oldCustomJson = """{"type":"place","place":"other"}"""
-        val oldCustom = AutomationRuleCodec.decodeCondition(oldCustomJson)
+        val oldCustom = AutomationRuleCodec.decodeCondition(Json.parseToJsonElement(oldCustomJson).jsonObject)
         assertNotNull(oldCustom)
         assertEquals(ConditionType.PLACE, oldCustom!!.type)
         assertEquals(PlaceLabel.OTHER, oldCustom.place)

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Yerler</string>
+    <string name="slingshot_places_desc">Bu telefonda uygulamaları açtığınız yerler öğrenildi. Bunları yeniden adlandırın veya unutun. Konumlar telefonda kalır.</string>
+    <string name="slingshot_places_heading">Bu telefonda öğrenilen yerler</string>
+    <string name="slingshot_places_location_heading">Konum</string>
+    <string name="slingshot_places_need_location">Yerlerin lokasyona ihtiyacı var. Tahminler için konumu kullan seçeneğini açın ve konum iznine izin verin.</string>
+    <string name="slingshot_places_need_location_setting">Yerlerin lokasyona ihtiyacı var. Android ayarlarında konumu açın.</string>
+    <string name="slingshot_places_allow_location">Konuma izin ver</string>
+    <string name="slingshot_places_open_location_settings">Konum ayarları</string>
+    <string name="slingshot_places_empty_title">Henüz öğrenilen yer yok</string>
+    <string name="slingshot_places_empty_body">Konumu açın ve öğrenmek için bir yerde uygulamaları açın.</string>
+    <string name="slingshot_places_last_seen">Son görülme tarihi: %1$s</string>
+    <string name="slingshot_places_never_seen">Son görülme: henüz değil</string>
+    <string name="slingshot_places_distance_here_m">Buradan %1$d m hakkında</string>
+    <string name="slingshot_places_distance_here_km">Buradan yaklaşık %1$.1f km uzakta</string>
+    <string name="slingshot_places_distance_home_m">Evden %1$d m Hakkında</string>
+    <string name="slingshot_places_distance_home_km">Evden yaklaşık %1$.1f km uzakta</string>
+    <string name="slingshot_places_distance_unknown">Mesafe: henüz bilinmiyor</string>
+    <string name="slingshot_places_map_desc">Öğrenilen yerlerin küçük haritası</string>
+    <string name="slingshot_places_map_desc_for">Haritada %1$s gösteriliyor</string>
+    <string name="slingshot_places_rename">%1$s\'yi yeniden adlandırın</string>
+    <string name="slingshot_places_forget">%1$s\'yi unut</string>
+    <string name="slingshot_places_rename_title">%1$s\'yi yeniden adlandırın</string>
+    <string name="slingshot_places_rename_hint">Yer adı</string>
+    <string name="slingshot_places_rename_note">Otomatik isme geri dönmek için boş bırakın. Ev ve İş aynı öğrenilen yere bağlı kalır.</string>
+    <string name="slingshot_places_rename_save">Kaydet</string>
+    <string name="slingshot_places_forget_title">%1$s\'yi unuttunuz mu?</string>
+    <string name="slingshot_places_forget_body">Bu yerin kayıtlı konum geçmişini kaldırır. Diğer yerler ve kurallarınız kalır.</string>
+    <string name="slingshot_places_forget_confirm">Unutmak</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d lansmanı</item>
+        <item quantity="other">%1$d lansmanı</item>
+    </plurals>
+</resources>

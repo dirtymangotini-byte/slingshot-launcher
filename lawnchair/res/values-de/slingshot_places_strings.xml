@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Orte</string>
+    <string name="slingshot_places_desc">Auf diesem Telefon ermittelte Orte, von denen aus Sie Apps öffnen. Benennen Sie sie um oder vergessen Sie sie. Standorte bleiben auf dem Telefon.</string>
+    <string name="slingshot_places_heading">Auf diesem Telefon gelernte Orte</string>
+    <string name="slingshot_places_location_heading">Standort</string>
+    <string name="slingshot_places_need_location">Orte brauchen Standort. Aktivieren Sie Standort für Vorhersagen verwenden und erlauben Sie die Standortberechtigung.</string>
+    <string name="slingshot_places_need_location_setting">Orte brauchen Standort. Aktivieren Sie den Standort in den Android-Einstellungen.</string>
+    <string name="slingshot_places_allow_location">Standort zulassen</string>
+    <string name="slingshot_places_open_location_settings">Standorteinstellungen</string>
+    <string name="slingshot_places_empty_title">Noch keine Orte gelernt</string>
+    <string name="slingshot_places_empty_body">Schalten Sie den Standort ein und öffnen Sie Apps an einem Ort, um ihn zu erfahren.</string>
+    <string name="slingshot_places_last_seen">Zuletzt gesehen: %1$s</string>
+    <string name="slingshot_places_never_seen">Zuletzt gesehen: noch nicht</string>
+    <string name="slingshot_places_distance_here_m">Etwa %1$d m von hier entfernt</string>
+    <string name="slingshot_places_distance_here_km">Ungefähr %1$,1f km von hier entfernt</string>
+    <string name="slingshot_places_distance_home_m">Ungefähr %1$d m von Zuhause entfernt</string>
+    <string name="slingshot_places_distance_home_km">Ungefähr %1$.1f km von Zuhause entfernt</string>
+    <string name="slingshot_places_distance_unknown">Entfernung: noch nicht bekannt</string>
+    <string name="slingshot_places_map_desc">Kleine Karte der erlernten Orte</string>
+    <string name="slingshot_places_map_desc_for">Karte zeigt %1$s</string>
+    <string name="slingshot_places_rename">%1$s umbenennen</string>
+    <string name="slingshot_places_forget">Vergiss %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s umbenennen</string>
+    <string name="slingshot_places_rename_hint">Ortsname</string>
+    <string name="slingshot_places_rename_note">Lassen Sie das Feld leer, um zum automatischen Namen zurückzukehren. Zuhause und Arbeit bleiben an denselben erlernten Ort gebunden.</string>
+    <string name="slingshot_places_rename_save">Speichern</string>
+    <string name="slingshot_places_forget_title">%1$s vergessen?</string>
+    <string name="slingshot_places_forget_body">Entfernt den gespeicherten Standortverlauf für diesen Ort. Andere Orte und deine Regeln bleiben.</string>
+    <string name="slingshot_places_forget_confirm">Vergessen</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d Start</item>
+        <item quantity="other">%1$d startet</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ადგილები</string>
+    <string name="slingshot_places_desc">ამ ტელეფონზე შესწავლილი ადგილები, საიდანაც ხსნით აპებს. გადარქმევა ან დაივიწყე ისინი. მდებარეობები რჩება ტელეფონზე.</string>
+    <string name="slingshot_places_heading">ამ ტელეფონზე ნასწავლი ადგილები</string>
+    <string name="slingshot_places_location_heading">მდებარეობა</string>
+    <string name="slingshot_places_need_location">ადგილებს მდებარეობა სჭირდებათ. ჩართეთ მდებარეობის გამოყენება პროგნოზებისთვის და დაუშვით მდებარეობის ნებართვა.</string>
+    <string name="slingshot_places_need_location_setting">ადგილებს მდებარეობა სჭირდებათ. ჩართეთ მდებარეობა Android-ის პარამეტრებში.</string>
+    <string name="slingshot_places_allow_location">მდებარეობის დაშვება</string>
+    <string name="slingshot_places_open_location_settings">მდებარეობის პარამეტრები</string>
+    <string name="slingshot_places_empty_title">ჯერ არ არის ნასწავლი ადგილები</string>
+    <string name="slingshot_places_empty_body">ჩართეთ მდებარეობა და გახსენით აპები მის შესასწავლ ადგილას.</string>
+    <string name="slingshot_places_last_seen">ბოლოს ნანახი: %1$s</string>
+    <string name="slingshot_places_never_seen">ბოლოს ნანახია: ჯერ არა</string>
+    <string name="slingshot_places_distance_here_m">დაახლოებით %1$d მ აქედან</string>
+    <string name="slingshot_places_distance_here_km">აქედან დაახლოებით %1$.1f კმ</string>
+    <string name="slingshot_places_distance_home_m">დაახლოებით %1$d მ სახლიდან</string>
+    <string name="slingshot_places_distance_home_km">დაახლოებით %1$.1f კმ სახლიდან</string>
+    <string name="slingshot_places_distance_unknown">მანძილი: ჯერ უცნობია</string>
+    <string name="slingshot_places_map_desc">ნასწავლი ადგილების მცირე რუკა</string>
+    <string name="slingshot_places_map_desc_for">რუკა აჩვენებს %1$s</string>
+    <string name="slingshot_places_rename">გადარქმევა %1$s</string>
+    <string name="slingshot_places_forget">დაივიწყე %1$s</string>
+    <string name="slingshot_places_rename_title">გადარქმევა %1$s</string>
+    <string name="slingshot_places_rename_hint">ადგილის სახელი</string>
+    <string name="slingshot_places_rename_note">დატოვეთ ცარიელი ავტომატურ სახელზე დასაბრუნებლად. სახლი და სამუშაო რჩება ერთსა და იმავე სწავლულ ადგილზე.</string>
+    <string name="slingshot_places_rename_save">შენახვა</string>
+    <string name="slingshot_places_forget_title">დაგავიწყდა %1$s?</string>
+    <string name="slingshot_places_forget_body">შლის ამ ადგილისთვის შენახულ მდებარეობის ისტორიას. სხვა ადგილები და თქვენი წესები რჩება.</string>
+    <string name="slingshot_places_forget_confirm">დაივიწყე</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d გაშვება</item>
+        <item quantity="other">%1$d გაშვება</item>
+    </plurals>
+</resources>

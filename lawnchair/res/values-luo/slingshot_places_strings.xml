@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Kuonde</string>
+    <string name="slingshot_places_desc">Kuonde ma ipuonjori e simu ni kowuok kama inyalo yawoe apps. Loki nyinggi kata wiwa wil kodgi. Kuonde bedo e simu.</string>
+    <string name="slingshot_places_heading">Kuonde ma ne opuonjore e simu ni</string>
+    <string name="slingshot_places_location_heading">Kama</string>
+    <string name="slingshot_places_need_location">Kuonde dwaro ni obedi. Loki Ti kod kama itiyoe mondo ipar kendo iyiene thuolo mar kama idhie.</string>
+    <string name="slingshot_places_need_location_setting">Kuonde dwaro ni obedi. Yar kar bedo e chenro mag Android.</string>
+    <string name="slingshot_places_allow_location">Yiene kama</string>
+    <string name="slingshot_places_open_location_settings">Chenro mag kama</string>
+    <string name="slingshot_places_empty_title">Onge kuonde ma osepuonjore nyaka sani</string>
+    <string name="slingshot_places_empty_body">Oketo kama itiyoe kendo iyaw program moko e kabedo moro mondo ipuonjri.</string>
+    <string name="slingshot_places_last_seen">Nene mogik: %1$s</string>
+    <string name="slingshot_places_never_seen">Neno mogik: pok</string>
+    <string name="slingshot_places_distance_here_m">Kaka %1$d m kowuok kae</string>
+    <string name="slingshot_places_distance_here_km">Madirom kilomita 1$.1f kowuok kae</string>
+    <string name="slingshot_places_distance_home_m">Machiegni %1$d mi kowuok e Ot</string>
+    <string name="slingshot_places_distance_home_km">Madirom kilomita 1$.1f kowuok Ot</string>
+    <string name="slingshot_places_distance_unknown">Bor: pok ong’ere</string>
+    <string name="slingshot_places_map_desc">Map matin mar kuonde mosepuonjore</string>
+    <string name="slingshot_places_map_desc_for">Map nyiso %1$s</string>
+    <string name="slingshot_places_rename">Loki nying %1$s</string>
+    <string name="slingshot_places_forget">Wii wil gi %1$s</string>
+    <string name="slingshot_places_rename_title">Loki nying %1$s</string>
+    <string name="slingshot_places_rename_hint">Nying kama</string>
+    <string name="slingshot_places_rename_note">We mondo obed ma onge gimoro mondo idog e nying’ ma otomatiki. Ot kod Tich bedo ka otwegi e kabedo achiel ma gipuonjore.</string>
+    <string name="slingshot_places_rename_save">Rit</string>
+    <string name="slingshot_places_forget_title">Be wil gi %1$s?</string>
+    <string name="slingshot_places_forget_body">Ogolo historia mar kama oserit mar kama ni. Kuonde mamoko kod chike magi odong’.</string>
+    <string name="slingshot_places_forget_confirm">Wich wil</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d chako</item>
+        <item quantity="other">%1$d ochako</item>
+    </plurals>
+</resources>

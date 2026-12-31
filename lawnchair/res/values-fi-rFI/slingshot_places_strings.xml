@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Paikat</string>
+    <string name="slingshot_places_desc">Tällä puhelimella opitut paikat, joissa avaat sovelluksia. Nimeä ne uudelleen tai unohda ne. Paikat pysyvät puhelimessa.</string>
+    <string name="slingshot_places_heading">Tällä puhelimella opitut paikat</string>
+    <string name="slingshot_places_location_heading">Sijainti</string>
+    <string name="slingshot_places_need_location">Paikat tarvitsevat sijaintia. Ota käyttöön Käytä sijaintia ennustamiseen ja anna sijainnin käyttöoikeus.</string>
+    <string name="slingshot_places_need_location_setting">Paikat tarvitsevat sijaintia. Ota sijainti käyttöön Androidin asetuksista.</string>
+    <string name="slingshot_places_allow_location">Salli sijainti</string>
+    <string name="slingshot_places_open_location_settings">Sijaintiasetukset</string>
+    <string name="slingshot_places_empty_title">Paikkoja ei ole vielä opittu</string>
+    <string name="slingshot_places_empty_body">Ota sijainti käyttöön ja avaa sovelluksia paikassa oppiaksesi sen.</string>
+    <string name="slingshot_places_last_seen">Viimeksi nähty: %1$s</string>
+    <string name="slingshot_places_never_seen">Viimeksi nähty: ei vielä</string>
+    <string name="slingshot_places_distance_here_m">Noin %1$d m täältä</string>
+    <string name="slingshot_places_distance_here_km">Noin %1$.1f km täältä</string>
+    <string name="slingshot_places_distance_home_m">Noin %1$d m kotoa</string>
+    <string name="slingshot_places_distance_home_km">Noin %1$.1f km kotoa</string>
+    <string name="slingshot_places_distance_unknown">Etäisyys: ei vielä tiedossa</string>
+    <string name="slingshot_places_map_desc">Pieni kartta opituista paikoista</string>
+    <string name="slingshot_places_map_desc_for">Kartta näyttää %1$s</string>
+    <string name="slingshot_places_rename">Nimeä uudelleen %1$s</string>
+    <string name="slingshot_places_forget">Unohda %1$s</string>
+    <string name="slingshot_places_rename_title">Nimeä uudelleen %1$s</string>
+    <string name="slingshot_places_rename_hint">Paikan nimi</string>
+    <string name="slingshot_places_rename_note">Jätä tyhjäksi palataksesi automaattiseen nimeen. Koti ja työ pysyvät sidoksissa samaan oppimaan paikkaan.</string>
+    <string name="slingshot_places_rename_save">Tallenna</string>
+    <string name="slingshot_places_forget_title">Unohditko %1$s?</string>
+    <string name="slingshot_places_forget_body">Poistaa tämän paikan tallennetun sijaintihistorian. Muut paikat ja sinun säännöt pysyvät.</string>
+    <string name="slingshot_places_forget_confirm">Unohtaa</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d käynnistää</item>
+        <item quantity="other">%1$d käynnistyy</item>
+    </plurals>
+</resources>

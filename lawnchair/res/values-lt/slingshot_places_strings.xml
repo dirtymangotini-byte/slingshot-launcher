@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Vietos</string>
+    <string name="slingshot_places_desc">Vietos, kurias sužinojote šiame telefone, kur atidarote programas. Pervardykite arba pamirškite juos. Vietos lieka telefone.</string>
+    <string name="slingshot_places_heading">Vietos, išmoktos šiuo telefonu</string>
+    <string name="slingshot_places_location_heading">Vieta</string>
+    <string name="slingshot_places_need_location">Vietoms reikia vietos. Įjunkite Naudoti vietą numatymui ir suteikite vietos leidimą.</string>
+    <string name="slingshot_places_need_location_setting">Vietoms reikia vietos. Įjunkite vietą „Android“ nustatymuose.</string>
+    <string name="slingshot_places_allow_location">Leisti vietą</string>
+    <string name="slingshot_places_open_location_settings">Vietos nustatymai</string>
+    <string name="slingshot_places_empty_title">Dar nėra išmoktų vietų</string>
+    <string name="slingshot_places_empty_body">Įjunkite vietą ir atidarykite programas vietoje, kad sužinotumėte apie tai.</string>
+    <string name="slingshot_places_last_seen">Paskutinį kartą matytas: %1$s</string>
+    <string name="slingshot_places_never_seen">Paskutinį kartą matytas: dar ne</string>
+    <string name="slingshot_places_distance_here_m">Maždaug %1$d m nuo čia</string>
+    <string name="slingshot_places_distance_here_km">Maždaug %1$.1f km nuo čia</string>
+    <string name="slingshot_places_distance_home_m">Maždaug %1$d m nuo namų</string>
+    <string name="slingshot_places_distance_home_km">Apie %1$.1f km nuo namų</string>
+    <string name="slingshot_places_distance_unknown">Atstumas: dar nežinomas</string>
+    <string name="slingshot_places_map_desc">Mažas išmoktų vietų žemėlapis</string>
+    <string name="slingshot_places_map_desc_for">Žemėlapis rodo %1$s</string>
+    <string name="slingshot_places_rename">Pervardyti %1$s</string>
+    <string name="slingshot_places_forget">Pamiršk %1$s</string>
+    <string name="slingshot_places_rename_title">Pervardyti %1$s</string>
+    <string name="slingshot_places_rename_hint">Vietos pavadinimas</string>
+    <string name="slingshot_places_rename_note">Palikite tuščią, kad grįžtumėte prie automatinio pavadinimo. Namai ir darbas lieka susieti su ta pačia išmokta vieta.</string>
+    <string name="slingshot_places_rename_save">Išsaugoti</string>
+    <string name="slingshot_places_forget_title">Pamiršote %1$s?</string>
+    <string name="slingshot_places_forget_body">Pašalinama išsaugota šios vietos vietovių istorija. Kitos vietos ir jūsų taisyklės lieka.</string>
+    <string name="slingshot_places_forget_confirm">Pamiršk</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d paleidimas</item>
+        <item quantity="other">%1$d paleidžiama</item>
+    </plurals>
+</resources>

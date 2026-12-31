@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">tempat</string>
+    <string name="slingshot_places_desc">Tempat yang dipelajari pada telefon ini dari tempat anda membuka apl. Namakan semula atau lupakan mereka. Lokasi kekal di telefon.</string>
+    <string name="slingshot_places_heading">Tempat yang dipelajari pada telefon ini</string>
+    <string name="slingshot_places_location_heading">Lokasi</string>
+    <string name="slingshot_places_need_location">Tempat memerlukan lokasi. Hidupkan Gunakan lokasi untuk ramalan dan benarkan kebenaran lokasi.</string>
+    <string name="slingshot_places_need_location_setting">Tempat memerlukan lokasi. Hidupkan lokasi dalam tetapan Android.</string>
+    <string name="slingshot_places_allow_location">Benarkan lokasi</string>
+    <string name="slingshot_places_open_location_settings">Tetapan lokasi</string>
+    <string name="slingshot_places_empty_title">Belum ada tempat yang dipelajari</string>
+    <string name="slingshot_places_empty_body">Hidupkan lokasi dan buka apl di tempat untuk mempelajarinya.</string>
+    <string name="slingshot_places_last_seen">Terakhir dilihat: %1$s</string>
+    <string name="slingshot_places_never_seen">Terakhir dilihat: belum</string>
+    <string name="slingshot_places_distance_here_m">Mengenai %1$d m dari sini</string>
+    <string name="slingshot_places_distance_here_km">Kira-kira %1$.1f km dari sini</string>
+    <string name="slingshot_places_distance_home_m">Kira-kira %1$d m dari Rumah</string>
+    <string name="slingshot_places_distance_home_km">Kira-kira %1$.1f km dari Rumah</string>
+    <string name="slingshot_places_distance_unknown">Jarak: belum diketahui</string>
+    <string name="slingshot_places_map_desc">Peta kecil tempat yang dipelajari</string>
+    <string name="slingshot_places_map_desc_for">Peta menunjukkan %1$s</string>
+    <string name="slingshot_places_rename">Namakan semula %1$s</string>
+    <string name="slingshot_places_forget">Lupakan %1$s</string>
+    <string name="slingshot_places_rename_title">Namakan semula %1$s</string>
+    <string name="slingshot_places_rename_hint">Nama tempat</string>
+    <string name="slingshot_places_rename_note">Biarkan kosong untuk kembali ke nama automatik. Rumah dan Kerja kekal terikat dengan tempat belajar yang sama.</string>
+    <string name="slingshot_places_rename_save">Jimat</string>
+    <string name="slingshot_places_forget_title">Lupakan %1$s?</string>
+    <string name="slingshot_places_forget_body">Mengalih keluar sejarah lokasi yang disimpan untuk tempat ini. Tempat lain dan peraturan anda kekal.</string>
+    <string name="slingshot_places_forget_confirm">lupa</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d pelancaran</item>
+        <item quantity="other">%1$d dilancarkan</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">الأماكن</string>
+    <string name="slingshot_places_desc">الأماكن التي تعلمتها على هذا الهاتف حيث تفتح التطبيقات. إعادة تسميتها أو نسيانها. المواقع تبقى على الهاتف.</string>
+    <string name="slingshot_places_heading">الأماكن التي تعلمتها على هذا الهاتف</string>
+    <string name="slingshot_places_location_heading">الموقع</string>
+    <string name="slingshot_places_need_location">الأماكن تحتاج إلى موقع. قم بتشغيل استخدام الموقع للتنبؤات والسماح بإذن الموقع.</string>
+    <string name="slingshot_places_need_location_setting">الأماكن تحتاج إلى موقع. قم بتشغيل الموقع في إعدادات Android.</string>
+    <string name="slingshot_places_allow_location">السماح بالموقع</string>
+    <string name="slingshot_places_open_location_settings">إعدادات الموقع</string>
+    <string name="slingshot_places_empty_title">لم يتم تعلم أي أماكن حتى الآن</string>
+    <string name="slingshot_places_empty_body">قم بتشغيل الموقع وفتح التطبيقات في مكان ما للتعرف عليه.</string>
+    <string name="slingshot_places_last_seen">آخر ظهور: %1$s</string>
+    <string name="slingshot_places_never_seen">آخر ظهور: ليس بعد</string>
+    <string name="slingshot_places_distance_here_m">حول %1$d م من هنا</string>
+    <string name="slingshot_places_distance_here_km">حوالي %1$.1f كيلومتر من هنا</string>
+    <string name="slingshot_places_distance_home_m">حول %1$d م من المنزل</string>
+    <string name="slingshot_places_distance_home_km">حوالي %1$.1f كيلومتر من المنزل</string>
+    <string name="slingshot_places_distance_unknown">المسافة: غير معروفة بعد</string>
+    <string name="slingshot_places_map_desc">خريطة صغيرة للأماكن المستفادة</string>
+    <string name="slingshot_places_map_desc_for">تظهر الخريطة %1$s</string>
+    <string name="slingshot_places_rename">إعادة تسمية %1$s</string>
+    <string name="slingshot_places_forget">ننسى %1$s</string>
+    <string name="slingshot_places_rename_title">إعادة تسمية %1$s</string>
+    <string name="slingshot_places_rename_hint">اسم المكان</string>
+    <string name="slingshot_places_rename_note">اتركه فارغًا للرجوع إلى الاسم التلقائي. يظل المنزل والعمل مرتبطين بنفس المكان الذي تعلمته.</string>
+    <string name="slingshot_places_rename_save">حفظ</string>
+    <string name="slingshot_places_forget_title">هل نسيت %1$s؟</string>
+    <string name="slingshot_places_forget_body">إزالة سجل المواقع المحفوظ لهذا المكان. أماكن أخرى وقواعدك تبقى.</string>
+    <string name="slingshot_places_forget_confirm">ينسى</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d الإطلاق</item>
+        <item quantity="other">إطلاق %1$d</item>
+    </plurals>
+</resources>

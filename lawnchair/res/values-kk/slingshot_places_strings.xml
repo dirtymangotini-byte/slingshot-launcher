@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Орындар</string>
+    <string name="slingshot_places_desc">Қолданбаларды ашқан жерден осы телефонда үйренетін орындар. Олардың атын өзгертіңіз немесе ұмытыңыз. Орындар телефонда қалады.</string>
+    <string name="slingshot_places_heading">Осы телефонда үйренген орындар</string>
+    <string name="slingshot_places_location_heading">Орналасқан жері</string>
+    <string name="slingshot_places_need_location">Орындар орынды қажет етеді. Болжамдар үшін орынды пайдалану мүмкіндігін қосыңыз және орын рұқсатына рұқсат беріңіз.</string>
+    <string name="slingshot_places_need_location_setting">Орындар орынды қажет етеді. Android параметрлерінде орынды қосыңыз.</string>
+    <string name="slingshot_places_allow_location">Орналасуға рұқсат беріңіз</string>
+    <string name="slingshot_places_open_location_settings">Орын параметрлері</string>
+    <string name="slingshot_places_empty_title">Әлі ешбір орын үйренген жоқ</string>
+    <string name="slingshot_places_empty_body">Локацияны қосыңыз және оны білу үшін бір жерде қолданбаларды ашыңыз.</string>
+    <string name="slingshot_places_last_seen">Соңғы рет көрген: %1$s</string>
+    <string name="slingshot_places_never_seen">Соңғы көрген: әлі жоқ</string>
+    <string name="slingshot_places_distance_here_m">Осы жерден %1$d m туралы</string>
+    <string name="slingshot_places_distance_here_km">Осы жерден шамамен %1$.1f км</string>
+    <string name="slingshot_places_distance_home_m">Үйден %1$d m туралы</string>
+    <string name="slingshot_places_distance_home_km">Үйден шамамен %1$.1f км</string>
+    <string name="slingshot_places_distance_unknown">Қашықтық: әлі белгісіз</string>
+    <string name="slingshot_places_map_desc">Оқу орындарының шағын картасы</string>
+    <string name="slingshot_places_map_desc_for">Карта %1$s көрсетеді</string>
+    <string name="slingshot_places_rename">%1$s атын өзгерту</string>
+    <string name="slingshot_places_forget">%1$s ұмытыңыз</string>
+    <string name="slingshot_places_rename_title">%1$s атын өзгерту</string>
+    <string name="slingshot_places_rename_hint">Орын атауы</string>
+    <string name="slingshot_places_rename_note">Автоматты атқа оралу үшін бос қалдырыңыз. Үй мен жұмыс бір үйренген жерге байланып қалады.</string>
+    <string name="slingshot_places_rename_save">Сақтау</string>
+    <string name="slingshot_places_forget_title">%1$s ұмытыңыз ба?</string>
+    <string name="slingshot_places_forget_body">Осы орын үшін сақталған орын тарихын жояды. Басқа орындар және сіздің ережелеріңіз қалады.</string>
+    <string name="slingshot_places_forget_confirm">Ұмыту</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d іске қосу</item>
+        <item quantity="other">%1$d іске қосылады</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Lugares</string>
+    <string name="slingshot_places_desc">Locais aprendidos neste telefone onde você abre aplicativos. Renomeie ou esqueça-os. Os locais permanecem no telefone.</string>
+    <string name="slingshot_places_heading">Lugares aprendidos neste telefone</string>
+    <string name="slingshot_places_location_heading">Localização</string>
+    <string name="slingshot_places_need_location">Os lugares precisam de localização. Ative Usar localização para previsões e permita permissão de localização.</string>
+    <string name="slingshot_places_need_location_setting">Os lugares precisam de localização. Ative a localização nas configurações do Android.</string>
+    <string name="slingshot_places_allow_location">Permitir localização</string>
+    <string name="slingshot_places_open_location_settings">Configurações de localização</string>
+    <string name="slingshot_places_empty_title">Nenhum lugar aprendido ainda</string>
+    <string name="slingshot_places_empty_body">Ative a localização e abra aplicativos em um local para aprender.</string>
+    <string name="slingshot_places_last_seen">Visto pela última vez: %1$s</string>
+    <string name="slingshot_places_never_seen">Visto pela última vez: ainda não</string>
+    <string name="slingshot_places_distance_here_m">Sobre %1$d m daqui</string>
+    <string name="slingshot_places_distance_here_km">Cerca de %1$.1f km daqui</string>
+    <string name="slingshot_places_distance_home_m">Sobre %1$d m de casa</string>
+    <string name="slingshot_places_distance_home_km">Cerca de %1$,1f km de casa</string>
+    <string name="slingshot_places_distance_unknown">Distância: ainda não conhecida</string>
+    <string name="slingshot_places_map_desc">Pequeno mapa de lugares aprendidos</string>
+    <string name="slingshot_places_map_desc_for">O mapa mostra %1$s</string>
+    <string name="slingshot_places_rename">Renomear %1$s</string>
+    <string name="slingshot_places_forget">Esqueça %1$s</string>
+    <string name="slingshot_places_rename_title">Renomear %1$s</string>
+    <string name="slingshot_places_rename_hint">Nome do lugar</string>
+    <string name="slingshot_places_rename_note">Deixe em branco para voltar ao nome automático. Casa e Trabalho permanecem vinculados ao mesmo lugar aprendido.</string>
+    <string name="slingshot_places_rename_save">Salvar</string>
+    <string name="slingshot_places_forget_title">Esqueceu %1$s?</string>
+    <string name="slingshot_places_forget_body">Remove o histórico de localização salvo deste lugar. Outros lugares e suas regras permanecem.</string>
+    <string name="slingshot_places_forget_confirm">Esquecer</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d lançamento</item>
+        <item quantity="other">%1$d lançamentos</item>
+    </plurals>
+</resources>

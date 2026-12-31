@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Helyek</string>
+    <string name="slingshot_places_desc">Azok a helyek, amelyeket ezen a telefonon tanult meg, ahol alkalmazásokat nyit meg. Nevezze át vagy felejtse el őket. A helyek a telefonon maradnak.</string>
+    <string name="slingshot_places_heading">Ezen a telefonon tanult helyek</string>
+    <string name="slingshot_places_location_heading">Helyszín</string>
+    <string name="slingshot_places_need_location">A helyeknek hely kell. Kapcsolja be a Helyhasználat előrejelzésekhez lehetőséget, és engedélyezze a helymeghatározási engedélyt.</string>
+    <string name="slingshot_places_need_location_setting">A helyeknek hely kell. Kapcsolja be a helymeghatározást az Android beállításaiban.</string>
+    <string name="slingshot_places_allow_location">Hely engedélyezése</string>
+    <string name="slingshot_places_open_location_settings">Helybeállítások</string>
+    <string name="slingshot_places_empty_title">Még nem tanultak helyet</string>
+    <string name="slingshot_places_empty_body">Kapcsolja be a helymeghatározást, és nyissa meg az alkalmazásokat egy helyen, hogy megtanulja azt.</string>
+    <string name="slingshot_places_last_seen">Utoljára láttam: %1$s</string>
+    <string name="slingshot_places_never_seen">Utoljára látott: még nem</string>
+    <string name="slingshot_places_distance_here_m">Körülbelül %1$d m-re innen</string>
+    <string name="slingshot_places_distance_here_km">Körülbelül %1$.1f km innen</string>
+    <string name="slingshot_places_distance_home_m">Körülbelül %1$d m-re otthonról</string>
+    <string name="slingshot_places_distance_home_km">Körülbelül %1$.1f km-re otthontól</string>
+    <string name="slingshot_places_distance_unknown">Távolság: még nem ismert</string>
+    <string name="slingshot_places_map_desc">Kis térkép a tanult helyekről</string>
+    <string name="slingshot_places_map_desc_for">A térképen %1$s látható</string>
+    <string name="slingshot_places_rename">Átnevezés %1$s</string>
+    <string name="slingshot_places_forget">Felejtsd el %1$s</string>
+    <string name="slingshot_places_rename_title">Átnevezés %1$s</string>
+    <string name="slingshot_places_rename_hint">Helynév</string>
+    <string name="slingshot_places_rename_note">Hagyja üresen az automatikus névhez való visszatéréshez. Az otthon és a munkahely ugyanahhoz a tanult helyhez kötődik.</string>
+    <string name="slingshot_places_rename_save">Mentés</string>
+    <string name="slingshot_places_forget_title">Elfelejti %1$s?</string>
+    <string name="slingshot_places_forget_body">Eltávolítja a hely mentett helyelőzményeit. Más helyek és a te szabályaid maradnak.</string>
+    <string name="slingshot_places_forget_confirm">Felejtsd el</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d elindítása</item>
+        <item quantity="other">%1$d elindul</item>
+    </plurals>
+</resources>

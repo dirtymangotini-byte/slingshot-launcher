@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Mjesta</string>
+    <string name="slingshot_places_desc">Mjesta naučena na ovom telefonu s kojih otvarate aplikacije. Preimenujte ih ili zaboravite. Lokacije ostaju na telefonu.</string>
+    <string name="slingshot_places_heading">Mjesta naučena na ovom telefonu</string>
+    <string name="slingshot_places_location_heading">Lokacija</string>
+    <string name="slingshot_places_need_location">Mjesta trebaju lokaciju. Uključite Koristi lokaciju za predviđanja i dopustite dozvolu za lokaciju.</string>
+    <string name="slingshot_places_need_location_setting">Mjesta trebaju lokaciju. Uključite lokaciju u postavkama Androida.</string>
+    <string name="slingshot_places_allow_location">Dopusti lokaciju</string>
+    <string name="slingshot_places_open_location_settings">Postavke lokacije</string>
+    <string name="slingshot_places_empty_title">Još nijedno mjesto nije naučeno</string>
+    <string name="slingshot_places_empty_body">Uključite lokaciju i otvorite aplikacije na mjestu da biste je naučili.</string>
+    <string name="slingshot_places_last_seen">Zadnji put viđen: %1$s</string>
+    <string name="slingshot_places_never_seen">Zadnji put viđen: ne još</string>
+    <string name="slingshot_places_distance_here_m">Otprilike %1$d m odavde</string>
+    <string name="slingshot_places_distance_here_km">Otprilike %1$.1f km odavde</string>
+    <string name="slingshot_places_distance_home_m">Oko %1$d m od kuće</string>
+    <string name="slingshot_places_distance_home_km">Oko %1$.1f km od kuće</string>
+    <string name="slingshot_places_distance_unknown">Udaljenost: još nije poznata</string>
+    <string name="slingshot_places_map_desc">Mala karta naučenih mjesta</string>
+    <string name="slingshot_places_map_desc_for">Karta prikazuje %1$s</string>
+    <string name="slingshot_places_rename">Preimenuj %1$s</string>
+    <string name="slingshot_places_forget">Zaboravi %1$s</string>
+    <string name="slingshot_places_rename_title">Preimenuj %1$s</string>
+    <string name="slingshot_places_rename_hint">Ime mjesta</string>
+    <string name="slingshot_places_rename_note">Ostavite prazno za povratak na automatski naziv. Dom i posao ostaju vezani za isto naučeno mjesto.</string>
+    <string name="slingshot_places_rename_save">spremiti</string>
+    <string name="slingshot_places_forget_title">Zaboraviti %1$s?</string>
+    <string name="slingshot_places_forget_body">Uklanja spremljenu povijest lokacije za ovo mjesto. Druga mjesta i vaša pravila ostaju.</string>
+    <string name="slingshot_places_forget_confirm">Zaboraviti</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d pokretanje</item>
+        <item quantity="other">%1$d pokreće</item>
+    </plurals>
+</resources>

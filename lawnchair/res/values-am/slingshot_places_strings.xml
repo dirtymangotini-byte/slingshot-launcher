@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ቦታዎች</string>
+    <string name="slingshot_places_desc">መተግበሪያዎችን ከከፈቱበት በዚህ ስልክ ላይ የተማሩ ቦታዎች። እንደገና ስማቸው ወይም እርሳቸው። ቦታዎች በስልክ ላይ ይቆያሉ.</string>
+    <string name="slingshot_places_heading">በዚህ ስልክ ላይ የተማሩ ቦታዎች</string>
+    <string name="slingshot_places_location_heading">አካባቢ</string>
+    <string name="slingshot_places_need_location">ቦታዎች አካባቢ ያስፈልጋቸዋል. ለግምገማዎች መገኛን ያብሩ እና የአካባቢ ፍቃድን ይፍቀዱ።</string>
+    <string name="slingshot_places_need_location_setting">ቦታዎች አካባቢ ያስፈልጋቸዋል. በAndroid ቅንብሮች ውስጥ አካባቢን ያብሩ።</string>
+    <string name="slingshot_places_allow_location">አካባቢ ፍቀድ</string>
+    <string name="slingshot_places_open_location_settings">የአካባቢ ቅንብሮች</string>
+    <string name="slingshot_places_empty_title">እስካሁን የተማሩ ቦታዎች የሉም</string>
+    <string name="slingshot_places_empty_body">ለመማር አካባቢን ያብሩ እና መተግበሪያዎችን በአንድ ቦታ ይክፈቱ።</string>
+    <string name="slingshot_places_last_seen">መጨረሻ የታየው፡ %1$s</string>
+    <string name="slingshot_places_never_seen">ለመጨረሻ ጊዜ የታየው፡ ገና</string>
+    <string name="slingshot_places_distance_here_m">ስለ %1$d ሜትር ከዚህ</string>
+    <string name="slingshot_places_distance_here_km">ከዚህ ወደ %1$.1f ኪሜ አካባቢ</string>
+    <string name="slingshot_places_distance_home_m">ስለ %1$d ሜትር ከቤት</string>
+    <string name="slingshot_places_distance_home_km">ከቤት ወደ %1$.1f ኪሜ አካባቢ</string>
+    <string name="slingshot_places_distance_unknown">ርቀት፡ እስካሁን አልታወቀም።</string>
+    <string name="slingshot_places_map_desc">የተማሩ ቦታዎች ትንሽ ካርታ</string>
+    <string name="slingshot_places_map_desc_for">ካርታው %1$s ያሳያል</string>
+    <string name="slingshot_places_rename">%1$s ይሰይሙ</string>
+    <string name="slingshot_places_forget">እርሳው %1$s</string>
+    <string name="slingshot_places_rename_title">%1$s ይሰይሙ</string>
+    <string name="slingshot_places_rename_hint">የቦታ ስም</string>
+    <string name="slingshot_places_rename_note">ወደ አውቶማቲክ ስም ለመመለስ ባዶውን ይተውት። የቤት እና የስራ ቆይታ ከተመሳሳይ የተማረ ቦታ ጋር ተጣብቋል።</string>
+    <string name="slingshot_places_rename_save">አስቀምጥ</string>
+    <string name="slingshot_places_forget_title">%1$s እርሳው?</string>
+    <string name="slingshot_places_forget_body">ለዚህ ቦታ የተቀመጠውን የአካባቢ ታሪክ ያስወግዳል። ሌሎች ቦታዎች እና ደንቦችዎ ይቆያሉ.</string>
+    <string name="slingshot_places_forget_confirm">እርሳ</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d ማስጀመር</item>
+        <item quantity="other">%1$d ይጀምራል</item>
+    </plurals>
+</resources>

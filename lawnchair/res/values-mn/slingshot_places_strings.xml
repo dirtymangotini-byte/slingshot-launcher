@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Газар</string>
+    <string name="slingshot_places_desc">Таныг апп нээдэг газраас энэ утсан дээр сурсан газрууд. Тэдний нэрийг өөрчлөх эсвэл март. Байршлууд утсан дээр үлддэг.</string>
+    <string name="slingshot_places_heading">Энэ утсан дээр сурсан газрууд</string>
+    <string name="slingshot_places_location_heading">Байршил</string>
+    <string name="slingshot_places_need_location">Газруудад байршил хэрэгтэй. Урьдчилан таамаглахад байршлыг ашиглахыг идэвхжүүлж, байршлын зөвшөөрлийг зөвшөөрнө үү.</string>
+    <string name="slingshot_places_need_location_setting">Газруудад байршил хэрэгтэй. Android тохиргоонд байршлыг асаана уу.</string>
+    <string name="slingshot_places_allow_location">Байршлыг зөвшөөрөх</string>
+    <string name="slingshot_places_open_location_settings">Байршлын тохиргоо</string>
+    <string name="slingshot_places_empty_title">Одоогоор сурсан газар байхгүй</string>
+    <string name="slingshot_places_empty_body">Үүнийг сурахын тулд байршлыг асааж, апп-уудыг нээнэ үү.</string>
+    <string name="slingshot_places_last_seen">Хамгийн сүүлд үзсэн: %1$s</string>
+    <string name="slingshot_places_never_seen">Сүүлд үзсэн: хараахан болоогүй байна</string>
+    <string name="slingshot_places_distance_here_m">Эндээс %1$d м-ийн тухай</string>
+    <string name="slingshot_places_distance_here_km">Эндээс ойролцоогоор %1$.1f км</string>
+    <string name="slingshot_places_distance_home_m">Гэрээсээ %1$d m-ийн тухай</string>
+    <string name="slingshot_places_distance_home_km">Гэрээс ойролцоогоор %1$.1f км</string>
+    <string name="slingshot_places_distance_unknown">Зай: хараахан тодорхойгүй байна</string>
+    <string name="slingshot_places_map_desc">Сурсан газруудын жижиг газрын зураг</string>
+    <string name="slingshot_places_map_desc_for">Газрын зураг нь %1$s-г харуулж байна</string>
+    <string name="slingshot_places_rename">%1$s нэрийг өөрчлөх</string>
+    <string name="slingshot_places_forget">%1$s март</string>
+    <string name="slingshot_places_rename_title">%1$s нэрийг өөрчлөх</string>
+    <string name="slingshot_places_rename_hint">Газрын нэр</string>
+    <string name="slingshot_places_rename_note">Автомат нэр рүү буцахын тулд хоосон орхино уу. Гэр, ажил хоёр нь нэг сурсан газартай холбоотой байдаг.</string>
+    <string name="slingshot_places_rename_save">Хадгалах</string>
+    <string name="slingshot_places_forget_title">%1$s мартсан уу?</string>
+    <string name="slingshot_places_forget_body">Энэ газрын хадгалсан байршлын түүхийг устгана. Бусад газар болон таны дүрэм хэвээр үлдэнэ.</string>
+    <string name="slingshot_places_forget_confirm">Мартах</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d эхлүүлэх</item>
+        <item quantity="other">%1$d эхлүүлнэ</item>
+    </plurals>
+</resources>

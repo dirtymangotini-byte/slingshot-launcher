@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">Місця</string>
+    <string name="slingshot_places_desc">Місця, отримані на цьому телефоні, звідки ви відкриваєте програми. Перейменуйте або забудьте їх. Місця залишаються в телефоні.</string>
+    <string name="slingshot_places_heading">Місця, вивчені на цьому телефоні</string>
+    <string name="slingshot_places_location_heading">Розташування</string>
+    <string name="slingshot_places_need_location">Місця потребують розташування. Увімкніть Використовувати місцезнаходження для передбачень і надайте дозвіл на місцезнаходження.</string>
+    <string name="slingshot_places_need_location_setting">Місця потребують розташування. Увімкніть місцезнаходження в налаштуваннях Android.</string>
+    <string name="slingshot_places_allow_location">Дозволити розташування</string>
+    <string name="slingshot_places_open_location_settings">Налаштування розташування</string>
+    <string name="slingshot_places_empty_title">Місця ще не вивчено</string>
+    <string name="slingshot_places_empty_body">Увімкніть місцезнаходження та відкривайте програми в місці, щоб дізнатися його.</string>
+    <string name="slingshot_places_last_seen">Востаннє в мережі: %1$s</string>
+    <string name="slingshot_places_never_seen">Востаннє в мережі: ще ні</string>
+    <string name="slingshot_places_distance_here_m">Приблизно %1$d м звідси</string>
+    <string name="slingshot_places_distance_here_km">Приблизно %1$.1f км звідси</string>
+    <string name="slingshot_places_distance_home_m">Про %1$d м від дому</string>
+    <string name="slingshot_places_distance_home_km">Приблизно %1$.1f км від дому</string>
+    <string name="slingshot_places_distance_unknown">Відстань: поки невідомо</string>
+    <string name="slingshot_places_map_desc">Маленька карта вивчених місць</string>
+    <string name="slingshot_places_map_desc_for">Карта показує %1$s</string>
+    <string name="slingshot_places_rename">Перейменувати %1$s</string>
+    <string name="slingshot_places_forget">Забути %1$s</string>
+    <string name="slingshot_places_rename_title">Перейменувати %1$s</string>
+    <string name="slingshot_places_rename_hint">Назва місця</string>
+    <string name="slingshot_places_rename_note">Залиште пустим, щоб повернутися до автоматичного імені. Дім і робота залишаються прив’язаними до одного вивченого місця.</string>
+    <string name="slingshot_places_rename_save">зберегти</string>
+    <string name="slingshot_places_forget_title">Забути %1$s?</string>
+    <string name="slingshot_places_forget_body">Видаляє збережену історію місцезнаходжень для цього місця. Інші місця та ваші правила залишаються.</string>
+    <string name="slingshot_places_forget_confirm">Забути</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d запуск</item>
+        <item quantity="other">%1$d запускається</item>
+    </plurals>
+</resources>

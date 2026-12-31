@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">స్థలాలు</string>
+    <string name="slingshot_places_desc">మీరు యాప్‌లను తెరిచిన ప్రదేశాల నుండి ఈ ఫోన్‌లో నేర్చుకున్న స్థలాలు. పేరు మార్చండి లేదా వాటిని మరచిపోండి. స్థానాలు ఫోన్‌లో ఉంటాయి.</string>
+    <string name="slingshot_places_heading">ఈ ఫోన్‌లో నేర్చుకున్న స్థలాలు</string>
+    <string name="slingshot_places_location_heading">స్థానం</string>
+    <string name="slingshot_places_need_location">స్థలాలకు స్థానం అవసరం. అంచనాల కోసం స్థానాన్ని ఉపయోగించండి మరియు స్థాన అనుమతిని అనుమతించండి.</string>
+    <string name="slingshot_places_need_location_setting">స్థలాలకు స్థానం అవసరం. Android సెట్టింగ్‌లలో స్థానాన్ని ఆన్ చేయండి.</string>
+    <string name="slingshot_places_allow_location">స్థానాన్ని అనుమతించండి</string>
+    <string name="slingshot_places_open_location_settings">స్థాన సెట్టింగ్‌లు</string>
+    <string name="slingshot_places_empty_title">ఇంకా స్థలాలు ఏవీ నేర్చుకోలేదు</string>
+    <string name="slingshot_places_empty_body">లొకేషన్‌ని ఆన్ చేసి, దానిని తెలుసుకోవడానికి యాప్‌లను ఒక స్థలంలో తెరవండి.</string>
+    <string name="slingshot_places_last_seen">చివరిగా చూసింది: %1$s</string>
+    <string name="slingshot_places_never_seen">చివరిగా చూసింది: ఇంకా లేదు</string>
+    <string name="slingshot_places_distance_here_m">ఇక్కడి నుండి %1$d మీ గురించి</string>
+    <string name="slingshot_places_distance_here_km">ఇక్కడి నుండి దాదాపు %1$.1f కి.మీ</string>
+    <string name="slingshot_places_distance_home_m">ఇంటి నుండి సుమారు %1$d మీ</string>
+    <string name="slingshot_places_distance_home_km">ఇంటి నుండి దాదాపు %1$.1f కి.మీ</string>
+    <string name="slingshot_places_distance_unknown">దూరం: ఇంకా తెలియదు</string>
+    <string name="slingshot_places_map_desc">నేర్చుకున్న స్థలాల చిన్న మ్యాప్</string>
+    <string name="slingshot_places_map_desc_for">మ్యాప్ చూపిస్తుంది %1$s</string>
+    <string name="slingshot_places_rename">%1$s పేరు మార్చండి</string>
+    <string name="slingshot_places_forget">%1$sని మర్చిపో</string>
+    <string name="slingshot_places_rename_title">%1$s పేరు మార్చండి</string>
+    <string name="slingshot_places_rename_hint">స్థలం పేరు</string>
+    <string name="slingshot_places_rename_note">స్వయంచాలక పేరుకు తిరిగి వెళ్లడానికి ఖాళీగా ఉంచండి. ఇల్లు మరియు పని ఒకే నేర్చుకున్న స్థలంతో ముడిపడి ఉంటాయి.</string>
+    <string name="slingshot_places_rename_save">సేవ్ చేయండి</string>
+    <string name="slingshot_places_forget_title">%1$sని మర్చిపోవాలా?</string>
+    <string name="slingshot_places_forget_body">ఈ స్థలం కోసం సేవ్ చేయబడిన స్థాన చరిత్రను తొలగిస్తుంది. ఇతర స్థలాలు మరియు మీ నియమాలు ఉంటాయి.</string>
+    <string name="slingshot_places_forget_confirm">మరచిపో</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d లాంచ్</item>
+        <item quantity="other">%1$d ప్రారంభించబడింది</item>
+    </plurals>
+</resources>

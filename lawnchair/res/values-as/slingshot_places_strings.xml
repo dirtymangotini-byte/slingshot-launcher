@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_places_title">ঠাইবোৰ</string>
+    <string name="slingshot_places_desc">এই ফোনত শিকি অহা ঠাইবোৰ য’ৰ পৰা আপুনি এপ খুলিব। নাম সলনি কৰক বা পাহৰি যাওক। স্থানসমূহ ফোনত থাকে।</string>
+    <string name="slingshot_places_heading">এই ফোনত শিকি অহা ঠাইবোৰ</string>
+    <string name="slingshot_places_location_heading">স্থান</string>
+    <string name="slingshot_places_need_location">ঠাইবোৰক স্থানৰ প্ৰয়োজন। ভৱিষ্যদ্বাণীৰ বাবে অৱস্থান ব্যৱহাৰ কৰক অন কৰক আৰু অৱস্থানৰ অনুমতি দিয়ক।</string>
+    <string name="slingshot_places_need_location_setting">ঠাইবোৰক স্থানৰ প্ৰয়োজন। এণ্ড্ৰইড ছেটিংছত স্থান অন কৰক।</string>
+    <string name="slingshot_places_allow_location">স্থানৰ অনুমতি দিয়ক</string>
+    <string name="slingshot_places_open_location_settings">অৱস্থান ছেটিংছ</string>
+    <string name="slingshot_places_empty_title">এতিয়াও কোনো ঠাই শিকিব পৰা নাই</string>
+    <string name="slingshot_places_empty_body">স্থান অন কৰক আৰু এটা ঠাইত এপ খুলি ইয়াক শিকিব পাৰে।</string>
+    <string name="slingshot_places_last_seen">শেষবাৰৰ বাবে দেখা গৈছে: %1$s</string>
+    <string name="slingshot_places_never_seen">শেষবাৰৰ বাবে দেখা: এতিয়াও হোৱা নাই</string>
+    <string name="slingshot_places_distance_here_m">ইয়াৰ পৰা %1$d m সম্পৰ্কে</string>
+    <string name="slingshot_places_distance_here_km">ইয়াৰ পৰা প্ৰায় %1$.1f কিলোমিটাৰ</string>
+    <string name="slingshot_places_distance_home_m">ঘৰৰ পৰা %1$d m সম্পৰ্কে</string>
+    <string name="slingshot_places_distance_home_km">ঘৰৰ পৰা প্ৰায় %1$.1f কিলোমিটাৰ</string>
+    <string name="slingshot_places_distance_unknown">দূৰত্ব: এতিয়াও জনা হোৱা নাই</string>
+    <string name="slingshot_places_map_desc">শিক্ষিত ঠাইৰ সৰু মানচিত্ৰ</string>
+    <string name="slingshot_places_map_desc_for">মানচিত্ৰত দেখা গৈছে %1$s</string>
+    <string name="slingshot_places_rename">পুনৰ নামকৰণ কৰক %1$s</string>
+    <string name="slingshot_places_forget">পাহৰি যাওক %1$s</string>
+    <string name="slingshot_places_rename_title">পুনৰ নামকৰণ কৰক %1$s</string>
+    <string name="slingshot_places_rename_hint">স্থানৰ নাম</string>
+    <string name="slingshot_places_rename_note">স্বয়ংক্ৰিয় নামলৈ উভতি যাবলৈ খালী ৰাখক। ঘৰ আৰু কৰ্ম একেটা শিক্ষিত ঠাইৰ লগত বান্ধ খাই থাকে।</string>
+    <string name="slingshot_places_rename_save">সংৰক্ষণ কৰক</string>
+    <string name="slingshot_places_forget_title">%1$s পাহৰি গৈছেনে?</string>
+    <string name="slingshot_places_forget_body">এই স্থানৰ বাবে সংৰক্ষিত অৱস্থানৰ ইতিহাস আঁতৰায়। আন ঠাই আৰু আপোনাৰ নিয়মবোৰ থাকে।</string>
+    <string name="slingshot_places_forget_confirm">পাহৰা</string>
+    <plurals name="slingshot_places_launches">
+        <item quantity="one">%1$d মুকলি</item>
+        <item quantity="other">%1$d আৰম্ভ হয়</item>
+    </plurals>
+</resources>
