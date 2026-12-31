@@ -135,6 +135,9 @@ def set_up_work_profile():
         out = sh("pm", "install-existing", "--user", str(uid), pkg)
         log(f"WORK_INSTALL_EXISTING {label} {j.short(out, 120)}")
 
+    removed = sh("pm", "uninstall", "--user", str(uid), personal_only_pkg)
+    log(f"WORK_UNINSTALL_PERSONAL_ONLY {personal_only_pkg} {j.short(removed, 160)}")
+
     installed = sh("pm", "list", "packages", "--user", str(uid))
     installed_pkgs = set()
     for line in installed.splitlines():
@@ -174,13 +177,17 @@ def seed_data(work_apps):
         if base:
             keys[label] = f"{base}#0"
             log(f"APP {label} {keys[label]}")
+    # The launcher APK is installed only for the main user, so it is always a good
+    # personal-only fallback if a system package stays available to the work profile.
+    keys.setdefault("Slingshot", f"{PKG}/app.lawnchair.LawnchairLauncher#0")
     if len(keys) < 6:
         fail(f"too few personal apps resolved: {list(keys)}")
 
     work_keys = [(label, key) for label, _, key in work_apps]
     work_pkgs = {pkg for _, pkg, _ in work_apps}
+    personal_candidates = list(PACKAGES) + [("Slingshot", PKG)]
     personal_only = next(
-        ((label, keys[label]) for label, pkg in PACKAGES if pkg not in work_pkgs and label in keys),
+        ((label, keys[label]) for label, pkg in personal_candidates if pkg not in work_pkgs and label in keys),
         None,
     )
     if personal_only is None:
