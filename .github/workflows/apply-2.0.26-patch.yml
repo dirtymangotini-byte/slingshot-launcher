@@ -18,12 +18,12 @@ jobs:
       - name: Apply pending patch
         run: |
           set -euo pipefail
-          curl -fsSL -m 60 -o /tmp/pending.patch 'https://tmpfiles.org/dl/1798742204.f795b5d96f1f27b3/wYeCA4Cp6tFO/fix5.patch'
+          curl -fsSL -m 60 -o /tmp/pending.patch 'https://tmpfiles.org/dl/1798743077.a4dbc99df726cc7c/wtefAorzA1wc/fix6.patch'
           wc -c /tmp/pending.patch
           git apply --check /tmp/pending.patch
           git apply /tmp/pending.patch
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'Drop brittle DB read from places check'
+          git commit -m 'Wait for Allow location in places check'
           git push origin HEAD:fix/2.0.42-places
