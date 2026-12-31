@@ -337,7 +337,7 @@ object DrawerGroups {
     }.trimEnd()
 
     fun decode(text: String?): List<DrawerGroup> {
-        if (text.isNullOrBlank()) return emptyList()
+        if (text.isNullOrBlank()) return defaultGroups()
         val groups = ArrayList<DrawerGroup>()
         val seen = HashSet<String>()
         for (line in text.lineSequence()) {
