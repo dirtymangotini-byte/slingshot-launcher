@@ -339,7 +339,7 @@ def open_drawer():
             root = j.dump_ui()
         except Exception:
             continue
-        if tab_node(root, "All apps") and tab_visible(root, "All apps"):
+        if tab_node(root, "All apps") and tab_visible(root, "All apps") is not None:
             time.sleep(1.0)
             return j.dump_ui()
         time.sleep(1.0)
@@ -397,7 +397,7 @@ def main():
 
     swipe_tab("left")
     root = wait_selected("Shopping")
-    if not tab_visible(root, "Shopping"):
+    if tab_visible(root, "Shopping") is None:
         fail("Shopping tab is not shown in the tab row")
     log("CHECK shopping tab selected after swipe from Work")
     shot("drawer-tabs-shopping.png")
