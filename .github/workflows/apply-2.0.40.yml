@@ -20,11 +20,11 @@ jobs:
           set -euo pipefail
           sed -i 's/WNsb8sEs4/WNsb8uEs4/' ci/apply-2.0.40.part-*
           cat ci/apply-2.0.40.part-* | tr -d '\n' | base64 -d | gunzip > /tmp/bundle.patch
-          git apply --whitespace=nowarn /tmp/bundle.patch
-          rm -f ci/apply-2.0.40.part-* .github/workflows/apply-2.0.40.yml
+          git apply --exclude='.github/workflows/*' --whitespace=nowarn /tmp/bundle.patch
+          rm -f ci/apply-2.0.40.part-*
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --stat
-          git commit -m "Add drawer tab swipe, bump to 2.0.40, remove one-off workflows"
+          git commit -m "Add drawer tab swipe and bump to 2.0.40"
           git push origin HEAD:news-fixes-2.0.40
