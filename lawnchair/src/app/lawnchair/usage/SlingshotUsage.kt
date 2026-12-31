@@ -325,7 +325,7 @@ object SlingshotUsage {
     private fun placeWeight(
         event: LaunchEvent,
         places: List<Place>,
-        currentPlaceId: Int?,
+        currentPlaceId: String?,
         currentLocation: GeoPoint?,
     ): Double {
         if (currentLocation == null) return 1.0
