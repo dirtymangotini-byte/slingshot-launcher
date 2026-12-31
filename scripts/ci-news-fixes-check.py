@@ -228,12 +228,25 @@ def open_drawer(selected="profile:personal"):
         timeout=25,
     )
     j.wait_resumed("LawnchairLauncher", 25, "app drawer")
-    deadline = time.time() + 25
+    deadline = time.time() + 35
+    reopened = False
     while time.time() < deadline:
         root = j.dump_ui()
         if selected_tab_node(root) and selected_tab() == selected:
-            time.sleep(0.8)
-            return j.dump_ui()
+            time.sleep(1.0)
+            again = j.dump_ui()
+            if selected_tab_node(again) and selected_tab() == selected:
+                return again
+            # On a slow cold start at 200% text the drawer can close while the home loader
+            # finishes. Open it again through the normal ALL_APPS intent once.
+            if not reopened:
+                sh(
+                    "am", "start", "-a", "android.intent.action.ALL_APPS",
+                    "-n", LAUNCHER,
+                    timeout=25,
+                )
+                reopened = True
+                time.sleep(1.5)
         time.sleep(0.7)
     raise RuntimeError(
         f"app drawer did not show the selected tab {selected!r}; selected={selected_tab()!r} "
