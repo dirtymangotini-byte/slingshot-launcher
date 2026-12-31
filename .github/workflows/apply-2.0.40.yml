@@ -1,0 +1,29 @@
+name: Apply 2.0.40 bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: news-fixes-2.0.40
+          fetch-depth: 0
+      - name: Apply bundle patch
+        run: |
+          set -euo pipefail
+          cat ci/apply-2.0.40.part-* | tr -d '\n' | base64 -d | gunzip > /tmp/bundle.patch
+          git apply --whitespace=nowarn /tmp/bundle.patch
+          rm -f ci/apply-2.0.40.part-* .github/workflows/apply-2.0.40.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Add drawer tab swipe, bump to 2.0.40, remove one-off workflows"
+          git push origin HEAD:news-fixes-2.0.40
