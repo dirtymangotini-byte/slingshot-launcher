@@ -1,0 +1,36 @@
+name: Run 2.0.41 patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fix branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/2.0.41
+          fetch-depth: 0
+
+      - name: Apply patch and push
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          text = pathlib.Path('.github/workflows/apply-2.0.41-patch.yml').read_text()
+          marker = 'run: |\n'
+          start = text.index(marker) + len(marker)
+          lines = []
+          for line in text[start:].splitlines():
+              if line.strip() == '':
+                  lines.append('')
+              elif line.startswith('          '):
+                  lines.append(line[10:])
+              else:
+                  break
+          pathlib.Path('/tmp/apply.sh').write_text('\n'.join(lines))
+          PY
+          bash /tmp/apply.sh
