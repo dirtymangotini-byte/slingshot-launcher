@@ -125,7 +125,8 @@ private fun BugCaptureNoteSheet(
 ) {
     val context = LocalContext.current
     var paths by remember { mutableStateOf(BugCapturePending.paths(context)) }
-    var note by remember { mutableStateOf("") }
+    // The sheet closes when another screen is added, so the note lives in the pending session.
+    var note by remember { mutableStateOf(BugCapturePending.note(context)) }
     val uploadReady = remember { DebugBugUploader.canUpload(context) }
     Dialog(
         onDismissRequest = onCancel,
@@ -183,7 +184,11 @@ private fun BugCaptureNoteSheet(
                 }
                 OutlinedTextField(
                     value = note,
-                    onValueChange = { note = FeedbackInput.typeReplyNote(note, it) },
+                    onValueChange = {
+                        val next = FeedbackInput.typeReplyNote(note, it)
+                        note = next
+                        BugCapturePending.setNote(context, next)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),

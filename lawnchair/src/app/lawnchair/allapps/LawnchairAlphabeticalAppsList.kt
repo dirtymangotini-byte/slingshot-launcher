@@ -186,7 +186,6 @@ class LawnchairAlphabeticalAppsList<T>(
 
     /** Moves to the tab next to the selected tab when the user swipes sideways in the drawer. */
     fun swipeTab(step: Int): Boolean {
-        if (isWorkList) return false
         val target = DrawerTabOrder.adjacent(visibleTabIds, selectedCategoryId, step) ?: return false
         selectCategory(target)
         return true

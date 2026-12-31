@@ -111,6 +111,42 @@ class BugCaptureTest {
     }
 
     @Test
+    fun `bug capture note survives adding more screenshots and goes into the issue body`() {
+        val multi = item().copy(
+            note = "Drawer swipe went to Work after I added screens",
+            extraScreenshotPaths = listOf("/data/two.png", "/data/three.png"),
+        )
+        val body = BugCapturePolicy.issueBody(
+            multi,
+            listOf(
+                "https://github.com/user-attachments/assets/one",
+                "https://github.com/user-attachments/assets/two",
+                "https://github.com/user-attachments/assets/three",
+            ),
+        )
+        assertTrue(body.contains("Screenshots: 3"))
+        assertTrue(body.contains("Note: Drawer swipe went to Work after I added screens"))
+        assertFalse(body.contains("(no note)"))
+
+        // The note sheet is recreated for each added screen, so the note must live in the
+        // pending session and not only in Compose state.
+        val store = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/BugCaptureStore.kt").readText()
+        listOf(
+            "private const val KEY_NOTE = \"pending_note\"",
+            "fun note(context: Context): String",
+            "fun setNote(context: Context, note: String)",
+            ".putString(KEY_NOTE, note)",
+            ".remove(KEY_NOTE)",
+            ".remove(KEY_NOTE).apply()",
+        ).forEach { assertTrue("Missing pending note code: $it", store.contains(it)) }
+        val activity = File("lawnchair/src/app/lawnchair/slingshot/bugcapture/BugCaptureActivity.kt").readText()
+        listOf(
+            "mutableStateOf(BugCapturePending.note(context))",
+            "BugCapturePending.setNote(context, next)",
+        ).forEach { assertTrue("Missing note restore code: $it", activity.contains(it)) }
+    }
+
+    @Test
     fun `capture codec keeps extra screenshot paths and reads old lines`() {
         val multi = item().copy(extraScreenshotPaths = listOf("/data/two.png", "/data/three.png"))
         assertEquals(listOf(multi), BugCaptureCodec.decode(BugCaptureCodec.encode(listOf(multi))))
@@ -218,12 +254,13 @@ class BugCaptureTest {
     @Test
     fun `release workflow keeps APKs out of git and android-latest text only`() {
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
-        assertTrue(workflow.contains("VERSION: 2.0.40"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 54"))
+        assertTrue(workflow.contains("VERSION: 2.0.41"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 55"))
         assertTrue(workflow.contains("Upload emulator screenshots"))
         assertTrue(workflow.contains("name: slingshot-emulator-screenshots"))
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
-        assertTrue(workflow.contains("git rev-list --all --objects"))
+        assertTrue(workflow.contains("git rev-list HEAD --objects"))
+        assertFalse(workflow.contains("git rev-list --all --objects"))
         assertTrue(workflow.contains("apkUrl=%s"))
         assertTrue(workflow.contains("releases/download/v\${VERSION}/\${APP_NAME}-\${VERSION}-\${BUILD_TYPE}.apk"))
         assertTrue(workflow.contains("git add version.txt"))
@@ -245,8 +282,8 @@ class BugCaptureTest {
         val gradle = File("build.gradle").readText()
         assertFalse(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT"))
         assertFalse(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT"))
-        assertTrue(gradle.contains("version = \"2.0.40\""))
-        assertTrue(gradle.contains("versionCode 54"))
+        assertTrue(gradle.contains("version = \"2.0.41\""))
+        assertTrue(gradle.contains("versionCode 55"))
         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
         assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))

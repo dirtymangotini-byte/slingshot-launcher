@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Slingshot multi-screenshot bug capture flow for the Android emulator.
 
-Opens the floating bug button, captures 3 different screens, removes 1 thumbnail, types a
-note, sends all kept screens in one GitHub issue, then reads the issue back from GitHub and
-checks that both images are in the body. Saves emulator and issue screenshots to out/screenshots.
+Opens the floating bug button, captures the first screen, types a note, adds 2 more screens,
+removes 1 thumbnail, checks that the note is still there, sends all kept screens in one GitHub
+issue, then reads the issue back from GitHub and checks both images and the note in the body.
+Saves emulator and issue screenshots to out/screenshots.
 """
 
 import json
@@ -282,11 +283,15 @@ def type_note(text):
     ]
     if not fields:
         raise FlowFailure(f"note field not found; visible={visible_texts(root)}")
-    tap_node(fields[-1], wait=0.8)
-    adb("shell", "input", "text", text.replace(" ", "%s"))
-    time.sleep(0.8)
+    tap_node(fields[-1], wait=1.5)
+    # The software emulator can drop fast key events. Type small chunks with a short pause.
+    for start in range(0, len(text), 6):
+        chunk = text[start:start + 6].replace(" ", "%s")
+        adb("shell", "input", "text", chunk)
+        time.sleep(0.6)
+    time.sleep(1.0)
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    time.sleep(0.7)
+    time.sleep(0.8)
 
 
 def open_settings_bug_screen():
@@ -407,6 +412,10 @@ def check_issue(note):
         raise FlowFailure("issue body does not label both screenshots in order")
     if "Screenshots: 2" not in body:
         raise FlowFailure("issue body does not show the screenshot count")
+    if f"Note: {note}" not in body:
+        raise FlowFailure("issue body lost the note typed before adding more screenshots")
+    if "(no note)" in body:
+        raise FlowFailure("issue body shows (no note)")
     with open(os.path.join(SHOTS, "bugflow-issue-body.md"), "w") as handle:
         handle.write(body + "\n")
     with open(os.path.join(SHOTS, "bugflow-issue.json"), "w") as handle:
@@ -434,15 +443,21 @@ def check_issue(note):
 
 def main():
     wait_device_network("after launch", timeout=90)
-    log("== Step 1: capture the home screen")
+    note = f"Bug note run {RUN} two screens"
+    log("== Step 1: capture the home screen and type the note first")
     screenshot("bugflow-01-home.png")
     tap_bug_button()
     wait_text("1 screenshot added", contains=True, timeout=10)
-    screenshot("bugflow-02-sheet-one-screen.png")
+    type_note(note)
+    text = " ".join(visible_texts(dump_ui(), 60))
+    log(f"sheet texts after note: {text[:400]}")
+    if note not in text:
+        raise FlowFailure("note text is not visible in the note field")
+    screenshot("bugflow-02-sheet-one-screen-note.png")
     tap_text("Add another screen", exact=True)
     wait_gone("New bug capture", timeout=15)
 
-    log("== Step 2: open the app drawer and capture it")
+    log("== Step 2: open the app drawer and capture it; the note must stay")
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER)
     time.sleep(3.0)
     drawer_texts = " ".join(visible_texts(dump_ui(), 40))
@@ -450,39 +465,42 @@ def main():
     screenshot("bugflow-03-app-drawer.png")
     tap_bug_button()
     wait_text("2 screenshots added", contains=True, timeout=10)
-    screenshot("bugflow-04-sheet-two-screens.png")
+    text = " ".join(visible_texts(dump_ui(), 60))
+    log(f"sheet texts after second screen: {text[:400]}")
+    if note not in text:
+        raise FlowFailure("note was lost when the second screenshot was added")
+    screenshot("bugflow-04-sheet-two-screens-note.png")
     tap_text("Add another screen", exact=True)
     wait_gone("New bug capture", timeout=15)
 
-    log("== Step 3: open a settings screen and capture it")
+    log("== Step 3: open a settings screen and capture it; the note must stay")
     open_settings_bug_screen()
     screenshot("bugflow-05-settings-screen.png")
     tap_bug_button()
     wait_text("3 screenshots added", contains=True, timeout=10)
     wait_text("Screenshot 3", exact=True, timeout=10)
-    screenshot("bugflow-06-sheet-three-screens.png")
+    text = " ".join(visible_texts(dump_ui(), 60))
+    if note not in text:
+        raise FlowFailure("note was lost when the third screenshot was added")
+    screenshot("bugflow-06-sheet-three-screens-note.png")
 
-    log("== Step 4: remove the first thumbnail, keep two")
+    log("== Step 4: remove the first thumbnail, keep two; the note must stay")
     tap_text("Remove", exact=True, index=0)
     wait_text("2 screenshots added", contains=True, timeout=10)
     wait_gone("Screenshot 3", timeout=8)
-    screenshot("bugflow-07-sheet-two-kept.png")
-
-    log("== Step 5: add the note and send")
-    note = f"Multi screen capture run {RUN} drawer and settings"
-    type_note(note)
     text = " ".join(visible_texts(dump_ui(), 60))
-    log(f"sheet texts after note: {text[:400]}")
     if note not in text:
-        raise FlowFailure("note text is not visible in the note field")
-    screenshot("bugflow-08-sheet-note.png")
+        raise FlowFailure("note was lost when a screenshot was removed")
+    screenshot("bugflow-07-sheet-two-kept-note.png")
+
+    log("== Step 5: send the capture")
     wait_device_network("before send", timeout=100)
     tap_text("Send", exact=True)
     wait_gone("New bug capture", timeout=20)
     time.sleep(2)
     screenshot("bugflow-09-after-send.png")
 
-    log("== Step 6: check the GitHub issue with both images")
+    log("== Step 6: check the GitHub issue with both images and the note")
     issue = check_issue(note)
     log(f"BUG CAPTURE FLOW: issue {issue.get('html_url')} has 2 screenshots")
     log(f"BUG CAPTURE FLOW: title {issue.get('title')}")

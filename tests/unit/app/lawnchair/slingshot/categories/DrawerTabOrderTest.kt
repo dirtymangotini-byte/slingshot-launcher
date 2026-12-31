@@ -96,6 +96,21 @@ class DrawerTabOrderTest {
         assertNull(DrawerTabOrder.adjacent(order, "missing", 1))
         assertNull(DrawerTabOrder.adjacent(order, AppCategories.ALL, 0))
         assertNull(DrawerTabOrder.adjacent(listOf(DrawerTabOrder.PERSONAL), DrawerTabOrder.PERSONAL, 1))
+        // From a category tab the swipe moves to the next or previous tab in the same row.
+        val full = listOf(
+            DrawerTabOrder.PERSONAL,
+            DrawerTabOrder.WORK,
+            AppCategories.ALL,
+            AppCategories.COMMUNICATION,
+            AppCategories.MEDIA,
+            AppCategories.GAMES,
+            AppCategories.TOOLS,
+            "tab:chat",
+        )
+        assertEquals(AppCategories.MEDIA, DrawerTabOrder.adjacent(full, AppCategories.COMMUNICATION, 1))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(full, AppCategories.COMMUNICATION, -1))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(full, DrawerTabOrder.WORK, 1))
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(full, DrawerTabOrder.PERSONAL, 1))
     }
 
     @Test
@@ -169,7 +184,12 @@ class DrawerTabOrderTest {
             "SWIPE_MAX_MS",
             "apps?.swipeTab(delta)",
             "view.layoutDirection == View.LAYOUT_DIRECTION_RTL",
+            "view.parent?.requestDisallowInterceptTouchEvent(true)",
+            "SlingshotAllAppsAdapter.VIEW_TYPE_CATEGORY_BAR",
+            "view.getChildViewHolder(child)",
         ).forEach { assertTrue("Missing drawer tab swipe code: $it", touch.contains(it)) }
+        val listSource = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
+        assertFalse(listSource.contains("if (isWorkList) return false"))
         val recycler = File("src/com/android/launcher3/allapps/AllAppsRecyclerView.java").readText()
         assertTrue(recycler.contains("SlingshotDrawerTouch.onTouchEvent(this, ev)"))
         // Usage rows are added before the tab row; folders are only added inside a main tab.
@@ -190,6 +210,8 @@ class DrawerTabOrderTest {
             "R.string.slingshot_tab_drag_hint",
             "R.string.slingshot_tab_moved",
             "chip.typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT",
+            "target.left < visibleStart || target.right > visibleEnd",
+            "scroller.smoothScrollTo(left.coerceAtLeast(0), 0)",
         ).forEach { assertTrue("Missing tab chip code: $it", adapter.contains(it)) }
 
         val bar = File("lawnchair/res/layout/slingshot_category_bar.xml").readText()

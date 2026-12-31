@@ -4,7 +4,7 @@ set -u
 
 PKG="com.mangotini.slingshot.debug"
 LAUNCHER_COMPONENT="${PKG}/app.lawnchair.LawnchairLauncher"
-APK="${1:-out/slingshot-2.0.40-debug.apk}"
+APK="${1:-out/slingshot-2.0.41-debug.apk}"
 SHOTS="${2:-out/screenshots}"
 
 mkdir -p "$SHOTS"

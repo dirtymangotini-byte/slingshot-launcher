@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Slingshot 2.0.40: check the News page header, pinned pills, News settings, Sort feeds and
-# drawer tab swipes on an Android emulator, with screenshots in English, at 200% text and in
-# Arabic (RTL).
+# Slingshot 2.0.41: check the drawer tab swipe order from Communication and keep the News
+# checks, with screenshots in English, at 200% text and in Arabic (RTL).
 set -u
 
 PKG="com.mangotini.slingshot.debug"
-APK="${1:-out/slingshot-2.0.40-debug.apk}"
+APK="${1:-out/slingshot-2.0.41-debug.apk}"
 SHOTS="${2:-out/screenshots}"
 
 mkdir -p "$SHOTS"
