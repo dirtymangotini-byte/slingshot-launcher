@@ -1,0 +1,66 @@
+CREATE_USER Success: created user id 10
+WORK_USER 10 start=Success: user started
+WORK_INSTALL_EXISTING Chrome Package com.android.chrome installed for user: 10
+WORK_INSTALL_EXISTING Gmail Package com.google.android.gm installed for user: 10
+WORK_INSTALL_EXISTING YouTube Package com.google.android.youtube installed for user: 10
+WORK_INSTALL_EXISTING Photos Package com.google.android.apps.photos installed for user: 10
+WORK_INSTALL_EXISTING Maps Package com.google.android.apps.maps installed for user: 10
+WORK_INSTALL_EXISTING Messages Package com.google.android.apps.messaging installed for user: 10
+WORK_INSTALL_EXISTING Camera Package com.android.camera2 installed for user: 10
+WORK_INSTALL_EXISTING Calendar Package com.google.android.calendar installed for user: 10
+WORK_INSTALL_EXISTING Clock android.content.pm.PackageManager$NameNotFoundException: Package com.android.deskclock doesn't exist
+WORK_INSTALL_EXISTING Contacts android.content.pm.PackageManager$NameNotFoundException: Package com.android.contacts doesn't exist
+WORK_INSTALL_EXISTING Files Package com.google.android.documentsui installed for user: 10
+WORK_SKIP_PERSONAL_ONLY Drive com.google.android.apps.docs
+WORK_UNINSTALL_PERSONAL_ONLY com.google.android.apps.docs Success
+WORK_APP Chrome com.android.chrome com.android.chrome/com.google.android.apps.chrome.Main#10
+WORK_APP Gmail com.google.android.gm com.google.android.gm/com.google.android.gm.ConversationListActivityGmail#10
+WORK_APP YouTube com.google.android.youtube com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity#10
+WORK_APP Photos com.google.android.apps.photos com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity#10
+WORK_APP Maps com.google.android.apps.maps com.google.android.apps.maps/com.google.android.maps.MapsActivity#10
+WORK_APP Messages com.google.android.apps.messaging com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity#10
+WORK_APP Camera com.android.camera2 com.android.camera2/com.android.camera.CameraLauncher#10
+WORK_APP Calendar com.google.android.calendar com.google.android.calendar/com.android.calendar.AllInOneActivity#10
+WORK_APP Files com.google.android.documentsui com.google.android.documentsui/com.android.documentsui.LauncherActivity#10
+DISABLE_STOCK_LAUNCHER Package com.google.android.apps.nexuslauncher new state: disabled-user
+APP Chrome com.android.chrome/com.google.android.apps.chrome.Main#0
+APP Gmail com.google.android.gm/com.google.android.gm.ConversationListActivityGmail#0
+APP YouTube com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity#0
+APP Photos com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity#0
+APP Maps com.google.android.apps.maps/com.google.android.maps.MapsActivity#0
+APP Messages com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity#0
+APP Camera com.android.camera2/com.android.camera.CameraLauncher#0
+APP Calendar com.google.android.calendar/com.android.calendar.AllInOneActivity#0
+APP Files com.google.android.documentsui/com.android.documentsui.LauncherActivity#0
+APP Drive com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity#0
+PERSONAL_ONLY Drive com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity#0
+START_LAUNCHER Starting: Intent { cmp=com.mangotini.slingshot.debug/app.lawnchair.LawnchairLauncher } Warning: Activity not started, intent has been delivered to currently running top-most instance. Status: ok Launc
+OPEN_DRAWER attempt=1 start=Starting: Intent { act=android.intent.action.ALL_APPS cmp=com.mangotini.slingshot.debug/app.lawnchair.LawnchairLauncher } Warning: Activity not started, intent 
+OPEN_DRAWER attempt=2 found selected All apps tab; start=Starting: Intent { act=android.intent.action.ALL_APPS cmp=com.mangotini.slingshot.debug/app.lawnchai
+CHECK all apps tab selected
+SHOT drawer-tabs-all-apps.png 579631 bytes
+SWIPE left y=1293
+WORK_ROW most_used=Chrome, Gmail, YouTube, Photos, Maps
+WORK_ROW predicted=Messages, Camera, Calendar, Files
+CHECK work tab: normal drawer rows and only work apps show
+SHOT drawer-tabs-work.png 569810 bytes
+SWIPE left y=1713
+CHECK shopping tab selected after swipe from Work
+SHOT drawer-tabs-shopping.png 427343 bytes
+SWIPE right y=1293
+WORK_ROW most_used=Chrome, Gmail, YouTube, Photos, Maps
+WORK_ROW predicted=Messages, Camera, Calendar, Files
+CHECK work tab: normal drawer rows and only work apps show
+CHECK swipe back: Shopping -> Work
+SHOT drawer-tabs-back-work.png 569279 bytes
+SWIPE right y=1713
+CHECK swipe back: Work -> All apps
+SHOT drawer-tabs-back-all-apps.png 578966 bytes
+SWIPE right y=1293
+CHECK end of row: swipe right at All apps stays on All apps
+SWIPE left y=1293
+SWIPE left y=1713
+SWIPE left y=1293
+SWIPE left y=1293
+CHECK end of row: swipe left at Personal stays on Personal
+DRAWER_TABS_WORK_CHECK PASSED
