@@ -20,7 +20,7 @@ jobs:
       - name: Apply and push patch
         run: |
           set -euo pipefail
-          curl -fsSL -m 90 -o /tmp/places.patch 'https://tmpfiles.org/dl/wKe8ANFuQi9s/places.patch'
+          curl -fsSL -m 90 -o /tmp/places.patch 'https://tmpfiles.org/dl/1798738719.544c8eefb9578bc4/wKe8ANFuQi9s/places.patch'
           wc -c /tmp/places.patch
           git apply --check /tmp/places.patch
           git apply /tmp/places.patch
