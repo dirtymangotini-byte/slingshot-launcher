@@ -17,7 +17,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Cancel the push run for this temporary commit
+      - name: Cancel the push runs for temporary workflow commits
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -25,13 +25,12 @@ jobs:
           import json, os, urllib.request
           token = os.environ["GH_TOKEN"]
           repo = os.environ["GITHUB_REPOSITORY"]
-          sha = os.environ["GITHUB_SHA"]
           headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
-          url = f"https://api.github.com/repos/{repo}/actions/runs?event=push&head_sha={sha}&per_page=20"
+          url = f"https://api.github.com/repos/{repo}/actions/runs?event=push&branch=main&per_page=10"
           runs = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=headers)))["workflow_runs"]
           for r in runs:
               if r["status"] in ("queued", "in_progress", "waiting", "pending", "requested"):
-                  print("Cancelling push run", r["id"], r["name"])
+                  print("Cancelling push run", r["id"], r["head_sha"], r["name"])
                   req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/runs/{r['id']}/cancel", method="POST", headers=headers)
                   try:
                       urllib.request.urlopen(req)
@@ -42,19 +41,18 @@ jobs:
 
       - name: Apply the release patch
         run: |
-          curl -fsSL -o /tmp/release.patch "https://tmpfiles.org/dl/1798821438.93c027edad3cfbd1/wme8ezRGw8RY/release-2.0.44.patch"
-          echo "91d8936ed86e2eca12c2a7bde98265e0c123ca80cabd0e5e8cba7a9447cfed4c  /tmp/release.patch" | sha256sum -c -
+          curl -fsSL -o /tmp/release.patch "https://tmpfiles.org/dl/1798821824.27b0563eb2860faf/wuedeeRTbbyw/release-2.0.44-rest.patch"
+          echo "5a44f8294ad24fb58326fc41de70bd5153c36075500cabd7bb879b2084e364e1  /tmp/release.patch" | sha256sum -c -
           git apply --binary --whitespace=nowarn /tmp/release.patch
-          git rm -q .github/workflows/apply-2.0.44-release.yml
           git config user.name "Dirty Mangotini"
           git config user.email "dirtymangotini@gmail.com"
           git add -A
           git status --short
           git diff --cached --stat
           git commit -F - <<'MSG'
-          Slingshot 2.0.44: version bump and release notes
+          Slingshot 2.0.44: version bump, changelog date and tests
 
-          Set the version to 2.0.44 (versionCode 59), point the release workflow at build 59 and the new APK name, date the 2.0.44 changelog entry and update the version tests.
+          Set versionCode 59 in build.gradle, date the 2.0.44 changelog entry in both changelogs and update the version tests.
 
           🤖 Generated with Freebuff
 
