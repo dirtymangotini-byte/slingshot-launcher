@@ -616,6 +616,7 @@ def main():
     time.sleep(2.0)
     root = j.dump_ui()
     shot("groups-drawer-new-tab.png")
+    log("GROUP_LOG " + j.adb("logcat", "-d", "-s", "SlingshotTabs:D", timeout=20))
     texts = " | ".join(j.visible_texts(root, limit=160))
     if "ProjectBox" not in texts or "Drive" not in texts:
         fail("new tab drawer does not show folder ProjectBox and app Drive: " + texts)
