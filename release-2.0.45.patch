@@ -1,0 +1,136 @@
+diff --git a/.github/workflows/slingshot-build-release.yml b/.github/workflows/slingshot-build-release.yml
+index 7a1a727..742bc93 100644
+--- a/.github/workflows/slingshot-build-release.yml
++++ b/.github/workflows/slingshot-build-release.yml
+@@ -25,8 +25,8 @@ concurrency:
+ 
+ env:
+   APP_NAME: slingshot
+-  VERSION: 2.0.44
+-  BUILD_NUMBER: 59
++  VERSION: 2.0.45
++  BUILD_NUMBER: 60
+   BUILD_TYPE: debug
+   # 2.0.28: the secrets are for the CI upload check and the APK scan only. Gradle does not read them.
+   SLINGSHOT_BUG_REPORT_TOKEN: ${{ secrets.SLINGSHOT_BUG_REPORT_TOKEN }}
+@@ -149,7 +149,7 @@ jobs:
+           ram-size: 2048M
+           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+           disable-animations: true
+-          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.44-debug.apk
++          script: bash scripts/ci-launch-test.sh out/slingshot-2.0.45-debug.apk
+ 
+       - name: Upload emulator screenshots
+         if: always()
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index df24108..e92c0f2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,4 +1,4 @@
+-## [2.0.45] - Unreleased
++## [2.0.45] - 2027-01-01
+ 
+ Slingshot 2.0.45 makes the launcher faster and combines the All apps and Personal tabs into one first tab called Default. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+ 
+@@ -13,6 +13,9 @@ Slingshot 2.0.45 makes the launcher faster and combines the All apps and Persona
+ - **Tab switches**: the hidden separate Work list no longer rebuilds on every tab switch or usage change. The drawer list skips per-app category work when nothing is hidden, computes each app key and category once per rebuild, and reads group settings once per rebuild. Tab switch work dropped from about 223 ms to about 20 ms and the list rebuild from about 142 ms to about 10 ms on the emulator.
+ - **Timing check**: the emulator smoke test now runs `scripts/ci-perf-check.py` and prints cold start, return home, drawer open, tab switch, folder open and app launch timings.
+ 
++versionCode: 60
++build: 60
++
+ ## [2.0.44] - 2027-01-01
+ 
+ Slingshot 2.0.44 adds pull down to close at the top of the app drawer. A normal swipe still scrolls the apps; a continued pull down at the top of the list closes the drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+diff --git a/build.gradle b/build.gradle
+index 4073447..b323d36 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -141,7 +141,7 @@ final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildComm
+ 
+ // 2.0.28: no bug report token is read at build time. The debug settings take the token by hand.
+ 
+-final def version = "2.0.44"
++final def version = "2.0.45"
+ final def versionDisplayName = version
+ final def majorVersion = versionDisplayName.split("\\.")[0]
+ 
+@@ -155,7 +155,7 @@ android {
+          * Lawnchair Launcher 16.0 Beta 1.0
+          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
+          */
+-        versionCode 59
++        versionCode 60
+         versionName "${versionDisplayName}"
+         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
+         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
+diff --git a/lawnchair/assets/CHANGELOG.md b/lawnchair/assets/CHANGELOG.md
+index df24108..e92c0f2 100644
+--- a/lawnchair/assets/CHANGELOG.md
++++ b/lawnchair/assets/CHANGELOG.md
+@@ -1,4 +1,4 @@
+-## [2.0.45] - Unreleased
++## [2.0.45] - 2027-01-01
+ 
+ Slingshot 2.0.45 makes the launcher faster and combines the All apps and Personal tabs into one first tab called Default. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+ 
+@@ -13,6 +13,9 @@ Slingshot 2.0.45 makes the launcher faster and combines the All apps and Persona
+ - **Tab switches**: the hidden separate Work list no longer rebuilds on every tab switch or usage change. The drawer list skips per-app category work when nothing is hidden, computes each app key and category once per rebuild, and reads group settings once per rebuild. Tab switch work dropped from about 223 ms to about 20 ms and the list rebuild from about 142 ms to about 10 ms on the emulator.
+ - **Timing check**: the emulator smoke test now runs `scripts/ci-perf-check.py` and prints cold start, return home, drawer open, tab switch, folder open and app launch timings.
+ 
++versionCode: 60
++build: 60
++
+ ## [2.0.44] - 2027-01-01
+ 
+ Slingshot 2.0.44 adds pull down to close at the top of the app drawer. A normal swipe still scrolls the apps; a continued pull down at the top of the list closes the drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+diff --git a/tests/unit/app/lawnchair/slingshot/bugcapture/BugCaptureTest.kt b/tests/unit/app/lawnchair/slingshot/bugcapture/BugCaptureTest.kt
+index f0ab297..e5528f3 100644
+--- a/tests/unit/app/lawnchair/slingshot/bugcapture/BugCaptureTest.kt
++++ b/tests/unit/app/lawnchair/slingshot/bugcapture/BugCaptureTest.kt
+@@ -254,8 +254,8 @@ class BugCaptureTest {
+     @Test
+     fun `release workflow keeps APKs out of git and android-latest text only`() {
+         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
+-        assertTrue(workflow.contains("VERSION: 2.0.44"))
+-        assertTrue(workflow.contains("BUILD_NUMBER: 59"))
++        assertTrue(workflow.contains("VERSION: 2.0.45"))
++        assertTrue(workflow.contains("BUILD_NUMBER: 60"))
+         assertTrue(workflow.contains("Upload emulator screenshots"))
+         assertTrue(workflow.contains("name: slingshot-emulator-screenshots"))
+         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
+@@ -282,8 +282,8 @@ class BugCaptureTest {
+         val gradle = File("build.gradle").readText()
+         assertFalse(gradle.contains("System.getenv(\"SLINGSHOT_BUG_REPORT"))
+         assertFalse(gradle.contains("buildConfigField \"String\", \"SLINGSHOT_BUG_REPORT"))
+-        assertTrue(gradle.contains("version = \"2.0.44\""))
+-        assertTrue(gradle.contains("versionCode 59"))
++        assertTrue(gradle.contains("version = \"2.0.45\""))
++        assertTrue(gradle.contains("versionCode 60"))
+         val workflow = File(".github/workflows/slingshot-build-release.yml").readText()
+         assertTrue(workflow.contains("Confirm no Slingshot APK is committed to git history"))
+         assertTrue(workflow.contains("Confirm the bug report token is not in the debug APK"))
+diff --git a/tests/unit/app/lawnchair/slingshot/news/NewsFeedSortTest.kt b/tests/unit/app/lawnchair/slingshot/news/NewsFeedSortTest.kt
+index e997b09..56a0e84 100644
+--- a/tests/unit/app/lawnchair/slingshot/news/NewsFeedSortTest.kt
++++ b/tests/unit/app/lawnchair/slingshot/news/NewsFeedSortTest.kt
+@@ -141,13 +141,13 @@ class NewsFeedSortTest {
+     }
+ 
+     @Test
+-    fun `version 2 0 44 is set in the build and release workflow`() {
++    fun `version 2 0 45 is set in the build and release workflow`() {
+         val gradle = text("build.gradle")
+-        assertTrue(gradle.contains("version = \"2.0.44\""))
+-        assertTrue(gradle.contains("versionCode 59"))
++        assertTrue(gradle.contains("version = \"2.0.45\""))
++        assertTrue(gradle.contains("versionCode 60"))
+         val workflow = text(".github/workflows/slingshot-build-release.yml")
+-        assertTrue(workflow.contains("VERSION: 2.0.44"))
+-        assertTrue(workflow.contains("BUILD_NUMBER: 59"))
+-        assertTrue(workflow.contains("out/slingshot-2.0.44-debug.apk"))
++        assertTrue(workflow.contains("VERSION: 2.0.45"))
++        assertTrue(workflow.contains("BUILD_NUMBER: 60"))
++        assertTrue(workflow.contains("out/slingshot-2.0.45-debug.apk"))
+     }
+ }

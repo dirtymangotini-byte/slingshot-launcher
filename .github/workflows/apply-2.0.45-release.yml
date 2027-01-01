@@ -41,9 +41,8 @@ jobs:
 
       - name: Apply the release prep patch
         run: |
-          curl -fsSL -o /tmp/release.patch "https://tmpfiles.org/dl/1798833739.c47b6d9a2370dca6/w8eme6BPsfGk/release-2.0.45.patch"
-          echo "8bb8672179b7ce8e58e98192e0e246964ed2e74602e9493a8894c3ee4513d5e6  /tmp/release.patch" | sha256sum -c -
-          git apply --binary --whitespace=nowarn /tmp/release.patch
+          git apply --binary --whitespace=nowarn release-2.0.45.patch
+          git rm -q release-2.0.45.patch
           git config user.name "Dirty Mangotini"
           git config user.email "dirtymangotini@gmail.com"
           git add -A
