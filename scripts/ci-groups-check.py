@@ -221,13 +221,34 @@ def visible_order(root, labels):
 
 
 def open_organise_from_settings():
-    j.open_settings("app-drawer", "Organise drawer")
+    j.wake()
+    j.close_settings()
+    out = j.adb(
+        "shell", "am", "start", "-W", "-n", j.SETTINGS,
+        "-a", "android.intent.action.VIEW", "-d", "lawnchair://settings/app-drawer",
+        timeout=35,
+    )
+    log("OPEN_SETTINGS " + j.short(out, 200))
+    j.wait_resumed("PreferenceActivity", 20, "settings/app-drawer")
+    deadline = time.time() + 20
     root = j.dump_ui()
+    while time.time() < deadline and not j.find_nodes(root, "Organise drawer", exact=True):
+        time.sleep(1.0)
+        root = j.dump_ui()
     texts = " | ".join(j.visible_texts(root, limit=160))
+    texts_all = " | ".join(j.visible_texts(root, package=None, limit=80))
+    log("SETTINGS_TOP " + j.short(j.resumed(), 260))
+    log("SETTINGS_TEXT_PKG " + texts)
+    log("SETTINGS_TEXT_ALL " + texts_all)
+    shot("groups-settings-app-drawer.png")
+    if not j.find_nodes(root, "Organise drawer", exact=True):
+        fail(
+            "App drawer settings did not show Organise drawer; pkg=" + texts
+            + "; all=" + texts_all + "; top=" + j.short(j.resumed(), 260)
+        )
     for old in ("Drawer grouping", "Edit categories", "App groups", "Tab order", "Sort apps"):
         if old in texts:
             fail(f"old App drawer setting still visible: {old}")
-    shot("groups-settings-app-drawer.png")
     j.tap_text("Organise drawer", exact=True)
     j.wait_text("A group is a set of apps", contains=True, timeout=15)
     time.sleep(0.8)
