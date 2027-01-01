@@ -387,6 +387,32 @@ def wait_drawer_texts(root, required, absent=(), timeout=20):
     return root, last
 
 
+def dump_group_state(label):
+    out = sh("run-as", PKG, "cat", "shared_prefs/slingshot_groups.xml")
+    match = re.search(r'name="groups_data">([^<]*)<', out)
+    if not match:
+        log(f"STATE {label}: no groups_data xml=" + j.short(out, 300))
+        return
+    raw = html.unescape(match.group(1))
+    rows = []
+    for line in raw.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 5:
+            continue
+        def dec(v):
+            if not v:
+                return ""
+            try:
+                return base64.urlsafe_b64decode(v + "=" * (-len(v) % 4)).decode("utf-8")
+            except Exception:
+                return "?"
+        parent = dec(parts[6]) if len(parts) > 6 else ""
+        keys = parts[5] if len(parts) > 5 else ""
+        if parts[0].startswith("tab:favourites") or parts[0].startswith("folder:") or parts[0].startswith("tab:projects"):
+            rows.append(f"{parts[0]}|style={parts[3]}|show={parts[4]}|parent={parent}|name={dec(parts[1])}|keys={keys.count(',') + (1 if keys else 0)}")
+    log(f"STATE {label}: " + " ; ".join(rows))
+
+
 def main():
     sh("settings", "put", "global", "hide_error_dialogs", "1")
     set_up_work_profile()
@@ -425,6 +451,7 @@ def main():
     if order[:3] != ["All apps", "Work", "Shopping"]:
         fail("migrated Organise order should start All apps, Work, Shopping, got " + str(order))
     shot("groups-organise-drawer.png")
+    dump_group_state("initial")
 
     # Add tab: dialog, then move the new tab to the top.
     j.tap_text("Add tab", exact=True, scroll=True)
@@ -452,6 +479,7 @@ def main():
     if order_new[:1] != ["Projects"]:
         fail("Move to top did not put the new tab first: " + str(order_new))
     shot("groups-organise-add-tab.png")
+    dump_group_state("after_add_move")
 
     # Open the new tab edit screen: turn off Keep apps in main list, add a folder and apps.
     root, project_nodes = j.scroll_find("Projects", exact=True, max_swipes=3)
@@ -537,6 +565,7 @@ def main():
     j.tap_text("Projects", exact=True)
     time.sleep(0.8)
     log("CHECK folder moved to Shopping tab and back to Projects")
+    dump_group_state("after_which_tab")
 
     # Add a second app so the folder tile shows with Hide single-app folders on, then
     # turn Folder Keep apps in main list off and Maps per-app Also show in default tab on.
@@ -568,6 +597,7 @@ def main():
     time.sleep(0.6)
     j.press_back()
     time.sleep(0.6)
+    dump_group_state("before_drawer")
     sh("am", "force-stop", PKG)
     time.sleep(1.0)
     wake_screen()
