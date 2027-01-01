@@ -1,0 +1,32 @@
+CREATE_USER Success: created user id 10
+WORK_USER 10 start=Success: user started
+START_LAUNCHER Starting: Intent { cmp=com.mangotini.slingshot.debug/app.lawnchair.LawnchairLauncher } Warning: Activity not started, intent has been delivered to currently running top-most instance. Status: ok Launc
+OPEN_DRAWER attempt=2 selected tab visible
+CHECK migration opened the drawer with All apps
+SHOT groups-drawer-migrated.png 1416211 bytes
+OPEN_SETTINGS Starting: Intent { act=android.intent.action.VIEW dat=lawnchair://settings/... cmp=com.mangotini.slingshot.debug/app.lawnchair.ui.preferences.PreferenceActivity } Status: ok LaunchState: WARM Activity
+SETTINGS_TOP topResumedActivity=ActivityRecord{7046a53 u0 com.mangotini.slingshot.debug/app.lawnchair.ui.preferences.PreferenceActivity t11}
+SETTINGS_TEXT_PKG Layout | Default | Caddy (beta) | Organise drawer | A group is a set of apps. Show it as a tab, or as a folder. | Flower grid | Packed flower grid in the app drawer. Fits more icons per ro | General | Hidden apps | 0 apps | Search bar settings | Suggestions | Haptic feedback | Most used and predicted | App drawer
+SETTINGS_TEXT_ALL Layout | Default | Caddy (beta) | Organise drawer | A group is a set of apps. Show it as a tab, or as a folder. | Flower grid | Packed flower grid in the app drawer. Fits more icons per ro | General | Hidden apps | 0 apps | Search bar settings | Suggestions | Haptic feedback | Most used and predicted | App drawer
+SHOT groups-settings-app-drawer.png 159899 bytes
+ORGANISE_ORDER initial=All apps, Work, Shopping, Personal
+SHOT groups-organise-drawer.png 171899 bytes
+SHOT groups-add-tab.png 142147 bytes
+ORGANISE_ORDER after add tab and Move to top=Projects, All apps, Work, Shopping, Personal
+SHOT groups-organise-add-tab.png 173658 bytes
+TOGGLE Keep apps in main list checked=true
+SHOT groups-app-placement.png 151030 bytes
+SHOT groups-app-placement-folder.png 179624 bytes
+CHECK app moved tab -> folder -> tab -> folder
+SHOT groups-folder-edit-which-tab.png 159517 bytes
+CHECK folder moved to Shopping tab and back to Projects
+TOGGLE Keep apps in main list checked=true
+TOGGLE Also show in default tab checked=false
+SHOT groups-app-placement-flag-on.png 179438 bytes
+CHECK also-show-in-default flag turned on for Maps
+OPEN_DRAWER attempt=1 selected tab visible
+SHOT groups-drawer-new-tab.png 366008 bytes
+CHECK new tab drawer shows folder tile ProjectBox and direct app Drive
+SHOT groups-default-tab-flagged-app.png 547014 bytes
+CHECK default tab shows flagged Maps and hides Drive
+GROUPS_CHECK PASSED
