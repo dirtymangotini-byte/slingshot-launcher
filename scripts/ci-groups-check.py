@@ -337,11 +337,11 @@ def main():
     log("ORGANISE_ORDER initial=" + ", ".join(order))
     if order[:3] != ["All apps", "Work", "Shopping"]:
         fail("migrated Organise order should start All apps, Work, Shopping, got " + str(order))
+    shot("groups-organise-drawer.png")
     if "Favourites" not in order:
         _, nodes = j.scroll_find("Favourites", exact=True, max_swipes=3)
         if not nodes:
             fail("Favourites folder group is missing from Organise drawer")
-    shot("groups-organise-drawer.png")
 
     # Open the folder group edit screen and check its controls and app list.
     froot, fnodes = j.scroll_find("Favourites", exact=True, max_swipes=3)
@@ -359,6 +359,8 @@ def main():
     shot("groups-group-edit.png")
     j.press_back()
     time.sleep(1.0)
+    j.scroll_to_top()
+    time.sleep(0.5)
     root = j.dump_ui()
 
     # Move Shopping to the top with the Move to top button.
@@ -395,6 +397,8 @@ def main():
         fail("Move to top button for Shopping not found after scrolling")
     j.tap_node(button)
     time.sleep(1.0)
+    j.scroll_to_top()
+    time.sleep(0.5)
     root = j.dump_ui()
     order_restored = visible_order(root, ["Shopping", "All apps", "Work", "Personal", "Favourites"])
     log("ORGANISE_ORDER after Move to top again=" + ", ".join(order_restored))
