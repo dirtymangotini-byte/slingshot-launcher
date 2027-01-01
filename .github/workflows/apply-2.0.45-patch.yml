@@ -41,7 +41,7 @@ jobs:
 
       - name: Apply the update patch
         run: |
-          curl -fsSL -o /tmp/update.patch "https://tmpfiles.org/dl/wHe4exGjvH9Q/update-2.0.45.patch"
+          curl -fsSL -o /tmp/update.patch "https://tmpfiles.org/dl/1798832110.483f4fe64743ce3a/wHe4exGjvH9Q/update-2.0.45.patch"
           echo "3385538a717c783a09c326f47c4227c5e83fa247395ce052fda903e0fe65ebeb  /tmp/update.patch" | sha256sum -c -
           git apply --binary --whitespace=nowarn /tmp/update.patch
           git config user.name "Dirty Mangotini"
