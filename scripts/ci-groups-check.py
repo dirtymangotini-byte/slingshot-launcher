@@ -229,12 +229,27 @@ def open_organise_from_settings():
         timeout=35,
     )
     log("OPEN_SETTINGS " + j.short(out, 200))
-    j.wait_resumed("PreferenceActivity", 20, "settings/app-drawer")
-    deadline = time.time() + 20
-    root = j.dump_ui()
-    while time.time() < deadline and not j.find_nodes(root, "Organise drawer", exact=True):
-        time.sleep(1.0)
-        root = j.dump_ui()
+    j.wait_resumed("PreferenceActivity", 25, "settings/app-drawer")
+    deadline = time.time() + 45
+    root = None
+    while time.time() < deadline:
+        try:
+            root = j.dump_ui()
+        except j.JourneyFailure as exc:
+            log("SETTINGS_DUMP_RETRY " + j.short(str(exc), 120))
+            time.sleep(2.0)
+            continue
+        if j.find_nodes(root, "Organise drawer", exact=True):
+            break
+        texts_so_far = " | ".join(j.visible_texts(root, package=None, limit=80))
+        if "isn't responding" in texts_so_far:
+            log("SETTINGS_ANR " + texts_so_far)
+            for wait_node in j.find_nodes(root, "Wait", exact=True):
+                j.tap_node(wait_node)
+                break
+        time.sleep(1.5)
+    if root is None:
+        fail("App drawer settings UI dump failed; top=" + j.short(j.resumed(), 260))
     texts = " | ".join(j.visible_texts(root, limit=160))
     texts_all = " | ".join(j.visible_texts(root, package=None, limit=80))
     log("SETTINGS_TOP " + j.short(j.resumed(), 260))
@@ -283,9 +298,12 @@ def drawer_has_selected(root):
     return any("selected" in (n.get("content-desc") or "") for n in root.iter("node"))
 
 
-def open_drawer_root(timeout=35):
+def open_drawer_root(timeout=45):
     deadline = time.time() + timeout
-    root = j.dump_ui()
+    try:
+        root = j.dump_ui()
+    except j.JourneyFailure:
+        root = None
     attempt = 0
     while time.time() < deadline:
         attempt += 1
@@ -293,17 +311,35 @@ def open_drawer_root(timeout=35):
             "shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS",
             "-n", LAUNCHER, timeout=30,
         )
-        time.sleep(1.5)
-        root = j.dump_ui()
-        if drawer_has_selected(root):
+        time.sleep(2.0)
+        try:
+            root = j.dump_ui()
+        except j.JourneyFailure as exc:
+            log("DRAWER_DUMP_RETRY " + j.short(str(exc), 120))
+            time.sleep(2.0)
+            continue
+        if root is not None and drawer_has_selected(root):
             log(f"OPEN_DRAWER attempt={attempt} selected tab visible")
-            return root
-        time.sleep(1.0)
+            # Give the first drawer frame time to draw on the software renderer.
+            time.sleep(2.0)
+            return j.dump_ui()
+        texts = " | ".join(j.visible_texts(root, package=None, limit=40))
+        if "isn't responding" in texts:
+            log("DRAWER_ANR " + texts)
+            for wait_node in j.find_nodes(root, "Wait", exact=True):
+                j.tap_node(wait_node)
+                break
+            time.sleep(2.0)
+        else:
+            time.sleep(1.0)
     log(f"OPEN_DRAWER gave up after {attempt} attempts")
+    if root is None:
+        fail("drawer UI dump failed after " + str(attempt) + " attempts")
     return root
 
 
 def main():
+    sh("settings", "put", "global", "hide_error_dialogs", "1")
     set_up_work_profile()
     disable_stock_launcher()
     sh("am", "force-stop", PKG)
