@@ -1128,10 +1128,10 @@ def click_edit_field(label_hint=None, clear_first=False, text="Journey"):
 
 
 def stage_categories():
-    log("== Feature journey: Groups add, edit, sort, reorder and drawer filter")
+    log("== Feature journey: Groups tabs, folders, placement, sort, reorder and drawer filter")
     open_settings("slingshot-categories", "Organise drawer")
     wait_text("A group is a set of apps", contains=True)
-    tap_text("Add group", scroll=True)
+    tap_text("Add tab", exact=True, scroll=True)
     wait_text("Group name")
     click_edit_field("Group name", text="Journey")
     hide_keyboard()
@@ -1149,13 +1149,23 @@ def stage_categories():
     wait_text("Shown as")
     tap_text("Folder", exact=True, scroll=True)
     time.sleep(0.4)
+    wait_text("Which tab", exact=True, scroll=True)
     tap_text("Tab", exact=True, scroll=True)
     time.sleep(0.4)
     tap_text("Keep apps in main list", exact=True, scroll=True)
     time.sleep(0.4)
     tap_text("Keep apps in main list", exact=True, scroll=True)
     time.sleep(0.4)
-    check_health("groups style and main list")
+    check_health("groups style, folder parent and main list")
+
+    tap_text("Add folder to this tab", exact=True, scroll=True)
+    wait_text("Folder name")
+    click_edit_field("Folder name", text="JourneyFolder")
+    hide_keyboard()
+    tap_text("Save", exact=True)
+    time.sleep(0.8)
+    wait_text("JourneyFolder", exact=True)
+    check_health("groups add folder")
 
     tap_text("Rename group", exact=True, scroll=True)
     wait_text("Group name")

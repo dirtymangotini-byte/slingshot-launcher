@@ -21,10 +21,8 @@ import android.os.Process
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,7 +56,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +75,7 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayoutLazyColumn
+import app.lawnchair.ui.preferences.navigation.SlingshotAppPlacement
 import app.lawnchair.ui.preferences.navigation.SlingshotGroupEdit
 import app.lawnchair.ui.theme.preferenceGroupColor
 import app.lawnchair.usage.UsageStore
@@ -160,6 +159,23 @@ private fun memberApps(
     GroupKind.PROFILE -> apps.filter { it.isWork == (group.id == DrawerGroups.WORK) }
 }
 
+private fun countForGroup(
+    group: DrawerGroup,
+    groups: List<DrawerGroup>,
+    apps: List<GroupApp>,
+    overrides: Map<String, String>,
+): Int {
+    if (group.kind != GroupKind.CUSTOM) return memberApps(group, apps, overrides).size
+    val keys = if (group.style == AppGroupStyle.TAB) {
+        group.appKeys + groups.filter { it.style == AppGroupStyle.FOLDER && it.parentId == group.id }
+            .flatMap { it.appKeys }
+    } else {
+        group.appKeys
+    }
+    val available = apps.map { it.key }.toSet()
+    return keys.distinct().count { it in available }
+}
+
 private fun orderGroupApps(
     context: Context,
     group: DrawerGroup,
@@ -201,8 +217,8 @@ private fun sortName(sort: CategorySort): String = when (sort) {
 }
 
 /**
- * Slingshot 2.0.43: one screen for every group in the app drawer. The order here is the order
- * of the tabs and folders in the drawer. Drag a row, or use Move to top / Move to bottom.
+ * Slingshot 2.0.43: Organise drawer shows the top-level tabs in drawer order. Add a tab here,
+ * drag it, or open a tab to edit its folders and apps. Folders sit inside one tab only.
  */
 @Composable
 fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
@@ -215,6 +231,7 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
         onDispose { GroupStore.removeListener(listener) }
     }
     val groups = remember(version) { GroupStore.groups(context) }
+    val tabs = remember(version, groups) { groups.filter { it.style == AppGroupStyle.TAB } }
     val sort = remember(version) { GroupStore.sort(context) }
     val apps = remember { loadGroupApps(context) }
     val overrides = remember(version) { GroupStore.overrides(context) }
@@ -227,7 +244,7 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
         val fromId = from.key as? String
         val toId = to.key as? String
         if (fromId != null && toId != null) {
-            GroupStore.moveGroupTo(context, fromId, toId)
+            GroupStore.moveTabTo(context, fromId, toId)
         }
     }
 
@@ -242,12 +259,19 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
         },
     ) {
         item(key = "explanation") {
-            Text(
-                text = stringResource(R.string.slingshot_groups_explanation),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-            )
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                Text(
+                    text = stringResource(R.string.slingshot_groups_explanation),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.slingshot_groups_tabs_explanation),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         item(key = "sort") {
             PreferenceGroup {
@@ -258,26 +282,29 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
                 )
             }
         }
+        item(key = "tabs_heading") {
+            PreferenceGroupHeading(stringResource(R.string.slingshot_groups_tabs_heading))
+        }
         itemsIndexed(
-            items = groups,
+            items = tabs,
             key = { _, group -> group.id },
         ) { index, group ->
             ReorderableItem(state = reorderState, key = group.id) {
                 val scope = this
                 val interactionSource = remember { MutableInteractionSource() }
-                val count = remember(group, apps, overrides) {
-                    memberApps(group, apps, overrides).size
+                val count = remember(group, groups, apps, overrides) {
+                    countForGroup(group, groups, apps, overrides)
                 }
                 val name = GroupStore.label(context, group)
                 GroupOrganiseRow(
                     name = name,
                     count = count,
-                    style = group.style,
+                    style = AppGroupStyle.TAB,
                     canTop = index > 0,
-                    canBottom = index < groups.lastIndex,
+                    canBottom = index < tabs.lastIndex,
                     onClick = { navController.navigate(SlingshotGroupEdit(group.id)) },
-                    onTop = { GroupStore.moveGroupTop(context, group.id) },
-                    onBottom = { GroupStore.moveGroupBottom(context, group.id) },
+                    onTop = { GroupStore.moveTabTop(context, group.id) },
+                    onBottom = { GroupStore.moveTabBottom(context, group.id) },
                     dragHandle = {
                         IconButton(
                             modifier = with(scope) {
@@ -300,11 +327,11 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
                 )
             }
         }
-        item(key = "add_group") {
+        item(key = "add_tab") {
             PreferenceGroup {
                 ClickablePreference(
-                    label = stringResource(R.string.slingshot_groups_add),
-                    subtitle = stringResource(R.string.slingshot_groups_add_desc),
+                    label = stringResource(R.string.slingshot_groups_add_tab),
+                    subtitle = stringResource(R.string.slingshot_groups_add_tab_desc),
                     onClick = {
                         newName = ""
                         showAdd = true
@@ -353,7 +380,7 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
     if (showAdd) {
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text(stringResource(R.string.slingshot_groups_add)) },
+            title = { Text(stringResource(R.string.slingshot_groups_add_tab_title)) },
             text = {
                 OutlinedTextField(
                     value = newName,
@@ -365,7 +392,7 @@ fun SlingshotOrganiseDrawerPreference(modifier: Modifier = Modifier) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val created = GroupStore.addGroup(context, newName, AppGroupStyle.TAB)
+                        val created = GroupStore.addTab(context, newName)
                         if (created != null) {
                             showAdd = false
                             version++
@@ -434,7 +461,7 @@ private fun GroupOrganiseRow(
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = androidx.compose.ui.platform.LocalContext.current.resources
+                        text = LocalContext.current.resources
                             .getQuantityString(R.plurals.apps_count, count, count),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -458,8 +485,9 @@ private fun GroupOrganiseRow(
 }
 
 /**
- * Edit one group: its name, Tab or Folder, keep apps in the main list, delete, and its app list
- * with drag reorder and Move to top / Move to bottom.
+ * Edit one tab or folder: name, Tab/Folder type, parent tab for folders, keep apps in main
+ * list, delete, folders inside a tab, and apps inside the tab or folder with drag reorder and
+ * Move to top / Move to bottom. Tap an app to open its placement.
  */
 @Composable
 fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier) {
@@ -472,6 +500,7 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
         onDispose { GroupStore.removeListener(listener) }
     }
     val group = remember(version) { GroupStore.group(context, groupId) }
+    val groups = remember(version) { GroupStore.groups(context) }
     val sort = remember(version) { GroupStore.sort(context) }
     val apps = remember { loadGroupApps(context) }
     val overrides = remember(version) { GroupStore.overrides(context) }
@@ -479,6 +508,9 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
     var showRename by remember { mutableStateOf(false) }
     var renameText by remember { mutableStateOf("") }
     var showDelete by remember { mutableStateOf(false) }
+    var showAddFolder by remember { mutableStateOf(false) }
+    var folderName by remember { mutableStateOf("") }
+    var showWhichTab by remember { mutableStateOf(false) }
 
     if (group == null) {
         PreferenceLayoutLazyColumn(label = stringResource(R.string.slingshot_organise_drawer), modifier = modifier) {
@@ -489,6 +521,17 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
     val name = GroupStore.label(context, group)
     val locked = DrawerGroups.isLocked(group)
     val canStyle = group.kind == GroupKind.CUSTOM || group.kind == GroupKind.CATEGORY
+    val allTabs = remember(version, groups) { groups.filter { it.style == AppGroupStyle.TAB } }
+    val parentTab = if (group.style == AppGroupStyle.FOLDER) {
+        groups.firstOrNull { it.id == group.parentId && it.style == AppGroupStyle.TAB }
+    } else {
+        null
+    }
+    val childFolders = if (group.style == AppGroupStyle.TAB) {
+        DrawerGroups.foldersInTab(groups, group.id)
+    } else {
+        emptyList()
+    }
     val members = remember(version, group, apps, overrides) {
         memberApps(group, apps, overrides)
     }
@@ -542,7 +585,18 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
         val fromKey = from.key as? String
         val toKey = to.key as? String
-        if (fromKey != null && toKey != null) applyDrag(fromKey, toKey)
+        if (fromKey != null && toKey != null) {
+            when {
+                fromKey.startsWith("f:") && toKey.startsWith("f:") ->
+                    GroupStore.moveFolderTo(context, fromKey.removePrefix("f:"), toKey.removePrefix("f:"))
+                fromKey.startsWith("a:") && toKey.startsWith("a:") ->
+                    applyDrag(fromKey.removePrefix("a:"), toKey.removePrefix("a:"))
+            }
+        }
+    }
+
+    fun openPlacement(app: GroupApp) {
+        navController.navigate(SlingshotAppPlacement(app.key, app.label))
     }
 
     PreferenceLayoutLazyColumn(
@@ -605,11 +659,22 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
                 }
             }
         }
+        if (group.style == AppGroupStyle.FOLDER) {
+            item(key = "which_tab") {
+                PreferenceGroup {
+                    ClickablePreference(
+                        label = stringResource(R.string.slingshot_groups_which_tab),
+                        subtitle = parentTab?.let { GroupStore.label(context, it) } ?: "",
+                        onClick = { showWhichTab = true },
+                    )
+                }
+            }
+        }
         if (group.kind == GroupKind.CUSTOM || group.kind == GroupKind.CATEGORY) {
             item(key = "keep_main") {
                 PreferenceGroup {
                     Box(modifier = Modifier.fillMaxWidth()) {
-                        androidx.compose.material3.Switch(
+                        Switch(
                             checked = group.showInMainList,
                             onCheckedChange = {
                                 GroupStore.setShowInMainList(context, groupId, it)
@@ -654,8 +719,82 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
                 }
             }
         }
+        if (group.style == AppGroupStyle.TAB) {
+            item(key = "folders_heading") {
+                PreferenceGroupHeading(stringResource(R.string.slingshot_groups_folders_in_tab))
+            }
+            if (childFolders.isEmpty()) {
+                item(key = "no_folders") {
+                    Text(
+                        text = stringResource(R.string.slingshot_groups_no_folders),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            itemsIndexed(
+                items = childFolders,
+                key = { _, folder -> "folder:${folder.id}" },
+            ) { index, folder ->
+                ReorderableItem(state = reorderState, key = "f:${folder.id}") {
+                    val scope = this
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val folderCount = remember(folder, apps, overrides) {
+                        countForGroup(folder, groups, apps, overrides)
+                    }
+                    val folderLabel = GroupStore.label(context, folder)
+                    GroupOrganiseRow(
+                        name = folderLabel,
+                        count = folderCount,
+                        style = AppGroupStyle.FOLDER,
+                        canTop = index > 0,
+                        canBottom = index < childFolders.lastIndex,
+                        onClick = { navController.navigate(SlingshotGroupEdit(folder.id)) },
+                        onTop = { GroupStore.moveFolderTop(context, folder.id) },
+                        onBottom = { GroupStore.moveFolderBottom(context, folder.id) },
+                        dragHandle = {
+                            IconButton(
+                                modifier = with(scope) {
+                                    Modifier.longPressDraggableHandle(
+                                        interactionSource = interactionSource,
+                                        onDragStarted = {},
+                                        onDragStopped = {},
+                                    )
+                                },
+                                onClick = {},
+                                interactionSource = interactionSource,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DragHandle,
+                                    contentDescription = stringResource(R.string.slingshot_groups_drag_folder, folderLabel),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+            item(key = "add_folder") {
+                PreferenceGroup {
+                    ClickablePreference(
+                        label = stringResource(R.string.slingshot_groups_add_folder),
+                        subtitle = stringResource(R.string.slingshot_groups_add_folder_desc),
+                        onClick = {
+                            folderName = ""
+                            showAddFolder = true
+                        },
+                    )
+                }
+            }
+        }
         item(key = "apps_heading") {
-            PreferenceGroupHeading(stringResource(R.string.slingshot_groups_app_list))
+            PreferenceGroupHeading(
+                stringResource(
+                    if (group.style == AppGroupStyle.FOLDER) R.string.slingshot_groups_folder_apps
+                    else R.string.slingshot_groups_tab_apps,
+                ),
+            )
         }
         item(key = "sort_now") {
             Text(
@@ -668,7 +807,10 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
         if (ordered.isEmpty()) {
             item(key = "empty_apps") {
                 Text(
-                    text = stringResource(R.string.slingshot_groups_no_apps),
+                    text = stringResource(
+                        if (group.style == AppGroupStyle.FOLDER) R.string.slingshot_groups_no_folder_apps
+                        else R.string.slingshot_groups_no_tab_apps,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -677,9 +819,9 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
         }
         itemsIndexed(
             items = ordered,
-            key = { _, app -> app.key },
+            key = { _, app -> "app:${app.key}" },
         ) { index, app ->
-            ReorderableItem(state = reorderState, key = app.key) {
+            ReorderableItem(state = reorderState, key = "a:${app.key}") {
                 val scope = this
                 val interactionSource = remember { MutableInteractionSource() }
                 val canRemove = group.kind == GroupKind.CUSTOM || group.kind == GroupKind.CATEGORY
@@ -688,6 +830,7 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
                     canTop = index > 0,
                     canBottom = index < ordered.lastIndex,
                     canRemove = canRemove,
+                    onClick = { openPlacement(app) },
                     onTop = { applyMove(app.key, 0) },
                     onBottom = { applyMove(app.key, ordered.lastIndex) },
                     onRemove = {
@@ -746,7 +889,18 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
                             )
                             IconButton(
                                 onClick = {
-                                    GroupStore.setGroupApp(context, groupId, app.key, true)
+                                    if (group.kind == GroupKind.CUSTOM) {
+                                        if (group.style == AppGroupStyle.FOLDER) {
+                                            val tabId = group.parentId ?: allTabs.firstOrNull()?.id
+                                            if (tabId != null) {
+                                                GroupStore.placeApp(context, app.key, tabId, group.id)
+                                            }
+                                        } else {
+                                            GroupStore.placeApp(context, app.key, group.id, null)
+                                        }
+                                    } else {
+                                        GroupStore.setGroupApp(context, groupId, app.key, true)
+                                    }
                                     version++
                                 },
                                 modifier = Modifier.semantics {
@@ -803,6 +957,77 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
         )
     }
 
+    if (showWhichTab) {
+        AlertDialog(
+            onDismissRequest = { showWhichTab = false },
+            title = { Text(stringResource(R.string.slingshot_groups_which_tab)) },
+            text = {
+                Column {
+                    allTabs.forEach { tab ->
+                        val selected = tab.id == group.parentId
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    GroupStore.setFolderParent(context, groupId, tab.id)
+                                    showWhichTab = false
+                                    version++
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Text(
+                                text = GroupStore.label(context, tab),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showWhichTab = false }) {
+                    Text(stringResource(R.string.slingshot_groups_cancel))
+                }
+            },
+        )
+    }
+
+    if (showAddFolder) {
+        AlertDialog(
+            onDismissRequest = { showAddFolder = false },
+            title = { Text(stringResource(R.string.slingshot_groups_add_folder_title)) },
+            text = {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.slingshot_groups_folder_name_hint)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val created = GroupStore.addFolder(context, groupId, folderName)
+                        if (created != null) {
+                            showAddFolder = false
+                            version++
+                        }
+                    },
+                    enabled = folderName.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.slingshot_groups_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddFolder = false }) {
+                    Text(stringResource(R.string.slingshot_groups_cancel))
+                }
+            },
+        )
+    }
+
     if (showDelete) {
         AlertDialog(
             onDismissRequest = { showDelete = false },
@@ -828,12 +1053,187 @@ fun SlingshotGroupEditPreference(groupId: String, modifier: Modifier = Modifier)
     }
 }
 
+/**
+ * Per-app placement: choose the tab, the folder inside that tab (or no folder), and whether
+ * the app also stays in the default tab.
+ */
+@Composable
+fun SlingshotAppPlacementPreference(
+    appKey: String,
+    appLabel: String = "",
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var version by remember { mutableIntStateOf(0) }
+    DisposableEffect(context) {
+        val listener: () -> Unit = { version++ }
+        GroupStore.addListener(listener)
+        onDispose { GroupStore.removeListener(listener) }
+    }
+    val groups = remember(version) { GroupStore.groups(context) }
+    val tabs = remember(version, groups) { groups.filter { it.style == AppGroupStyle.TAB } }
+    val placement = remember(version, groups) { DrawerGroups.placementFor(groups, appKey) }
+    val alsoShow = remember(version) { GroupStore.isAlsoShowInDefault(context, appKey) }
+    val selectedTabId = placement?.tabId
+    val selectedFolderId = placement?.folderId
+    val folders = remember(version, groups, selectedTabId) {
+        if (selectedTabId == null) emptyList() else DrawerGroups.foldersInTab(groups, selectedTabId)
+    }
+    val label = appLabel.ifBlank { appKey }
+
+    PreferenceLayoutLazyColumn(
+        label = stringResource(R.string.slingshot_groups_placement_title),
+        modifier = modifier,
+    ) {
+        item(key = "explanation") {
+            Text(
+                text = stringResource(R.string.slingshot_groups_placement_desc, label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+        }
+        item(key = "tab_heading") {
+            PreferenceGroupHeading(stringResource(R.string.slingshot_groups_placement_tab))
+        }
+        items(
+            items = tabs,
+            key = { tab -> "ptab:${tab.id}" },
+        ) { tab ->
+            Surface(
+                color = preferenceGroupColor(),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp)
+                    .clickable {
+                        GroupStore.placeApp(context, appKey, tab.id, null)
+                        version++
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = selectedTabId == tab.id, onClick = null)
+                    Text(
+                        text = GroupStore.label(context, tab),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+        }
+        item(key = "folder_heading") {
+            PreferenceGroupHeading(stringResource(R.string.slingshot_groups_placement_folder))
+        }
+        item(key = "no_folder") {
+            Surface(
+                color = preferenceGroupColor(),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp)
+                    .clickable(enabled = selectedTabId != null) {
+                        if (selectedTabId != null) {
+                            GroupStore.placeApp(context, appKey, selectedTabId, null)
+                            version++
+                        }
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = selectedTabId != null && selectedFolderId == null,
+                        enabled = selectedTabId != null,
+                        onClick = null,
+                    )
+                    Column(modifier = Modifier.padding(start = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.slingshot_groups_no_folder),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.slingshot_groups_no_folder_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        items(
+            items = folders,
+            key = { folder -> "pfolder:${folder.id}" },
+        ) { folder ->
+            Surface(
+                color = preferenceGroupColor(),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp)
+                    .clickable {
+                        if (selectedTabId != null) {
+                            GroupStore.placeApp(context, appKey, selectedTabId, folder.id)
+                            version++
+                        }
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = selectedFolderId == folder.id, onClick = null)
+                    Text(
+                        text = GroupStore.label(context, folder),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+        }
+        item(key = "also_default") {
+            PreferenceGroup {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Switch(
+                        checked = alsoShow,
+                        onCheckedChange = {
+                            GroupStore.setAlsoShowInDefault(context, appKey, it)
+                            version++
+                        },
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 16.dp),
+                    )
+                    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 72.dp, top = 12.dp, bottom = 12.dp)) {
+                        Text(
+                            text = stringResource(R.string.slingshot_groups_also_show_default),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.slingshot_groups_also_show_default_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "bottom_space") {
+            Spacer(Modifier.padding(bottom = 24.dp))
+        }
+    }
+}
+
 @Composable
 private fun AppOrderRow(
     label: String,
     canTop: Boolean,
     canBottom: Boolean,
     canRemove: Boolean,
+    onClick: () -> Unit,
     onTop: () -> Unit,
     onBottom: () -> Unit,
     onRemove: () -> Unit,
@@ -844,7 +1244,8 @@ private fun AppOrderRow(
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .clickable(onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),

@@ -216,4 +216,183 @@ class DrawerGroupsTest {
         groups = DrawerGroups.setShowInMainList(groups, id, true)
         assertTrue(DrawerGroups.hiddenFromMainList(groups).isEmpty())
     }
+
+    @Test
+    fun `add a tab and add folders inside one tab only`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Work tools")
+        val tab = groups.last()
+        assertEquals("Work tools", tab.name)
+        assertEquals(AppGroupStyle.TAB, tab.style)
+        assertTrue(tab.id.startsWith("tab:"))
+        groups = DrawerGroups.addFolder(groups, tab.id, "Daily")
+        val folder = groups.last()
+        assertEquals(tab.id, folder.parentId)
+        assertEquals(AppGroupStyle.FOLDER, folder.style)
+        assertEquals("Daily", folder.name)
+        // A folder cannot be added outside a tab, and a folder cannot hold another folder.
+        assertEquals(groups, DrawerGroups.addFolder(groups, "missing", "Bad"))
+        assertEquals(groups, DrawerGroups.addFolder(groups, folder.id, "Nested"))
+        assertEquals(listOf(folder.id), DrawerGroups.foldersInTab(groups, tab.id).map { it.id })
+        assertFalse(DrawerGroups.tabGroups(groups, true).any { it.id == folder.id })
+    }
+
+    @Test
+    fun `place an app in a tab then move it into a folder and back to the tab`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "New tab")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Folder")
+        val folderId = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:a", tabId, null)
+        assertEquals(AppPlacement(tabId, null), DrawerGroups.placementFor(groups, "app:a"))
+        assertTrue("app:a" in groups.first { it.id == tabId }.appKeys)
+        assertTrue("app:a" !in groups.first { it.id == folderId }.appKeys)
+        // Move into the folder: the app leaves the tab direct list.
+        groups = DrawerGroups.placeApp(groups, "app:a", tabId, folderId)
+        assertEquals(AppPlacement(tabId, folderId), DrawerGroups.placementFor(groups, "app:a"))
+        assertTrue("app:a" !in groups.first { it.id == tabId }.appKeys)
+        assertTrue("app:a" in groups.first { it.id == folderId }.appKeys)
+        // The folder must belong to the chosen tab.
+        assertEquals(groups, DrawerGroups.placeApp(groups, "app:a", tabId, "missing"))
+        // Move back to the tab.
+        groups = DrawerGroups.placeApp(groups, "app:a", tabId, null)
+        assertEquals(AppPlacement(tabId, null), DrawerGroups.placementFor(groups, "app:a"))
+        assertTrue("app:a" in groups.first { it.id == tabId }.appKeys)
+        assertTrue("app:a" !in groups.first { it.id == folderId }.appKeys)
+    }
+
+    @Test
+    fun `moving a folder into another tab keeps its apps`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Tab one")
+        val firstTab = groups.last().id
+        groups = DrawerGroups.addTab(groups, "Tab two")
+        val secondTab = groups.last().id
+        groups = DrawerGroups.addFolder(groups, firstTab, "Folder")
+        val folder = groups.last()
+        groups = DrawerGroups.placeApp(groups, "app:a", firstTab, folder.id)
+        groups = DrawerGroups.setParent(groups, folder.id, secondTab)
+        assertEquals(secondTab, groups.first { it.id == folder.id }.parentId)
+        assertEquals(listOf("app:a"), groups.first { it.id == folder.id }.appKeys)
+        assertTrue(DrawerGroups.foldersInTab(groups, firstTab).isEmpty())
+        assertEquals(listOf(folder.id), DrawerGroups.foldersInTab(groups, secondTab).map { it.id })
+        // A folder cannot be a parent.
+        assertEquals(groups, DrawerGroups.setParent(groups, folder.id, folder.id))
+    }
+
+    @Test
+    fun `folders reorder inside their tab with top bottom and drag`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Tools")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "One")
+        val one = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Two")
+        val two = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Three")
+        val three = groups.last().id
+        groups = DrawerGroups.moveFolderTop(groups, three)
+        assertEquals(listOf(three, one, two), DrawerGroups.foldersInTab(groups, tabId).map { it.id })
+        groups = DrawerGroups.moveFolderBottom(groups, three)
+        assertEquals(listOf(one, two, three), DrawerGroups.foldersInTab(groups, tabId).map { it.id })
+        groups = DrawerGroups.moveFolderTo(groups, three, one)
+        assertEquals(listOf(three, one, two), DrawerGroups.foldersInTab(groups, tabId).map { it.id })
+    }
+
+    @Test
+    fun `tabs reorder among tabs without moving folders out of their parent`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Alpha")
+        val alpha = groups.last().id
+        groups = DrawerGroups.addTab(groups, "Beta")
+        val beta = groups.last().id
+        groups = DrawerGroups.addFolder(groups, alpha, "Inside alpha")
+        val folder = groups.last().id
+        val before = DrawerGroups.tabGroups(groups, true).map { it.id }
+        groups = DrawerGroups.moveTabTo(groups, beta, before.first())
+        val tabs = DrawerGroups.tabGroups(groups, true).map { it.id }
+        assertEquals(beta, tabs.first())
+        assertEquals(listOf(folder), DrawerGroups.foldersInTab(groups, alpha).map { it.id })
+        groups = DrawerGroups.moveTabBottom(groups, beta)
+        assertEquals(beta, DrawerGroups.tabGroups(groups, true).last().id)
+        groups = DrawerGroups.moveTabTop(groups, beta)
+        assertEquals(beta, DrawerGroups.tabGroups(groups, true).first().id)
+    }
+
+    @Test
+    fun `per app default flag keeps one hidden app in the default tab`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Hidden tab")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Hidden folder")
+        val folderId = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:keep", tabId, folderId)
+        groups = DrawerGroups.placeApp(groups, "app:hide", tabId, folderId)
+        groups = DrawerGroups.setShowInMainList(groups, folderId, false)
+        assertTrue("app:keep" in DrawerGroups.hiddenFromMainList(groups))
+        assertTrue("app:hide" in DrawerGroups.hiddenFromMainList(groups))
+        var flags = DrawerGroups.setAlsoShowInDefault(emptySet(), "app:keep", true)
+        assertTrue(DrawerGroups.hiddenFromMainList(groups, flags).containsAll(listOf("app:hide")))
+        assertFalse("app:keep" in DrawerGroups.hiddenFromMainList(groups, flags))
+        flags = DrawerGroups.setAlsoShowInDefault(flags, "app:keep", false)
+        assertTrue("app:keep" in DrawerGroups.hiddenFromMainList(groups, flags))
+    }
+
+    @Test
+    fun `folder migration gives an orphan folder the first tab or a new Other tab`() {
+        val folder = DrawerGroup("folder:old", "Old folder", listOf("app:a"), AppGroupStyle.FOLDER)
+        val withTabs = DrawerGroups.normalize(
+            listOf(
+                DrawerGroup(DrawerGroups.PERSONAL, kind = GroupKind.PROFILE),
+                folder,
+            ),
+        )
+        assertEquals(DrawerGroups.PERSONAL, withTabs.first { it.id == folder.id }.parentId)
+        assertEquals(listOf("app:a"), withTabs.first { it.id == folder.id }.appKeys)
+        // No tab at all: add a new Other tab and put the folder there.
+        val onlyFolder = DrawerGroups.normalize(listOf(folder))
+        val other = onlyFolder.first { it.style == AppGroupStyle.TAB }
+        assertEquals("Other", other.name)
+        assertEquals(other.id, onlyFolder.first { it.id == folder.id }.parentId)
+        assertEquals(listOf("app:a"), onlyFolder.first { it.id == folder.id }.appKeys)
+        // Nested folders are flattened one level: the folder moves to the tab above its parent.
+        val nested = DrawerGroups.normalize(
+            listOf(
+                DrawerGroup(DrawerGroups.ALL, kind = GroupKind.ALL_APPS),
+                DrawerGroup("folder:parent", "Parent", style = AppGroupStyle.FOLDER, parentId = DrawerGroups.ALL),
+                DrawerGroup("folder:child", "Child", style = AppGroupStyle.FOLDER, parentId = "folder:parent"),
+            ),
+        )
+        assertEquals(DrawerGroups.ALL, nested.first { it.id == "folder:child" }.parentId)
+    }
+
+    @Test
+    fun `deleting a tab keeps its folders and apps in another tab`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Temporary")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Kept folder")
+        val folder = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:a", tabId, folder)
+        groups = DrawerGroups.remove(groups, tabId)
+        assertTrue(groups.none { it.id == tabId })
+        val kept = groups.first { it.id == folder }
+        assertEquals(DrawerGroups.PERSONAL, kept.parentId)
+        assertEquals(listOf("app:a"), kept.appKeys)
+    }
+
+    @Test
+    fun `folder parent and per app flags survive encode and decode`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Coding")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Editors")
+        val folderId = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:editor", tabId, folderId)
+        groups = DrawerGroups.setShowInMainList(groups, folderId, false)
+        val flags = DrawerGroups.setAlsoShowInDefault(emptySet(), "app:editor", true)
+        val decoded = DrawerGroups.decode(DrawerGroups.encode(groups))
+        assertEquals(groups, decoded)
+        assertEquals(tabId, decoded.first { it.id == folderId }.parentId)
+        assertFalse("app:editor" in DrawerGroups.hiddenFromMainList(decoded, flags))
+        // Old 2.0.43 lines without a parent field still load and assign a parent tab.
+        val old = "folder:old\t${java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("Old".toByteArray())}\tcustom\tfolder\t0\t"
+        val oldDecoded = DrawerGroups.decode(old)
+        val oldFolder = oldDecoded.first { it.id == "folder:old" }
+        val otherTab = oldDecoded.first { it.style == AppGroupStyle.TAB && it.name == "Other" }
+        assertEquals(otherTab.id, oldFolder.parentId)
+    }
 }

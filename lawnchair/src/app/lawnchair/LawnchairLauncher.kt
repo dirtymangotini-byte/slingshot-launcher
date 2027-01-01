@@ -450,6 +450,7 @@ class LawnchairLauncher : QuickstepLauncher() {
                 LawnchairShortcut.OPEN_IN_STORE,
                 LawnchairShortcut.PAUSE_APPS,
                 LawnchairShortcut.ADD_TO_ICON_GROUP,
+                LawnchairShortcut.PLACEMENT,
                 LawnchairShortcut.POPUP_WIDGET,
                 LawnchairShortcut.FREE_RESIZE,
             )
@@ -459,6 +460,7 @@ class LawnchairLauncher : QuickstepLauncher() {
             SystemShortcut.APP_INFO,
             LawnchairShortcut.CUSTOMIZE,
             LawnchairShortcut.ADD_TO_ICON_GROUP,
+            LawnchairShortcut.PLACEMENT,
             LawnchairShortcut.POPUP_WIDGET,
             LawnchairShortcut.FREE_RESIZE,
             LawnchairShortcut.UNINSTALL,
