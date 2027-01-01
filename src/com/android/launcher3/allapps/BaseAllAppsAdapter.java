@@ -160,6 +160,14 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
          * as well. Returning true will prevent redrawing of thee item.
          */
         public boolean isContentSame(AdapterItem other) {
+            if (viewType == VIEW_TYPE_FOLDER && other.viewType == VIEW_TYPE_FOLDER) {
+                FolderInfo a = folderInfo;
+                FolderInfo b = other.folderInfo;
+                if (a == b) return true;
+                if (a == null || b == null) return false;
+                if (!android.text.TextUtils.equals(a.title, b.title)) return false;
+                return a.getContents().equals(b.getContents());
+            }
             return itemInfo == null && other.itemInfo == null;
         }
 

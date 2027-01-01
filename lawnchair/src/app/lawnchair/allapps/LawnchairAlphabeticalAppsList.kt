@@ -338,12 +338,6 @@ class LawnchairAlphabeticalAppsList<T>(
                 )
             }
         }
-        Log.d(
-            "SlingshotTabs",
-            "groupFolders firstTab=" + firstTab + " groups=" + groups.filter { it.style == AppGroupStyle.FOLDER }
-                .joinToString { it.id + ":" + it.parentId + ":" + it.appKeys.size } +
-                " result=" + result.joinToString { it.owner + ":" + it.folder.title },
-        )
         return result
     }
 
@@ -421,11 +415,6 @@ class LawnchairAlphabeticalAppsList<T>(
         val selected = selectedCategoryId
         val selectedGroup = groups.firstOrNull { it.id == selected }
         val owned = (existingFolders + groupFolders).filter { it.owner == selected }
-        Log.d(
-            "SlingshotTabs",
-            "addForSelectedTab selected=" + selected + " owned=" + owned.joinToString { it.owner + ":" + it.folder.title } +
-                " dirs=" + allApps.size,
-        )
         val directApps = when {
             selectedGroup != null && selectedGroup.kind == GroupKind.CUSTOM && selectedGroup.style == AppGroupStyle.TAB -> {
                 if (GroupStore.sort(context) == CategorySort.CUSTOM) {
