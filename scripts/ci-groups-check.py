@@ -256,6 +256,32 @@ def drag_handle_to(root, from_label, to_label):
     time.sleep(1.0)
 
 
+def drawer_has_selected(root):
+    if j.find_nodes(root, "All apps, selected", exact=True):
+        return True
+    return any("selected" in (n.get("content-desc") or "") for n in root.iter("node"))
+
+
+def open_drawer_root(timeout=35):
+    deadline = time.time() + timeout
+    root = j.dump_ui()
+    attempt = 0
+    while time.time() < deadline:
+        attempt += 1
+        j.adb(
+            "shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS",
+            "-n", LAUNCHER, timeout=30,
+        )
+        time.sleep(1.5)
+        root = j.dump_ui()
+        if drawer_has_selected(root):
+            log(f"OPEN_DRAWER attempt={attempt} selected tab visible")
+            return root
+        time.sleep(1.0)
+    log(f"OPEN_DRAWER gave up after {attempt} attempts")
+    return root
+
+
 def main():
     set_up_work_profile()
     disable_stock_launcher()
@@ -270,28 +296,16 @@ def main():
     time.sleep(7)
 
     # Open the drawer: the old settings must migrate and show the All apps tab.
-    j.adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=30)
-    time.sleep(2.0)
-
-    def drawer_has_selected(root):
-        if j.find_nodes(root, "All apps, selected", exact=True):
-            return True
-        return any("selected" in (n.get("content-desc") or "") for n in root.iter("node"))
-
-    root = j.dump_ui()
+    root = open_drawer_root()
     if not drawer_has_selected(root):
         log("DRAWER_OPEN_RETRY visible=" + " | ".join(j.visible_texts(root, limit=40)))
         log("DRAWER_OPEN_RETRY top=" + j.short(j.resumed(), 260))
-        j.swipe_up()
-        time.sleep(1.5)
-        root = j.dump_ui()
-        if not drawer_has_selected(root):
-            shot("groups-drawer-migrated-fail.png")
-            fail(
-                "drawer did not open with a selected tab after migration; visible="
-                + " | ".join(j.visible_texts(root, limit=40))
-                + "; top=" + j.short(j.resumed(), 260)
-            )
+        shot("groups-drawer-migrated-fail.png")
+        fail(
+            "drawer did not open with a selected tab after migration; visible="
+            + " | ".join(j.visible_texts(root, limit=40))
+            + "; top=" + j.short(j.resumed(), 260)
+        )
     log("CHECK migration opened the drawer with All apps")
     shot("groups-drawer-migrated.png")
     j.press_back()
@@ -387,9 +401,7 @@ def main():
     wake_screen()
     sh("am", "start", "-W", "-n", LAUNCHER, timeout=35)
     time.sleep(5)
-    j.adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=30)
-    time.sleep(2.0)
-    root = j.dump_ui()
+    root = open_drawer_root()
     tab_nodes = {}
     for label in ("Work", "Shopping", "All apps"):
         for node in j.find_nodes(root, label, exact=True):
