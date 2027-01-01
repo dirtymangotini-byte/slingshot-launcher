@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Çekmeceyi düzenle</string>
+    <string name="slingshot_groups_explanation">Grup, bir dizi uygulamadan oluşur. Sekme olarak veya klasör olarak gösterin.</string>
+    <string name="slingshot_groups_add">Grup ekle</string>
+    <string name="slingshot_groups_add_desc">Yeni gruba kısa bir ad verin. Sekme veya Klasör\'ü seçin, ardından uygulamaları ekleyin.</string>
+    <string name="slingshot_groups_add_hint">Grup adı</string>
+    <string name="slingshot_groups_add_exists">Bu isim zaten kullanılıyor.</string>
+    <string name="slingshot_groups_rename">Grubu yeniden adlandır</string>
+    <string name="slingshot_groups_rename_title">Grubu yeniden adlandır</string>
+    <string name="slingshot_groups_name_hint">Grup adı</string>
+    <string name="slingshot_groups_delete">Grubu sil</string>
+    <string name="slingshot_groups_delete_title">%1$s silinsin mi?</string>
+    <string name="slingshot_groups_delete_body">Uygulamalar telefonunuzda kalır. Yalnızca bu grup kaldırıldı.</string>
+    <string name="slingshot_groups_shown_as">Şu şekilde gösterilir:</string>
+    <string name="slingshot_groups_tab">Sekme</string>
+    <string name="slingshot_groups_folder">Klasör</string>
+    <string name="slingshot_groups_keep_main">Uygulamaları ana listede tut</string>
+    <string name="slingshot_groups_keep_main_desc">Açık: Uygulamaları da normal uygulama listesinde kalır. Kapalı: yalnızca bu grupta gösterilirler.</string>
+    <string name="slingshot_groups_drag_group">Yeniden sıralamak için %1$s\'yi sürükleyin</string>
+    <string name="slingshot_groups_move_top">Yukarıya taşı</string>
+    <string name="slingshot_groups_move_bottom">En alta taşı</string>
+    <string name="slingshot_groups_apps">Uygulamalar</string>
+    <string name="slingshot_groups_app_list">Bu gruptaki uygulamalar</string>
+    <string name="slingshot_groups_no_apps">Bu grupta henüz uygulama yok. Aşağıya uygulamalar ekleyin.</string>
+    <string name="slingshot_groups_add_app">%1$s\'ı bu gruba ekleyin</string>
+    <string name="slingshot_groups_remove_app">%1$s\'ı bu gruptan çıkarın</string>
+    <string name="slingshot_groups_drag_app">Yeniden sıralamak için %1$s\'yi sürükleyin</string>
+    <string name="slingshot_groups_switched_custom">Özel siparişe geçildi</string>
+    <string name="slingshot_groups_sort_now">Şimdi: %1$s. Değiştirmek için dokunun.</string>
+    <string name="slingshot_groups_reset_order">Sıfırla</string>
+    <string name="slingshot_groups_reset_order_desc">Varsayılan grup sırasını geri getirin.</string>
+    <string name="slingshot_groups_reset_done">Grup sırası sıfırlama</string>
+    <string name="slingshot_groups_locked">Varsayılan grup</string>
+    <string name="slingshot_groups_add_apps_heading">Uygulama ekle</string>
+    <string name="slingshot_groups_save">Kaydet</string>
+    <string name="slingshot_groups_cancel">İptal</string>
+</resources>

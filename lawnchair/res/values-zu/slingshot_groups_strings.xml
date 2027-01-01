@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Hlela idrowa</string>
+    <string name="slingshot_groups_explanation">Iqembu isethi yezinhlelo zokusebenza. Ibonise njengethebhu, noma njengefolda.</string>
+    <string name="slingshot_groups_add">Engeza iqembu</string>
+    <string name="slingshot_groups_add_desc">Nikeza iqembu elisha igama elifushane. Khetha Ithebhu noma Ifolda, bese wengeza izinhlelo zokusebenza.</string>
+    <string name="slingshot_groups_add_hint">Igama leqembu</string>
+    <string name="slingshot_groups_add_exists">Lelo gama selivele lisetshenzisiwe.</string>
+    <string name="slingshot_groups_rename">Qamba kabusha iqembu</string>
+    <string name="slingshot_groups_rename_title">Qamba kabusha iqembu</string>
+    <string name="slingshot_groups_name_hint">Igama leqembu</string>
+    <string name="slingshot_groups_delete">Susa iqembu</string>
+    <string name="slingshot_groups_delete_title">Susa i-%1$s?</string>
+    <string name="slingshot_groups_delete_body">Izinhlelo zokusebenza zihlala efonini yakho. Leli qembu kuphela elisusiwe.</string>
+    <string name="slingshot_groups_shown_as">Kuboniswa njenge</string>
+    <string name="slingshot_groups_tab">Ithebhu</string>
+    <string name="slingshot_groups_folder">Ifolda</string>
+    <string name="slingshot_groups_keep_main">Gcina izinhlelo zokusebenza ohlwini oluyinhloko</string>
+    <string name="slingshot_groups_keep_main_desc">Vuliwe: izinhlelo zayo zokusebenza nazo zihlala kuhlu lohlelo lokusebenza olujwayelekile. Valiwe: zivela kuleli qembu kuphela.</string>
+    <string name="slingshot_groups_drag_group">Hudula i-%1$s ukuze uhlele kabusha</string>
+    <string name="slingshot_groups_move_top">Hambisa phezulu</string>
+    <string name="slingshot_groups_move_bottom">Hamba uye phansi</string>
+    <string name="slingshot_groups_apps">Izinhlelo zokusebenza</string>
+    <string name="slingshot_groups_app_list">Izinhlelo zokusebenza kuleli qembu</string>
+    <string name="slingshot_groups_no_apps">Azikho izinhlelo zokusebenza kuleli qembu okwamanje. Engeza izinhlelo zokusebenza ngezansi.</string>
+    <string name="slingshot_groups_add_app">Engeza u-%1$s kuleli qembu</string>
+    <string name="slingshot_groups_remove_app">Susa u-%1$s kuleli qembu</string>
+    <string name="slingshot_groups_drag_app">Hudula i-%1$s ukuze uhlele kabusha</string>
+    <string name="slingshot_groups_switched_custom">Shintshela ku-oda Ngokwezifiso</string>
+    <string name="slingshot_groups_sort_now">Manje: %1$s. Thepha ukuze ushintshe.</string>
+    <string name="slingshot_groups_reset_order">Setha kabusha</string>
+    <string name="slingshot_groups_reset_order_desc">Buyisa i-oda leqembu elizenzakalelayo.</string>
+    <string name="slingshot_groups_reset_done">Ukusethwa kabusha kwe-oda leqembu</string>
+    <string name="slingshot_groups_locked">Iqembu elizenzakalelayo</string>
+    <string name="slingshot_groups_add_apps_heading">Engeza izinhlelo zokusebenza</string>
+    <string name="slingshot_groups_save">Londoloza</string>
+    <string name="slingshot_groups_cancel">Khansela</string>
+</resources>

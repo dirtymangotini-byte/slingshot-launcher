@@ -4,7 +4,7 @@
 set -u
 
 PKG="com.mangotini.slingshot.debug"
-APK="${1:-out/slingshot-2.0.42-debug.apk}"
+APK="${1:-out/slingshot-2.0.43-debug.apk}"
 SHOTS="${2:-out/screenshots}"
 
 mkdir -p "$SHOTS"

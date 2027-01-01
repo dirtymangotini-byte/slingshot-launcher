@@ -14,15 +14,14 @@ import app.lawnchair.preferences.PreferenceChangeListener
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.slingshot.categories.AppCategories
-import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.AppGroupStyle
 import app.lawnchair.slingshot.categories.CategorySort
-import app.lawnchair.slingshot.categories.DrawerGrouping
-import app.lawnchair.slingshot.categories.DrawerTab
+import app.lawnchair.slingshot.categories.DrawerGroup
+import app.lawnchair.slingshot.categories.DrawerGroups
 import app.lawnchair.slingshot.categories.DrawerTabOrder
 import app.lawnchair.slingshot.categories.DrawerTabOrderStore
-import app.lawnchair.slingshot.categories.DrawerTabStore
-import app.lawnchair.slingshot.categories.DrawerTabs
+import app.lawnchair.slingshot.categories.GroupKind
+import app.lawnchair.slingshot.categories.GroupStore
 import app.lawnchair.slingshot.extras.ManualOrderStore
 import app.lawnchair.usage.LocationSignal
 import app.lawnchair.usage.SlingshotUsage
@@ -76,15 +75,11 @@ class LawnchairAlphabeticalAppsList<T>(
         prefs.usageLocationEnabled,
     )
 
-    private val categoryListener: () -> Unit = { onAppsUpdated() }
-    private val drawerTabListener: () -> Unit = {
+    private val groupListener: () -> Unit = {
         syncSelectedTab()
         updateAdapterItems()
     }
-    private val tabOrderListener: () -> Unit = {
-        syncSelectedTab()
-        updateAdapterItems()
-    }
+    private var currentOverrides: Map<String, String> = emptyMap()
     private var selectedCategoryId: String = initialSelectedTab()
     private var visibleTabIds: List<String> = emptyList()
     private val installTimeCache = HashMap<String, Long>()
@@ -115,9 +110,7 @@ class LawnchairAlphabeticalAppsList<T>(
         if (isMainList || isWorkList) {
             usageStore.addListener(usageListener)
             usagePrefs.forEach { it.addListener(usagePrefsListener) }
-            AppCategoryStore.addListener(categoryListener)
-            DrawerTabStore.addListener(drawerTabListener)
-            DrawerTabOrderStore.addListener(tabOrderListener)
+            GroupStore.addListener(groupListener)
         }
         observeFolders()
     }
@@ -132,9 +125,7 @@ class LawnchairAlphabeticalAppsList<T>(
         if (isMainList || isWorkList) {
             usageStore.removeListener(usageListener)
             usagePrefs.forEach { it.removeListener(usagePrefsListener) }
-            AppCategoryStore.removeListener(categoryListener)
-            DrawerTabStore.removeListener(drawerTabListener)
-            DrawerTabOrderStore.removeListener(tabOrderListener)
+            GroupStore.removeListener(groupListener)
         }
     }
 
@@ -142,31 +133,20 @@ class LawnchairAlphabeticalAppsList<T>(
     private fun hasWorkTab(): Boolean =
         if (isWorkList) true else drawerHost?.hasWorkTab() ?: DrawerTabOrderStore.hasWorkTab(context)
 
-    private fun validTabIds(): Set<String> {
-        val ids = HashSet<String>()
-        ids.add(DrawerTabOrder.PERSONAL)
-        if (hasWorkTab()) ids.add(DrawerTabOrder.WORK)
-        ids.add(AppCategories.ALL)
-        ids.addAll(AppCategoryStore.order(context))
-        DrawerTabStore.tabs(context)
-            .filter { it.style == AppGroupStyle.TAB }
-            .forEach { ids.add(it.id) }
-        return ids
-    }
+    private fun validTabIds(): Set<String> =
+        DrawerGroups.tabGroups(GroupStore.groups(context), hasWorkTab()).map { it.id }.toSet()
 
     private fun initialSelectedTab(): String {
         val valid = validTabIds()
-        DrawerTabOrderStore.selectedTab(context)?.let { saved ->
+        GroupStore.selectedTab(context)?.let { saved ->
             if (saved in valid) return saved
         }
-        val defaultTab = DrawerTabStore.defaultTabId(context)
-        if (defaultTab != DrawerTabs.ALL && defaultTab in valid) return defaultTab
         return DrawerTabOrder.PERSONAL
     }
 
     private fun syncSelectedTab() {
         val valid = validTabIds()
-        val saved = DrawerTabOrderStore.selectedTab(context)
+        val saved = GroupStore.selectedTab(context)
         if (saved != null && saved in valid && saved != selectedCategoryId) {
             selectedCategoryId = saved
             return
@@ -179,7 +159,7 @@ class LawnchairAlphabeticalAppsList<T>(
     override fun selectCategory(categoryId: String) {
         if (selectedCategoryId == categoryId) return
         selectedCategoryId = categoryId
-        if (!DrawerTabOrderStore.setSelectedTab(context, categoryId)) {
+        if (!GroupStore.setSelectedTab(context, categoryId)) {
             updateAdapterItems()
         }
     }
@@ -251,7 +231,7 @@ class LawnchairAlphabeticalAppsList<T>(
 
     /** One sort setting for the whole drawer: A to Z, most used, recently installed or used. */
     private fun sortedApps(apps: List<AppInfo>): List<AppInfo> {
-        val sort = AppCategoryStore.sort(context)
+        val sort = GroupStore.sort(context)
         if (sort == CategorySort.NAME) return apps
         // Slingshot 2.0.33: Custom sort uses the manual order saved in launcher.db.
         if (sort == CategorySort.CUSTOM) {
@@ -270,72 +250,76 @@ class LawnchairAlphabeticalAppsList<T>(
 
     override fun addAppsWithSections(appList: List<AppInfo?>?, startPosition: Int): Int {
         if (appList.isNullOrEmpty()) return startPosition
-        val drawerListDefault = prefs.drawerList.get()
         filteredList.clear()
         var position = startPosition
-
         val validApps = appList.mapNotNull { it }
-        // 2.0.42: the Work tab is the normal drawer list filtered to work apps. The other tabs
-        // keep the personal apps. This also gives the Work tab the same usage rows and tab row.
+        // 2.0.42: the Work tab is the normal drawer list filtered to work apps.
         val tabApps = if (isWorkList) {
             validApps
         } else {
             DrawerTabOrder.appsForTab(validApps, selectedCategoryId) { isWorkUser(it) }
         }
-
-        // Slingshot: most used and predicted rows sit above the drawer tab row.
-        // tabApps is already filtered for the selected tab and hidden apps.
         if (position == 0 && !hasSearchResults()) {
             position = addUsageRows(tabApps, position)
         }
-
-        val catsEnabled = !hasSearchResults() && AppCategoryStore.isEnabled(context)
-        val grouping = if (catsEnabled) AppCategoryStore.grouping(context) else DrawerGrouping.FLAT
+        val search = hasSearchResults()
+        currentOverrides = if (search) emptyMap() else GroupStore.overrides(context)
+        val groups = if (search) emptyList() else GroupStore.groups(context)
         val orderedApps = sortedApps(tabApps)
-
-        // Slingshot 2.0.39: app groups (folders or tabs) and categories share one tab row.
-        val groups = if (!hasSearchResults()) DrawerTabStore.tabs(context) else emptyList()
-        val hiddenKeys = DrawerTabs.hiddenFromMainList(groups)
-        val mainApps = orderedApps.filterNot { keyOf(it) in hiddenKeys }
-        val tabGroups = groups.filter { it.style == AppGroupStyle.TAB }
-        val foldersFirst = prefs.drawerFoldersBeforeApps.get()
-
-        if (catsEnabled && grouping != DrawerGrouping.FLAT) {
-            val (_, categoryApps) = resolveDrawerFolders(mainApps)
-            val pos = position
-            return when {
-                grouping == DrawerGrouping.PAGES ->
-                    addCategoryPages(categoryApps, orderedApps, pos, tabGroups)
-                tabGroups.isNotEmpty() ->
-                    addGroupTabsWithSections(categoryApps, orderedApps, pos, tabGroups)
-                else -> addCategorySections(categoryApps, pos)
-            }
+        if (search) {
+            val hiddenKeys = emptySet<String>()
+            return addAppIcons(orderedApps.filterNot { keyOf(it) in hiddenKeys }, position)
         }
-
-        // Flat list or categories off: the same tab row filters the list.
-        val (_, remainingApps) = resolveDrawerFolders(mainApps)
-        return addGroupTabPages(
-            apps = remainingApps,
+        // 2.0.43: every group (default and custom) uses the same model. Tabs filter the list;
+        // folders become folder tiles inside Personal and Work.
+        val hiddenKeys = DrawerGroups.hiddenFromMainList(groups)
+        val hiddenCategoryIds = DrawerGroups.hiddenIds(groups)
+            .filter { id -> groups.firstOrNull { it.id == id }?.kind == GroupKind.CATEGORY }
+            .toSet()
+        val mainApps = orderedApps.filterNot {
+            keyOf(it) in hiddenKeys || categoryOf(it) in hiddenCategoryIds
+        }
+        val (existingFolders, categoryApps) = resolveDrawerFolders(mainApps)
+        val groupFolders = resolveGroupFolders(groups, orderedApps)
+        val entries = buildTabEntries(groups)
+        position += addTabRow(entries)
+        return addForSelectedTab(
+            apps = categoryApps,
             allApps = orderedApps,
             startPosition = position,
-            tabs = tabGroups,
-            foldersFirst = foldersFirst,
-            autoFolders = !drawerListDefault,
+            groups = groups,
+            existingFolders = existingFolders,
+            groupFolders = groupFolders,
+            foldersFirst = prefs.drawerFoldersBeforeApps.get(),
         )
     }
 
-    /** Folder tiles for custom folder groups, with the main tab that owns each folder. */
+    /** Category id for one app using the unified group overrides. */
+    private fun categoryOf(app: AppInfo): String {
+        val chosen = AppCategories.categoryFor(
+            app.targetPackage ?: "",
+            androidCategoryOf(app),
+            currentOverrides[keyOf(app)],
+        )
+        return if (chosen in AppCategories.BUILT_IN_ORDER) chosen else AppCategories.OTHER
+    }
+
+    /** Folder tiles for folder groups (custom and category groups), with the owning main tab. */
     private fun resolveGroupFolders(
-        groups: List<DrawerTab>,
+        groups: List<DrawerGroup>,
         orderedApps: List<AppInfo>,
     ): List<OwnedFolder> {
         val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
         val result = ArrayList<OwnedFolder>()
         groups.filter { it.style == AppGroupStyle.FOLDER }.forEach { group ->
-            val resolvedApps = orderedApps.filter { keyOf(it) in group.appKeys }
+            val resolvedApps = when (group.kind) {
+                GroupKind.CUSTOM -> orderedApps.filter { keyOf(it) in group.appKeys }
+                GroupKind.CATEGORY -> orderedApps.filter { categoryOf(it) == group.id }
+                else -> emptyList()
+            }
             if (resolvedApps.size >= minFolderSize) {
                 val folderInfo = FolderInfo().apply {
-                    title = group.name
+                    title = GroupStore.label(context, group)
                     resolvedApps.forEach { add(it) }
                 }
                 result += OwnedFolder(
@@ -357,7 +341,7 @@ class LawnchairAlphabeticalAppsList<T>(
         return pos
     }
 
-    /** Drawer folders resolved to apps in display order, with the tab that owns each folder. */
+    /** Launcher folder files resolved to apps in display order, with the owning main tab. */
     private fun resolveDrawerFolders(orderedApps: List<AppInfo>): Pair<List<OwnedFolder>, List<AppInfo>> {
         val pendingFolders = ArrayList<OwnedFolder>()
         val folderMembers = ArrayList<AppInfo>()
@@ -366,7 +350,6 @@ class LawnchairAlphabeticalAppsList<T>(
                 val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
                 appsStore.getApp(componentKey) as? AppInfo
             }
-
             val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
             if (resolvedApps.size >= minFolderSize) {
                 val folderInfo = FolderInfo().apply {
@@ -386,100 +369,13 @@ class LawnchairAlphabeticalAppsList<T>(
         return pendingFolders to remainingApps
     }
 
-    /** Adds the category headers and each category's apps (sections grouping). */
-    private fun addCategorySectionItems(apps: List<AppInfo>, startPosition: Int): Int {
-        if (apps.isEmpty()) return startPosition
-        var position = startPosition
-        val order = AppCategoryStore.order(context)
-        val labels = AppCategoryStore.labels(context)
-        val sections = AppCategories.groupAppsByCategory(
-            apps = apps,
-            categoryOrder = order,
-            keyOf = ::keyOf,
-            packageOf = { it.targetPackage ?: "" },
-            androidCategoryOf = ::androidCategoryOf,
-            overrides = AppCategoryStore.overrides(context),
-        )
-        sections.forEach { section ->
-            mAdapterItems.add(
-                SlingshotAllAppsAdapter.CategoryHeaderAdapterItem(
-                    categoryId = section.categoryId,
-                    title = labels[section.categoryId] ?: section.categoryId,
-                ),
-            )
-            position++
-            section.apps.forEach { app ->
-                mAdapterItems.add(AdapterItem.asApp(app))
-                position++
-            }
-        }
-        return position
-    }
-
-    private fun categoryMap(apps: List<AppInfo>): HashMap<AppInfo, String> {
-        val order = AppCategoryStore.order(context)
-        val overrides = AppCategoryStore.overrides(context)
-        val catOf = HashMap<AppInfo, String>()
-        apps.forEach { app ->
-            val chosen = AppCategories.categoryFor(
-                app.targetPackage ?: "",
-                androidCategoryOf(app),
-                overrides[keyOf(app)],
-            )
-            catOf[app] = if (chosen in order) chosen else AppCategories.OTHER
-        }
-        return catOf
-    }
-
-    private fun addGroupTabEntries(
-        entries: ArrayList<Pair<String, String>>,
-        tabs: List<DrawerTab>,
-    ) {
-        tabs.forEach { tab -> entries.add(tab.id to tab.name) }
-    }
-
-    /** Group tab apps show all assigned apps, even when they are hidden from the main list. */
-    private fun addGroupApps(
-        orderedApps: List<AppInfo>,
-        tab: DrawerTab,
-        startPosition: Int,
-    ): Int {
-        var pos = startPosition
-        orderedApps.filter { keyOf(it) in tab.appKeys }.forEach { app ->
-            mAdapterItems.add(AdapterItem.asApp(app))
-            pos++
-        }
-        return pos
-    }
-
-    /** One tab row: main tabs (Personal, Work and app groups) and category tabs in the shared order. */
-    private fun buildTabEntries(
-        categoryIds: List<String>?,
-        tabs: List<DrawerTab>,
-    ): ArrayList<Pair<String, String>> {
-        val labels = AppCategoryStore.labels(context)
+    /** One tab row: every Tab group in the shared group order. */
+    private fun buildTabEntries(groups: List<DrawerGroup>): ArrayList<Pair<String, String>> {
         val entries = ArrayList<Pair<String, String>>()
-        entries.add(DrawerTabOrder.PERSONAL to context.getString(R.string.all_apps_personal_tab))
-        if (hasWorkTab()) {
-            entries.add(DrawerTabOrder.WORK to context.getString(R.string.all_apps_work_tab))
+        DrawerGroups.tabGroups(groups, hasWorkTab()).forEach { group ->
+            entries.add(group.id to GroupStore.label(context, group))
         }
-        entries.add(AppCategories.ALL to AppCategoryStore.label(context, AppCategories.ALL))
-        if (categoryIds != null) {
-            AppCategoryStore.order(context).forEach { id ->
-                if (id in categoryIds) entries.add(id to (labels[id] ?: id))
-            }
-        }
-        addGroupTabEntries(entries, tabs)
-        val fullOrder = DrawerTabOrderStore.order(context, hasWork = hasWorkTab(), groupTabs = tabs)
-        val result = ArrayList<Pair<String, String>>()
-        fullOrder.forEach { id ->
-            val found = entries.firstOrNull { it.first == id }
-            if (found != null) result.add(found)
-        }
-        entries.forEach { entry ->
-            if (result.none { it.first == entry.first }) result.add(entry)
-        }
-        return result
+        return entries
     }
 
     /** Keeps the selected tab valid, falling back to the Personal tab when it is gone. */
@@ -496,35 +392,33 @@ class LawnchairAlphabeticalAppsList<T>(
         return 1
     }
 
-    /** Adds the selected tab's folders (only inside Personal or Work) and apps. */
+    /** Adds the selected group's apps and the Personal/Work folder tiles. */
     private fun addForSelectedTab(
         apps: List<AppInfo>,
         allApps: List<AppInfo>,
         startPosition: Int,
-        tabs: List<DrawerTab>,
+        groups: List<DrawerGroup>,
         existingFolders: List<OwnedFolder>,
         groupFolders: List<OwnedFolder>,
         foldersFirst: Boolean,
-        sections: Boolean = false,
     ): Int {
         var position = startPosition
-        val selectedGroup = tabs.firstOrNull { it.id == selectedCategoryId }
-        if (selectedGroup != null) {
-            return addGroupApps(allApps, selectedGroup, position)
+        val selectedGroup = groups.firstOrNull { it.id == selectedCategoryId }
+        if (selectedGroup != null && selectedGroup.kind == GroupKind.CUSTOM) {
+            return addAppIcons(allApps.filter { keyOf(it) in selectedGroup.appKeys }, position)
+        }
+        if (selectedGroup != null && selectedGroup.kind == GroupKind.CATEGORY) {
+            return addAppIcons(allApps.filter { categoryOf(it) == selectedGroup.id }, position)
         }
         val selected = selectedCategoryId
         if (selected == DrawerTabOrder.PERSONAL || selected == DrawerTabOrder.WORK) {
             val owned = (existingFolders + groupFolders).filter { it.owner == selected }
             if (foldersFirst) position = addFolderTiles(owned, position)
-            position = if (sections) addCategorySectionItems(apps, position) else addAppIcons(apps, position)
+            position = addAppIcons(apps, position)
             if (!foldersFirst) position = addFolderTiles(owned, position)
             return position
         }
-        if (selected == AppCategories.ALL) {
-            return if (sections) addCategorySectionItems(apps, position) else addAppIcons(apps, position)
-        }
-        val catOf = categoryMap(apps)
-        return addAppIcons(apps.filter { catOf[it] == selected }, position)
+        return addAppIcons(apps, position)
     }
 
     private fun addAppIcons(apps: List<AppInfo>, startPosition: Int): Int {
@@ -534,123 +428,6 @@ class LawnchairAlphabeticalAppsList<T>(
             position++
         }
         return position
-    }
-
-    /** Pages grouping: one category (or All apps) at a time in the shared tab row. */
-    private fun addCategoryPages(
-        apps: List<AppInfo>,
-        allApps: List<AppInfo>,
-        startPosition: Int,
-        tabs: List<DrawerTab>,
-    ): Int {
-        if (apps.isEmpty() && tabs.isEmpty()) return startPosition
-        var position = startPosition
-        val order = AppCategoryStore.order(context)
-        val catOf = categoryMap(apps)
-        val categoryIds = order.filter { id -> apps.any { catOf[it] == id } }
-        val entries = buildTabEntries(categoryIds, tabs)
-        position += addTabRow(entries)
-        val (existingFolders, categoryApps) = resolveDrawerFolders(apps)
-        val groupFolders = resolveGroupFolders(DrawerTabStore.tabs(context), allApps)
-        return addForSelectedTab(
-            apps = categoryApps,
-            allApps = allApps,
-            startPosition = position,
-            tabs = tabs,
-            existingFolders = existingFolders,
-            groupFolders = groupFolders,
-            foldersFirst = prefs.drawerFoldersBeforeApps.get(),
-        )
-    }
-
-    /** Sections grouping with app group tabs in the same shared tab row. */
-    private fun addGroupTabsWithSections(
-        apps: List<AppInfo>,
-        allApps: List<AppInfo>,
-        startPosition: Int,
-        tabs: List<DrawerTab>,
-    ): Int {
-        var position = startPosition
-        val entries = buildTabEntries(null, tabs)
-        position += addTabRow(entries)
-        val (existingFolders, sectionApps) = resolveDrawerFolders(apps)
-        val groupFolders = resolveGroupFolders(DrawerTabStore.tabs(context), allApps)
-        return addForSelectedTab(
-            apps = sectionApps,
-            allApps = allApps,
-            startPosition = position,
-            tabs = tabs,
-            existingFolders = existingFolders,
-            groupFolders = groupFolders,
-            foldersFirst = prefs.drawerFoldersBeforeApps.get(),
-            sections = true,
-        )
-    }
-
-    /** Sections grouping without app group tabs: the shared tab row still filters the drawer. */
-    private fun addCategorySections(apps: List<AppInfo>, startPosition: Int): Int {
-        var position = startPosition
-        val tabs = emptyList<DrawerTab>()
-        val entries = buildTabEntries(null, tabs)
-        position += addTabRow(entries)
-        val (existingFolders, sectionApps) = resolveDrawerFolders(apps)
-        val groupFolders = resolveGroupFolders(DrawerTabStore.tabs(context), apps)
-        return addForSelectedTab(
-            apps = sectionApps,
-            allApps = apps,
-            startPosition = position,
-            tabs = tabs,
-            existingFolders = existingFolders,
-            groupFolders = groupFolders,
-            foldersFirst = prefs.drawerFoldersBeforeApps.get(),
-            sections = true,
-        )
-    }
-
-    /** Flat drawer: the shared tab row filters the list and folders stay inside Personal or Work. */
-    private fun addGroupTabPages(
-        apps: List<AppInfo>,
-        allApps: List<AppInfo>,
-        startPosition: Int,
-        tabs: List<DrawerTab>,
-        foldersFirst: Boolean,
-        autoFolders: Boolean,
-    ): Int {
-        var position = startPosition
-        val entries = buildTabEntries(null, tabs)
-        position += addTabRow(entries)
-        val groups = DrawerTabStore.tabs(context)
-        val (existingFolders, flatApps) = resolveDrawerFolders(apps)
-        val groupFolders = resolveGroupFolders(groups, allApps)
-        val selected = selectedCategoryId
-        if (autoFolders && !isWorkList && selected == DrawerTabOrder.PERSONAL) {
-            // Old app-folder drawer layout: the automatic category folders sit inside Personal.
-            if (foldersFirst) position = addFolderTiles(groupFolders, position)
-            val finalCategorizedApps = categorizeAppsWithSystemAndGoogle(flatApps, context)
-            finalCategorizedApps.forEach { (category, categoryApps) ->
-                if (categoryApps.size == 1) {
-                    mAdapterItems.add(AdapterItem.asApp(categoryApps.first()))
-                } else {
-                    val folderInfo = FolderInfo().apply {
-                        title = category
-                        categoryApps.forEach { add(it) }
-                    }
-                    mAdapterItems.add(AdapterItem.asFolder(folderInfo))
-                }
-                position++
-            }
-            if (!foldersFirst) position = addFolderTiles(groupFolders, position)
-            return position
-        }
-        return addForSelectedTab(
-            apps = flatApps,
-            allApps = allApps,
-            startPosition = position,
-            tabs = tabs,
-            existingFolders = existingFolders,
-            groupFolders = groupFolders,
-            foldersFirst = foldersFirst,
-        )
     }
 
     private fun addUsageRows(appList: List<AppInfo?>, startPosition: Int): Int {

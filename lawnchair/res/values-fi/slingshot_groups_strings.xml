@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Järjestä laatikko</string>
+    <string name="slingshot_groups_explanation">Ryhmä on joukko sovelluksia. Näytä se välilehtenä tai kansiona.</string>
+    <string name="slingshot_groups_add">Lisää ryhmä</string>
+    <string name="slingshot_groups_add_desc">Anna uudelle ryhmälle lyhyt nimi. Valitse välilehti tai kansio ja lisää sitten sovelluksia.</string>
+    <string name="slingshot_groups_add_hint">Ryhmän nimi</string>
+    <string name="slingshot_groups_add_exists">Tämä nimi on jo käytössä.</string>
+    <string name="slingshot_groups_rename">Nimeä ryhmä uudelleen</string>
+    <string name="slingshot_groups_rename_title">Nimeä ryhmä uudelleen</string>
+    <string name="slingshot_groups_name_hint">Ryhmän nimi</string>
+    <string name="slingshot_groups_delete">Poista ryhmä</string>
+    <string name="slingshot_groups_delete_title">Poistetaanko %1$s?</string>
+    <string name="slingshot_groups_delete_body">Sovellukset pysyvät puhelimessasi. Vain tämä ryhmä poistetaan.</string>
+    <string name="slingshot_groups_shown_as">Näytetään muodossa</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Kansio</string>
+    <string name="slingshot_groups_keep_main">Pidä sovellukset pääluettelossa</string>
+    <string name="slingshot_groups_keep_main_desc">Päällä: sen sovellukset pysyvät myös normaalissa sovellusluettelossa. Pois päältä: ne näkyvät vain tässä ryhmässä.</string>
+    <string name="slingshot_groups_drag_group">Järjestä uudelleen vetämällä %1$s</string>
+    <string name="slingshot_groups_move_top">Siirrä ylös</string>
+    <string name="slingshot_groups_move_bottom">Siirrä alas</string>
+    <string name="slingshot_groups_apps">Sovellukset</string>
+    <string name="slingshot_groups_app_list">Sovellukset tässä ryhmässä</string>
+    <string name="slingshot_groups_no_apps">Tässä ryhmässä ei ole vielä sovelluksia. Lisää sovelluksia alle.</string>
+    <string name="slingshot_groups_add_app">Lisää %1$s tähän ryhmään</string>
+    <string name="slingshot_groups_remove_app">Poista %1$s tästä ryhmästä</string>
+    <string name="slingshot_groups_drag_app">Järjestä uudelleen vetämällä %1$s</string>
+    <string name="slingshot_groups_switched_custom">Vaihdettu mukautettuun tilaukseen</string>
+    <string name="slingshot_groups_sort_now">Nyt: %1$s. Muuta napauttamalla.</string>
+    <string name="slingshot_groups_reset_order">Nollaa</string>
+    <string name="slingshot_groups_reset_order_desc">Palauta oletusarvoinen ryhmäjärjestys.</string>
+    <string name="slingshot_groups_reset_done">Ryhmätilauksen nollaus</string>
+    <string name="slingshot_groups_locked">Oletusryhmä</string>
+    <string name="slingshot_groups_add_apps_heading">Lisää sovelluksia</string>
+    <string name="slingshot_groups_save">Tallenna</string>
+    <string name="slingshot_groups_cancel">Peruuta</string>
+</resources>

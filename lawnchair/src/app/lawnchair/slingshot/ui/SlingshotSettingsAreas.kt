@@ -48,7 +48,7 @@ import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.SlingshotBackup as SlingshotBackupRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotBugCaptures
-import app.lawnchair.ui.preferences.navigation.SlingshotCategories as SlingshotCategoriesRoute
+import app.lawnchair.ui.preferences.navigation.SlingshotOrganiseDrawer
 import app.lawnchair.ui.preferences.navigation.SlingshotDockSearch as SlingshotDockSearchRoute
 import app.lawnchair.ui.preferences.navigation.SlingshotFeedback
 import app.lawnchair.ui.preferences.navigation.SlingshotIconStyle
@@ -131,10 +131,10 @@ fun SlingshotDockDrawerAreaPreference(modifier: Modifier = Modifier) {
                 destination = SlingshotDockSearchRoute,
             )
             NavigationActionPreference(
-                label = stringResource(R.string.slingshot_categories_heading),
-                subtitle = stringResource(R.string.slingshot_edit_categories_desc),
+                label = stringResource(R.string.slingshot_organise_drawer),
+                subtitle = stringResource(R.string.slingshot_groups_explanation),
                 iconResource = R.drawable.ic_apps,
-                destination = SlingshotCategoriesRoute,
+                destination = SlingshotOrganiseDrawer,
             )
         }
     }

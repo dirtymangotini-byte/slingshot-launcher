@@ -286,18 +286,17 @@ class AppCategoriesTest {
     }
 
     @Test
-    fun `categories default to pages and still filter the drawer when app groups exist`() {
+    fun `unified groups still filter the drawer and keep default groups`() {
         assertEquals(DrawerGrouping.PAGES, AppCategoryStore.defaultGrouping())
-        val store = File("lawnchair/src/app/lawnchair/slingshot/categories/AppCategoryStore.kt").readText()
-        assertTrue(store.contains("drawerGroupingDefault" ).not())
-        assertTrue(store.contains("fun grouping(context: Context): DrawerGrouping"))
-        assertTrue(store.contains("?: defaultGrouping()"))
+        val groups = DrawerGroups.defaultGroups()
+        assertTrue(groups.any { it.id == AppCategories.ALL && it.kind == GroupKind.ALL_APPS })
+        assertTrue(groups.any { it.id == DrawerGroups.WORK && it.kind == GroupKind.PROFILE })
+        assertTrue(groups.any { it.id == AppCategories.SHOPPING && it.kind == GroupKind.CATEGORY })
         val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
-        // Custom groups must no longer return early before the category grouping code runs.
-        assertTrue(list.contains("catsEnabled && grouping != DrawerGrouping.FLAT"))
-        assertTrue(list.contains("addCategoryPages(categoryApps, orderedApps, pos, tabGroups)"))
-        assertTrue(list.contains("DrawerTabs.hiddenFromMainList(groups)"))
-        assertTrue(list.contains("addGroupTabEntries(entries, tabs)"))
+        assertTrue(list.contains("GroupStore.groups(context)"))
+        assertTrue(list.contains("DrawerGroups.tabGroups(groups, hasWorkTab())"))
+        assertTrue(list.contains("DrawerGroups.hiddenFromMainList(groups)"))
+        assertTrue(list.contains("GroupStore.sort(context)"))
         val journey = File("scripts/ci-feature-journey.py").readText()
         assertTrue(journey.contains("categories filter app drawer"))
         assertTrue(journey.contains("ALL_APPS"))

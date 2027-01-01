@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Antolatu tiradera</string>
+    <string name="slingshot_groups_explanation">Talde bat aplikazio multzo bat da. Erakutsi fitxa gisa edo karpeta gisa.</string>
+    <string name="slingshot_groups_add">Gehitu taldea</string>
+    <string name="slingshot_groups_add_desc">Eman izen labur bat talde berriari. Aukeratu Fitxa edo Karpeta, eta gehitu aplikazioak.</string>
+    <string name="slingshot_groups_add_hint">Taldearen izena</string>
+    <string name="slingshot_groups_add_exists">Izen hori jada erabiltzen da.</string>
+    <string name="slingshot_groups_rename">Aldatu taldeari</string>
+    <string name="slingshot_groups_rename_title">Aldatu taldeari</string>
+    <string name="slingshot_groups_name_hint">Taldearen izena</string>
+    <string name="slingshot_groups_delete">Ezabatu taldea</string>
+    <string name="slingshot_groups_delete_title">%1$s ezabatu?</string>
+    <string name="slingshot_groups_delete_body">Aplikazioak zure telefonoan geratzen dira. Talde hau bakarrik kendu da.</string>
+    <string name="slingshot_groups_shown_as">bezala erakusten da</string>
+    <string name="slingshot_groups_tab">fitxa</string>
+    <string name="slingshot_groups_folder">Karpeta</string>
+    <string name="slingshot_groups_keep_main">Mantendu aplikazioak zerrenda nagusian</string>
+    <string name="slingshot_groups_keep_main_desc">Aktibatuta: bere aplikazioak ere aplikazioen zerrenda arruntean geratzen dira. Off: talde honetan bakarrik erakusten dira.</string>
+    <string name="slingshot_groups_drag_group">Arrastatu %1$s berrantolatzeko</string>
+    <string name="slingshot_groups_move_top">Mugitu goiko aldera</string>
+    <string name="slingshot_groups_move_bottom">Mugitu beherantz</string>
+    <string name="slingshot_groups_apps">Aplikazioak</string>
+    <string name="slingshot_groups_app_list">Talde honetako aplikazioak</string>
+    <string name="slingshot_groups_no_apps">Oraindik ez dago talde honetan aplikaziorik. Gehitu aplikazioak behean.</string>
+    <string name="slingshot_groups_add_app">Gehitu %1$s talde honetan</string>
+    <string name="slingshot_groups_remove_app">Kendu %1$s talde honetatik</string>
+    <string name="slingshot_groups_drag_app">Arrastatu %1$s berrantolatzeko</string>
+    <string name="slingshot_groups_switched_custom">Eskaera pertsonalizatura aldatu da</string>
+    <string name="slingshot_groups_sort_now">Orain: %1$s. Ukitu aldatzeko.</string>
+    <string name="slingshot_groups_reset_order">Berrezarri</string>
+    <string name="slingshot_groups_reset_order_desc">Ekarri talde-ordena lehenetsia.</string>
+    <string name="slingshot_groups_reset_done">Talde-eskaera berrezarri</string>
+    <string name="slingshot_groups_locked">Talde lehenetsia</string>
+    <string name="slingshot_groups_add_apps_heading">Gehitu aplikazioak</string>
+    <string name="slingshot_groups_save">Gorde</string>
+    <string name="slingshot_groups_cancel">Utzi</string>
+</resources>

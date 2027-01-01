@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Sutvarkyti stalčių</string>
+    <string name="slingshot_groups_explanation">Grupė yra programų rinkinys. Rodyti kaip skirtuką arba kaip aplanką.</string>
+    <string name="slingshot_groups_add">Pridėti grupę</string>
+    <string name="slingshot_groups_add_desc">Suteikite naujai grupei trumpą pavadinimą. Pasirinkite skirtuką arba aplanką, tada pridėkite programas.</string>
+    <string name="slingshot_groups_add_hint">Grupės pavadinimas</string>
+    <string name="slingshot_groups_add_exists">Tas pavadinimas jau naudojamas.</string>
+    <string name="slingshot_groups_rename">Pervardyti grupę</string>
+    <string name="slingshot_groups_rename_title">Pervardyti grupę</string>
+    <string name="slingshot_groups_name_hint">Grupės pavadinimas</string>
+    <string name="slingshot_groups_delete">Ištrinti grupę</string>
+    <string name="slingshot_groups_delete_title">Ištrinti %1$s?</string>
+    <string name="slingshot_groups_delete_body">Programos lieka jūsų telefone. Pašalinama tik ši grupė.</string>
+    <string name="slingshot_groups_shown_as">Rodoma kaip</string>
+    <string name="slingshot_groups_tab">Skirtukas</string>
+    <string name="slingshot_groups_folder">Aplankas</string>
+    <string name="slingshot_groups_keep_main">Laikykite programas pagrindiniame sąraše</string>
+    <string name="slingshot_groups_keep_main_desc">Įjungta: jos programos taip pat lieka įprastų programų sąraše. Išjungta: jie rodomi tik šioje grupėje.</string>
+    <string name="slingshot_groups_drag_group">Norėdami pertvarkyti, vilkite %1$s</string>
+    <string name="slingshot_groups_move_top">Perkelti į viršų</string>
+    <string name="slingshot_groups_move_bottom">Perkelti į apačią</string>
+    <string name="slingshot_groups_apps">Programėlės</string>
+    <string name="slingshot_groups_app_list">Programos šioje grupėje</string>
+    <string name="slingshot_groups_no_apps">Šioje grupėje dar nėra programų. Pridėkite programas žemiau.</string>
+    <string name="slingshot_groups_add_app">Pridėti %1$s prie šios grupės</string>
+    <string name="slingshot_groups_remove_app">Pašalinti %1$s iš šios grupės</string>
+    <string name="slingshot_groups_drag_app">Norėdami pertvarkyti, vilkite %1$s</string>
+    <string name="slingshot_groups_switched_custom">Perjungta į individualų užsakymą</string>
+    <string name="slingshot_groups_sort_now">Dabar: %1$s. Bakstelėkite, kad pakeistumėte.</string>
+    <string name="slingshot_groups_reset_order">Nustatyti iš naujo</string>
+    <string name="slingshot_groups_reset_order_desc">Grąžinkite numatytąją grupės tvarką.</string>
+    <string name="slingshot_groups_reset_done">Grupės užsakymo nustatymas iš naujo</string>
+    <string name="slingshot_groups_locked">Numatytoji grupė</string>
+    <string name="slingshot_groups_add_apps_heading">Pridėti programas</string>
+    <string name="slingshot_groups_save">Išsaugoti</string>
+    <string name="slingshot_groups_cancel">Atšaukti</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organise drawer</string>
+    <string name="slingshot_groups_explanation">Hópur er safn af forritum. Sýndu það sem flipa eða sem möppu.</string>
+    <string name="slingshot_groups_add">Add group</string>
+    <string name="slingshot_groups_add_desc">Gefðu nýja hópnum stutt nafn. Veldu flipa eða möppu og bættu síðan við forritum.</string>
+    <string name="slingshot_groups_add_hint">Group name</string>
+    <string name="slingshot_groups_add_exists">Það nafn er þegar notað.</string>
+    <string name="slingshot_groups_rename">Rename group</string>
+    <string name="slingshot_groups_rename_title">Rename group</string>
+    <string name="slingshot_groups_name_hint">Nafn hóps</string>
+    <string name="slingshot_groups_delete">Delete group</string>
+    <string name="slingshot_groups_delete_title">Eyða %1$s?</string>
+    <string name="slingshot_groups_delete_body">Forritin eru áfram í símanum þínum. Aðeins þessi hópur er fjarlægður.</string>
+    <string name="slingshot_groups_shown_as">Shown as</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Mappa</string>
+    <string name="slingshot_groups_keep_main">Keep apps in main list</string>
+    <string name="slingshot_groups_keep_main_desc">Kveikt: forritin þess haldast einnig á venjulegum forritalistanum. Slökkt: þeir sýna aðeins í þessum hópi.</string>
+    <string name="slingshot_groups_drag_group">Drag %1$s to reorder</string>
+    <string name="slingshot_groups_move_top">Move to top</string>
+    <string name="slingshot_groups_move_bottom">Move to bottom</string>
+    <string name="slingshot_groups_apps">Forrit</string>
+    <string name="slingshot_groups_app_list">Apps in this group</string>
+    <string name="slingshot_groups_no_apps">Engin forrit í þessum hópi ennþá. Bættu við forritum hér að neðan.</string>
+    <string name="slingshot_groups_add_app">Add %1$s to this group</string>
+    <string name="slingshot_groups_remove_app">Fjarlægðu %1$s úr þessum hópi</string>
+    <string name="slingshot_groups_drag_app">Drag %1$s to reorder</string>
+    <string name="slingshot_groups_switched_custom">Skipt yfir í sérsniðna pöntun</string>
+    <string name="slingshot_groups_sort_now">Nú: %1$s. Tap to change.</string>
+    <string name="slingshot_groups_reset_order">Endurstilla</string>
+    <string name="slingshot_groups_reset_order_desc">Færa aftur sjálfgefna hópröð.</string>
+    <string name="slingshot_groups_reset_done">Hóppöntun endurstillt</string>
+    <string name="slingshot_groups_locked">Sjálfgefinn hópur</string>
+    <string name="slingshot_groups_add_apps_heading">Bættu við forritum</string>
+    <string name="slingshot_groups_save">Vista</string>
+    <string name="slingshot_groups_cancel">Hætta við</string>
+</resources>

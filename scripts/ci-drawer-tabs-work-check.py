@@ -33,7 +33,7 @@ SPEC.loader.exec_module(j)
 PKG = j.PKG
 LAUNCHER = f"{PKG}/app.lawnchair.LawnchairLauncher"
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else "out/screenshots"
-APK = sys.argv[2] if len(sys.argv) > 2 else "out/slingshot-2.0.42-debug.apk"
+APK = sys.argv[2] if len(sys.argv) > 2 else "out/slingshot-2.0.43-debug.apk"
 os.makedirs(SHOTS, exist_ok=True)
 
 PACKAGES = [

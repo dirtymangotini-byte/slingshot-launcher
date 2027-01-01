@@ -71,6 +71,7 @@ data class BackupPreview(
             PREFS_FILE_NAME,
             PREFS_DB_FILE_NAME,
             PREFS_DATASTORE_FILE_NAME,
+            "slingshot_groups.xml",
             "slingshot_app_categories.xml",
             "slingshot_drawer_tabs.xml",
             "slingshot_news.xml",

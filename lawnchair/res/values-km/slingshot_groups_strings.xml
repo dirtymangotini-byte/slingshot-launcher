@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">រៀបចំថត</string>
+    <string name="slingshot_groups_explanation">ក្រុមគឺជាសំណុំនៃកម្មវិធី។ បង្ហាញវាជាផ្ទាំង ឬជាថតឯកសារ។</string>
+    <string name="slingshot_groups_add">បន្ថែមក្រុម</string>
+    <string name="slingshot_groups_add_desc">ផ្តល់ឈ្មោះខ្លីដល់ក្រុមថ្មី។ ជ្រើសរើសផ្ទាំង ឬថត បន្ទាប់មកបន្ថែមកម្មវិធី។</string>
+    <string name="slingshot_groups_add_hint">ឈ្មោះក្រុម</string>
+    <string name="slingshot_groups_add_exists">ឈ្មោះនេះត្រូវបានប្រើប្រាស់រួចហើយ។</string>
+    <string name="slingshot_groups_rename">ប្តូរឈ្មោះក្រុម</string>
+    <string name="slingshot_groups_rename_title">ប្តូរឈ្មោះក្រុម</string>
+    <string name="slingshot_groups_name_hint">ឈ្មោះក្រុម</string>
+    <string name="slingshot_groups_delete">លុបក្រុម</string>
+    <string name="slingshot_groups_delete_title">លុប %1$s?</string>
+    <string name="slingshot_groups_delete_body">កម្មវិធីនៅតែមាននៅលើទូរស័ព្ទរបស់អ្នក។ មានតែក្រុមនេះទេដែលត្រូវបានដកចេញ។</string>
+    <string name="slingshot_groups_shown_as">បង្ហាញជា</string>
+    <string name="slingshot_groups_tab">ផ្ទាំង</string>
+    <string name="slingshot_groups_folder">ថតឯកសារ</string>
+    <string name="slingshot_groups_keep_main">រក្សាកម្មវិធីនៅក្នុងបញ្ជីចម្បង</string>
+    <string name="slingshot_groups_keep_main_desc">បើក៖ កម្មវិធីរបស់វាក៏ស្ថិតនៅក្នុងបញ្ជីកម្មវិធីធម្មតាដែរ។ បិទ៖ ពួកគេបង្ហាញតែក្នុងក្រុមនេះប៉ុណ្ណោះ។</string>
+    <string name="slingshot_groups_drag_group">អូស %1$s ដើម្បីតម្រៀបឡើងវិញ</string>
+    <string name="slingshot_groups_move_top">ផ្លាស់ទីទៅកំពូល</string>
+    <string name="slingshot_groups_move_bottom">ផ្លាស់ទីទៅបាត</string>
+    <string name="slingshot_groups_apps">កម្មវិធី</string>
+    <string name="slingshot_groups_app_list">កម្មវិធីនៅក្នុងក្រុមនេះ។</string>
+    <string name="slingshot_groups_no_apps">មិនមានកម្មវិធីនៅក្នុងក្រុមនេះនៅឡើយទេ។ បន្ថែមកម្មវិធីខាងក្រោម។</string>
+    <string name="slingshot_groups_add_app">បន្ថែម %1$s ទៅក្រុមនេះ។</string>
+    <string name="slingshot_groups_remove_app">លុប %1$s ចេញពីក្រុមនេះ។</string>
+    <string name="slingshot_groups_drag_app">អូស %1$s ដើម្បីតម្រៀបឡើងវិញ</string>
+    <string name="slingshot_groups_switched_custom">បានប្តូរទៅការបញ្ជាទិញផ្ទាល់ខ្លួន</string>
+    <string name="slingshot_groups_sort_now">ឥឡូវនេះ៖ %1$s ប៉ះដើម្បីផ្លាស់ប្តូរ។</string>
+    <string name="slingshot_groups_reset_order">កំណត់ឡើងវិញ</string>
+    <string name="slingshot_groups_reset_order_desc">នាំយកការបញ្ជាទិញក្រុមលំនាំដើមមកវិញ។</string>
+    <string name="slingshot_groups_reset_done">កំណត់លំដាប់ក្រុមឡើងវិញ</string>
+    <string name="slingshot_groups_locked">ក្រុមលំនាំដើម</string>
+    <string name="slingshot_groups_add_apps_heading">បន្ថែមកម្មវិធី</string>
+    <string name="slingshot_groups_save">រក្សាទុក</string>
+    <string name="slingshot_groups_cancel">បោះបង់</string>
+</resources>

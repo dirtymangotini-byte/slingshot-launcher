@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Korraldage sahtel</string>
+    <string name="slingshot_groups_explanation">Rühm on rakenduste komplekt. Kuva see vahekaardi või kaustana.</string>
+    <string name="slingshot_groups_add">Lisa grupp</string>
+    <string name="slingshot_groups_add_desc">Andke uuele rühmale lühike nimi. Valige vahekaart või kaust, seejärel lisage rakendused.</string>
+    <string name="slingshot_groups_add_hint">Grupi nimi</string>
+    <string name="slingshot_groups_add_exists">See nimi on juba kasutusel.</string>
+    <string name="slingshot_groups_rename">Nimeta grupp ümber</string>
+    <string name="slingshot_groups_rename_title">Nimeta grupp ümber</string>
+    <string name="slingshot_groups_name_hint">Grupi nimi</string>
+    <string name="slingshot_groups_delete">Kustuta grupp</string>
+    <string name="slingshot_groups_delete_title">Kas kustutada %1$s?</string>
+    <string name="slingshot_groups_delete_body">Rakendused jäävad teie telefoni. Ainult see grupp eemaldatakse.</string>
+    <string name="slingshot_groups_shown_as">Näidatud kui</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Kaust</string>
+    <string name="slingshot_groups_keep_main">Hoidke rakendused põhiloendis</string>
+    <string name="slingshot_groups_keep_main_desc">Sees: selle rakendused jäävad ka tavalisse rakenduste loendisse. Väljas: neid kuvatakse ainult selles grupis.</string>
+    <string name="slingshot_groups_drag_group">Järjestuse muutmiseks lohistage %1$s</string>
+    <string name="slingshot_groups_move_top">Liigu üles</string>
+    <string name="slingshot_groups_move_bottom">Liigu alla</string>
+    <string name="slingshot_groups_apps">Rakendused</string>
+    <string name="slingshot_groups_app_list">Selle grupi rakendused</string>
+    <string name="slingshot_groups_no_apps">Selles grupis pole veel rakendusi. Lisage alla rakendused.</string>
+    <string name="slingshot_groups_add_app">Lisage sellesse gruppi %1$s</string>
+    <string name="slingshot_groups_remove_app">Eemalda %1$s sellest grupist</string>
+    <string name="slingshot_groups_drag_app">Järjestuse muutmiseks lohistage %1$s</string>
+    <string name="slingshot_groups_switched_custom">Lülitati kohandatud tellimusele</string>
+    <string name="slingshot_groups_sort_now">Nüüd: %1$s. Puudutage muutmiseks.</string>
+    <string name="slingshot_groups_reset_order">Lähtesta</string>
+    <string name="slingshot_groups_reset_order_desc">Tooge tagasi grupi vaikejärjestus.</string>
+    <string name="slingshot_groups_reset_done">Grupitellimuse lähtestamine</string>
+    <string name="slingshot_groups_locked">Vaikerühm</string>
+    <string name="slingshot_groups_add_apps_heading">Lisage rakendusi</string>
+    <string name="slingshot_groups_save">Salvesta</string>
+    <string name="slingshot_groups_cancel">Tühista</string>
+</resources>

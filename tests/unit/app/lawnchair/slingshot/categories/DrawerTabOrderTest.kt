@@ -293,12 +293,11 @@ class DrawerTabOrderTest {
     fun `drawer shows one saved scrollable tab row with 48dp targets and a reset`() {
         val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
         listOf(
-            "DrawerTabOrder.PERSONAL to context.getString(R.string.all_apps_personal_tab)",
-            "DrawerTabOrder.WORK to context.getString(R.string.all_apps_work_tab)",
-            "DrawerTabOrderStore.order(context, hasWork = hasWorkTab(), groupTabs = tabs)",
+            "DrawerGroups.tabGroups(groups, hasWorkTab())",
             "DrawerTabOrder.folderOwner(resolvedApps.map { isWorkUser(it) })",
-            "DrawerTabOrderStore.selectedTab(context)",
-            "DrawerTabOrderStore.setSelectedTab(context, categoryId)",
+            "GroupStore.selectedTab(context)",
+            "GroupStore.setSelectedTab(context, categoryId)",
+            "DrawerTabOrder.appsForTab(validApps, selectedCategoryId) { isWorkUser(it) }",
             "fun swipeTab(step: Int): Boolean",
             "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
             "visibleTabIds = entries.map { it.first }",
@@ -329,7 +328,7 @@ class DrawerTabOrderTest {
 
         val adapter = File("lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt").readText()
         listOf(
-            "DrawerTabOrderStore.moveTabTo(mActivityContext, itemText, tabId)",
+            "GroupStore.moveGroupTo(mActivityContext, itemText, tabId)",
             "private const val TAB_DRAG_LABEL = \"slingshot_tab\"",
             "chip.minimumHeight = (48 * density).toInt()",
             "chip.minimumWidth = (48 * density).toInt()",
@@ -363,24 +362,39 @@ class DrawerTabOrderTest {
             ".setDrawerHost(this)",
         ).forEach { assertTrue("Missing drawer container code: $it", container.contains(it)) }
 
-        val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/SlingshotTabOrderSettings.kt").readText()
-        listOf("DrawerTabOrderStore.order(context)", "DrawerTabOrderStore.moveTab(context, id, -1)", "DrawerTabOrderStore.moveTab(context, id, 1)", "DrawerTabOrderStore.resetOrder(context)", "R.string.slingshot_tab_order_reset").forEach {
-            assertTrue("Missing tab order UI code: $it", ui.contains(it))
-        }
+        val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt").readText()
+        listOf(
+            "GroupStore.moveGroupTo(context, fromId, toId)",
+            "GroupStore.moveGroupTop(context, group.id)",
+            "GroupStore.moveGroupBottom(context, group.id)",
+            "longPressDraggableHandle",
+            "R.string.slingshot_groups_move_top",
+            "R.string.slingshot_groups_move_bottom",
+            "R.string.slingshot_groups_drag_group",
+        ).forEach { assertTrue("Missing group reorder UI code: $it", ui.contains(it)) }
+        val model = File("lawnchair/src/app/lawnchair/slingshot/categories/DrawerGroups.kt").readText()
+        listOf(
+            "fun move(", "fun moveTo(", "fun moveToTop(", "fun moveToBottom(",
+            "fun moveKey(", "fun moveKeyToTop(", "fun moveKeyToBottom(",
+            "fun moveGroupTo(context: Context", "fun moveGroupTop(context: Context",
+            "fun moveGroupBottom(context: Context", "fun selectedTab(context: Context",
+        ).forEach { assertTrue("Missing shared group order code: $it", model.contains(it)) }
         val drawer = File("lawnchair/src/app/lawnchair/ui/preferences/destinations/AppDrawerPreferences.kt").readText()
-        assertTrue(drawer.contains("destination = SlingshotTabOrder"))
+        assertTrue(drawer.contains("destination = SlingshotOrganiseDrawer"))
+        assertFalse(drawer.contains("destination = SlingshotTabOrder"))
+        assertFalse(drawer.contains("destination = SlingshotDrawerTabs"))
+        assertFalse(drawer.contains("destination = SlingshotCategories"))
         val nav = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceNavigation.kt").readText()
-        assertTrue(nav.contains("SlingshotTabOrderPreference()"))
+        assertTrue(nav.contains("SlingshotOrganiseDrawerPreference()"))
         val routes = File("lawnchair/src/app/lawnchair/ui/preferences/navigation/PreferenceRoutes.kt").readText()
-        assertTrue(routes.contains("slingshot-tab-order"))
+        assertTrue(routes.contains("slingshot-organise-drawer"))
 
         val strings = File("lawnchair/res/values/slingshot_strings.xml").readText()
         listOf(
-            "name=\"slingshot_tab_selected\"",
-            "name=\"slingshot_tab_drag_hint\"",
-            "name=\"slingshot_tab_moved\"",
-            "name=\"slingshot_tab_order_title\">Tab order</string>",
-            "name=\"slingshot_tab_order_reset\">Reset tab order</string>",
-        ).forEach { assertTrue("Missing tab string: $it", strings.contains(it)) }
+            "name=\"slingshot_groups_move_top\">Move to top</string>",
+            "name=\"slingshot_groups_move_bottom\">Move to bottom</string>",
+            "name=\"slingshot_groups_drag_group\">Drag %1\$s to reorder</string>",
+            "name=\"slingshot_groups_switched_custom\">Switched to Custom order</string>",
+        ).forEach { assertTrue("Missing group string: $it", strings.contains(it)) }
     }
 }

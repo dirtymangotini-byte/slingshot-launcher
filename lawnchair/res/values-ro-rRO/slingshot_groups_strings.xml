@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organizați sertarul</string>
+    <string name="slingshot_groups_explanation">Un grup este un set de aplicații. Afișați-o ca o filă sau ca un folder.</string>
+    <string name="slingshot_groups_add">Adăugați grup</string>
+    <string name="slingshot_groups_add_desc">Dați noului grup un nume scurt. Alegeți Tab sau Folder, apoi adăugați aplicații.</string>
+    <string name="slingshot_groups_add_hint">Numele grupului</string>
+    <string name="slingshot_groups_add_exists">Acest nume este deja folosit.</string>
+    <string name="slingshot_groups_rename">Redenumiți grupul</string>
+    <string name="slingshot_groups_rename_title">Redenumiți grupul</string>
+    <string name="slingshot_groups_name_hint">Numele grupului</string>
+    <string name="slingshot_groups_delete">Șterge grupul</string>
+    <string name="slingshot_groups_delete_title">Ștergeți %1$s?</string>
+    <string name="slingshot_groups_delete_body">Aplicațiile rămân pe telefonul tău. Numai acest grup este eliminat.</string>
+    <string name="slingshot_groups_shown_as">Arata ca</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Folder</string>
+    <string name="slingshot_groups_keep_main">Păstrați aplicațiile în lista principală</string>
+    <string name="slingshot_groups_keep_main_desc">Activat: aplicațiile sale rămân, de asemenea, în lista normală de aplicații. Off: apar numai în acest grup.</string>
+    <string name="slingshot_groups_drag_group">Trageți %1$s pentru a reordona</string>
+    <string name="slingshot_groups_move_top">Mutați sus</string>
+    <string name="slingshot_groups_move_bottom">Mutați în jos</string>
+    <string name="slingshot_groups_apps">Aplicații</string>
+    <string name="slingshot_groups_app_list">Aplicații din acest grup</string>
+    <string name="slingshot_groups_no_apps">Încă nu există aplicații în acest grup. Adăugați aplicații mai jos.</string>
+    <string name="slingshot_groups_add_app">Adăugați %1$s la acest grup</string>
+    <string name="slingshot_groups_remove_app">Eliminați %1$s din acest grup</string>
+    <string name="slingshot_groups_drag_app">Trageți %1$s pentru a reordona</string>
+    <string name="slingshot_groups_switched_custom">Am trecut la comanda personalizată</string>
+    <string name="slingshot_groups_sort_now">Acum: %1$s. Atingeți pentru a schimba.</string>
+    <string name="slingshot_groups_reset_order">Resetați</string>
+    <string name="slingshot_groups_reset_order_desc">Readuceți ordinea implicită de grup.</string>
+    <string name="slingshot_groups_reset_done">Resetarea comenzii de grup</string>
+    <string name="slingshot_groups_locked">Grup implicit</string>
+    <string name="slingshot_groups_add_apps_heading">Adăugați aplicații</string>
+    <string name="slingshot_groups_save">Salvați</string>
+    <string name="slingshot_groups_cancel">Anulează</string>
+</resources>

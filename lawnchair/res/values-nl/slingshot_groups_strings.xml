@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organiseer lade</string>
+    <string name="slingshot_groups_explanation">Een groep is een reeks apps. Toon het als een tabblad of als een map.</string>
+    <string name="slingshot_groups_add">Groep toevoegen</string>
+    <string name="slingshot_groups_add_desc">Geef de nieuwe groep een korte naam. Kies Tabblad of Map en voeg vervolgens apps toe.</string>
+    <string name="slingshot_groups_add_hint">Groepsnaam</string>
+    <string name="slingshot_groups_add_exists">Die naam wordt al gebruikt.</string>
+    <string name="slingshot_groups_rename">Groep hernoemen</string>
+    <string name="slingshot_groups_rename_title">Groep hernoemen</string>
+    <string name="slingshot_groups_name_hint">Groepsnaam</string>
+    <string name="slingshot_groups_delete">Groep verwijderen</string>
+    <string name="slingshot_groups_delete_title">%1$s verwijderen?</string>
+    <string name="slingshot_groups_delete_body">De apps blijven op je telefoon staan. Alleen deze groep wordt verwijderd.</string>
+    <string name="slingshot_groups_shown_as">Getoond als</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Map</string>
+    <string name="slingshot_groups_keep_main">Houd apps in de hoofdlijst</string>
+    <string name="slingshot_groups_keep_main_desc">Aan: de apps blijven ook in de normale applijst staan. Uit: ze worden alleen in deze groep weergegeven.</string>
+    <string name="slingshot_groups_drag_group">Sleep %1$s om de volgorde te wijzigen</string>
+    <string name="slingshot_groups_move_top">Ga naar boven</string>
+    <string name="slingshot_groups_move_bottom">Verplaats naar beneden</string>
+    <string name="slingshot_groups_apps">Apps</string>
+    <string name="slingshot_groups_app_list">Apps in deze groep</string>
+    <string name="slingshot_groups_no_apps">Er zijn nog geen apps in deze groep. Voeg hieronder apps toe.</string>
+    <string name="slingshot_groups_add_app">Voeg %1$s toe aan deze groep</string>
+    <string name="slingshot_groups_remove_app">Verwijder %1$s uit deze groep</string>
+    <string name="slingshot_groups_drag_app">Sleep %1$s om de volgorde te wijzigen</string>
+    <string name="slingshot_groups_switched_custom">Overgeschakeld naar aangepaste volgorde</string>
+    <string name="slingshot_groups_sort_now">Nu: %1$s. Tik om te wijzigen.</string>
+    <string name="slingshot_groups_reset_order">Opnieuw instellen</string>
+    <string name="slingshot_groups_reset_order_desc">Breng de standaard groepsvolgorde terug.</string>
+    <string name="slingshot_groups_reset_done">Groepsopdracht opnieuw instellen</string>
+    <string name="slingshot_groups_locked">Standaardgroep</string>
+    <string name="slingshot_groups_add_apps_heading">Apps toevoegen</string>
+    <string name="slingshot_groups_save">Opslaan</string>
+    <string name="slingshot_groups_cancel">Annuleer</string>
+</resources>

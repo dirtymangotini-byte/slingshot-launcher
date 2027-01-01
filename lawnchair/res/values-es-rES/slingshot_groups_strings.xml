@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">organizar cajón</string>
+    <string name="slingshot_groups_explanation">Un grupo es un conjunto de aplicaciones. Muéstralo como una pestaña o como una carpeta.</string>
+    <string name="slingshot_groups_add">Agregar grupo</string>
+    <string name="slingshot_groups_add_desc">Dale al nuevo grupo un nombre corto. Elija Pestaña o Carpeta, luego agregue aplicaciones.</string>
+    <string name="slingshot_groups_add_hint">Nombre del grupo</string>
+    <string name="slingshot_groups_add_exists">Ese nombre ya se usa.</string>
+    <string name="slingshot_groups_rename">Cambiar nombre de grupo</string>
+    <string name="slingshot_groups_rename_title">Cambiar nombre de grupo</string>
+    <string name="slingshot_groups_name_hint">Nombre del grupo</string>
+    <string name="slingshot_groups_delete">Eliminar grupo</string>
+    <string name="slingshot_groups_delete_title">¿Eliminar %1$s?</string>
+    <string name="slingshot_groups_delete_body">Las aplicaciones permanecen en tu teléfono. Sólo se elimina este grupo.</string>
+    <string name="slingshot_groups_shown_as">Se muestra como</string>
+    <string name="slingshot_groups_tab">Pestaña</string>
+    <string name="slingshot_groups_folder">Carpeta</string>
+    <string name="slingshot_groups_keep_main">Mantener aplicaciones en la lista principal</string>
+    <string name="slingshot_groups_keep_main_desc">Activado: sus aplicaciones también permanecen en la lista de aplicaciones normal. Apagado: se muestran solo en este grupo.</string>
+    <string name="slingshot_groups_drag_group">Arrastra %1$s para reordenar</string>
+    <string name="slingshot_groups_move_top">Mover hacia arriba</string>
+    <string name="slingshot_groups_move_bottom">Mover hacia abajo</string>
+    <string name="slingshot_groups_apps">Aplicaciones</string>
+    <string name="slingshot_groups_app_list">Aplicaciones en este grupo</string>
+    <string name="slingshot_groups_no_apps">Aún no hay aplicaciones en este grupo. Agregue aplicaciones a continuación.</string>
+    <string name="slingshot_groups_add_app">Agregar %1$s a este grupo</string>
+    <string name="slingshot_groups_remove_app">Eliminar %1$s de este grupo</string>
+    <string name="slingshot_groups_drag_app">Arrastra %1$s para reordenar</string>
+    <string name="slingshot_groups_switched_custom">Cambiado a pedido personalizado</string>
+    <string name="slingshot_groups_sort_now">Ahora: %1$s. Toca para cambiar.</string>
+    <string name="slingshot_groups_reset_order">Reiniciar</string>
+    <string name="slingshot_groups_reset_order_desc">Recupera el orden de grupo predeterminado.</string>
+    <string name="slingshot_groups_reset_done">Restablecer orden de grupo</string>
+    <string name="slingshot_groups_locked">Grupo predeterminado</string>
+    <string name="slingshot_groups_add_apps_heading">Agregar aplicaciones</string>
+    <string name="slingshot_groups_save">Guardar</string>
+    <string name="slingshot_groups_cancel">Cancelar</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">整理抽屜</string>
+    <string name="slingshot_groups_explanation">組是一組應用程式。將其顯示為選項卡或資料夾。</string>
+    <string name="slingshot_groups_add">新增群組</string>
+    <string name="slingshot_groups_add_desc">為新群組指定一個簡短名稱。選擇選項卡或資料夾，然後新增應用程式。</string>
+    <string name="slingshot_groups_add_hint">團體名稱</string>
+    <string name="slingshot_groups_add_exists">該名稱已被使用。</string>
+    <string name="slingshot_groups_rename">重新命名群組</string>
+    <string name="slingshot_groups_rename_title">重新命名群組</string>
+    <string name="slingshot_groups_name_hint">團體名稱</string>
+    <string name="slingshot_groups_delete">刪除群組</string>
+    <string name="slingshot_groups_delete_title">刪除%1$s？</string>
+    <string name="slingshot_groups_delete_body">這些應用程式保留在您的手機上。僅刪除該群組。</string>
+    <string name="slingshot_groups_shown_as">顯示為</string>
+    <string name="slingshot_groups_tab">選項卡</string>
+    <string name="slingshot_groups_folder">資料夾</string>
+    <string name="slingshot_groups_keep_main">將應用程式保留在主列表中</string>
+    <string name="slingshot_groups_keep_main_desc">開啟：其應用程式也保留在普通應用程式清單中。關閉：僅在該組中顯示。</string>
+    <string name="slingshot_groups_drag_group">拖曳 %1$s 重新排序</string>
+    <string name="slingshot_groups_move_top">移至頂部</string>
+    <string name="slingshot_groups_move_bottom">移至底部</string>
+    <string name="slingshot_groups_apps">應用程式</string>
+    <string name="slingshot_groups_app_list">該組中的應用程式</string>
+    <string name="slingshot_groups_no_apps">該組中還沒有應用程式。添加下面的應用程式。</string>
+    <string name="slingshot_groups_add_app">將 %1$s 加到該組</string>
+    <string name="slingshot_groups_remove_app">從該組中刪除 %1$s</string>
+    <string name="slingshot_groups_drag_app">拖曳 %1$s 重新排序</string>
+    <string name="slingshot_groups_switched_custom">切換到自訂訂單</string>
+    <string name="slingshot_groups_sort_now">現在：%1$s。點擊即可更改。</string>
+    <string name="slingshot_groups_reset_order">重置</string>
+    <string name="slingshot_groups_reset_order_desc">恢復預設群組順序。</string>
+    <string name="slingshot_groups_reset_done">團體訂單重置</string>
+    <string name="slingshot_groups_locked">預設群組</string>
+    <string name="slingshot_groups_add_apps_heading">新增應用程式</string>
+    <string name="slingshot_groups_save">儲存</string>
+    <string name="slingshot_groups_cancel">取消</string>
+</resources>

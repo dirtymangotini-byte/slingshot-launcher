@@ -1,3 +1,18 @@
+## [2.0.43] - 2026-12-31
+
+Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Changed
+- **One concept: Groups**: a group is a named set of apps shown as a Tab or as a Folder. Default groups (Personal, Work profile, All apps and categories like Communication or Shopping) use the same model as groups you add. The separate category and app-group settings are gone from the UI.
+- **Organise drawer**: Settings > App drawer now shows App drawer layout, Organise drawer and Flower grid. Organise drawer lists every group in drawer display order with a drag handle, name, Tab or Folder badge, app count, Move to top and Move to bottom buttons. Tap a group to rename it, choose Tab or Folder, keep or hide its apps in the main list, delete it (default groups are locked), and edit or reorder its apps.
+- **Reordering everywhere**: drag groups, apps inside a group and tabs in the drawer with the drag handle, or use Move to top and Move to bottom. The drawer tab row and Organise drawer share one saved order.
+- **Sort and Custom order**: A to Z, Most used, Recently installed and Recently used stay available in Organise drawer. Manual order is called Custom order. Dragging or moving an app while another sort is selected switches to Custom order and says so.
+- **Clean migration**: old categories, overlays, user categories, app-group tabs and folders, tab order and selected tab move into one saved Groups model without losing app assignments or tab setup. Old backups still restore and migrate.
+- **Accessibility and translations**: drag handles and top/bottom buttons have screen reader labels, touch targets are at least 48dp, and new strings are translated in all locale files.
+
+versionCode: 57
+build: 57
+
 ## [2.0.42] - 2026-12-31
 
 Slingshot 2.0.42 stops the app drawer from showing the same app twice when Most used and Predicted are both on, fixes the drawer tab swipe and puts the Work tab in the normal drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

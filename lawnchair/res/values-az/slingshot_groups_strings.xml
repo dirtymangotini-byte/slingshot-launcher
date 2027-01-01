@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Çekmeceyi təşkil edin</string>
+    <string name="slingshot_groups_explanation">Qrup proqramlar toplusudur. Onu tab və ya qovluq kimi göstərin.</string>
+    <string name="slingshot_groups_add">Qrup əlavə edin</string>
+    <string name="slingshot_groups_add_desc">Yeni qrupa qısa ad verin. Tab və ya Qovluq seçin, sonra proqramlar əlavə edin.</string>
+    <string name="slingshot_groups_add_hint">Qrup adı</string>
+    <string name="slingshot_groups_add_exists">Bu ad artıq istifadə olunur.</string>
+    <string name="slingshot_groups_rename">Qrupun adını dəyişdirin</string>
+    <string name="slingshot_groups_rename_title">Qrupun adını dəyişdirin</string>
+    <string name="slingshot_groups_name_hint">Qrup adı</string>
+    <string name="slingshot_groups_delete">Qrupu silin</string>
+    <string name="slingshot_groups_delete_title">%1$s silinsin?</string>
+    <string name="slingshot_groups_delete_body">Proqramlar telefonunuzda qalır. Yalnız bu qrup silindi.</string>
+    <string name="slingshot_groups_shown_as">kimi göstərilir</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Qovluq</string>
+    <string name="slingshot_groups_keep_main">Proqramları əsas siyahıda saxlayın</string>
+    <string name="slingshot_groups_keep_main_desc">Aktiv: onun proqramları da normal proqramlar siyahısında qalır. Off: onlar yalnız bu qrupda göstərilir.</string>
+    <string name="slingshot_groups_drag_group">Yenidən sıralamaq üçün %1$s sürükləyin</string>
+    <string name="slingshot_groups_move_top">Yuxarı keçin</string>
+    <string name="slingshot_groups_move_bottom">Aşağıya keçin</string>
+    <string name="slingshot_groups_apps">Proqramlar</string>
+    <string name="slingshot_groups_app_list">Bu qrupdakı proqramlar</string>
+    <string name="slingshot_groups_no_apps">Bu qrupda hələ heç bir proqram yoxdur. Aşağıdakı proqramlar əlavə edin.</string>
+    <string name="slingshot_groups_add_app">Bu qrupa %1$s əlavə edin</string>
+    <string name="slingshot_groups_remove_app">%1$s-ı bu qrupdan silin</string>
+    <string name="slingshot_groups_drag_app">Yenidən sıralamaq üçün %1$s sürükləyin</string>
+    <string name="slingshot_groups_switched_custom">Fərdi sifarişə keçildi</string>
+    <string name="slingshot_groups_sort_now">İndi: %1$s. Dəyişmək üçün toxunun.</string>
+    <string name="slingshot_groups_reset_order">Sıfırlayın</string>
+    <string name="slingshot_groups_reset_order_desc">Standart qrup sırasını geri gətirin.</string>
+    <string name="slingshot_groups_reset_done">Qrup sifarişinin sıfırlanması</string>
+    <string name="slingshot_groups_locked">Defolt qrup</string>
+    <string name="slingshot_groups_add_apps_heading">Proqramlar əlavə edin</string>
+    <string name="slingshot_groups_save">Saxla</string>
+    <string name="slingshot_groups_cancel">Ləğv et</string>
+</resources>

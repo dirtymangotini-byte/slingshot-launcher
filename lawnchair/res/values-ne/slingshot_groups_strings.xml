@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">दराज व्यवस्थित गर्नुहोस्</string>
+    <string name="slingshot_groups_explanation">समूह एपहरूको सेट हो। यसलाई ट्याब वा फोल्डरको रूपमा देखाउनुहोस्।</string>
+    <string name="slingshot_groups_add">समूह थप्नुहोस्</string>
+    <string name="slingshot_groups_add_desc">नयाँ समूहलाई छोटो नाम दिनुहोस्। ट्याब वा फोल्डर छान्नुहोस्, त्यसपछि एपहरू थप्नुहोस्।</string>
+    <string name="slingshot_groups_add_hint">समूह नाम</string>
+    <string name="slingshot_groups_add_exists">त्यो नाम पहिले नै प्रयोग गरिएको छ।</string>
+    <string name="slingshot_groups_rename">समूह पुन: नामाकरण गर्नुहोस्</string>
+    <string name="slingshot_groups_rename_title">समूह पुन: नामाकरण गर्नुहोस्</string>
+    <string name="slingshot_groups_name_hint">समूह नाम</string>
+    <string name="slingshot_groups_delete">समूह मेटाउनुहोस्</string>
+    <string name="slingshot_groups_delete_title">%1$s मेट्ने हो?</string>
+    <string name="slingshot_groups_delete_body">एपहरू तपाईंको फोनमा रहन्छन्। यो समूह मात्र हटाइन्छ।</string>
+    <string name="slingshot_groups_shown_as">रूपमा देखाइएको छ</string>
+    <string name="slingshot_groups_tab">ट्याब</string>
+    <string name="slingshot_groups_folder">फोल्डर</string>
+    <string name="slingshot_groups_keep_main">एपहरूलाई मुख्य सूचीमा राख्नुहोस्</string>
+    <string name="slingshot_groups_keep_main_desc">अन: यसका एपहरू पनि सामान्य एप सूचीमा रहन्छन्। बन्द: तिनीहरू यो समूहमा मात्र देखाउँछन्।</string>
+    <string name="slingshot_groups_drag_group">पुन: क्रमबद्ध गर्न %1$s तान्नुहोस्</string>
+    <string name="slingshot_groups_move_top">शीर्षमा सार्नुहोस्</string>
+    <string name="slingshot_groups_move_bottom">तल सार्नुहोस्</string>
+    <string name="slingshot_groups_apps">एपहरू</string>
+    <string name="slingshot_groups_app_list">यस समूहमा एपहरू</string>
+    <string name="slingshot_groups_no_apps">यस समूहमा अहिलेसम्म कुनै एपहरू छैनन्। तलका एपहरू थप्नुहोस्।</string>
+    <string name="slingshot_groups_add_app">यो समूहमा %1$s थप्नुहोस्</string>
+    <string name="slingshot_groups_remove_app">यस समूहबाट %1$s लाई हटाउनुहोस्</string>
+    <string name="slingshot_groups_drag_app">पुन: क्रमबद्ध गर्न %1$s तान्नुहोस्</string>
+    <string name="slingshot_groups_switched_custom">अनुकूलन अर्डरमा स्विच गरियो</string>
+    <string name="slingshot_groups_sort_now">अहिले: %1$s। परिवर्तन गर्न ट्याप गर्नुहोस्।</string>
+    <string name="slingshot_groups_reset_order">रिसेट गर्नुहोस्</string>
+    <string name="slingshot_groups_reset_order_desc">पूर्वनिर्धारित समूह आदेश फिर्ता ल्याउनुहोस्।</string>
+    <string name="slingshot_groups_reset_done">समूह अर्डर रिसेट</string>
+    <string name="slingshot_groups_locked">पूर्वनिर्धारित समूह</string>
+    <string name="slingshot_groups_add_apps_heading">एपहरू थप्नुहोस्</string>
+    <string name="slingshot_groups_save">बचत गर्नुहोस्</string>
+    <string name="slingshot_groups_cancel">रद्द गर्नुहोस्</string>
+</resources>

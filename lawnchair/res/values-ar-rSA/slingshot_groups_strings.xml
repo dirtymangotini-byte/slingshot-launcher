@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">تنظيم الدرج</string>
+    <string name="slingshot_groups_explanation">المجموعة هي مجموعة من التطبيقات. إظهاره كعلامة تبويب، أو كمجلد.</string>
+    <string name="slingshot_groups_add">أضف مجموعة</string>
+    <string name="slingshot_groups_add_desc">قم بتسمية المجموعة الجديدة باسم قصير. اختر علامة تبويب أو مجلد، ثم قم بإضافة التطبيقات.</string>
+    <string name="slingshot_groups_add_hint">اسم المجموعة</string>
+    <string name="slingshot_groups_add_exists">هذا الاسم مستخدم بالفعل.</string>
+    <string name="slingshot_groups_rename">إعادة تسمية المجموعة</string>
+    <string name="slingshot_groups_rename_title">إعادة تسمية المجموعة</string>
+    <string name="slingshot_groups_name_hint">اسم المجموعة</string>
+    <string name="slingshot_groups_delete">حذف المجموعة</string>
+    <string name="slingshot_groups_delete_title">هل تريد حذف %1$s؟</string>
+    <string name="slingshot_groups_delete_body">تبقى التطبيقات على هاتفك. تتم إزالة هذه المجموعة فقط.</string>
+    <string name="slingshot_groups_shown_as">تظهر ك</string>
+    <string name="slingshot_groups_tab">علامة التبويب</string>
+    <string name="slingshot_groups_folder">مجلد</string>
+    <string name="slingshot_groups_keep_main">احتفظ بالتطبيقات في القائمة الرئيسية</string>
+    <string name="slingshot_groups_keep_main_desc">تشغيل: تظل تطبيقاته أيضًا في قائمة التطبيقات العادية. إيقاف: تظهر فقط في هذه المجموعة.</string>
+    <string name="slingshot_groups_drag_group">اسحب %1$s لإعادة الترتيب</string>
+    <string name="slingshot_groups_move_top">الانتقال إلى الأعلى</string>
+    <string name="slingshot_groups_move_bottom">الانتقال إلى الأسفل</string>
+    <string name="slingshot_groups_apps">تطبيقات</string>
+    <string name="slingshot_groups_app_list">التطبيقات في هذه المجموعة</string>
+    <string name="slingshot_groups_no_apps">لا توجد تطبيقات في هذه المجموعة حتى الآن. أضف التطبيقات أدناه.</string>
+    <string name="slingshot_groups_add_app">أضف %1$s إلى هذه المجموعة</string>
+    <string name="slingshot_groups_remove_app">قم بإزالة %1$s من هذه المجموعة</string>
+    <string name="slingshot_groups_drag_app">اسحب %1$s لإعادة الترتيب</string>
+    <string name="slingshot_groups_switched_custom">تحولت إلى ترتيب مخصص</string>
+    <string name="slingshot_groups_sort_now">الآن: %1$s. انقر للتغيير.</string>
+    <string name="slingshot_groups_reset_order">إعادة تعيين</string>
+    <string name="slingshot_groups_reset_order_desc">إعادة ترتيب المجموعة الافتراضي.</string>
+    <string name="slingshot_groups_reset_done">إعادة ضبط ترتيب المجموعة</string>
+    <string name="slingshot_groups_locked">المجموعة الافتراضية</string>
+    <string name="slingshot_groups_add_apps_heading">إضافة تطبيقات</string>
+    <string name="slingshot_groups_save">حفظ</string>
+    <string name="slingshot_groups_cancel">إلغاء</string>
+</resources>

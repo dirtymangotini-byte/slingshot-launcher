@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Usporiadajte zásuvku</string>
+    <string name="slingshot_groups_explanation">Skupina je skupina aplikácií. Zobrazte ho ako kartu alebo priečinok.</string>
+    <string name="slingshot_groups_add">Pridať skupinu</string>
+    <string name="slingshot_groups_add_desc">Dajte novej skupine krátky názov. Vyberte kartu alebo priečinok a potom pridajte aplikácie.</string>
+    <string name="slingshot_groups_add_hint">Názov skupiny</string>
+    <string name="slingshot_groups_add_exists">Tento názov sa už používa.</string>
+    <string name="slingshot_groups_rename">Premenovať skupinu</string>
+    <string name="slingshot_groups_rename_title">Premenovať skupinu</string>
+    <string name="slingshot_groups_name_hint">Názov skupiny</string>
+    <string name="slingshot_groups_delete">Odstrániť skupinu</string>
+    <string name="slingshot_groups_delete_title">Odstrániť %1$s?</string>
+    <string name="slingshot_groups_delete_body">Aplikácie zostanú v telefóne. Odstráni sa iba táto skupina.</string>
+    <string name="slingshot_groups_shown_as">Zobrazené ako</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Priečinok</string>
+    <string name="slingshot_groups_keep_main">Udržujte aplikácie v hlavnom zozname</string>
+    <string name="slingshot_groups_keep_main_desc">Zapnuté: jeho aplikácie tiež zostanú v normálnom zozname aplikácií. Vypnuté: zobrazujú sa iba v tejto skupine.</string>
+    <string name="slingshot_groups_drag_group">Presunutím položky %1$s zmeníte poradie</string>
+    <string name="slingshot_groups_move_top">Presunúť na začiatok</string>
+    <string name="slingshot_groups_move_bottom">Presuňte sa nadol</string>
+    <string name="slingshot_groups_apps">Aplikácie</string>
+    <string name="slingshot_groups_app_list">Aplikácie v tejto skupine</string>
+    <string name="slingshot_groups_no_apps">V tejto skupine zatiaľ nie sú žiadne aplikácie. Pridajte aplikácie nižšie.</string>
+    <string name="slingshot_groups_add_app">Pridať %1$s do tejto skupiny</string>
+    <string name="slingshot_groups_remove_app">Odstrániť %1$s z tejto skupiny</string>
+    <string name="slingshot_groups_drag_app">Presunutím položky %1$s zmeníte poradie</string>
+    <string name="slingshot_groups_switched_custom">Prepnuté na vlastnú objednávku</string>
+    <string name="slingshot_groups_sort_now">Teraz: %1$s. Klepnutím zmeníte.</string>
+    <string name="slingshot_groups_reset_order">Resetovať</string>
+    <string name="slingshot_groups_reset_order_desc">Obnovte predvolené poradie skupín.</string>
+    <string name="slingshot_groups_reset_done">Obnovenie poradia skupiny</string>
+    <string name="slingshot_groups_locked">Predvolená skupina</string>
+    <string name="slingshot_groups_add_apps_heading">Pridajte aplikácie</string>
+    <string name="slingshot_groups_save">Uložiť</string>
+    <string name="slingshot_groups_cancel">Zrušiť</string>
+</resources>

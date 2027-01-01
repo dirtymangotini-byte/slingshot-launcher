@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ড্রয়ার সংগঠিত করুন</string>
+    <string name="slingshot_groups_explanation">একটি গ্রুপ হল অ্যাপের একটি সেট। এটি একটি ট্যাব বা ফোল্ডার হিসাবে দেখান৷</string>
+    <string name="slingshot_groups_add">গ্রুপ যোগ করুন</string>
+    <string name="slingshot_groups_add_desc">নতুন গ্রুপের একটি ছোট নাম দিন। ট্যাব বা ফোল্ডার বেছে নিন, তারপর অ্যাপ যোগ করুন।</string>
+    <string name="slingshot_groups_add_hint">গ্রুপের নাম</string>
+    <string name="slingshot_groups_add_exists">এই নামটি ইতিমধ্যেই ব্যবহৃত হয়েছে।</string>
+    <string name="slingshot_groups_rename">গ্রুপের নাম পরিবর্তন করুন</string>
+    <string name="slingshot_groups_rename_title">গ্রুপের নাম পরিবর্তন করুন</string>
+    <string name="slingshot_groups_name_hint">গ্রুপের নাম</string>
+    <string name="slingshot_groups_delete">গ্রুপ মুছুন</string>
+    <string name="slingshot_groups_delete_title">%1$s মুছবেন?</string>
+    <string name="slingshot_groups_delete_body">অ্যাপগুলি আপনার ফোনে থাকে। শুধুমাত্র এই গ্রুপ সরানো হয়.</string>
+    <string name="slingshot_groups_shown_as">হিসেবে দেখানো হয়েছে</string>
+    <string name="slingshot_groups_tab">ট্যাব</string>
+    <string name="slingshot_groups_folder">ফোল্ডার</string>
+    <string name="slingshot_groups_keep_main">অ্যাপগুলিকে প্রধান তালিকায় রাখুন</string>
+    <string name="slingshot_groups_keep_main_desc">চালু: এর অ্যাপগুলিও সাধারণ অ্যাপ তালিকায় থাকে। বন্ধ: তারা শুধুমাত্র এই গ্রুপে দেখায়।</string>
+    <string name="slingshot_groups_drag_group">পুনরায় সাজাতে %1$s টেনে আনুন</string>
+    <string name="slingshot_groups_move_top">উপরে সরান</string>
+    <string name="slingshot_groups_move_bottom">নীচে সরান</string>
+    <string name="slingshot_groups_apps">অ্যাপস</string>
+    <string name="slingshot_groups_app_list">এই গ্রুপে অ্যাপস</string>
+    <string name="slingshot_groups_no_apps">এই গ্রুপে এখনো কোনো অ্যাপ নেই। নীচের অ্যাপ্লিকেশন যোগ করুন.</string>
+    <string name="slingshot_groups_add_app">এই গ্রুপে %1$s কে যোগ করুন</string>
+    <string name="slingshot_groups_remove_app">এই গ্রুপ থেকে %1$s কে সরান</string>
+    <string name="slingshot_groups_drag_app">পুনরায় সাজাতে %1$s টেনে আনুন</string>
+    <string name="slingshot_groups_switched_custom">কাস্টম অর্ডারে স্যুইচ করা হয়েছে</string>
+    <string name="slingshot_groups_sort_now">এখন: %1$s পরিবর্তন করতে আলতো চাপুন।</string>
+    <string name="slingshot_groups_reset_order">রিসেট করুন</string>
+    <string name="slingshot_groups_reset_order_desc">ডিফল্ট গ্রুপ অর্ডার ফিরিয়ে আনুন।</string>
+    <string name="slingshot_groups_reset_done">গ্রুপ অর্ডার রিসেট</string>
+    <string name="slingshot_groups_locked">ডিফল্ট গ্রুপ</string>
+    <string name="slingshot_groups_add_apps_heading">অ্যাপ যোগ করুন</string>
+    <string name="slingshot_groups_save">সংরক্ষণ করুন</string>
+    <string name="slingshot_groups_cancel">বাতিল করুন</string>
+</resources>

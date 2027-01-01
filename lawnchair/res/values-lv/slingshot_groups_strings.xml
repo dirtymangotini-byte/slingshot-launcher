@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Sakārtojiet atvilktni</string>
+    <string name="slingshot_groups_explanation">Grupa ir lietotņu kopa. Parādiet to kā cilni vai mapi.</string>
+    <string name="slingshot_groups_add">Pievienot grupu</string>
+    <string name="slingshot_groups_add_desc">Piešķiriet jaunajai grupai īsu nosaukumu. Izvēlieties cilni vai mapi un pēc tam pievienojiet lietotnes.</string>
+    <string name="slingshot_groups_add_hint">Grupas nosaukums</string>
+    <string name="slingshot_groups_add_exists">Šis nosaukums jau ir izmantots.</string>
+    <string name="slingshot_groups_rename">Pārdēvēt grupu</string>
+    <string name="slingshot_groups_rename_title">Pārdēvēt grupu</string>
+    <string name="slingshot_groups_name_hint">Grupas nosaukums</string>
+    <string name="slingshot_groups_delete">Dzēst grupu</string>
+    <string name="slingshot_groups_delete_title">Vai dzēst %1$s?</string>
+    <string name="slingshot_groups_delete_body">Programmas paliek tālrunī. Tikai šī grupa ir noņemta.</string>
+    <string name="slingshot_groups_shown_as">Parādīts kā</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Mape</string>
+    <string name="slingshot_groups_keep_main">Saglabājiet programmas galvenajā sarakstā</string>
+    <string name="slingshot_groups_keep_main_desc">Ieslēgts: tās lietotnes paliek arī parastajā lietotņu sarakstā. Izslēgts: tie tiek rādīti tikai šajā grupā.</string>
+    <string name="slingshot_groups_drag_group">Velciet %1$s, lai pārkārtotu</string>
+    <string name="slingshot_groups_move_top">Pāriet uz augšu</string>
+    <string name="slingshot_groups_move_bottom">Pārvietot uz leju</string>
+    <string name="slingshot_groups_apps">Lietotnes</string>
+    <string name="slingshot_groups_app_list">Lietotnes šajā grupā</string>
+    <string name="slingshot_groups_no_apps">Šajā grupā vēl nav nevienas lietotnes. Tālāk pievienojiet lietotnes.</string>
+    <string name="slingshot_groups_add_app">Pievienot %1$s šai grupai</string>
+    <string name="slingshot_groups_remove_app">Noņemt %1$s no šīs grupas</string>
+    <string name="slingshot_groups_drag_app">Velciet %1$s, lai pārkārtotu</string>
+    <string name="slingshot_groups_switched_custom">Pārslēgts uz pielāgotu pasūtījumu</string>
+    <string name="slingshot_groups_sort_now">Tagad: %1$s. Pieskarieties, lai mainītu.</string>
+    <string name="slingshot_groups_reset_order">Atiestatīt</string>
+    <string name="slingshot_groups_reset_order_desc">Atgrieziet noklusējuma grupu secību.</string>
+    <string name="slingshot_groups_reset_done">Grupas pasūtījuma atiestatīšana</string>
+    <string name="slingshot_groups_locked">Noklusējuma grupa</string>
+    <string name="slingshot_groups_add_apps_heading">Pievienojiet lietotnes</string>
+    <string name="slingshot_groups_save">Saglabāt</string>
+    <string name="slingshot_groups_cancel">Atcelt</string>
+</resources>

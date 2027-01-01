@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">کشو را مرتب کنید</string>
+    <string name="slingshot_groups_explanation">گروه مجموعه ای از برنامه ها است. آن را به عنوان یک برگه یا به عنوان یک پوشه نشان دهید.</string>
+    <string name="slingshot_groups_add">اضافه کردن گروه</string>
+    <string name="slingshot_groups_add_desc">به گروه جدید یک نام کوتاه بدهید. Tab یا Folder را انتخاب کنید، سپس برنامه‌ها را اضافه کنید.</string>
+    <string name="slingshot_groups_add_hint">نام گروه</string>
+    <string name="slingshot_groups_add_exists">این نام قبلاً استفاده شده است.</string>
+    <string name="slingshot_groups_rename">تغییر نام گروه</string>
+    <string name="slingshot_groups_rename_title">تغییر نام گروه</string>
+    <string name="slingshot_groups_name_hint">نام گروه</string>
+    <string name="slingshot_groups_delete">حذف گروه</string>
+    <string name="slingshot_groups_delete_title">%1$s حذف شود؟</string>
+    <string name="slingshot_groups_delete_body">برنامه ها روی گوشی شما می مانند. فقط این گروه حذف می شود.</string>
+    <string name="slingshot_groups_shown_as">به عنوان نشان داده شده است</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">پوشه</string>
+    <string name="slingshot_groups_keep_main">برنامه ها را در لیست اصلی نگه دارید</string>
+    <string name="slingshot_groups_keep_main_desc">روشن: برنامه های آن نیز در لیست برنامه های معمولی باقی می مانند. خاموش: فقط در این گروه نمایش داده می شوند.</string>
+    <string name="slingshot_groups_drag_group">%1$s را برای مرتب کردن مجدد بکشید</string>
+    <string name="slingshot_groups_move_top">حرکت به بالا</string>
+    <string name="slingshot_groups_move_bottom">به پایین حرکت کنید</string>
+    <string name="slingshot_groups_apps">برنامه ها</string>
+    <string name="slingshot_groups_app_list">برنامه های این گروه</string>
+    <string name="slingshot_groups_no_apps">هنوز هیچ برنامه ای در این گروه وجود ندارد. برنامه های زیر را اضافه کنید</string>
+    <string name="slingshot_groups_add_app">%1$s را به این گروه اضافه کنید</string>
+    <string name="slingshot_groups_remove_app">%1$s را از این گروه حذف کنید</string>
+    <string name="slingshot_groups_drag_app">%1$s را برای مرتب کردن مجدد بکشید</string>
+    <string name="slingshot_groups_switched_custom">تغییر به سفارش سفارشی</string>
+    <string name="slingshot_groups_sort_now">اکنون: %1$s. برای تغییر ضربه بزنید.</string>
+    <string name="slingshot_groups_reset_order">بازنشانی کنید</string>
+    <string name="slingshot_groups_reset_order_desc">ترتیب پیش فرض گروه را برگردانید.</string>
+    <string name="slingshot_groups_reset_done">بازنشانی سفارش گروهی</string>
+    <string name="slingshot_groups_locked">گروه پیش فرض</string>
+    <string name="slingshot_groups_add_apps_heading">برنامه ها را اضافه کنید</string>
+    <string name="slingshot_groups_save">ذخیره کنید</string>
+    <string name="slingshot_groups_cancel">لغو کنید</string>
+</resources>

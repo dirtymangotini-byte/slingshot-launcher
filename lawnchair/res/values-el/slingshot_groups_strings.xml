@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Οργανώστε το συρτάρι</string>
+    <string name="slingshot_groups_explanation">Μια ομάδα είναι ένα σύνολο εφαρμογών. Εμφανίστε το ως καρτέλα ή ως φάκελο.</string>
+    <string name="slingshot_groups_add">Προσθήκη ομάδας</string>
+    <string name="slingshot_groups_add_desc">Δώστε στη νέα ομάδα ένα σύντομο όνομα. Επιλέξτε Καρτέλα ή Φάκελο και, στη συνέχεια, προσθέστε εφαρμογές.</string>
+    <string name="slingshot_groups_add_hint">Όνομα ομάδας</string>
+    <string name="slingshot_groups_add_exists">Αυτό το όνομα χρησιμοποιείται ήδη.</string>
+    <string name="slingshot_groups_rename">Μετονομασία ομάδας</string>
+    <string name="slingshot_groups_rename_title">Μετονομασία ομάδας</string>
+    <string name="slingshot_groups_name_hint">Όνομα ομάδας</string>
+    <string name="slingshot_groups_delete">Διαγραφή ομάδας</string>
+    <string name="slingshot_groups_delete_title">Διαγραφή %1$s;</string>
+    <string name="slingshot_groups_delete_body">Οι εφαρμογές παραμένουν στο τηλέφωνό σας. Μόνο αυτή η ομάδα καταργείται.</string>
+    <string name="slingshot_groups_shown_as">Εμφανίζεται ως</string>
+    <string name="slingshot_groups_tab">Καρτέλα</string>
+    <string name="slingshot_groups_folder">Φάκελος</string>
+    <string name="slingshot_groups_keep_main">Διατήρηση εφαρμογών στην κύρια λίστα</string>
+    <string name="slingshot_groups_keep_main_desc">Ενεργό: οι εφαρμογές του παραμένουν επίσης στην κανονική λίστα εφαρμογών. Απενεργοποίηση: εμφανίζονται μόνο σε αυτήν την ομάδα.</string>
+    <string name="slingshot_groups_drag_group">Σύρετε %1$s για αναδιάταξη</string>
+    <string name="slingshot_groups_move_top">Μετακίνηση στην κορυφή</string>
+    <string name="slingshot_groups_move_bottom">Μετακίνηση προς τα κάτω</string>
+    <string name="slingshot_groups_apps">Εφαρμογές</string>
+    <string name="slingshot_groups_app_list">Εφαρμογές σε αυτήν την ομάδα</string>
+    <string name="slingshot_groups_no_apps">Δεν υπάρχουν ακόμη εφαρμογές σε αυτήν την ομάδα. Προσθέστε εφαρμογές παρακάτω.</string>
+    <string name="slingshot_groups_add_app">Προσθήκη %1$s σε αυτήν την ομάδα</string>
+    <string name="slingshot_groups_remove_app">Κατάργηση %1$s από αυτήν την ομάδα</string>
+    <string name="slingshot_groups_drag_app">Σύρετε %1$s για αναδιάταξη</string>
+    <string name="slingshot_groups_switched_custom">Μετάβαση σε Προσαρμοσμένη παραγγελία</string>
+    <string name="slingshot_groups_sort_now">Τώρα: %1$s. Πατήστε για αλλαγή.</string>
+    <string name="slingshot_groups_reset_order">Επαναφορά</string>
+    <string name="slingshot_groups_reset_order_desc">Επαναφέρετε την προεπιλεγμένη ομαδική σειρά.</string>
+    <string name="slingshot_groups_reset_done">Επαναφορά ομαδικής παραγγελίας</string>
+    <string name="slingshot_groups_locked">Προεπιλεγμένη ομάδα</string>
+    <string name="slingshot_groups_add_apps_heading">Προσθήκη εφαρμογών</string>
+    <string name="slingshot_groups_save">Αποθήκευση</string>
+    <string name="slingshot_groups_cancel">Ακύρωση</string>
+</resources>

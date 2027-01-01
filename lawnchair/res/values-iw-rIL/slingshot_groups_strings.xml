@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ארגן את המגירה</string>
+    <string name="slingshot_groups_explanation">קבוצה היא קבוצה של אפליקציות. הצג אותו כלשונית, או כתיקיה.</string>
+    <string name="slingshot_groups_add">הוסף קבוצה</string>
+    <string name="slingshot_groups_add_desc">תן לקבוצה החדשה שם קצר. בחר כרטיסייה או תיקיה ולאחר מכן הוסף אפליקציות.</string>
+    <string name="slingshot_groups_add_hint">שם הקבוצה</string>
+    <string name="slingshot_groups_add_exists">השם הזה כבר בשימוש.</string>
+    <string name="slingshot_groups_rename">שנה את שם הקבוצה</string>
+    <string name="slingshot_groups_rename_title">שנה את שם הקבוצה</string>
+    <string name="slingshot_groups_name_hint">שם הקבוצה</string>
+    <string name="slingshot_groups_delete">מחק קבוצה</string>
+    <string name="slingshot_groups_delete_title">למחוק את %1$s?</string>
+    <string name="slingshot_groups_delete_body">האפליקציות נשארות בטלפון שלך. רק הקבוצה הזו מוסרת.</string>
+    <string name="slingshot_groups_shown_as">מוצג בתור</string>
+    <string name="slingshot_groups_tab">כרטיסייה</string>
+    <string name="slingshot_groups_folder">תיקיה</string>
+    <string name="slingshot_groups_keep_main">השאר אפליקציות ברשימה הראשית</string>
+    <string name="slingshot_groups_keep_main_desc">פועל: האפליקציות שלה גם נשארות ברשימת האפליקציות הרגילה. כבוי: הם מופיעים רק בקבוצה זו.</string>
+    <string name="slingshot_groups_drag_group">גרור את %1$s כדי לסדר מחדש</string>
+    <string name="slingshot_groups_move_top">העבר למעלה</string>
+    <string name="slingshot_groups_move_bottom">עברו למטה</string>
+    <string name="slingshot_groups_apps">אפליקציות</string>
+    <string name="slingshot_groups_app_list">אפליקציות בקבוצה זו</string>
+    <string name="slingshot_groups_no_apps">אין עדיין אפליקציות בקבוצה הזו. הוסף אפליקציות למטה.</string>
+    <string name="slingshot_groups_add_app">הוסף %1$s לקבוצה זו</string>
+    <string name="slingshot_groups_remove_app">הסר %1$s מהקבוצה הזו</string>
+    <string name="slingshot_groups_drag_app">גרור את %1$s כדי לסדר מחדש</string>
+    <string name="slingshot_groups_switched_custom">עבר להזמנה מותאמת אישית</string>
+    <string name="slingshot_groups_sort_now">עכשיו: %1$s. הקש כדי לשנות.</string>
+    <string name="slingshot_groups_reset_order">אפס</string>
+    <string name="slingshot_groups_reset_order_desc">החזר את סדר ברירת המחדל של הקבוצה.</string>
+    <string name="slingshot_groups_reset_done">איפוס הזמנה קבוצתית</string>
+    <string name="slingshot_groups_locked">קבוצת ברירת מחדל</string>
+    <string name="slingshot_groups_add_apps_heading">הוסף אפליקציות</string>
+    <string name="slingshot_groups_save">שמור</string>
+    <string name="slingshot_groups_cancel">בטל</string>
+</resources>

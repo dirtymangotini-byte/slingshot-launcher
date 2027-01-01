@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ຈັດລະບຽບລິ້ນຊັກ</string>
+    <string name="slingshot_groups_explanation">ກຸ່ມແມ່ນຊຸດຂອງແອັບຯ. ສະແດງມັນເປັນແຖບ, ຫຼືເປັນໂຟນເດີ.</string>
+    <string name="slingshot_groups_add">ເພີ່ມກຸ່ມ</string>
+    <string name="slingshot_groups_add_desc">ຕັ້ງຊື່ສັ້ນໃຫ້ກຸ່ມໃໝ່. ເລືອກແຖບ ຫຼືໂຟນເດີ, ຈາກນັ້ນເພີ່ມແອັບ.</string>
+    <string name="slingshot_groups_add_hint">ຊື່ກຸ່ມ</string>
+    <string name="slingshot_groups_add_exists">ຊື່ນັ້ນຖືກໃຊ້ແລ້ວ.</string>
+    <string name="slingshot_groups_rename">ປ່ຽນຊື່ກຸ່ມ</string>
+    <string name="slingshot_groups_rename_title">ປ່ຽນຊື່ກຸ່ມ</string>
+    <string name="slingshot_groups_name_hint">ຊື່ກຸ່ມ</string>
+    <string name="slingshot_groups_delete">ລຶບກຸ່ມ</string>
+    <string name="slingshot_groups_delete_title">ລຶບ %1$s ບໍ?</string>
+    <string name="slingshot_groups_delete_body">ແອັບຢູ່ໃນໂທລະສັບຂອງທ່ານ. ພຽງແຕ່ກຸ່ມນີ້ຖືກໂຍກຍ້າຍ.</string>
+    <string name="slingshot_groups_shown_as">ສະແດງໃຫ້ເຫັນເປັນ</string>
+    <string name="slingshot_groups_tab">ແຖບ</string>
+    <string name="slingshot_groups_folder">ໂຟນເດີ</string>
+    <string name="slingshot_groups_keep_main">ຮັກສາແອັບຯໃນບັນຊີລາຍຊື່ຕົ້ນຕໍ</string>
+    <string name="slingshot_groups_keep_main_desc">ເປີດ: ແອັບຂອງມັນຢູ່ໃນລາຍການແອັບປົກກະຕິ. ປິດ: ພວກເຂົາສະແດງຢູ່ໃນກຸ່ມນີ້ເທົ່ານັ້ນ.</string>
+    <string name="slingshot_groups_drag_group">ລາກ %1$s ເພື່ອຈັດຮຽງໃໝ່</string>
+    <string name="slingshot_groups_move_top">ຍ້າຍໄປເທິງສຸດ</string>
+    <string name="slingshot_groups_move_bottom">ຍ້າຍໄປລຸ່ມສຸດ</string>
+    <string name="slingshot_groups_apps">ແອັບ</string>
+    <string name="slingshot_groups_app_list">ແອັບໃນກຸ່ມນີ້</string>
+    <string name="slingshot_groups_no_apps">ບໍ່ມີແອັບຯໃນກຸ່ມນີ້ເທື່ອ. ເພີ່ມແອັບຯຂ້າງລຸ່ມນີ້.</string>
+    <string name="slingshot_groups_add_app">ເພີ່ມ %1$s ໃສ່ກຸ່ມນີ້</string>
+    <string name="slingshot_groups_remove_app">ເອົາ %1$s ອອກຈາກກຸ່ມນີ້</string>
+    <string name="slingshot_groups_drag_app">ລາກ %1$s ເພື່ອຈັດຮຽງໃໝ່</string>
+    <string name="slingshot_groups_switched_custom">ປ່ຽນເປັນຄໍາສັ່ງທີ່ກໍາຫນົດເອງ</string>
+    <string name="slingshot_groups_sort_now">ດຽວນີ້: %1$s. ແຕະເພື່ອປ່ຽນ.</string>
+    <string name="slingshot_groups_reset_order">ຣີເຊັດ</string>
+    <string name="slingshot_groups_reset_order_desc">ເອົາຄໍາສັ່ງກຸ່ມເລີ່ມຕົ້ນຄືນ.</string>
+    <string name="slingshot_groups_reset_done">ຣີເຊັດຄໍາສັ່ງກຸ່ມ</string>
+    <string name="slingshot_groups_locked">ກຸ່ມເລີ່ມຕົ້ນ</string>
+    <string name="slingshot_groups_add_apps_heading">ເພີ່ມແອັບ</string>
+    <string name="slingshot_groups_save">ບັນທຶກ</string>
+    <string name="slingshot_groups_cancel">ຍົກເລີກ</string>
+</resources>

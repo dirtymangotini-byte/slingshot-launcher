@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Шүүгээг цэгцлэх</string>
+    <string name="slingshot_groups_explanation">Бүлэг нь програмуудын багц юм. Үүнийг таб эсвэл хавтас хэлбэрээр харуул.</string>
+    <string name="slingshot_groups_add">Бүлэг нэмэх</string>
+    <string name="slingshot_groups_add_desc">Шинэ бүлэгт богино нэр өгнө үү. Таб эсвэл Фолдерыг сонгоод дараа нь програм нэмнэ үү.</string>
+    <string name="slingshot_groups_add_hint">Бүлгийн нэр</string>
+    <string name="slingshot_groups_add_exists">Энэ нэрийг аль хэдийн ашигласан байна.</string>
+    <string name="slingshot_groups_rename">Бүлгийн нэрийг өөрчлөх</string>
+    <string name="slingshot_groups_rename_title">Бүлгийн нэрийг өөрчлөх</string>
+    <string name="slingshot_groups_name_hint">Бүлгийн нэр</string>
+    <string name="slingshot_groups_delete">Бүлгийг устгах</string>
+    <string name="slingshot_groups_delete_title">%1$s-г устгах уу?</string>
+    <string name="slingshot_groups_delete_body">Програмууд таны утсан дээр үлдэнэ. Зөвхөн энэ бүлгийг хассан.</string>
+    <string name="slingshot_groups_shown_as">байдлаар харуулав</string>
+    <string name="slingshot_groups_tab">Таб</string>
+    <string name="slingshot_groups_folder">Хавтас</string>
+    <string name="slingshot_groups_keep_main">Програмуудыг үндсэн жагсаалтад байлга</string>
+    <string name="slingshot_groups_keep_main_desc">Асаалттай: түүний програмууд мөн ердийн програмын жагсаалтад үлдэнэ. Унтраах: тэд зөвхөн энэ бүлэгт харагдана.</string>
+    <string name="slingshot_groups_drag_group">Дахин эрэмбэлэхийн тулд %1$s-г чирнэ үү</string>
+    <string name="slingshot_groups_move_top">Дээд талд шилжих</string>
+    <string name="slingshot_groups_move_bottom">Доод руу шилжих</string>
+    <string name="slingshot_groups_apps">Програмууд</string>
+    <string name="slingshot_groups_app_list">Энэ бүлгийн програмууд</string>
+    <string name="slingshot_groups_no_apps">Энэ бүлэгт одоогоор апп алга. Доорх програмуудыг нэмнэ үү.</string>
+    <string name="slingshot_groups_add_app">Энэ бүлэгт %1$s нэмнэ үү</string>
+    <string name="slingshot_groups_remove_app">%1$s-г энэ бүлгээс хас</string>
+    <string name="slingshot_groups_drag_app">Дахин эрэмбэлэхийн тулд %1$s-г чирнэ үү</string>
+    <string name="slingshot_groups_switched_custom">Захиалгат захиалга руу шилжсэн</string>
+    <string name="slingshot_groups_sort_now">Одоо: %1$s. Өөрчлөхийн тулд товшино уу.</string>
+    <string name="slingshot_groups_reset_order">Дахин тохируулах</string>
+    <string name="slingshot_groups_reset_order_desc">Өгөгдмөл бүлгийн дарааллыг буцаана уу.</string>
+    <string name="slingshot_groups_reset_done">Бүлгийн захиалгыг дахин тохирууллаа</string>
+    <string name="slingshot_groups_locked">Өгөгдмөл бүлэг</string>
+    <string name="slingshot_groups_add_apps_heading">Програм нэмэх</string>
+    <string name="slingshot_groups_save">Хадгалах</string>
+    <string name="slingshot_groups_cancel">Цуцлах</string>
+</resources>

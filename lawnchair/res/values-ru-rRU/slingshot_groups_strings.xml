@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Организовать ящик</string>
+    <string name="slingshot_groups_explanation">Группа — это набор приложений. Отобразите его как вкладку или папку.</string>
+    <string name="slingshot_groups_add">Добавить группу</string>
+    <string name="slingshot_groups_add_desc">Дайте новой группе короткое имя. Выберите «Вкладка» или «Папка», затем добавьте приложения.</string>
+    <string name="slingshot_groups_add_hint">Название группы</string>
+    <string name="slingshot_groups_add_exists">Это имя уже используется.</string>
+    <string name="slingshot_groups_rename">Переименовать группу</string>
+    <string name="slingshot_groups_rename_title">Переименовать группу</string>
+    <string name="slingshot_groups_name_hint">Название группы</string>
+    <string name="slingshot_groups_delete">Удалить группу</string>
+    <string name="slingshot_groups_delete_title">Удалить %1$s?</string>
+    <string name="slingshot_groups_delete_body">Приложения остаются на вашем телефоне. Удаляется только эта группа.</string>
+    <string name="slingshot_groups_shown_as">Показано как</string>
+    <string name="slingshot_groups_tab">Вкладка</string>
+    <string name="slingshot_groups_folder">Папка</string>
+    <string name="slingshot_groups_keep_main">Хранить приложения в основном списке</string>
+    <string name="slingshot_groups_keep_main_desc">Вкл.: его приложения также остаются в обычном списке приложений. Выкл.: отображаются только в этой группе.</string>
+    <string name="slingshot_groups_drag_group">Перетащите %1$s, чтобы изменить порядок</string>
+    <string name="slingshot_groups_move_top">Перейти наверх</string>
+    <string name="slingshot_groups_move_bottom">Перейти вниз</string>
+    <string name="slingshot_groups_apps">Приложения</string>
+    <string name="slingshot_groups_app_list">Приложения в этой группе</string>
+    <string name="slingshot_groups_no_apps">В этой группе пока нет приложений. Добавьте приложения ниже.</string>
+    <string name="slingshot_groups_add_app">Добавить %1$s в эту группу</string>
+    <string name="slingshot_groups_remove_app">Удалить %1$s из этой группы</string>
+    <string name="slingshot_groups_drag_app">Перетащите %1$s, чтобы изменить порядок</string>
+    <string name="slingshot_groups_switched_custom">Перешел на индивидуальный заказ</string>
+    <string name="slingshot_groups_sort_now">Сейчас: %1$s. Нажмите, чтобы изменить.</string>
+    <string name="slingshot_groups_reset_order">Сброс</string>
+    <string name="slingshot_groups_reset_order_desc">Верните порядок групп по умолчанию.</string>
+    <string name="slingshot_groups_reset_done">Сброс группового заказа</string>
+    <string name="slingshot_groups_locked">Группа по умолчанию</string>
+    <string name="slingshot_groups_add_apps_heading">Добавить приложения</string>
+    <string name="slingshot_groups_save">Сохранить</string>
+    <string name="slingshot_groups_cancel">Отмена</string>
+</resources>

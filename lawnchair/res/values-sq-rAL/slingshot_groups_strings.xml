@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">Organizoni sirtarin</string>
+    <string name="slingshot_groups_explanation">Një grup është një grup aplikacionesh. Shfaqni atë si një skedë ose si një dosje.</string>
+    <string name="slingshot_groups_add">Shto grup</string>
+    <string name="slingshot_groups_add_desc">Jepini grupit të ri një emër të shkurtër. Zgjidhni skedën ose dosjen, më pas shtoni aplikacione.</string>
+    <string name="slingshot_groups_add_hint">Emri i grupit</string>
+    <string name="slingshot_groups_add_exists">Ky emër është përdorur tashmë.</string>
+    <string name="slingshot_groups_rename">Riemërto grupin</string>
+    <string name="slingshot_groups_rename_title">Riemërto grupin</string>
+    <string name="slingshot_groups_name_hint">Emri i grupit</string>
+    <string name="slingshot_groups_delete">Fshi grupin</string>
+    <string name="slingshot_groups_delete_title">Të fshihet %1$s?</string>
+    <string name="slingshot_groups_delete_body">Aplikacionet qëndrojnë në telefonin tuaj. Vetëm ky grup hiqet.</string>
+    <string name="slingshot_groups_shown_as">Shfaqet si</string>
+    <string name="slingshot_groups_tab">Tab</string>
+    <string name="slingshot_groups_folder">Dosja</string>
+    <string name="slingshot_groups_keep_main">Mbani aplikacionet në listën kryesore</string>
+    <string name="slingshot_groups_keep_main_desc">Aktiv: aplikacionet e tij qëndrojnë gjithashtu në listën normale të aplikacioneve. Joaktiv: ato shfaqen vetëm në këtë grup.</string>
+    <string name="slingshot_groups_drag_group">Zvarrit %1$s për ta rirenditur</string>
+    <string name="slingshot_groups_move_top">Lëvizni në krye</string>
+    <string name="slingshot_groups_move_bottom">Lëvizni në fund</string>
+    <string name="slingshot_groups_apps">Aplikacionet</string>
+    <string name="slingshot_groups_app_list">Aplikacionet në këtë grup</string>
+    <string name="slingshot_groups_no_apps">Nuk ka ende aplikacione në këtë grup. Shtoni aplikacione më poshtë.</string>
+    <string name="slingshot_groups_add_app">Shto %1$s në këtë grup</string>
+    <string name="slingshot_groups_remove_app">Hiq %1$s nga ky grup</string>
+    <string name="slingshot_groups_drag_app">Zvarrit %1$s për ta rirenditur</string>
+    <string name="slingshot_groups_switched_custom">Kaloi në porosinë e personalizuar</string>
+    <string name="slingshot_groups_sort_now">Tani: %1$s. Trokit për të ndryshuar.</string>
+    <string name="slingshot_groups_reset_order">Rivendos</string>
+    <string name="slingshot_groups_reset_order_desc">Kthejeni rendin e paracaktuar të grupit.</string>
+    <string name="slingshot_groups_reset_done">Rivendosja e porosisë në grup</string>
+    <string name="slingshot_groups_locked">Grupi i parazgjedhur</string>
+    <string name="slingshot_groups_add_apps_heading">Shto aplikacione</string>
+    <string name="slingshot_groups_save">Ruaj</string>
+    <string name="slingshot_groups_cancel">Anulo</string>
+</resources>

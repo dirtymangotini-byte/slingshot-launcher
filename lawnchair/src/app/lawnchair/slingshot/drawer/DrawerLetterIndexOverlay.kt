@@ -21,9 +21,8 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import androidx.core.content.ContextCompat
 import app.lawnchair.preferences.PreferenceManager
-import app.lawnchair.slingshot.categories.AppCategoryStore
 import app.lawnchair.slingshot.categories.CategorySort
-import app.lawnchair.slingshot.categories.DrawerGrouping
+import app.lawnchair.slingshot.categories.GroupStore
 import app.lawnchair.slingshot.settings.DrawerLetterIndex
 import app.lawnchair.slingshot.settings.SmallWinsSettings
 import com.android.launcher3.R
@@ -50,15 +49,15 @@ object DrawerLetterIndexOverlay {
         val context = rv.context
         if (!SmallWinsSettings.drawerLetterIndex(context)) return false
         val prefs = PreferenceManager.getInstance(context)
-        val categoriesGrouped = AppCategoryStore.isEnabled(context) &&
-            AppCategoryStore.grouping(context) != DrawerGrouping.FLAT
+        // 2.0.43: the drawer always has a group tab row, so the A-Z strip stays off.
+        val categoriesGrouped = true
         val appsCount = rv.apps?.adapterItems?.size ?: 0
         return DrawerLetterIndex.shouldShow(
             enabled = true,
             drawerList = prefs.drawerList.get(),
             groupedByCategory = categoriesGrouped,
             flowerGrid = prefs.flowerGrid.get(),
-            sortedByName = AppCategoryStore.sort(context) == CategorySort.NAME,
+            sortedByName = GroupStore.sort(context) == CategorySort.NAME,
             appCount = appsCount,
         )
     }

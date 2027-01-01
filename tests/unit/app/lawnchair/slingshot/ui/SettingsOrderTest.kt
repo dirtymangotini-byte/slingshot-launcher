@@ -97,7 +97,7 @@ class SettingsOrderTest {
             "slingshot_dock",
             "slingshot_app_drawer",
             "slingshot_dock_search_title",
-            "slingshot_categories_heading",
+            "slingshot_organise_drawer",
             "slingshot_area_widgets_options",
             "slingshot_area_news",
             "slingshot_integrations",

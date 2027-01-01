@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slingshot_organise_drawer">ડ્રોઅર ગોઠવો</string>
+    <string name="slingshot_groups_explanation">જૂથ એ એપ્સનો સમૂહ છે. તેને ટેબ તરીકે અથવા ફોલ્ડર તરીકે બતાવો.</string>
+    <string name="slingshot_groups_add">જૂથ ઉમેરો</string>
+    <string name="slingshot_groups_add_desc">નવા જૂથને ટૂંકું નામ આપો. ટેબ અથવા ફોલ્ડર પસંદ કરો, પછી એપ્લિકેશન્સ ઉમેરો.</string>
+    <string name="slingshot_groups_add_hint">જૂથનું નામ</string>
+    <string name="slingshot_groups_add_exists">તે નામ પહેલેથી વપરાયેલ છે.</string>
+    <string name="slingshot_groups_rename">જૂથનું નામ બદલો</string>
+    <string name="slingshot_groups_rename_title">જૂથનું નામ બદલો</string>
+    <string name="slingshot_groups_name_hint">જૂથનું નામ</string>
+    <string name="slingshot_groups_delete">જૂથ કાઢી નાખો</string>
+    <string name="slingshot_groups_delete_title">%1$s કાઢી નાખીએ?</string>
+    <string name="slingshot_groups_delete_body">એપ્સ તમારા ફોનમાં રહે છે. ફક્ત આ જૂથ દૂર કરવામાં આવ્યું છે.</string>
+    <string name="slingshot_groups_shown_as">તરીકે દર્શાવેલ છે</string>
+    <string name="slingshot_groups_tab">ટૅબ</string>
+    <string name="slingshot_groups_folder">ફોલ્ડર</string>
+    <string name="slingshot_groups_keep_main">એપ્સને મુખ્ય યાદીમાં રાખો</string>
+    <string name="slingshot_groups_keep_main_desc">ચાલુ: તેની એપ્સ પણ સામાન્ય એપ લિસ્ટમાં રહે છે. બંધ: તેઓ ફક્ત આ જૂથમાં જ દર્શાવે છે.</string>
+    <string name="slingshot_groups_drag_group">ફરીથી ગોઠવવા માટે %1$s ને ખેંચો</string>
+    <string name="slingshot_groups_move_top">ટોચ પર ખસેડો</string>
+    <string name="slingshot_groups_move_bottom">તળિયે ખસેડો</string>
+    <string name="slingshot_groups_apps">એપ્લિકેશન્સ</string>
+    <string name="slingshot_groups_app_list">આ જૂથમાં એપ્લિકેશન્સ</string>
+    <string name="slingshot_groups_no_apps">આ જૂથમાં હજી સુધી કોઈ એપ્લિકેશન નથી. નીચે એપ્સ ઉમેરો.</string>
+    <string name="slingshot_groups_add_app">આ જૂથમાં %1$s ઉમેરો</string>
+    <string name="slingshot_groups_remove_app">આ જૂથમાંથી %1$s ને દૂર કરો</string>
+    <string name="slingshot_groups_drag_app">ફરીથી ગોઠવવા માટે %1$s ને ખેંચો</string>
+    <string name="slingshot_groups_switched_custom">કસ્ટમ ઓર્ડર પર સ્વિચ કર્યું</string>
+    <string name="slingshot_groups_sort_now">હવે: %1$s. બદલવા માટે ટૅપ કરો.</string>
+    <string name="slingshot_groups_reset_order">રીસેટ કરો</string>
+    <string name="slingshot_groups_reset_order_desc">ડિફોલ્ટ ગ્રૂપ ઓર્ડર પાછો લાવો.</string>
+    <string name="slingshot_groups_reset_done">જૂથ ઓર્ડર રીસેટ</string>
+    <string name="slingshot_groups_locked">ડિફૉલ્ટ જૂથ</string>
+    <string name="slingshot_groups_add_apps_heading">એપ્લિકેશન્સ ઉમેરો</string>
+    <string name="slingshot_groups_save">સાચવો</string>
+    <string name="slingshot_groups_cancel">રદ કરો</string>
+</resources>

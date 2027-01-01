@@ -430,7 +430,7 @@ slingshot-news|News
 slingshot-integrations|Integrations
 slingshot-message-centre|Message centre
 slingshot-feedback|Feedback
-slingshot-categories|Categor
+slingshot-categories|Organise drawer
 slingshot-dock-search|Search
 slingshot-backup|Backup
 slingshot-predictions|Prediction
@@ -441,7 +441,7 @@ slingshot-nova-help|Switching from Nova
 slingshot-your-data|Your data
 slingshot-oem-gestures|Samsung
 slingshot-extras|Local Now page
-slingshot-drawer-tabs|App groups
+slingshot-drawer-tabs|Organise drawer
 slingshot-bug-captures|Bug upload token
 experimental-features|Workspace
 predictions|Predictions
