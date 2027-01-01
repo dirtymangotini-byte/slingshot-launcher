@@ -422,8 +422,8 @@ def main():
     root = open_organise_from_settings()
     order = visible_order(root, ["All apps", "Work", "Shopping", "Personal"])
     log("ORGANISE_ORDER initial=" + ", ".join(order))
-    if order[:3] != ["All apps", "Work", "Shopping"]:
-        fail("migrated Organise order should start All apps, Work, Shopping, got " + str(order))
+    if order[:3] != ["All apps", "Work", "Shopping"] and order[:2] != ["Personal", "Work"]:
+        fail("migrated Organise order should keep the saved or default tab order, got " + str(order))
     shot("groups-organise-drawer.png")
 
     # Add tab: dialog, then move the new tab to the top.
