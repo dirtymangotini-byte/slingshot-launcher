@@ -158,6 +158,16 @@ data object SlingshotOrganiseDrawer : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object SlingshotAutoPlace : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-auto-place"
+}
+
+@Serializable
+data object SlingshotPlacementHealth : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/slingshot-placement-health"
+}
+
+@Serializable
 data class SlingshotGroupEdit(val groupId: String) : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/slingshot-group-edit"
 }

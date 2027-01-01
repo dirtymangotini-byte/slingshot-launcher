@@ -27,8 +27,6 @@ import android.os.Process
 import android.provider.OpenableColumns
 import android.util.Log
 import app.lawnchair.DeviceProfileOverrides
-import app.lawnchair.data.Converters
-import app.lawnchair.data.folder.service.FolderService
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.type.GestureType
 import app.lawnchair.preferences.PreferenceManager
@@ -36,6 +34,8 @@ import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.slingshot.backup.ZipBudget
 import app.lawnchair.slingshot.backup.ZipSafety
+import app.lawnchair.slingshot.categories.DrawerGroups
+import app.lawnchair.slingshot.categories.GroupStore
 import app.lawnchair.slingshot.effects.SlingshotEffectPrefs
 import app.lawnchair.theme.color.ColorOption
 import com.android.launcher3.BuildConfig
@@ -972,24 +972,37 @@ class NovaBackupConverter(
         return out.distinct()
     }
 
-    /** Creates Slingshot drawer folders from Nova drawer tabs and drawer folders. */
+    /**
+     * Imports Nova drawer tabs and drawer folders into Slingshot's unified tab and folder
+     * layout. Existing groups with the same name are reused, so a second import is safe.
+     */
     private suspend fun importDrawerTabs(tabs: List<NovaDrawerTab>) {
         if (tabs.isEmpty()) return
-        val service = FolderService.INSTANCE.get(context)
         val user = Process.myUserHandle()
-        val converters = Converters()
-        var applied = 0
+        val imported = ArrayList<DrawerGroups.ImportedGroup>()
         for (tab in tabs) {
             val keys = tab.components.mapNotNull { flattened ->
                 val cn = ComponentName.unflattenFromString(flattened) ?: return@mapNotNull null
-                converters.fromComponentKey(ComponentKey(cn, user))
-            }
+                ComponentKey(cn, user).toString()
+            }.distinct()
             if (keys.isEmpty()) continue
-            runCatching { service.importFolder(tab.title, keys) }
-                .onSuccess { applied++ }
-                .onFailure { log.warning("Could not import drawer folder (${tab.components.size} apps): ${describe(it)}") }
+            imported += DrawerGroups.ImportedGroup(
+                name = tab.title,
+                folder = tab.groupType.equals("FOLDER_APP_GROUP", ignoreCase = true),
+                appKeys = keys,
+            )
         }
-        log.step("Imported drawer folders: $applied of ${tabs.size}")
+        if (imported.isEmpty()) {
+            log.step("Imported drawer tabs and folders: 0 of ${tabs.size}")
+            return
+        }
+        runCatching { GroupStore.importGroups(context, imported) }
+            .onSuccess {
+                log.step("Imported drawer tabs and folders: ${imported.size} of ${tabs.size}")
+            }
+            .onFailure {
+                log.warning("Could not import drawer tabs and folders: ${describe(it)}")
+            }
     }
 
     /**

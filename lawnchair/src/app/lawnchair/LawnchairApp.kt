@@ -71,6 +71,7 @@ import java.io.File
 class LawnchairApp : LauncherApplication() {
     private val compatible = Build.VERSION.SDK_INT in BuildConfig.QUICKSTEP_MIN_SDK..BuildConfig.QUICKSTEP_MAX_SDK
     private val isRecentsComponent: Boolean by unsafeLazy { checkRecentsComponent() }
+    private var autoPlaceReceiver: android.content.BroadcastReceiver? = null
     private val recentsEnabled: Boolean get() = compatible && isRecentsComponent
     private val isAtleastT = Utilities.ATLEAST_T
     internal var accessibilityService: LawnchairAccessibilityService? = null
@@ -122,6 +123,8 @@ class LawnchairApp : LauncherApplication() {
             // 2.0.30: warm the News cache in the background so the News page opens at once.
             app.lawnchair.slingshot.news.NewsBackgroundRefresh.schedule(this)
             app.lawnchair.slingshot.news.NewsBackgroundRefresh.refreshNow(this)
+            autoPlaceReceiver = app.lawnchair.slingshot.ui.AutoPlaceReceiver.register(this)
+            app.lawnchair.slingshot.ui.AutoPlaceReceiver.catchUp(this)
         }
     }
 

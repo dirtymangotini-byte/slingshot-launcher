@@ -60,6 +60,8 @@ class LawnchairAlphabeticalAppsList<T>(
     /** The Work page list. The main list is the Personal page list. */
     private val isWorkList: Boolean = workProfileManager != null
     private var drawerHost: DrawerTabHost? = null
+    private var tabScrollHost: TabScrollHost? = null
+    private val tabScrollPositions = HashMap<String, IntArray>()
 
     private var hiddenApps: Set<String> = setOf()
     private val prefs2 = PreferenceManager2.getInstance(context)
@@ -118,6 +120,7 @@ class LawnchairAlphabeticalAppsList<T>(
     /** Called by the app drawer container so the tab row can ask about the Work tab. */
     fun setDrawerHost(host: DrawerTabHost?) {
         drawerHost = host
+        if (host is TabScrollHost) tabScrollHost = host
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
@@ -158,9 +161,15 @@ class LawnchairAlphabeticalAppsList<T>(
 
     override fun selectCategory(categoryId: String) {
         if (selectedCategoryId == categoryId) return
+        val previousTab = selectedCategoryId
+        tabScrollHost?.getActiveTabScroll()?.let { tabScrollPositions[previousTab] = it }
         selectedCategoryId = categoryId
         if (!GroupStore.setSelectedTab(context, categoryId)) {
             updateAdapterItems()
+        }
+        tabScrollHost?.let { host ->
+            tabScrollPositions[categoryId]?.let { saved -> host.scrollToTabPosition(saved[0], saved[1]) }
+            host.animateTabSwitch()
         }
     }
 

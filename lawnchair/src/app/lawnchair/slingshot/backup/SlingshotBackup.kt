@@ -21,6 +21,7 @@ import android.net.Uri
 import android.util.Log
 import app.lawnchair.backup.BackupPreview
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.slingshot.categories.DrawerGroupsCodec
 import app.lawnchair.slingshot.extras.RestoreInPlacePatcher
 import app.lawnchair.slingshot.extras.StickerStore
 import app.lawnchair.slingshot.stack.WidgetStackBackup
@@ -145,6 +146,9 @@ object SlingshotBackup {
                     zip.putNextEntry(ZipEntry(FreePlacementCodec.ENTRY))
                     zip.write(FreePlacementBackupExporter.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
+                    zip.putNextEntry(ZipEntry(DrawerGroupsCodec.ENTRY))
+                    zip.write(DrawerGroupsBackup.exportJson(context).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
                     zip.putNextEntry(ZipEntry(StickerStore.ENTRY))
                     zip.write(StickerStore.exportJson(context).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
@@ -193,6 +197,7 @@ object SlingshotBackup {
             val rulesJson = archiveContents.rulesJson
             val smallWinsJson = archiveContents.smallWinsJson
             val freePlacementJson = archiveContents.freePlacementJson
+            val drawerGroupsJson = archiveContents.drawerGroupsJson
             val parsed = archiveContents.manifestJson?.let { parseManifest(it) }
                 ?: error("Missing or unsupported manifest")
             check(payload.exists()) { "Missing backup payload" }
@@ -259,6 +264,16 @@ object SlingshotBackup {
                     Log.d(TAG, "Backup has ${free.size} free-placed item(s)")
                 }
             }
+            // Tabs, folders, placement, per-app default flags and auto-place rules: apply the
+            // readable entry when present. The same data also travels in slingshot_groups.xml
+            // inside the staged payload, which covers older backups without this entry.
+            drawerGroupsJson?.let { text ->
+                if (DrawerGroupsBackup.applyJson(context, text)) {
+                    Log.d(TAG, "Backup has " + (DrawerGroupsCodec.decode(text)?.groups?.size ?: 0) + " drawer group(s)")
+                } else {
+                    Log.w(TAG, "Ignoring unreadable drawer_groups.json; restoring payload only")
+                }
+            }
             val backup = LawnchairBackup(context, Uri.EMPTY, payload)
             backup.readInfoAndPreview()
             val contents = LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
@@ -304,6 +319,7 @@ object SlingshotBackup {
                 rulesJson = contents.rulesJson,
                 freePlacementJson = contents.freePlacementJson,
                 smallWinsJson = contents.smallWinsJson,
+                drawerGroupsJson = contents.drawerGroupsJson,
             )
             val merged = (backup.preview ?: BackupPreview())
                 .mergeReadable(readable)

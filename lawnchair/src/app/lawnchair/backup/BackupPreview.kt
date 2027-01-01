@@ -15,6 +15,7 @@
  */
 package app.lawnchair.backup
 
+import app.lawnchair.slingshot.categories.DrawerGroupsCodec
 import app.lawnchair.slingshot.home.FreePlacementCodec
 import app.lawnchair.slingshot.home.IconGroupCodec
 import app.lawnchair.slingshot.settings.SmallWinsSettings
@@ -39,6 +40,7 @@ data class BackupPreview(
     val shortcuts: Int? = null,
     val freePlaced: Int? = null,
     val predictionRules: Int? = null,
+    val drawerGroups: Int? = null,
     val settingsFiles: Int? = null,
     val hasWallpaper: Boolean = false,
     val hasScreenshot: Boolean = false,
@@ -52,6 +54,7 @@ data class BackupPreview(
         stackPages = stackPages ?: readable.stackPages,
         freePlaced = freePlaced ?: readable.freePlaced,
         predictionRules = predictionRules ?: readable.predictionRules,
+        drawerGroups = drawerGroups ?: readable.drawerGroups,
         settingsFiles = settingsFiles ?: readable.settingsFiles,
         hasWallpaper = hasWallpaper || readable.hasWallpaper,
         hasScreenshot = hasScreenshot || readable.hasScreenshot,
@@ -117,18 +120,21 @@ data class BackupPreview(
             rulesJson: String? = null,
             freePlacementJson: String? = null,
             smallWinsJson: String? = null,
+            drawerGroupsJson: String? = null,
         ): BackupPreview {
             val stacks = stacksJson?.let { WidgetStackCodec.decode(it) }
             val groups = groupsJson?.let { IconGroupCodec.decode(it) }
             val rules = PredictionRuleCodec.decodeBackupEntry(rulesJson)
             val customRules = PredictionRuleCodec.decodeAutomationBackupEntry(rulesJson)
             val free = freePlacementJson?.let { FreePlacementCodec.decode(it) }
+            val drawerGroups = DrawerGroupsCodec.groupCount(drawerGroupsJson)
             return BackupPreview(
                 iconGroups = groups?.size,
                 widgetStacks = stacks?.size,
                 stackPages = stacks?.sumOf { it.pages.size },
                 freePlaced = free?.size,
                 predictionRules = if (rules == null) customRules?.size else (rules.size + (customRules?.size ?: 0)),
+                drawerGroups = drawerGroups,
                 // small_wins is a setting file too, so it only tells us settings are present.
                 settingsFiles = if (smallWinsJson != null) 1 else null,
             )

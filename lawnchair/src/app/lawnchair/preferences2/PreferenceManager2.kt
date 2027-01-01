@@ -415,6 +415,11 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = false,
     )
 
+    val popupEditPagesRestored = preference(
+        key = booleanPreferencesKey(name = "popup_edit_pages_restored"),
+        defaultValue = false,
+    )
+
     val lawnchairPredictorUseWeightedUsageStats = preference(
         key = booleanPreferencesKey(name = "lawnchair_prediction_use_weighted_usage"),
         defaultValue = false,

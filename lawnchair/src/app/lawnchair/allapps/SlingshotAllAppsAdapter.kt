@@ -20,6 +20,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Color
+import android.text.Editable
+import android.text.TextWatcher
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -30,11 +32,16 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.slingshot.SlingshotDialogs
+import app.lawnchair.ui.preferences.PreferenceActivity
+import app.lawnchair.ui.preferences.navigation.SlingshotOrganiseDrawer
 import app.lawnchair.slingshot.categories.AppCategories
 import app.lawnchair.slingshot.categories.CategorySort
 import app.lawnchair.slingshot.categories.GroupStore
@@ -508,8 +515,27 @@ class SlingshotAllAppsAdapter<T>(
             container.addView(chip, lp)
             if (selected) selectedChip = chip
         }
+        // Fixed overflow / quick jump chip with a searchable tab list and Add tab entry.
+        val overflow = holder.itemView.findViewById<TextView>(R.id.slingshot_category_bar_overflow)
+        if (overflow != null) {
+            overflow.setTextColor(textColor)
+            overflow.contentDescription = context.getString(R.string.slingshot_tabs_dialog_title)
+            overflow.background = GradientDrawable().apply {
+                cornerRadius = 20f * density
+                setColor(0x22FFFFFF)
+            }
+            overflow.isClickable = true
+            overflow.setOnClickListener { showTabsDialog(item.entries, item.selectedId) }
+        }
+
         // Scroll the tab row so the selected tab is shown after a swipe or a tab change.
-        val scroller = holder.itemView as? android.widget.HorizontalScrollView
+        val scroller = holder.itemView.findViewById<android.widget.HorizontalScrollView>(
+            R.id.slingshot_category_bar_scroller,
+        )
+        if (scroller != null) {
+            scroller.isHorizontalFadingEdgeEnabled = true
+            scroller.fadingEdgeLength = (24 * density).toInt()
+        }
         val target = selectedChip
         if (scroller != null && target != null) {
             scroller.post {
@@ -522,6 +548,78 @@ class SlingshotAllAppsAdapter<T>(
                 }
             }
         }
+    }
+
+    /** Searchable overflow tab list for quick jumps, with an Add tab entry. */
+    private fun showTabsDialog(entries: List<Pair<String, String>>, selectedId: String) {
+        val context = mActivityContext
+        val density = context.resources.displayMetrics.density
+        val pad = (16 * density).toInt()
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, (8 * density).toInt(), pad, 0)
+        }
+        val search = EditText(context).apply {
+            hint = context.getString(R.string.slingshot_tabs_search)
+            isSingleLine = true
+            contentDescription = context.getString(R.string.slingshot_tabs_search)
+        }
+        content.addView(search)
+        val rowsContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val rows = ArrayList<Triple<TextView, String, String>>()
+        entries.forEach { (id, label) ->
+            val row = TextView(context).apply {
+                text = if (id == selectedId) "\u2713 $label" else label
+                textSize = 16f
+                setPadding(0, (12 * density).toInt(), 0, (12 * density).toInt())
+                minimumHeight = (48 * density).toInt()
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                contentDescription = if (id == selectedId) {
+                    context.getString(R.string.slingshot_tab_selected, label)
+                } else {
+                    label
+                }
+            }
+            rows += Triple(row, id, label)
+            rowsContainer.addView(row)
+        }
+        val scroll = ScrollView(context).apply { addView(rowsContainer) }
+        content.addView(scroll)
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val query = s?.toString()?.trim()?.lowercase().orEmpty()
+                rows.forEach { (row, _, label) ->
+                    row.visibility = if (query.isEmpty() || label.lowercase().contains(query)) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+                }
+            }
+        })
+        val dialog = SlingshotDialogs.builder(context)
+            .setTitle(R.string.slingshot_tabs_dialog_title)
+            .setView(content)
+            .setPositiveButton(R.string.slingshot_tabs_add) { _, _ ->
+                val intent = PreferenceActivity.createIntent(context, SlingshotOrganiseDrawer).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
+                runCatching { context.startActivity(intent) }
+            }
+            .setNegativeButton(R.string.slingshot_groups_cancel, null)
+            .create()
+        rows.forEach { (row, id, _) ->
+            row.setOnClickListener {
+                if (id != selectedId) categoryPager?.selectCategory(id)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     private fun resolveColor(context: Context, attr: Int, fallback: Int): Int {

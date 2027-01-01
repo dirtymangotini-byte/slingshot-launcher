@@ -61,6 +61,11 @@ fun BackupPreviewSection(
                 preview?.predictionRules,
                 unknown,
             )
+            PreviewCountRow(
+                R.string.slingshot_backup_preview_drawer_groups,
+                preview?.drawerGroups,
+                unknown,
+            )
             PreviewCountRow(R.string.slingshot_backup_preview_settings_files, preview?.settingsFiles, unknown)
         }
         if (includeWallpaper) {

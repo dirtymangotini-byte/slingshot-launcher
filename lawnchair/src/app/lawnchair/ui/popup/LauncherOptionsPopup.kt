@@ -62,6 +62,15 @@ object LauncherOptionsPopup {
                 (currentOptions + missingItems).toOptionOrderString(),
             )
         }
+
+        // Older builds migrated "Edit pages" to off because the legacy default was false.
+        // Turn it back on once so the home Edit screen can be opened from the long-press menu.
+        if (!prefs2.popupEditPagesRestored.get().first()) {
+            val options = prefs2.launcherPopupOrder.get().first().toLauncherOptions()
+            options.firstOrNull { it.identifier == "edit_mode" }?.isEnabled = true
+            prefs2.launcherPopupOrder.set(options.toOptionOrderString())
+            prefs2.popupEditPagesRestored.set(true)
+        }
     }
 
     /**

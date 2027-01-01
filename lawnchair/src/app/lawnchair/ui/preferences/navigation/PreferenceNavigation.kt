@@ -73,6 +73,8 @@ import app.lawnchair.slingshot.ui.SlingshotCategoriesPreference
 import app.lawnchair.slingshot.ui.SlingshotDrawerTabsPreference
 import app.lawnchair.slingshot.ui.SlingshotTabOrderPreference
 import app.lawnchair.slingshot.ui.SlingshotOrganiseDrawerPreference
+import app.lawnchair.slingshot.ui.SlingshotAutoPlacePreference
+import app.lawnchair.slingshot.ui.SlingshotPlacementHealthPreference
 import app.lawnchair.slingshot.ui.SlingshotGroupEditPreference
 import app.lawnchair.slingshot.ui.SlingshotAppPlacementPreference
 import app.lawnchair.slingshot.ui.SlingshotIntegrationsPreference
@@ -276,6 +278,12 @@ fun PreferenceNavigation(
         composable<SlingshotOrganiseDrawer>(
             deepLinks = getDeepLink(SlingshotOrganiseDrawer),
         ) { SlingshotOrganiseDrawerPreference() }
+        composable<SlingshotAutoPlace>(
+            deepLinks = getDeepLink(SlingshotAutoPlace),
+        ) { SlingshotAutoPlacePreference() }
+        composable<SlingshotPlacementHealth>(
+            deepLinks = getDeepLink(SlingshotPlacementHealth),
+        ) { SlingshotPlacementHealthPreference() }
         composable<SlingshotGroupEdit> { backStackEntry ->
             val route: SlingshotGroupEdit = backStackEntry.toRoute()
             SlingshotGroupEditPreference(route.groupId)

@@ -1,6 +1,6 @@
-## [2.0.43] - 2026-12-31
+## [2.0.43] - 2027-01-01
 
-Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Tabs are the top level: a tab can hold apps and folders, a folder sits in one tab, and each app has one placement. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Tabs are the top level: a tab can hold apps and folders, a folder sits in one tab, and each app has one placement. Auto-place puts new apps into the tab or folder you choose for their category, even apps that arrived while the launcher was stopped. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
 
 ### Added
 - **Tabs at the top level**: Organise drawer has a clear Add tab action. A new tab has a name field, can be renamed or deleted (default tabs stay locked), and shows a Tab badge, app count, drag handle and Move to top / Move to bottom buttons. Tabs drag and reorder in the same order as the drawer tab row.
@@ -10,6 +10,10 @@ Slingshot 2.0.43 brings app categories, app groups, tabs and folders together un
 - **Drawer tabs hold apps and folders**: a tab with apps directly shows them as a grid. Folders show as tiles inside their parent tab. The default tab shows all normal apps plus any app that has the per-app default flag on.
 - **Folder migration**: a folder with no parent moves into the first tab, or into a new Other tab when there is no tab. Deleting a tab moves its folders to the first remaining tab, or to Other. No app assignment is lost.
 - **Reordering everywhere**: tabs, folders inside a tab, apps inside a tab, apps inside a folder and the drawer tab row all have drag handles plus Move to top and Move to bottom.
+- **Organise drawer tools**: search tabs and folders, Show empty tabs, Undo and Redo for layout changes, Select apps to move or remove several apps at once, delete tabs with a confirmation, drag apps onto another tab or folder, and Restore hidden default tabs.
+- **Apps and placement**: a Placement health screen lists apps only in the default tab, empty tabs and folders, apps hidden from the default tab, apps kept in the default tab, and apps in groups that are not installed. Search all apps to see where an app sits and open its Placement screen.
+- **Auto-place new apps**: choose a custom tab or folder for each app category. A new app goes there at once and a notification says where it went; tap the notification to open its Placement screen. If no rule matches, a notification offers to set a place. Auto-place also catches up on apps installed while the launcher process was stopped.
+- **Drawer backup and Nova import**: Slingshot backups include a readable drawer_groups.json with tabs, folders, placement, per-app default flag, sort, auto-place rules and hidden default tabs. The backup preview shows the tab and folder count. Nova drawer tabs and folders import into Groups.
 
 ### Changed
 - **One concept: Groups**: a group is a named set of apps shown as a Tab or as a Folder. Default groups (Personal, Work profile, All apps and categories like Communication or Shopping) use the same model as groups you add. The separate category and app-group settings are gone from the UI.
@@ -17,7 +21,13 @@ Slingshot 2.0.43 brings app categories, app groups, tabs and folders together un
 - **Reordering everywhere**: drag groups, apps inside a group and tabs in the drawer with the drag handle, or use Move to top and Move to bottom. The drawer tab row and Organise drawer share one saved order.
 - **Sort and Custom order**: A to Z, Most used, Recently installed and Recently used stay available in Organise drawer. Manual order is called Custom order. Dragging or moving an app while another sort is selected switches to Custom order and says so.
 - **Clean migration**: old categories, overlays, user categories, app-group tabs and folders, tab order and selected tab move into one saved Groups model without losing app assignments or tab setup. Old backups still restore and migrate.
-- **Accessibility and translations**: drag handles and top/bottom buttons have screen reader labels, touch targets are at least 48dp, and new strings are translated in all locale files.
+- **Edit mode page strip**: the Tabs and folders action shows first, so Organise drawer is one tap away.
+- **Edit pages in popup**: the Edit pages action is on by default again, and older builds that turned it off are restored once.
+- **Tab scroll memory**: the drawer remembers the scroll position of each tab and fades items in after a tab switch.
+- **Accessibility and translations**: drag handles and top/bottom buttons have screen reader labels, touch targets are at least 48dp, and new strings use the phone language where translated and English otherwise.
+
+### Fixed
+- **Folder tiles**: unchanged folder previews are not redrawn when the drawer list refreshes.
 
 versionCode: 58
 build: 58

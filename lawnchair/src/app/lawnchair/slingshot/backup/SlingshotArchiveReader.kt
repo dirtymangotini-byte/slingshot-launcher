@@ -33,6 +33,7 @@ object SlingshotArchiveReader {
         val rulesJson: String?,
         val smallWinsJson: String?,
         val freePlacementJson: String?,
+        val drawerGroupsJson: String?,
         val payloadBytes: Long,
     )
 
@@ -42,6 +43,7 @@ object SlingshotArchiveReader {
     private const val RULES = "prediction_rules.json"
     private const val SMALL_WINS = "small_wins.json"
     private const val FREE_PLACEMENT = "free_placement.json"
+    private const val DRAWER_GROUPS = "drawer_groups.json"
     private const val PAYLOAD = "backup.zip"
 
     private object DiscardOutput : OutputStream() {
@@ -61,7 +63,7 @@ object SlingshotArchiveReader {
             if (entry.directory) continue
             val cap = when (entry.name) {
                 MANIFEST -> ZipSafety.MAX_MANIFEST_BYTES
-                STACKS, GROUPS, RULES, SMALL_WINS, FREE_PLACEMENT -> ZipSafety.MAX_JSON_BYTES
+                STACKS, GROUPS, RULES, SMALL_WINS, FREE_PLACEMENT, DRAWER_GROUPS -> ZipSafety.MAX_JSON_BYTES
                 else -> ZipSafety.MAX_PAYLOAD_BYTES
             }
             if (entry.size > cap) {
@@ -74,6 +76,7 @@ object SlingshotArchiveReader {
         var rules: String? = null
         var smallWins: String? = null
         var freePlacement: String? = null
+        var drawerGroups: String? = null
         var payloadBytes = 0L
         val budget = ZipBudget(ZipSafety.MAX_PAYLOAD_BYTES)
         payload.outputStream().use { payloadOut ->
@@ -84,7 +87,7 @@ object SlingshotArchiveReader {
                     if (entry.isDirectory) continue
                     val cap = when (entry.name) {
                         MANIFEST -> ZipSafety.MAX_MANIFEST_BYTES
-                        STACKS, GROUPS, RULES, SMALL_WINS, FREE_PLACEMENT -> ZipSafety.MAX_JSON_BYTES
+                        STACKS, GROUPS, RULES, SMALL_WINS, FREE_PLACEMENT, DRAWER_GROUPS -> ZipSafety.MAX_JSON_BYTES
                         PAYLOAD -> ZipSafety.MAX_PAYLOAD_BYTES
                         else -> ZipSafety.MAX_PAYLOAD_BYTES
                     }
@@ -96,6 +99,7 @@ object SlingshotArchiveReader {
                             RULES -> rules = String(ZipSafety.readLimited(input, cap, budget), Charsets.UTF_8)
                             SMALL_WINS -> smallWins = String(ZipSafety.readLimited(input, cap, budget), Charsets.UTF_8)
                             FREE_PLACEMENT -> freePlacement = String(ZipSafety.readLimited(input, cap, budget), Charsets.UTF_8)
+                            DRAWER_GROUPS -> drawerGroups = String(ZipSafety.readLimited(input, cap, budget), Charsets.UTF_8)
                             PAYLOAD -> payloadBytes += ZipSafety.copyLimited(input, payloadOut, cap, budget)
                             // Unknown entries are still unpacked through the budget so a ZIP bomb
                             // cannot hide behind an entry name the reader does not use.
@@ -106,6 +110,6 @@ object SlingshotArchiveReader {
             }
         }
         if (payloadBytes == 0L) payload.delete()
-        return Contents(manifest, stacks, groups, rules, smallWins, freePlacement, payloadBytes)
+        return Contents(manifest, stacks, groups, rules, smallWins, freePlacement, drawerGroups, payloadBytes)
     }
 }

@@ -71,6 +71,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 import androidx.core.util.Consumer;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.DeviceProfile;
@@ -117,6 +118,7 @@ import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import static com.topjohnwu.superuser.internal.Utils.context;
 import app.lawnchair.allapps.DrawerTabHost;
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList;
+import app.lawnchair.allapps.TabScrollHost;
 import app.lawnchair.font.FontManager;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
@@ -132,7 +134,7 @@ import app.lawnchair.ui.StretchRecyclerViewContainer;
 public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         extends SpringRelativeLayout implements DragSource, Insettable,
         OnDeviceProfileChangeListener, PersonalWorkSlidingTabStrip.OnActivePageChangedListener,
-        DrawerTabHost, ScrimView.ScrimDrawingController {
+        DrawerTabHost, TabScrollHost, ScrimView.ScrimDrawingController {
 
 
     private static final String TAG = "ActivityAllAppsContainerView";
@@ -699,6 +701,41 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     @Override
     public boolean hasWorkTab() {
         return shouldShowTabs();
+    }
+
+    @Override
+    public int[] getActiveTabScroll() {
+        AllAppsRecyclerView rv = getActiveAppsRecyclerView();
+        if (rv == null || rv.getChildCount() == 0) return null;
+        View child = rv.getChildAt(0);
+        if (child == null) return null;
+        int position = rv.getChildAdapterPosition(child);
+        if (position == RecyclerView.NO_POSITION) return null;
+        int offset = child.getTop() - rv.getPaddingTop();
+        return new int[]{position, offset};
+    }
+
+    @Override
+    public void scrollToTabPosition(int position, int offset) {
+        AllAppsRecyclerView rv = getActiveAppsRecyclerView();
+        if (rv == null) return;
+        rv.post(() -> {
+            RecyclerView.LayoutManager lm = rv.getLayoutManager();
+            if (lm instanceof LinearLayoutManager) {
+                ((LinearLayoutManager) lm).scrollToPositionWithOffset(position, offset);
+            } else if (lm != null) {
+                lm.scrollToPosition(position);
+            }
+        });
+    }
+
+    @Override
+    public void animateTabSwitch() {
+        AllAppsRecyclerView rv = getActiveAppsRecyclerView();
+        if (rv == null) return;
+        rv.animate().cancel();
+        rv.setAlpha(0.72f);
+        rv.animate().alpha(1f).setDuration(160).start();
     }
 
     protected void rebindAdapters() {

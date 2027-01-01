@@ -590,6 +590,145 @@ object DrawerGroups {
         )
     }
 
+    /** A new app placeholder used by the placement health screen. */
+    data class PlacementHealth(
+        val onlyDefault: List<String>,
+        val emptyTabs: List<String>,
+        val emptyFolders: List<String>,
+        val hiddenApps: List<String>,
+        val missingKeys: List<String>,
+        val folderCount: Int,
+        val flaggedApps: List<String>,
+    )
+
+    /**
+     * Pure summary of a drawer layout against the installed app keys. Default profile and
+     * All apps tabs are never treated as empty because they always carry a fixed meaning.
+     */
+    fun placementHealth(
+        groups: List<DrawerGroup>,
+        installedKeys: Set<String>,
+        alsoShow: Set<String> = emptySet(),
+        categoryOf: (String) -> String = { OTHER },
+    ): PlacementHealth {
+        fun resolved(group: DrawerGroup): Set<String> = when (group.kind) {
+            GroupKind.CUSTOM -> group.appKeys.filter { it in installedKeys }.toSet()
+            GroupKind.CATEGORY -> installedKeys.filter { categoryOf(it) == group.id }.toSet()
+            GroupKind.ALL_APPS, GroupKind.PROFILE -> installedKeys
+        }
+        val folderKeysByParent = groups.filter { it.style == AppGroupStyle.FOLDER }
+            .groupBy { it.parentId }
+            .mapValues { (_, folders) -> folders.flatMap { resolved(it) }.toSet() }
+        val emptyTabs = groups.filter { it.style == AppGroupStyle.TAB }
+            .filter { it.kind != GroupKind.PROFILE && it.kind != GroupKind.ALL_APPS }
+            .filter { resolved(it).isEmpty() && folderKeysByParent[it.id].isNullOrEmpty() }
+            .map { it.id }
+        val emptyFolders = groups.filter { it.style == AppGroupStyle.FOLDER && it.kind == GroupKind.CUSTOM }
+            .filter { resolved(it).isEmpty() }
+            .map { it.id }
+        val customMembers = groups.filter { it.kind == GroupKind.CUSTOM }
+            .flatMap { it.appKeys }.toSet()
+        val onlyDefault = installedKeys.filterNot { it in customMembers }.sorted()
+        val missingKeys = groups.filter { it.kind == GroupKind.CUSTOM }
+            .flatMap { it.appKeys }.distinct().filterNot { it in installedKeys }.sorted()
+        val hidden = hiddenFromMainList(groups, alsoShow)
+            .filter { it in installedKeys }.sorted()
+        return PlacementHealth(
+            onlyDefault = onlyDefault,
+            emptyTabs = emptyTabs,
+            emptyFolders = emptyFolders,
+            hiddenApps = hidden,
+            missingKeys = missingKeys,
+            folderCount = groups.count { it.style == AppGroupStyle.FOLDER },
+            flaggedApps = alsoShow.filter { it in installedKeys }.sorted(),
+        )
+    }
+
+    /** Places several apps with one layout change, used by bulk move and imports. */
+    fun placeApps(
+        groups: List<DrawerGroup>,
+        appKeys: Collection<String>,
+        tabId: String,
+        folderId: String? = null,
+    ): List<DrawerGroup> {
+        var next = groups
+        appKeys.forEach { key -> next = placeApp(next, key, tabId, folderId) }
+        return next
+    }
+
+    /**
+     * Applies an auto-place rule: the new app goes directly into a custom tab, or into a folder
+     * inside its parent tab. Default tabs leave the app in the normal drawer list.
+     */
+    fun autoPlace(
+        groups: List<DrawerGroup>,
+        appKey: String,
+        ruleGroupId: String?,
+    ): List<DrawerGroup> {
+        if (appKey.isEmpty() || ruleGroupId.isNullOrEmpty()) return groups
+        val target = groups.firstOrNull { it.id == ruleGroupId && it.kind == GroupKind.CUSTOM } ?: return groups
+        return when (target.style) {
+            AppGroupStyle.TAB -> placeApp(groups, appKey, target.id, null)
+            AppGroupStyle.FOLDER -> target.parentId?.let { placeApp(groups, appKey, it, target.id) } ?: groups
+        }
+    }
+
+    /** One imported drawer tab or drawer folder from another launcher, for example Nova. */
+    data class ImportedGroup(
+        val name: String,
+        val folder: Boolean,
+        val appKeys: List<String> = emptyList(),
+    )
+
+    /**
+     * Adds imported tabs and folders to the current layout. Imported tabs become custom tabs;
+     * imported folders become folders inside the first imported tab (or a new Folders tab).
+     * Existing groups with the same name are reused so an import can run twice safely.
+     */
+    fun importGroups(groups: List<DrawerGroup>, imported: List<ImportedGroup>): List<DrawerGroup> {
+        if (imported.isEmpty()) return groups
+        var next = groups
+        val tabIds = LinkedHashMap<String, String>()
+        fun ensureTab(rawName: String): String? {
+            val name = cleanName(rawName).ifEmpty { "Imported" }
+            next.firstOrNull { it.kind == GroupKind.CUSTOM && it.style == AppGroupStyle.TAB && it.name.equals(name, ignoreCase = true) }
+                ?.let { return it.id }
+            val added = addTab(next, name)
+            if (added.size == next.size) return null
+            next = added
+            return added.last().id
+        }
+        imported.filterNot { it.folder }.forEach { item ->
+            val tabId = ensureTab(item.name) ?: return@forEach
+            tabIds[item.name] = tabId
+            next = placeApps(next, item.appKeys, tabId, null)
+        }
+        val folders = imported.filter { it.folder }
+        if (folders.isNotEmpty()) {
+            val firstTab = tabIds.values.firstOrNull()
+                ?: next.firstOrNull { it.kind == GroupKind.CUSTOM && it.style == AppGroupStyle.TAB }?.id
+                ?: ensureTab("Folders")
+                ?: return next
+            folders.forEach { item ->
+                val name = cleanName(item.name).ifEmpty { "Folder" }
+                val existing = next.firstOrNull {
+                    it.kind == GroupKind.CUSTOM && it.style == AppGroupStyle.FOLDER &&
+                        it.parentId == firstTab && it.name.equals(name, ignoreCase = true)
+                }
+                val folderId = existing?.id ?: run {
+                    val added = addFolder(next, firstTab, name)
+                    if (added.size == next.size) return@run null
+                    next = added
+                    added.last().id
+                }
+                if (folderId != null) {
+                    next = placeApps(next, item.appKeys, firstTab, folderId)
+                }
+            }
+        }
+        return next
+    }
+
     private fun b64(value: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(Charsets.UTF_8))
 
@@ -667,6 +806,24 @@ object GroupStore {
     private const val KEY_ALSO_SHOW = "apps_also_show_default"
     private const val KEY_SCHEMA = "schema_version"
     private const val SCHEMA_VERSION = 2
+    private const val KEY_DELETED_DEFAULTS = "deleted_default_tabs"
+    private const val KEY_AUTO_ENABLED = "auto_place_enabled"
+    private const val KEY_AUTO_RULES = "auto_place_rules"
+    private const val KEY_AUTO_SEEN = "auto_place_seen_apps"
+    private const val MAX_HISTORY = 25
+
+    private data class Snapshot(
+        val groups: String?,
+        val overrides: String?,
+        val alsoShow: String?,
+        val sort: String?,
+        val deletedDefaults: String?,
+        val autoEnabled: Boolean,
+        val autoRules: String?,
+    )
+
+    private val undoStack = ArrayDeque<Snapshot>()
+    private val redoStack = ArrayDeque<Snapshot>()
 
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
@@ -754,13 +911,80 @@ object GroupStore {
     private fun decodeSet(raw: String?): Set<String> =
         raw.orEmpty().lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
+    private fun deletedDefaults(context: Context): Set<String> =
+        decodeSet(prefs(context).getString(KEY_DELETED_DEFAULTS, null))
+
     private fun load(context: Context): List<DrawerGroup> {
         migrate(context)
         val decoded = DrawerGroups.decode(prefs(context).getString(KEY_GROUPS, null))
+        val deleted = deletedDefaults(context)
         return DrawerGroups.normalize(DrawerGroups.merge(decoded, DrawerGroups.defaultGroups()))
+            .filterNot { it.id in deleted }
+    }
+
+    private fun snapshot(context: Context): Snapshot {
+        migrate(context)
+        val p = prefs(context)
+        return Snapshot(
+            groups = p.getString(KEY_GROUPS, null),
+            overrides = p.getString(KEY_OVERRIDES, null),
+            alsoShow = p.getString(KEY_ALSO_SHOW, null),
+            sort = p.getString(KEY_SORT, null),
+            deletedDefaults = p.getString(KEY_DELETED_DEFAULTS, null),
+            autoEnabled = p.getBoolean(KEY_AUTO_ENABLED, false),
+            autoRules = p.getString(KEY_AUTO_RULES, null),
+        )
+    }
+
+    private fun pushUndo(context: Context) {
+        undoStack.addLast(snapshot(context))
+        while (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
+        redoStack.clear()
+    }
+
+    private fun writeSnapshot(context: Context, snapshot: Snapshot) {
+        val edit = prefs(context).edit()
+        fun putOrRemove(key: String, value: String?) {
+            if (value == null) edit.remove(key) else edit.putString(key, value)
+        }
+        putOrRemove(KEY_GROUPS, snapshot.groups)
+        putOrRemove(KEY_OVERRIDES, snapshot.overrides)
+        putOrRemove(KEY_ALSO_SHOW, snapshot.alsoShow)
+        putOrRemove(KEY_SORT, snapshot.sort)
+        putOrRemove(KEY_DELETED_DEFAULTS, snapshot.deletedDefaults)
+        edit.putBoolean(KEY_AUTO_ENABLED, snapshot.autoEnabled)
+        putOrRemove(KEY_AUTO_RULES, snapshot.autoRules)
+        edit.putInt(KEY_SCHEMA, SCHEMA_VERSION)
+        edit.apply()
+        notifyChanged()
+    }
+
+    /** True when there is a layout change that can be undone. */
+    fun canUndo(): Boolean = undoStack.isNotEmpty()
+
+    /** True when an undone layout change can be reapplied. */
+    fun canRedo(): Boolean = redoStack.isNotEmpty()
+
+    fun undo(context: Context): Boolean {
+        if (undoStack.isEmpty()) return false
+        val current = snapshot(context)
+        val previous = undoStack.removeLast()
+        redoStack.addLast(current)
+        writeSnapshot(context, previous)
+        return true
+    }
+
+    fun redo(context: Context): Boolean {
+        if (redoStack.isEmpty()) return false
+        val current = snapshot(context)
+        val next = redoStack.removeLast()
+        undoStack.addLast(current)
+        writeSnapshot(context, next)
+        return true
     }
 
     private fun save(context: Context, groups: List<DrawerGroup>) {
+        pushUndo(context)
         prefs(context).edit().putString(KEY_GROUPS, DrawerGroups.encode(groups)).apply()
         notifyChanged()
     }
@@ -773,7 +997,7 @@ object GroupStore {
         if (group.name.isNotBlank()) return group.name
         return when (group.id) {
             DrawerGroups.PERSONAL -> context.getString(R.string.all_apps_personal_tab)
-            DrawerGroups.WORK -> context.getString(R.string.all_apps_work_tab)
+            DrawerGroups.WORK -> context.getString(R.string.slingshot_groups_work_profile)
             DrawerGroups.ALL -> context.getString(R.string.slingshot_category_all)
             else -> {
                 val res = AppCategoryStore.builtInLabelRes(group.id)
@@ -821,15 +1045,42 @@ object GroupStore {
     }
 
     fun deleteGroup(context: Context, id: String) {
+        val target = group(context, id) ?: return
+        if (DrawerGroups.isLocked(target)) {
+            // Built-in category tabs are default groups, but the user may still remove one.
+            if (target.kind != GroupKind.CATEGORY) return
+            pushUndo(context)
+            val hidden = deletedDefaults(context) + id
+            prefs(context).edit()
+                .putString(KEY_DELETED_DEFAULTS, encodeSet(hidden))
+                .putString(KEY_GROUPS, DrawerGroups.encode(load(context).filterNot { it.id == id }))
+                .apply()
+            notifyChanged()
+            return
+        }
         val current = load(context)
         val next = DrawerGroups.remove(current, id)
         if (next == current) return
+        pushUndo(context)
         val overrides = decodeOverrides(prefs(context).getString(KEY_OVERRIDES, null))
+        val edit = prefs(context).edit()
+            .putString(KEY_GROUPS, DrawerGroups.encode(next))
         if (overrides.values.any { it == id }) {
-            prefs(context).edit().putString(KEY_OVERRIDES, encodeOverrides(overrides.filterValues { it != id })).apply()
+            edit.putString(KEY_OVERRIDES, encodeOverrides(overrides.filterValues { it != id }))
         }
-        save(context, next)
+        edit.apply()
+        notifyChanged()
     }
+
+    /** Restores built-in category tabs that were removed from the drawer. */
+    fun restoreHiddenDefaults(context: Context) {
+        if (deletedDefaults(context).isEmpty()) return
+        pushUndo(context)
+        prefs(context).edit().remove(KEY_DELETED_DEFAULTS).apply()
+        notifyChanged()
+    }
+
+    fun hiddenDefaults(context: Context): Set<String> = deletedDefaults(context)
 
     fun setGroupStyle(context: Context, id: String, style: AppGroupStyle) {
         val current = load(context)
@@ -930,6 +1181,105 @@ object GroupStore {
         if (next != current) save(context, next)
     }
 
+    fun placeApps(context: Context, appKeys: Collection<String>, tabId: String, folderId: String? = null) {
+        val keys = appKeys.filter { it.isNotEmpty() }.distinct()
+        if (keys.isEmpty()) return
+        val current = load(context)
+        val next = DrawerGroups.placeApps(current, keys, tabId, folderId)
+        if (next != current) save(context, next)
+    }
+
+    fun importGroups(context: Context, imported: List<DrawerGroups.ImportedGroup>) {
+        if (imported.isEmpty()) return
+        val current = load(context)
+        val next = DrawerGroups.importGroups(current, imported)
+        if (next != current) save(context, next)
+    }
+
+    /** Restores the complete readable drawer layout snapshot from a backup file. */
+    fun restoreSnapshot(context: Context, snapshot: DrawerGroupsCodec.Snapshot) {
+        migrate(context)
+        val edit = prefs(context).edit()
+            .putString(KEY_GROUPS, DrawerGroups.encode(snapshot.groups))
+            .putString(KEY_OVERRIDES, encodeOverrides(snapshot.categoryOverrides))
+            .putString(KEY_SORT, snapshot.sort.id)
+            .putString(KEY_ALSO_SHOW, encodeSet(snapshot.alsoShowInDefault))
+            .putBoolean(KEY_AUTO_ENABLED, snapshot.autoPlaceEnabled)
+        if (snapshot.hiddenDefaults.isEmpty()) {
+            edit.remove(KEY_DELETED_DEFAULTS)
+        } else {
+            edit.putString(KEY_DELETED_DEFAULTS, encodeSet(snapshot.hiddenDefaults))
+        }
+        if (snapshot.autoPlaceRules.isEmpty()) {
+            edit.remove(KEY_AUTO_RULES)
+        } else {
+            edit.putString(KEY_AUTO_RULES, encodeOverrides(snapshot.autoPlaceRules))
+        }
+        edit.apply()
+        notifyChanged()
+    }
+
+    fun autoPlaceEnabled(context: Context): Boolean {
+        migrate(context)
+        return prefs(context).getBoolean(KEY_AUTO_ENABLED, false)
+    }
+
+    fun setAutoPlaceEnabled(context: Context, enabled: Boolean) {
+        migrate(context)
+        if (autoPlaceEnabled(context) == enabled) return
+        pushUndo(context)
+        prefs(context).edit().putBoolean(KEY_AUTO_ENABLED, enabled).apply()
+        notifyChanged()
+    }
+
+    /** Maps a built-in app category id (Games, News, ...) to a custom tab or folder id. */
+    fun autoPlaceRules(context: Context): Map<String, String> {
+        migrate(context)
+        return decodeOverrides(prefs(context).getString(KEY_AUTO_RULES, null))
+    }
+
+    /** App keys seen at the last auto-place check. Null before the first check. */
+    fun autoPlaceSeenApps(context: Context): Set<String>? {
+        migrate(context)
+        val prefs = prefs(context)
+        if (!prefs.contains(KEY_AUTO_SEEN)) return null
+        return decodeSet(prefs.getString(KEY_AUTO_SEEN, null))
+    }
+
+    fun setAutoPlaceSeenApps(context: Context, appKeys: Set<String>) {
+        migrate(context)
+        prefs(context).edit().putString(KEY_AUTO_SEEN, encodeSet(appKeys)).apply()
+    }
+
+    fun setAutoPlaceRule(context: Context, categoryId: String, groupId: String?) {
+        if (categoryId.isEmpty()) return
+        val current = HashMap(autoPlaceRules(context))
+        if (groupId.isNullOrEmpty()) {
+            if (current.remove(categoryId) == null) return
+        } else {
+            if (current[categoryId] == groupId) return
+            current[categoryId] = groupId
+        }
+        pushUndo(context)
+        prefs(context).edit().putString(KEY_AUTO_RULES, encodeOverrides(current)).apply()
+        notifyChanged()
+    }
+
+    /**
+     * Places a new app using the saved auto-place rules and returns the target label, or null
+     * when auto-place is off or no valid tab or folder rule matches.
+     */
+    fun autoPlaceNewApp(context: Context, appKey: String, categoryId: String): String? {
+        if (appKey.isEmpty() || !autoPlaceEnabled(context)) return null
+        val targetId = autoPlaceRules(context)[categoryId] ?: return null
+        val current = load(context)
+        val target = current.firstOrNull { it.id == targetId && it.kind == GroupKind.CUSTOM } ?: return null
+        if (target.style == AppGroupStyle.FOLDER && target.parentId == null) return null
+        val next = DrawerGroups.autoPlace(current, appKey, targetId)
+        if (next != current) save(context, next)
+        return label(context, target)
+    }
+
     fun alsoShowInDefault(context: Context): Set<String> {
         migrate(context)
         return decodeSet(prefs(context).getString(KEY_ALSO_SHOW, null))
@@ -943,6 +1293,7 @@ object GroupStore {
         val current = alsoShowInDefault(context)
         val next = DrawerGroups.setAlsoShowInDefault(current, appKey, show)
         if (next == current) return
+        pushUndo(context)
         prefs(context).edit().putString(KEY_ALSO_SHOW, encodeSet(next)).apply()
         notifyChanged()
     }
@@ -963,6 +1314,8 @@ object GroupStore {
 
     fun setSort(context: Context, sort: CategorySort) {
         migrate(context)
+        if (GroupStore.sort(context) == sort) return
+        pushUndo(context)
         prefs(context).edit().putString(KEY_SORT, sort.id).apply()
         notifyChanged()
     }
@@ -976,6 +1329,8 @@ object GroupStore {
 
     fun setOverride(context: Context, componentKey: String, groupId: String) {
         val map = HashMap(overrides(context))
+        if (map[componentKey] == groupId) return
+        pushUndo(context)
         map[componentKey] = groupId
         prefs(context).edit().putString(KEY_OVERRIDES, encodeOverrides(map)).apply()
         notifyChanged()
@@ -984,6 +1339,7 @@ object GroupStore {
     fun clearOverride(context: Context, componentKey: String) {
         val map = HashMap(overrides(context))
         if (map.remove(componentKey) != null) {
+            pushUndo(context)
             prefs(context).edit().putString(KEY_OVERRIDES, encodeOverrides(map)).apply()
             notifyChanged()
         }

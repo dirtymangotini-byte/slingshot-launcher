@@ -166,7 +166,26 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
                 if (a == b) return true;
                 if (a == null || b == null) return false;
                 if (!android.text.TextUtils.equals(a.title, b.title)) return false;
-                return a.getContents().equals(b.getContents());
+                if (a.folderColor != b.folderColor) return false;
+                java.util.ArrayList<com.android.launcher3.model.data.ItemInfo> ca = a.getContents();
+                java.util.ArrayList<com.android.launcher3.model.data.ItemInfo> cb = b.getContents();
+                if (ca.size() != cb.size()) return false;
+                for (int i = 0; i < ca.size(); i++) {
+                    com.android.launcher3.model.data.ItemInfo ia = ca.get(i);
+                    com.android.launcher3.model.data.ItemInfo ib = cb.get(i);
+                    if (ia instanceof AppInfo && ib instanceof AppInfo) {
+                        // Compare app identity, not object identity, so unchanged folder tiles
+                        // keep their preview and are not redrawn when the list refreshes.
+                        String ka = ((AppInfo) ia).toComponentKey().toString();
+                        String kb = ((AppInfo) ib).toComponentKey().toString();
+                        if (!ka.equals(kb)) return false;
+                    } else {
+                        if (ia.getClass() != ib.getClass()) return false;
+                        if (ia.id != ib.id) return false;
+                        if (!android.text.TextUtils.equals(ia.title, ib.title)) return false;
+                    }
+                }
+                return true;
             }
             return itemInfo == null && other.itemInfo == null;
         }

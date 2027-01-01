@@ -395,4 +395,86 @@ class DrawerGroupsTest {
         val otherTab = oldDecoded.first { it.style == AppGroupStyle.TAB && it.name == "Other" }
         assertEquals(otherTab.id, oldFolder.parentId)
     }
+
+    @Test
+    fun `placement health lists only default empty hidden flagged and missing apps`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Games")
+        val gamesId = groups.last().id
+        groups = DrawerGroups.addTab(groups, "Empty custom")
+        val emptyId = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:a", gamesId, null)
+        groups = DrawerGroups.placeApp(groups, "app:c", gamesId, null)
+        groups = DrawerGroups.setShowInMainList(groups, gamesId, false)
+        groups = DrawerGroups.setApp(groups, gamesId, "app:missing", true)
+        val health = DrawerGroups.placementHealth(
+            groups = groups,
+            installedKeys = setOf("app:a", "app:b", "app:c"),
+            alsoShow = setOf("app:a"),
+            categoryOf = { AppCategories.OTHER },
+        )
+        assertEquals(listOf("app:b"), health.onlyDefault)
+        assertTrue(emptyId in health.emptyTabs)
+        assertEquals(listOf("app:c"), health.hiddenApps)
+        assertEquals(listOf("app:a"), health.flaggedApps)
+        assertEquals(listOf("app:missing"), health.missingKeys)
+        assertTrue(groups.any { it.id == emptyId })
+    }
+
+    @Test
+    fun `auto place sends a new app to a custom tab or folder and ignores missing rules`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Games")
+        val tabId = groups.last().id
+        groups = DrawerGroups.autoPlace(groups, "app:game", tabId)
+        assertEquals(tabId, DrawerGroups.placementFor(groups, "app:game")?.tabId)
+        groups = DrawerGroups.addFolder(groups, tabId, "Puzzles")
+        val folderId = groups.last().id
+        groups = DrawerGroups.autoPlace(groups, "app:puzzle", folderId)
+        val placement = DrawerGroups.placementFor(groups, "app:puzzle")
+        assertEquals(tabId, placement?.tabId)
+        assertEquals(folderId, placement?.folderId)
+        assertEquals(groups, DrawerGroups.autoPlace(groups, "app:x", "missing"))
+    }
+
+    @Test
+    fun `import groups adds reusable nova tabs and folders`() {
+        val base = DrawerGroups.defaultGroups()
+        val imported = listOf(
+            DrawerGroups.ImportedGroup("Games", false, listOf("app:game")),
+            DrawerGroups.ImportedGroup("Puzzles", true, listOf("app:puzzle")),
+        )
+        val next = DrawerGroups.importGroups(base, imported)
+        val gamesTab = next.first { it.kind == GroupKind.CUSTOM && it.style == AppGroupStyle.TAB && it.name == "Games" }
+        val puzzles = next.first { it.kind == GroupKind.CUSTOM && it.style == AppGroupStyle.FOLDER && it.name == "Puzzles" }
+        assertEquals(gamesTab.id, puzzles.parentId)
+        assertEquals(gamesTab.id, DrawerGroups.placementFor(next, "app:game")?.tabId)
+        assertEquals(gamesTab.id, DrawerGroups.placementFor(next, "app:puzzle")?.tabId)
+        assertEquals(puzzles.id, DrawerGroups.placementFor(next, "app:puzzle")?.folderId)
+        // Running the same import again reuses groups and produces the same layout.
+        assertEquals(next, DrawerGroups.importGroups(next, imported))
+    }
+
+    @Test
+    fun `readable drawer groups codec round trips layout flags rules and hidden defaults`() {
+        var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Coding")
+        val tabId = groups.last().id
+        groups = DrawerGroups.addFolder(groups, tabId, "Editors")
+        val folderId = groups.last().id
+        groups = DrawerGroups.placeApp(groups, "app:editor", tabId, folderId)
+        val normalized = DrawerGroups.normalize(groups)
+        val snapshot = DrawerGroupsCodec.Snapshot(
+            groups = normalized,
+            categoryOverrides = mapOf("app:editor" to AppCategories.TOOLS),
+            sort = CategorySort.CUSTOM,
+            alsoShowInDefault = setOf("app:editor"),
+            autoPlaceEnabled = true,
+            autoPlaceRules = mapOf(AppCategories.TOOLS to folderId),
+            hiddenDefaults = setOf(AppCategories.FOOD),
+        )
+        val encoded = DrawerGroupsCodec.encode(snapshot)
+        val decoded = DrawerGroupsCodec.decode(encoded)
+        assertEquals(snapshot, decoded)
+        assertEquals(normalized.size, DrawerGroupsCodec.groupCount(encoded))
+        assertTrue(DrawerGroupsCodec.decode("not json") == null)
+        assertTrue(DrawerGroupsCodec.decode("{\"version\":99,\"groups\":[]}") == null)
+    }
 }

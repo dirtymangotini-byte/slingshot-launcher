@@ -102,6 +102,7 @@ fun PreferenceLayoutLazyColumn(
     backArrowVisible: Boolean = true,
     state: LazyListState = rememberLazyListState(),
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = { BottomSpacer() },
     content: LazyListScope.() -> Unit,
 ) {
     PreferenceScaffold(
@@ -109,6 +110,7 @@ fun PreferenceLayoutLazyColumn(
         label = label,
         isExpandedScreen = isExpandedScreen,
         actions = actions,
+        bottomBar = bottomBar,
     ) {
         PreferenceLazyColumn(
             contentPadding = it,

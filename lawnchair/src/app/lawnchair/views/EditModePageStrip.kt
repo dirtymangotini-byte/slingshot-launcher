@@ -1,6 +1,7 @@
 package app.lawnchair.views
 
 import android.content.Context
+import android.content.Intent
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +14,8 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import app.lawnchair.ui.preferences.PreferenceActivity
+import app.lawnchair.ui.preferences.navigation.SlingshotOrganiseDrawer
 import com.android.app.animation.Interpolators
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherPrefs
@@ -155,29 +158,39 @@ class EditModePageStrip @JvmOverloads constructor(
         }
         val starts = ws.reorderablePageGroupStarts
         val defaultGroupIndex = ws.defaultPageGroupIndex
-        val items = (0 until starts.size()).map { i ->
-            PageItem(isDefault = i == defaultGroupIndex)
+        val items = buildList {
+            // Keep the Organise drawer action first so it is visible without scrolling.
+            add(PageItem(isDefault = false, isAction = true))
+            for (i in 0 until starts.size()) {
+                add(PageItem(isDefault = i == defaultGroupIndex, pageNumber = i + 1))
+            }
         }
         pageStripAdapter.setItems(items)
     }
 
-    private fun moveGroup(from: Int, to: Int): Boolean {
+    private fun moveGroup(fromPosition: Int, toPosition: Int): Boolean {
         val ws = workspace ?: return false
+        val from = fromPosition - ACTION_ITEM_COUNT
+        val to = toPosition - ACTION_ITEM_COUNT
+        val groupCount = ws.reorderablePageGroupStarts.size()
+        if (from !in 0 until groupCount || to !in 0 until groupCount) return false
         if (!ws.moveReorderablePageGroup(from, to)) {
             return false
         }
-        pageStripAdapter.moveItem(from, to)
+        pageStripAdapter.moveItem(fromPosition, toPosition)
         return true
     }
 
     private fun setHomeGroup(position: Int): Boolean {
         val ws = workspace ?: return false
-        val oldDefaultIndex = pageStripAdapter.indexOfDefault()
-        val set = ws.setDefaultPageForReorderableGroup(position)
+        val groupIndex = position - ACTION_ITEM_COUNT
+        if (groupIndex !in 0 until ws.reorderablePageGroupStarts.size()) return false
+        val oldDefaultPosition = pageStripAdapter.indexOfDefault()
+        val set = ws.setDefaultPageForReorderableGroup(groupIndex)
         if (!set) {
             return false
         }
-        pageStripAdapter.updateDefaultHome(oldDefaultIndex, position)
+        pageStripAdapter.updateDefaultHome(oldDefaultPosition, position)
         dismissEducationTip()
         return true
     }
@@ -198,6 +211,16 @@ class EditModePageStrip @JvmOverloads constructor(
         ) {
         override fun isLongPressDragEnabled(): Boolean = true
 
+        override fun getMovementFlags(
+            recyclerView: RecyclerView,
+            viewHolder: ViewHolder,
+        ): Int {
+            if (pageStripAdapter.isActionPosition(viewHolder.bindingAdapterPosition)) {
+                return 0
+            }
+            return super.getMovementFlags(recyclerView, viewHolder)
+        }
+
         override fun onMove(
             recyclerView: RecyclerView,
             viewHolder: ViewHolder,
@@ -206,6 +229,9 @@ class EditModePageStrip @JvmOverloads constructor(
             val from = viewHolder.bindingAdapterPosition
             val to = target.bindingAdapterPosition
             if (from == NO_POSITION || to == NO_POSITION) {
+                return false
+            }
+            if (pageStripAdapter.isActionPosition(from) || pageStripAdapter.isActionPosition(to)) {
                 return false
             }
             return moveGroup(from, to)
@@ -260,6 +286,9 @@ class EditModePageStrip @JvmOverloads constructor(
 
         fun indexOfDefault(): Int = items.indexOfFirst { it.isDefault }
 
+        fun isActionPosition(position: Int): Boolean =
+            position in items.indices && items[position].isAction
+
         fun updateDefaultHome(oldIndex: Int, newIndex: Int) {
             if (oldIndex in items.indices) {
                 items[oldIndex] = items[oldIndex].copy(isDefault = false)
@@ -271,27 +300,52 @@ class EditModePageStrip @JvmOverloads constructor(
             }
         }
 
+        override fun getItemViewType(position: Int): Int =
+            if (items[position].isAction) VIEW_TYPE_ACTION else VIEW_TYPE_PAGE
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageStripViewHolder {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.edit_mode_page_strip_item, parent, false)
+            val layout = if (viewType == VIEW_TYPE_ACTION) {
+                R.layout.edit_mode_page_strip_action
+            } else {
+                R.layout.edit_mode_page_strip_item
+            }
+            val view = LayoutInflater.from(parent.context).inflate(layout, parent, false)
             return PageStripViewHolder(view)
         }
 
         override fun onBindViewHolder(holder: PageStripViewHolder, position: Int) {
             val item = items[position]
+            if (item.isAction) {
+                val title = holder.itemView.findViewById<TextView>(R.id.page_strip_action_title)
+                title.text = resources.getString(R.string.slingshot_groups_home_edit)
+                holder.itemView.isSelected = false
+                holder.itemView.contentDescription = resources.getString(R.string.slingshot_groups_home_edit_desc)
+                holder.itemView.setOnClickListener {
+                    val intent = PreferenceActivity.createIntent(
+                        context,
+                        SlingshotOrganiseDrawer,
+                    ).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                    runCatching { context.startActivity(intent) }
+                }
+                return
+            }
+            val titleView = holder.title ?: return
+            val homeButton = holder.homeButton ?: return
             holder.itemView.isSelected = item.isDefault
-            holder.title.text = if (item.isDefault) {
+            titleView.text = if (item.isDefault) {
                 resources.getString(R.string.edit_mode_page_strip_default)
             } else {
-                resources.getString(R.string.edit_mode_page_strip_page, position + 1)
+                resources.getString(R.string.edit_mode_page_strip_page, item.pageNumber)
             }
-            holder.homeButton.isSelected = item.isDefault
-            holder.homeButton.contentDescription = if (item.isDefault) {
+            homeButton.isSelected = item.isDefault
+            homeButton.contentDescription = if (item.isDefault) {
                 resources.getString(R.string.edit_mode_page_strip_home_selected)
             } else {
                 resources.getString(R.string.edit_mode_page_strip_set_home)
             }
-            holder.homeButton.setOnClickListener {
+            homeButton.setOnClickListener {
                 val index = holder.bindingAdapterPosition
                 if (index != NO_POSITION) {
                     setHomeGroup(index)
@@ -300,7 +354,7 @@ class EditModePageStrip @JvmOverloads constructor(
             holder.itemView.setOnClickListener {
                 val ws = workspace ?: return@setOnClickListener
                 val starts = ws.reorderablePageGroupStarts
-                val index = holder.bindingAdapterPosition
+                val index = holder.bindingAdapterPosition - ACTION_ITEM_COUNT
                 if (index in 0 until starts.size()) {
                     ws.snapToPage(starts[index])
                 }
@@ -311,11 +365,19 @@ class EditModePageStrip @JvmOverloads constructor(
     }
 
     private class PageStripViewHolder(itemView: View) : ViewHolder(itemView) {
-        val title: TextView = itemView.findViewById(R.id.page_strip_title)
-        val homeButton: ImageButton = itemView.findViewById(R.id.page_strip_home_button)
+        val title: TextView? = itemView.findViewById(R.id.page_strip_title)
+        val homeButton: ImageButton? = itemView.findViewById(R.id.page_strip_home_button)
     }
 
     private data class PageItem(
         val isDefault: Boolean,
+        val isAction: Boolean = false,
+        val pageNumber: Int = 0,
     )
+
+    private companion object {
+        const val VIEW_TYPE_PAGE = 0
+        const val VIEW_TYPE_ACTION = 1
+        const val ACTION_ITEM_COUNT = 1
+    }
 }
