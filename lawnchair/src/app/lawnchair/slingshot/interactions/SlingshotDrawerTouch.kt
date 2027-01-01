@@ -15,18 +15,22 @@
  */
 package app.lawnchair.slingshot.interactions
 
+import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
-import android.util.Log
 import android.widget.Toast
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerViewAccessibilityDelegate
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
 import app.lawnchair.allapps.SlingshotAllAppsAdapter
@@ -35,8 +39,10 @@ import app.lawnchair.preferences2.firstCached
 import app.lawnchair.slingshot.categories.DrawerTabOrder
 import app.lawnchair.slingshot.grid.DrawerGridPolicy
 import app.lawnchair.slingshot.grid.SlingshotGridSizing
+import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Launcher
+import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsRecyclerView
 import com.android.launcher3.views.OptionsPopupView
@@ -68,6 +74,9 @@ object SlingshotDrawerTouch {
     private var swipeDownY = 0f
     private var swipeDownTime = 0L
     private var swipeTracking = false
+    private var pullView: RecyclerView? = null
+    private var pullToClose: DrawerPullToClose? = null
+    private var pullClosed = false
 
     /**
      * Watches all touch events before the list or its children consume them. It never consumes
@@ -92,12 +101,38 @@ object SlingshotDrawerTouch {
                     // before the drawer can move to the next tab in the row.
                     view.parent?.requestDisallowInterceptTouchEvent(true)
                 }
+                val touchSlop = ViewConfiguration.get(view.context).scaledTouchSlop
+                val pull = DrawerPullToClose(
+                    DrawerPullToClose.distancePx(
+                        view.resources.displayMetrics.density,
+                        touchSlop,
+                    ),
+                )
+                pull.onDown(ev.x, ev.y)
+                pullToClose = pull
+                pullView = view
+                pullClosed = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 swipeTracking = false
+                pullToClose?.onUpOrCancel()
             }
             MotionEvent.ACTION_MOVE -> {
-                if (ev.pointerCount > 1) swipeTracking = false
+                if (ev.pointerCount > 1) {
+                    swipeTracking = false
+                    pullToClose?.onUpOrCancel()
+                } else if (!pullClosed && pullView === view) {
+                    val pull = pullToClose
+                    if (pull != null &&
+                        pull.onMove(ev.x, ev.y, view.computeVerticalScrollOffset() <= 0)
+                    ) {
+                        pullClosed = true
+                        swipeTracking = false
+                        view.stopScroll()
+                        Log.d(TAG, "pull close y=${ev.y}")
+                        closeDrawer(view.context)
+                    }
+                }
             }
             MotionEvent.ACTION_UP -> {
                 if (swipeTracking && swipeView === view && ev.pointerCount <= 1) {
@@ -106,11 +141,17 @@ object SlingshotDrawerTouch {
                 view.parent?.requestDisallowInterceptTouchEvent(false)
                 swipeTracking = false
                 swipeView = null
+                pullToClose?.onUpOrCancel()
+                pullToClose = null
+                pullView = null
             }
             MotionEvent.ACTION_CANCEL -> {
                 view.parent?.requestDisallowInterceptTouchEvent(false)
                 swipeTracking = false
                 swipeView = null
+                pullToClose?.onUpOrCancel()
+                pullToClose = null
+                pullView = null
             }
         }
         return false
@@ -131,10 +172,53 @@ object SlingshotDrawerTouch {
         Log.d(TAG, "tab swipe dx=$dx dy=$dy delta=$delta switched=$switched")
     }
 
+    /** Closes the open app drawer and any drawer folder over it. */
+    @JvmStatic
+    fun closeDrawer(context: Context): Boolean {
+        val launcher = Launcher.getLauncher(context)
+        if (!launcher.isInState(LauncherState.ALL_APPS)) return false
+        AbstractFloatingView.closeOpenViews(
+            launcher,
+            true,
+            AbstractFloatingView.TYPE_FOLDER,
+        )
+        launcher.stateManager.goToState(LauncherState.NORMAL)
+        return true
+    }
+
     @JvmStatic
     fun install(view: RecyclerView) {
         val context = view.context
         val prefs2 = PreferenceManager2.getInstance(context)
+        val closeLabel = context.getString(R.string.slingshot_drawer_close)
+        // Wrap RecyclerView's own delegate so scrolling and item accessibility stay intact.
+        view.setAccessibilityDelegateCompat(
+            object : RecyclerViewAccessibilityDelegate(view) {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfoCompat,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.addAction(
+                        AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                            AccessibilityNodeInfoCompat.ACTION_DISMISS,
+                            closeLabel,
+                        ),
+                    )
+                }
+
+                override fun performAccessibilityAction(
+                    host: View,
+                    action: Int,
+                    args: Bundle?,
+                ): Boolean {
+                    if (action == AccessibilityNodeInfoCompat.ACTION_DISMISS) {
+                        return closeDrawer(host.context)
+                    }
+                    return super.performAccessibilityAction(host, action, args)
+                }
+            },
+        )
         val slop = ViewConfiguration.get(context).scaledTouchSlop
         val handler = Handler(Looper.getMainLooper())
 

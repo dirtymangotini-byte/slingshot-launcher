@@ -143,6 +143,8 @@ import java.util.stream.Stream;
 import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.slingshot.interactions.DrawerPullToClose;
+import app.lawnchair.slingshot.interactions.SlingshotDrawerTouch;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
 import app.lawnchair.theme.drawable.DrawableTokens;
@@ -275,6 +277,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     private float mSwipeDownStartX;
     private float mSwipeDownStartY;
     private boolean mSwipeDownTracking = false;
+
+    /** Slingshot: a downward pull on a drawer folder's app list closes the drawer. */
+    @Nullable private DrawerPullToClose mDrawerPull;
 
     private boolean mItemAddedBackToSelfViaIcon = false;
     private boolean mIsEditingName = false;
@@ -875,14 +880,51 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 float dy = ev.getY() - mSwipeDownStartY;
                 if (dy > mTouchSlop && dy > Math.abs(dx)) {
                     mSwipeDownTracking = false;
-                    close(true);
+                    if (isInAppDrawer()) {
+                        SlingshotDrawerTouch.closeDrawer(getContext());
+                    } else {
+                        close(true);
+                    }
                     return true;
                 }
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 mSwipeDownTracking = false;
             }
+        } else if (mIsOpen && isInAppDrawer()) {
+            if (action == MotionEvent.ACTION_DOWN) {
+                if (isInDrawerFolderContent(ev.getX(), ev.getY())) {
+                    drawerPull().onDown(ev.getX(), ev.getY());
+                } else {
+                    drawerPull().onUpOrCancel();
+                }
+            } else if (action == MotionEvent.ACTION_POINTER_DOWN) {
+                drawerPull().onUpOrCancel();
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                if (ev.getPointerCount() <= 1
+                        && drawerPull().onMove(ev.getX(), ev.getY(), true)) {
+                    SlingshotDrawerTouch.closeDrawer(getContext());
+                    return true;
+                }
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                drawerPull().onUpOrCancel();
+            }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean isInDrawerFolderContent(float x, float y) {
+        return mContent != null
+                && x >= mContent.getLeft() && x < mContent.getRight()
+                && y >= mContent.getTop() && y < mContent.getBottom();
+    }
+
+    private DrawerPullToClose drawerPull() {
+        if (mDrawerPull == null) {
+            float density = getResources().getDisplayMetrics().density;
+            mDrawerPull = new DrawerPullToClose(
+                    DrawerPullToClose.distancePx(density, mTouchSlop));
+        }
+        return mDrawerPull;
     }
 
     /**

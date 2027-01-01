@@ -1,3 +1,8 @@
+## [2.0.44] - Unreleased
+
+### Fixed
+- **Pull down to close the app drawer**: when a drawer list is already at the very top, keep pulling down to close the drawer. A small pull does not close it, and the drawer closes before the finger lifts once the pull is clear. This works on every tab, in a folder's app list and with the Most used and Predicted rows. The top-edge pull-down close and the selected tab stay the same. Screen readers also get a Close app drawer action.
+
 ## [2.0.43] - 2027-01-01
 
 Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Tabs are the top level: a tab can hold apps and folders, a folder sits in one tab, and each app has one placement. Auto-place puts new apps into the tab or folder you choose for their category, even apps that arrived while the launcher was stopped. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

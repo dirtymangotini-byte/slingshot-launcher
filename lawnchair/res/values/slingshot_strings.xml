@@ -171,6 +171,7 @@
     <string name="slingshot_add_page">Add page</string>
     <string name="slingshot_edit_pages">Edit pages</string>
     <string name="slingshot_drawer_columns_toast">App drawer grid: %1$d columns</string>
+    <string name="slingshot_drawer_close">Close app drawer</string>
 
     <string name="slingshot_backup_create">Back up to .slingshotbackup</string>
     <string name="slingshot_backup_create_desc">Own format: layout, settings and optional wallpaper</string>
