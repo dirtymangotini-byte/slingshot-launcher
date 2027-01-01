@@ -538,7 +538,13 @@ def main():
     time.sleep(0.8)
     log("CHECK folder moved to Shopping tab and back to Projects")
 
-    # Folder Keep apps in main list off; then Maps per-app Also show in default tab on.
+    # Add a second app so the folder tile shows with Hide single-app folders on, then
+    # turn Folder Keep apps in main list off and Maps per-app Also show in default tab on.
+    _, camera_nodes = j.scroll_find("Add Camera to this group", exact=True, max_swipes=10)
+    if not camera_nodes:
+        fail("add button for Camera not found in folder ProjectBox")
+    j.tap_node(camera_nodes[0])
+    time.sleep(0.8)
     j.scroll_to_top()
     time.sleep(0.5)
     root = j.dump_ui()
