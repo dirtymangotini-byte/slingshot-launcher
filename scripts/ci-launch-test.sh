@@ -406,6 +406,13 @@ check_process_alive "app drawer"
 check_no_fatal "app drawer"
 print_resume_timings
 
+echo "== 3b. Timing check on the emulator"
+if SLINGSHOT_PERF_REPEATS="${SLINGSHOT_PERF_REPEATS:-3}" python3 scripts/ci-perf-check.py; then
+    pass "timing check: cold start, return home, drawer open, tab switch, folder open and app launch measured"
+else
+    fail "timing check failed"
+fi
+
 echo "== 4. Open every Slingshot settings screen by deep link"
 # slug|text that must be visible (case-insensitive substring; the helper may scroll)
 SETTINGS_SCREENS="

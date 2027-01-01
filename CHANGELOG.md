@@ -1,3 +1,18 @@
+## [2.0.45] - Unreleased
+
+Slingshot 2.0.45 makes the launcher faster and combines the All apps and Personal tabs into one first tab called Default. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Changed
+- **One Default tab**: the separate Personal tab is gone. The first tab is now called Default and shows personal apps and folders, then the Work tab (when a work profile exists), the category tabs and custom tabs. Fresh installs do not create a Personal tab.
+- **Clean migration**: on first run after the update, apps and folders that were in Personal move into Default, Default takes the Personal tab's place in the saved tab order, and the other tabs keep their order. A saved selected tab on Personal opens Default. Old backups with Personal still restore and migrate.
+- **Placement stays the same**: choose a folder or a tab for an app, an app can still be marked to show in Default, apps with no other tab show in Default, and custom tabs work as before.
+- **Language and screen reader labels**: the tab name comes from the Default string resource, and the tab order descriptions and selected-tab label use it.
+
+### Performance
+- **Cold start**: reading prediction rules and widgets now runs on a background thread instead of blocking startup (about 1.6 s of main-thread setup measured on the emulator before the fix), and the database checkpoint also runs on a background thread. Cold start dropped from about 10.4 s to about 3.9 s in the emulator timing check.
+- **Tab switches**: the hidden separate Work list no longer rebuilds on every tab switch or usage change. The drawer list skips per-app category work when nothing is hidden, computes each app key and category once per rebuild, and reads group settings once per rebuild. Tab switch work dropped from about 223 ms to about 20 ms and the list rebuild from about 142 ms to about 10 ms on the emulator.
+- **Timing check**: the emulator smoke test now runs `scripts/ci-perf-check.py` and prints cold start, return home, drawer open, tab switch, folder open and app launch timings.
+
 ## [2.0.44] - 2027-01-01
 
 Slingshot 2.0.44 adds pull down to close at the top of the app drawer. A normal swipe still scrolls the apps; a continued pull down at the top of the list closes the drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.

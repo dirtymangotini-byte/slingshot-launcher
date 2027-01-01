@@ -75,6 +75,9 @@ Stages, in order:
    - Opens the standard `android.intent.action.ALL_APPS` intent, checks process/foreground/
      non-empty drawer/no crash and a `StateManager` `toState: AllApps` log line.
    - Looks for the text `Perf App` in the drawer (warning only if the fixture uses another label).
+   - Runs `scripts/ci-perf-check.py` for cold start, return home, drawer open, tab switch, folder
+     open and app launch timings, and prints them as `PERF` lines. Missing timing lines fail the
+     check, so the timing check covers the emulator build.
    - Prints all `SlingshotPerf` `launch_to_usable_ms=` resume timing lines from logcat. Missing
      timing lines are a warning, not a hard failure, so the smoke test still covers older builds;
      the UI debug row and logcat hold the timings for the 300+ app fixture.

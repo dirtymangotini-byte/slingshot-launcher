@@ -23,12 +23,12 @@ import org.junit.Test
 class DrawerGroupsTest {
 
     @Test
-    fun `default groups use one model for profiles all apps and categories`() {
+    fun `default groups use one model with Default first and no Personal tab`() {
         val groups = DrawerGroups.defaultGroups()
-        assertEquals(DrawerGroups.PERSONAL, groups.first().id)
-        assertEquals(GroupKind.PROFILE, groups.first().kind)
+        assertEquals(DrawerGroups.ALL, groups.first().id)
+        assertEquals(GroupKind.ALL_APPS, groups.first().kind)
+        assertTrue(groups.none { it.id == DrawerGroups.PERSONAL })
         assertTrue(groups.any { it.id == DrawerGroups.WORK && it.kind == GroupKind.PROFILE })
-        assertTrue(groups.any { it.id == DrawerGroups.ALL && it.kind == GroupKind.ALL_APPS })
         assertTrue(groups.any { it.id == AppCategories.COMMUNICATION && it.kind == GroupKind.CATEGORY })
         assertTrue(groups.none { it.kind == GroupKind.CUSTOM })
     }
@@ -129,20 +129,23 @@ class DrawerGroupsTest {
             sort = CategorySort.RECENTLY_USED,
         )
         val ids = result.groups.map { it.id }
-        // The old tab order is kept, folder groups follow, then missing default categories.
+        // 2.0.45: Personal becomes Default in its slot, other tabs keep their order,
+        // folder groups follow, then missing default categories.
         assertEquals(
             listOf(
-                DrawerGroups.PERSONAL,
-                DrawerGroups.WORK,
                 DrawerGroups.ALL,
+                DrawerGroups.WORK,
                 AppCategories.COMMUNICATION,
                 "user:mine",
                 "tab:chat",
                 AppCategories.MEDIA,
                 "tab:games",
+                AppCategories.GAMES,
             ),
             ids.take(8),
         )
+        assertTrue(result.groups.none { it.id == DrawerGroups.PERSONAL })
+        assertEquals(DrawerGroups.ALL, result.groups.first { it.id == "tab:games" }.parentId)
         assertEquals(CategorySort.RECENTLY_USED, result.sort)
         // User category becomes a normal custom group with its old app membership.
         val mine = result.groups.first { it.id == "user:mine" }
@@ -165,6 +168,84 @@ class DrawerGroupsTest {
         AppCategories.BUILT_IN_ORDER.forEach { category ->
             assertTrue("Missing category group $category", result.groups.any { it.id == category && it.kind == GroupKind.CATEGORY })
         }
+    }
+
+    @Test
+    fun `legacy personal tab merges into Default keeping tabs folders and apps`() {
+        val folder = DrawerGroup(
+            id = "folder:docs",
+            name = "Docs",
+            appKeys = listOf("app:a", "app:b"),
+            style = AppGroupStyle.FOLDER,
+            kind = GroupKind.CUSTOM,
+            parentId = DrawerGroups.PERSONAL,
+        )
+        val groups = listOf(
+            DrawerGroup(DrawerGroups.PERSONAL, appKeys = listOf("app:only"), kind = GroupKind.PROFILE),
+            DrawerGroup(DrawerGroups.WORK, kind = GroupKind.PROFILE),
+            DrawerGroup(DrawerGroups.ALL, appKeys = listOf("app:all"), kind = GroupKind.ALL_APPS),
+            DrawerGroup(AppCategories.COMMUNICATION, kind = GroupKind.CATEGORY),
+            DrawerGroup("tab:fun", "Fun", listOf("app:fun"), kind = GroupKind.CUSTOM),
+            folder,
+        )
+        val migrated = DrawerGroups.migrateLegacyPersonal(groups)
+        assertEquals(
+            listOf(DrawerGroups.ALL, DrawerGroups.WORK, AppCategories.COMMUNICATION, "tab:fun"),
+            migrated.filter { it.style == AppGroupStyle.TAB }.map { it.id },
+        )
+        assertTrue(migrated.none { it.id == DrawerGroups.PERSONAL })
+        val all = migrated.first { it.id == DrawerGroups.ALL }
+        assertEquals(GroupKind.ALL_APPS, all.kind)
+        assertEquals(listOf("app:all", "app:only"), all.appKeys)
+        val movedFolder = migrated.first { it.id == folder.id }
+        assertEquals(DrawerGroups.ALL, movedFolder.parentId)
+        assertEquals(listOf("app:a", "app:b"), movedFolder.appKeys)
+        // Personal after All apps keeps Default at the front and only drops Personal.
+        val allFirst = DrawerGroups.migrateLegacyPersonal(
+            listOf(
+                DrawerGroup(DrawerGroups.ALL, kind = GroupKind.ALL_APPS),
+                DrawerGroup(DrawerGroups.WORK, kind = GroupKind.PROFILE),
+                DrawerGroup(DrawerGroups.PERSONAL, appKeys = listOf("app:only"), kind = GroupKind.PROFILE),
+            ),
+        )
+        assertEquals(listOf(DrawerGroups.ALL, DrawerGroups.WORK), allFirst.map { it.id })
+        assertEquals(listOf("app:only"), allFirst.first().appKeys)
+        // Running the migration again changes nothing.
+        assertEquals(migrated, DrawerGroups.migrateLegacyPersonal(migrated))
+    }
+
+    @Test
+    fun `stored legacy groups and old backups migrate Personal into Default`() {
+        val legacyGroups = listOf(
+            DrawerGroup(DrawerGroups.PERSONAL, kind = GroupKind.PROFILE),
+            DrawerGroup(DrawerGroups.WORK, kind = GroupKind.PROFILE),
+            DrawerGroup(DrawerGroups.ALL, kind = GroupKind.ALL_APPS),
+            DrawerGroup(
+                id = "folder:docs",
+                name = "Docs",
+                appKeys = listOf("app:a", "app:b"),
+                style = AppGroupStyle.FOLDER,
+                showInMainList = false,
+                kind = GroupKind.CUSTOM,
+                parentId = DrawerGroups.PERSONAL,
+            ),
+        )
+        val decoded = DrawerGroups.decode(DrawerGroups.encode(legacyGroups))
+        assertEquals(DrawerGroups.ALL, decoded.first().id)
+        assertTrue(decoded.none { it.id == DrawerGroups.PERSONAL })
+        val folder = decoded.first { it.id == "folder:docs" }
+        assertEquals(DrawerGroups.ALL, folder.parentId)
+        assertEquals(listOf("app:a", "app:b"), folder.appKeys)
+        assertEquals(GroupKind.ALL_APPS, decoded.first { it.id == DrawerGroups.ALL }.kind)
+
+        val encodedBackup = DrawerGroupsCodec.encode(
+            DrawerGroupsCodec.Snapshot(groups = legacyGroups, hiddenDefaults = setOf(DrawerGroups.PERSONAL)),
+        )
+        val backup = DrawerGroupsCodec.decode(encodedBackup)!!
+        assertEquals(DrawerGroups.ALL, backup.groups.first().id)
+        assertTrue(backup.groups.none { it.id == DrawerGroups.PERSONAL })
+        assertEquals(DrawerGroups.ALL, backup.groups.first { it.id == "folder:docs" }.parentId)
+        assertFalse(DrawerGroups.PERSONAL in backup.hiddenDefaults)
     }
 
     @Test
@@ -338,11 +419,11 @@ class DrawerGroupsTest {
         val folder = DrawerGroup("folder:old", "Old folder", listOf("app:a"), AppGroupStyle.FOLDER)
         val withTabs = DrawerGroups.normalize(
             listOf(
-                DrawerGroup(DrawerGroups.PERSONAL, kind = GroupKind.PROFILE),
+                DrawerGroup(DrawerGroups.ALL, kind = GroupKind.ALL_APPS),
                 folder,
             ),
         )
-        assertEquals(DrawerGroups.PERSONAL, withTabs.first { it.id == folder.id }.parentId)
+        assertEquals(DrawerGroups.ALL, withTabs.first { it.id == folder.id }.parentId)
         assertEquals(listOf("app:a"), withTabs.first { it.id == folder.id }.appKeys)
         // No tab at all: add a new Other tab and put the folder there.
         val onlyFolder = DrawerGroups.normalize(listOf(folder))
@@ -371,7 +452,7 @@ class DrawerGroupsTest {
         groups = DrawerGroups.remove(groups, tabId)
         assertTrue(groups.none { it.id == tabId })
         val kept = groups.first { it.id == folder }
-        assertEquals(DrawerGroups.PERSONAL, kept.parentId)
+        assertEquals(DrawerGroups.ALL, kept.parentId)
         assertEquals(listOf("app:a"), kept.appKeys)
     }
 

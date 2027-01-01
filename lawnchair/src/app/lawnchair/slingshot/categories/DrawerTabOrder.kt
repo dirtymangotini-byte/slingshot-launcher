@@ -22,35 +22,41 @@ import com.android.launcher3.pm.UserCache
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * 2.0.39: one tab row in the app drawer holds the main tabs (Personal, Work and app group tabs)
- * and the category tabs (All apps plus each category). This object holds the pure rules for the
- * shared tab order. Nothing leaves the phone.
+ * 2.0.45: one tab row in the app drawer holds the Default tab, the Work tab, the category tabs
+ * and the app group tabs. This object holds the pure rules for the shared tab order. Nothing
+ * leaves the phone.
  */
 object DrawerTabOrder {
 
-    /** Main tab for the personal profile. It always exists and owns the personal folders. */
+    /** Legacy 2.0.44 id for the Personal tab. Only read to migrate old settings and backups. */
     const val PERSONAL = "profile:personal"
 
     /** Main tab for the work profile. It only shows when the device has work apps. */
     const val WORK = "profile:work"
 
-    /** The "All apps" category tab. */
+    /** The first tab: the old All apps and Personal tabs combined. Its name is "Default". */
     const val ALL = AppCategories.ALL
 
-    /** The default order: main tabs first, then All apps, the categories and the app group tabs. */
+    /** The default order: Default first, then Work, the categories and the app group tabs. */
     fun defaultOrder(
         hasWork: Boolean,
         categoryOrder: List<String>,
         groupTabIds: List<String>,
     ): List<String> {
         val ids = ArrayList<String>()
-        ids.add(PERSONAL)
-        if (hasWork) ids.add(WORK)
         ids.add(ALL)
+        if (hasWork) ids.add(WORK)
         ids.addAll(categoryOrder)
         ids.addAll(groupTabIds)
         return ids.distinct()
     }
+
+    /**
+     * 2.0.45: replaces the legacy Personal id with Default and keeps the other tabs in their
+     * order. A saved order with Personal first therefore starts with Default.
+     */
+    fun migrateLegacyOrder(order: List<String>): List<String> =
+        order.map { if (it == PERSONAL) ALL else it }.distinct()
 
     /** Keeps the saved order for tabs that exist now, then adds any missing tab at the end. */
     fun merge(stored: List<String>, available: List<String>): List<String> {
@@ -136,7 +142,7 @@ object DrawerTabOrder {
 
     /** A folder belongs to the Work tab only when every app in it is a work profile app. */
     fun folderOwner(isWorkApp: List<Boolean>): String =
-        if (isWorkApp.isNotEmpty() && isWorkApp.all { it }) WORK else PERSONAL
+        if (isWorkApp.isNotEmpty() && isWorkApp.all { it }) WORK else ALL
 
     /** Display name for a tab id in settings. */
     fun label(
@@ -145,7 +151,7 @@ object DrawerTabOrder {
         labels: Map<String, String>,
         groupTabs: List<DrawerTab>,
     ): String = when (id) {
-        PERSONAL -> context.getString(R.string.all_apps_personal_tab)
+        PERSONAL -> context.getString(R.string.slingshot_tab_default)
         WORK -> context.getString(R.string.all_apps_work_tab)
         ALL -> AppCategoryStore.label(context, ALL)
         else -> groupTabs.firstOrNull { it.id == id }?.name ?: labels[id] ?: id
@@ -210,7 +216,8 @@ object DrawerTabOrderStore {
             categoryOrder = AppCategoryStore.baseOrder(context),
             groupTabIds = groupTabs.map { it.id },
         )
-        return DrawerTabOrder.merge(storedOrder(context), defaults)
+        // 2.0.45: old saved orders may still contain the removed Personal tab.
+        return DrawerTabOrder.merge(DrawerTabOrder.migrateLegacyOrder(storedOrder(context)), defaults)
     }
 
     /** Moves a dragged tab to the place of another tab and saves the order. */
@@ -240,12 +247,15 @@ object DrawerTabOrderStore {
 
     /** The remembered selected tab, or null when the user never picked one. */
     fun selectedTab(context: Context): String? =
-        prefs(context).getString(KEY_SELECTED_TAB, null)?.takeIf { it.isNotEmpty() }
+        prefs(context).getString(KEY_SELECTED_TAB, null)
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { if (it == DrawerTabOrder.PERSONAL) DrawerTabOrder.ALL else it }
 
     /** Saves the selected tab so the drawer opens on it again. */
     fun setSelectedTab(context: Context, tabId: String): Boolean {
-        if (tabId.isEmpty() || selectedTab(context) == tabId) return false
-        prefs(context).edit().putString(KEY_SELECTED_TAB, tabId).apply()
+        val target = if (tabId == DrawerTabOrder.PERSONAL) DrawerTabOrder.ALL else tabId
+        if (target.isEmpty() || selectedTab(context) == target) return false
+        prefs(context).edit().putString(KEY_SELECTED_TAB, target).apply()
         notifyChanged()
         return true
     }

@@ -828,7 +828,7 @@ def stage_home_pages():
     # The Centre page test just visited App drawer and Search. Make sure we are not still in
     # the drawer before swiping the home pages.
     root = dump_ui()
-    if find_nodes(root, "All apps", exact=True) or find_nodes(root, "Search settings", exact=True):
+    if find_nodes(root, "Default", exact=True) or find_nodes(root, "Search settings", exact=True):
         press_back()
         wait_resumed("LawnchairLauncher", 15, "home after closing the drawer")
         wait_launcher_ui(15)
@@ -1194,10 +1194,10 @@ def stage_categories():
     log("custom group removed")
     check_health("groups remove")
 
-    # 2.0.43: the unified Groups drawer still shows the All apps tab.
+    # 2.0.45: the unified Groups drawer shows the combined Default tab.
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.ALL_APPS", "-n", LAUNCHER, timeout=25)
     wait_resumed("LawnchairLauncher", 15, "app drawer for groups")
-    wait_text("All apps", exact=True, timeout=12)
+    wait_text("Default", exact=True, timeout=12)
     check_health("categories filter app drawer")
     press_back()
     wait_resumed("LawnchairLauncher", 15, "home after group drawer check")

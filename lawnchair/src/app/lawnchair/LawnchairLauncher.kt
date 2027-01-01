@@ -32,6 +32,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.util.Pair
 import android.view.Display
@@ -258,9 +259,22 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val preInflateDrawerListener = object : StateManager.StateListener<LauncherState> {
         override fun onStateTransitionStart(toState: LauncherState) {
             if (toState is AllAppsState) {
+                val start = SystemClock.uptimeMillis()
                 mAppsView?.appsStore?.preInflateNow()
+                SlingshotPerf.logTiming("drawer_preinflate", start)
             }
         }
+    }
+
+    /** Debug timing: from the drawer transition start to the first frame that shows it. */
+    private val drawerPerfListener = object : StateManager.StateListener<LauncherState> {
+        override fun onStateTransitionStart(toState: LauncherState) {
+            if (toState is AllAppsState) {
+                SlingshotPerf.logOnNextDraw(dragLayer, "drawer_open", SystemClock.uptimeMillis())
+            }
+        }
+
+        override fun onStateTransitionComplete(finalState: LauncherState) {}
     }
 
     private lateinit var colorScheme: ColorScheme
@@ -290,14 +304,18 @@ class LawnchairLauncher : QuickstepLauncher() {
     val gestureController by unsafeLazy { GestureController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val perfCreateStart = SystemClock.uptimeMillis()
+        SlingshotPerf.logProcessTiming("launcher_oncreate_start")
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
         super.onCreate(savedInstanceState)
+        SlingshotPerf.logTiming("launcher_super_oncreate", perfCreateStart)
         askForCrashNotificationPermissionOnce()
 
         prefs.launcherTheme.subscribeChanges(this, ::updateTheme)
         prefs.feedProvider.subscribeChanges(this, defaultOverlay::reconnect)
         launcher.stateManager.addStateListener(clearSearchStateListener)
         launcher.stateManager.addStateListener(preInflateDrawerListener)
+        launcher.stateManager.addStateListener(drawerPerfListener)
         launcher.stateManager.addStateListener(smallWinsStateListener)
         app.lawnchair.slingshot.home.SlingshotHomeBadge.install(this)
         app.lawnchair.slingshot.integrations.messages.MessageStore.addListener(messageBadgeListener)
@@ -383,9 +401,18 @@ class LawnchairLauncher : QuickstepLauncher() {
 
         showQuickstepWarningIfNecessary()
 
+        val perfReloadStart = SystemClock.uptimeMillis()
         reloadIconsIfNeeded()
+        SlingshotPerf.logTiming("launcher_reload_icons", perfReloadStart)
 
-        AppDatabase.INSTANCE.get(this).checkpointSync()
+        val perfCheckpointStart = SystemClock.uptimeMillis()
+        val appContext = applicationContext
+        com.android.launcher3.util.Executors.ORDERED_BG_EXECUTOR.execute {
+            AppDatabase.INSTANCE.get(appContext).checkpointSync()
+            SlingshotPerf.logTiming("launcher_db_checkpoint_async", perfCheckpointStart)
+        }
+        SlingshotPerf.logTiming("launcher_oncreate", perfCreateStart)
+        SlingshotPerf.logProcessTiming("launcher_oncreate_end")
     }
 
     /** Slingshot 2.0.34: send results for launchers started by home page Compose code. */
@@ -669,13 +696,21 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun onResume() {
+        val perfResumeStart = SystemClock.uptimeMillis()
+        SlingshotPerf.logSincePause("resume_since_pause")
+        SlingshotPerf.logProcessTiming("resume_start")
         super.onResume()
+        SlingshotPerf.logTiming("resume_super", perfResumeStart)
         restartIfPending()
+        val perfBadgeStart = SystemClock.uptimeMillis()
         app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
+        SlingshotPerf.logTiming("resume_badge", perfBadgeStart)
         // 2.0.35: refresh the Messages home page after returning from Android settings so a
         // changed notification-access grant updates the page without a restart.
         if (app.lawnchair.slingshot.integrations.IntegrationPrefs.messagesEnabled(this)) {
+            val perfMessagesStart = SystemClock.uptimeMillis()
             app.lawnchair.slingshot.integrations.messages.MessageStore.refresh(this)
+            SlingshotPerf.logTiming("resume_messages", perfMessagesStart)
         }
         val perfToken = SlingshotPerf.onResumeStarted()
         smallWinsThemeJob?.cancel()
@@ -697,25 +732,35 @@ class LawnchairLauncher : QuickstepLauncher() {
                     handled = true
 
                     dragLayer.post {
+                        val perfPostStart = SystemClock.uptimeMillis()
                         dragLayer.viewTreeObserver.removeOnDrawListener(this)
                         // First frame after resume is the usable-home point for the timing log.
                         SlingshotPerf.onFirstDrawAfterResume(this@LawnchairLauncher, perfToken)
+                        SlingshotPerf.logTiming("resume_to_draw", perfResumeStart)
+                        SlingshotPerf.logProcessTiming("first_draw")
                         // Drop stuck All Apps RenderEffect on icons after returning home.
                         depthController.clearStuckBlurOnResumeIfHome()
                         // Work that can wait a frame runs here instead of blocking onResume.
                         refreshPredictionContainersFromModel()
                         updateFaceDownListener()
                         updateSmallWinsTheme()
+                        SlingshotPerf.logTiming("resume_post_draw", perfPostStart)
                     }
                 }
             },
         )
+        SlingshotPerf.logTiming("resume_setup", perfResumeStart)
+        SlingshotPerf.logProcessTiming("resume_end")
     }
 
     override fun onStateSetEnd(state: LauncherState) {
         super.onStateSetEnd(state)
+        val perfPredictionsStart = SystemClock.uptimeMillis()
         refreshPredictionContainersFromModel()
+        SlingshotPerf.logTiming("state_end_predictions", perfPredictionsStart)
+        val perfBadgeStart = SystemClock.uptimeMillis()
         app.lawnchair.slingshot.home.SlingshotHomeBadge.refresh(this)
+        SlingshotPerf.logTiming("state_end_badge", perfBadgeStart)
     }
 
     override fun onPause() {

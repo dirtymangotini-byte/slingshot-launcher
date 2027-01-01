@@ -27,7 +27,7 @@ class DrawerTabOrderTest {
     private val categories = listOf(AppCategories.COMMUNICATION, AppCategories.MEDIA, AppCategories.OTHER)
 
     @Test
-    fun `default order puts main tabs first then all apps categories and group tabs`() {
+    fun `default order puts Default first then work categories and group tabs`() {
         val order = DrawerTabOrder.defaultOrder(
             hasWork = true,
             categoryOrder = categories,
@@ -35,9 +35,8 @@ class DrawerTabOrderTest {
         )
         assertEquals(
             listOf(
-                DrawerTabOrder.PERSONAL,
-                DrawerTabOrder.WORK,
                 AppCategories.ALL,
+                DrawerTabOrder.WORK,
                 AppCategories.COMMUNICATION,
                 AppCategories.MEDIA,
                 AppCategories.OTHER,
@@ -47,8 +46,42 @@ class DrawerTabOrderTest {
         )
         val noWork = DrawerTabOrder.defaultOrder(false, categories, emptyList())
         assertFalse(DrawerTabOrder.WORK in noWork)
-        assertEquals(DrawerTabOrder.PERSONAL, noWork.first())
-        assertEquals(AppCategories.ALL, noWork[1])
+        assertEquals(AppCategories.ALL, noWork.first())
+        assertEquals(AppCategories.COMMUNICATION, noWork[1])
+        assertFalse(DrawerTabOrder.PERSONAL in order)
+        assertFalse(DrawerTabOrder.PERSONAL in noWork)
+    }
+
+    @Test
+    fun `legacy order replaces Personal with Default and keeps the other tabs`() {
+        val legacy = listOf(
+            DrawerTabOrder.PERSONAL,
+            DrawerTabOrder.WORK,
+            AppCategories.ALL,
+            AppCategories.COMMUNICATION,
+            "tab:chat",
+        )
+        assertEquals(
+            listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION, "tab:chat"),
+            DrawerTabOrder.migrateLegacyOrder(legacy),
+        )
+        assertEquals(
+            listOf(AppCategories.ALL, DrawerTabOrder.WORK),
+            DrawerTabOrder.migrateLegacyOrder(listOf(AppCategories.ALL, DrawerTabOrder.WORK)),
+        )
+        assertEquals(emptyList<String>(), DrawerTabOrder.migrateLegacyOrder(emptyList()))
+    }
+
+    @Test
+    fun `fresh tab list starts with Default and has no Personal tab`() {
+        val tabs = DrawerGroups.tabGroups(DrawerGroups.defaultGroups(), hasWork = false)
+        assertEquals(AppCategories.ALL, tabs.first().id)
+        assertTrue(tabs.none { it.id == DrawerTabOrder.PERSONAL })
+        assertFalse(tabs.any { it.id == DrawerTabOrder.WORK })
+        assertTrue(tabs.any { it.id == AppCategories.COMMUNICATION })
+        val workTabs = DrawerGroups.tabGroups(DrawerGroups.defaultGroups(), hasWork = true)
+        assertEquals(AppCategories.ALL, workTabs.first().id)
+        assertEquals(DrawerTabOrder.WORK, workTabs[1].id)
     }
 
     @Test
@@ -59,25 +92,28 @@ class DrawerTabOrderTest {
         assertEquals("tab:chat", merged[0])
         assertEquals(AppCategories.ALL, merged[1])
         assertEquals(DrawerTabOrder.WORK, merged[2])
-        assertEquals(DrawerTabOrder.PERSONAL, merged[3])
+        assertFalse(DrawerTabOrder.PERSONAL in merged)
         assertEquals(available.size, merged.size)
         // Unknown ids are dropped and a saved order with nothing valid gives the default order.
         assertFalse("bogus" in DrawerTabOrder.merge(listOf("bogus"), available))
         assertEquals(available, DrawerTabOrder.merge(emptyList(), available))
         // A new tab shows up once at the end.
         assertEquals(
-            listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.NEWS),
-            DrawerTabOrder.merge(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.NEWS)),
+            listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION, AppCategories.NEWS),
+            DrawerTabOrder.merge(
+                listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION),
+                listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION, AppCategories.NEWS),
+            ),
         )
     }
 
     @Test
     fun `drag move puts a tab at the place of another tab`() {
-        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.COMMUNICATION)
-        val moved = DrawerTabOrder.moveTo(order, AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL)
-        assertEquals(listOf(AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), moved)
+        val order = listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION)
+        val moved = DrawerTabOrder.moveTo(order, AppCategories.COMMUNICATION, AppCategories.ALL)
+        assertEquals(listOf(AppCategories.COMMUNICATION, AppCategories.ALL, DrawerTabOrder.WORK), moved)
         val back = DrawerTabOrder.moveTo(moved, DrawerTabOrder.WORK, AppCategories.ALL)
-        assertEquals(listOf(AppCategories.COMMUNICATION, DrawerTabOrder.PERSONAL, AppCategories.ALL, DrawerTabOrder.WORK), back)
+        assertEquals(listOf(AppCategories.COMMUNICATION, DrawerTabOrder.WORK, AppCategories.ALL), back)
         // Same tab, missing tab and no movement keep the order.
         assertEquals(order, DrawerTabOrder.moveTo(order, AppCategories.ALL, AppCategories.ALL))
         assertEquals(order, DrawerTabOrder.moveTo(order, "missing", DrawerTabOrder.WORK))
@@ -86,21 +122,20 @@ class DrawerTabOrderTest {
 
     @Test
     fun `adjacent tab moves one step and stops at the ends`() {
-        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL, "tab:chat")
-        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(order, DrawerTabOrder.PERSONAL, 1))
-        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, 1))
-        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, -1))
-        assertEquals("tab:chat", DrawerTabOrder.adjacent(order, AppCategories.ALL, 1))
-        assertNull(DrawerTabOrder.adjacent(order, DrawerTabOrder.PERSONAL, -1))
+        val order = listOf(AppCategories.ALL, DrawerTabOrder.WORK, AppCategories.COMMUNICATION, "tab:chat")
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(order, AppCategories.ALL, 1))
+        assertEquals(AppCategories.COMMUNICATION, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, 1))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(order, DrawerTabOrder.WORK, -1))
+        assertEquals("tab:chat", DrawerTabOrder.adjacent(order, AppCategories.COMMUNICATION, 1))
+        assertNull(DrawerTabOrder.adjacent(order, AppCategories.ALL, -1))
         assertNull(DrawerTabOrder.adjacent(order, "tab:chat", 1))
         assertNull(DrawerTabOrder.adjacent(order, "missing", 1))
         assertNull(DrawerTabOrder.adjacent(order, AppCategories.ALL, 0))
-        assertNull(DrawerTabOrder.adjacent(listOf(DrawerTabOrder.PERSONAL), DrawerTabOrder.PERSONAL, 1))
+        assertNull(DrawerTabOrder.adjacent(listOf(AppCategories.ALL), AppCategories.ALL, 1))
         // From a category tab the swipe moves to the next or previous tab in the same row.
         val full = listOf(
-            DrawerTabOrder.PERSONAL,
-            DrawerTabOrder.WORK,
             AppCategories.ALL,
+            DrawerTabOrder.WORK,
             AppCategories.COMMUNICATION,
             AppCategories.MEDIA,
             AppCategories.GAMES,
@@ -108,9 +143,9 @@ class DrawerTabOrderTest {
             "tab:chat",
         )
         assertEquals(AppCategories.MEDIA, DrawerTabOrder.adjacent(full, AppCategories.COMMUNICATION, 1))
-        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(full, AppCategories.COMMUNICATION, -1))
-        assertEquals(AppCategories.ALL, DrawerTabOrder.adjacent(full, DrawerTabOrder.WORK, 1))
-        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(full, DrawerTabOrder.PERSONAL, 1))
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(full, AppCategories.COMMUNICATION, -1))
+        assertEquals(AppCategories.COMMUNICATION, DrawerTabOrder.adjacent(full, DrawerTabOrder.WORK, 1))
+        assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.adjacent(full, AppCategories.ALL, 1))
     }
 
     @Test
@@ -122,9 +157,8 @@ class DrawerTabOrderTest {
         )
         assertEquals(
             listOf(
-                DrawerTabOrder.PERSONAL,
-                DrawerTabOrder.WORK,
                 AppCategories.ALL,
+                DrawerTabOrder.WORK,
                 AppCategories.SHOPPING,
                 AppCategories.NEWS,
                 "tab:deals",
@@ -157,21 +191,20 @@ class DrawerTabOrderTest {
     @Test
     fun `swipe at either end of the tab row stays on the current tab`() {
         val order = listOf(
-            DrawerTabOrder.PERSONAL,
-            DrawerTabOrder.WORK,
             AppCategories.ALL,
+            DrawerTabOrder.WORK,
             AppCategories.SHOPPING,
         )
         assertEquals(
-            DrawerTabOrder.TabSwipe(DrawerTabOrder.PERSONAL, false),
-            DrawerTabOrder.swipe(order, DrawerTabOrder.PERSONAL, -1),
+            DrawerTabOrder.TabSwipe(AppCategories.ALL, false),
+            DrawerTabOrder.swipe(order, AppCategories.ALL, -1),
         )
         assertEquals(
             DrawerTabOrder.TabSwipe(AppCategories.SHOPPING, false),
             DrawerTabOrder.swipe(order, AppCategories.SHOPPING, 1),
         )
         assertEquals(
-            DrawerTabOrder.TabSwipe(AppCategories.ALL, true),
+            DrawerTabOrder.TabSwipe(AppCategories.SHOPPING, true),
             DrawerTabOrder.swipe(order, DrawerTabOrder.WORK, 1),
         )
         assertEquals(
@@ -179,8 +212,8 @@ class DrawerTabOrderTest {
             DrawerTabOrder.swipe(order, "missing", 1),
         )
         assertEquals(
-            DrawerTabOrder.TabSwipe(DrawerTabOrder.PERSONAL, false),
-            DrawerTabOrder.swipe(listOf(DrawerTabOrder.PERSONAL), DrawerTabOrder.PERSONAL, 1),
+            DrawerTabOrder.TabSwipe(AppCategories.ALL, false),
+            DrawerTabOrder.swipe(listOf(AppCategories.ALL), AppCategories.ALL, 1),
         )
     }
 
@@ -207,7 +240,7 @@ class DrawerTabOrderTest {
             listOf("Work Mail", "Work Drive"),
             DrawerTabOrder.appsForTab(apps, DrawerTabOrder.WORK) { it.work }.map { it.name },
         )
-        listOf(DrawerTabOrder.PERSONAL, AppCategories.ALL, AppCategories.SHOPPING, "tab:deals").forEach { tab ->
+        listOf(AppCategories.ALL, AppCategories.SHOPPING, "tab:deals").forEach { tab ->
             assertEquals(
                 listOf("Chrome", "Cloned Chat"),
                 DrawerTabOrder.appsForTab(apps, tab) { it.work }.map { it.name },
@@ -221,7 +254,7 @@ class DrawerTabOrderTest {
         listOf(
             "DrawerTabOrder.appsForTab(validApps, selectedCategoryId)",
             "position = addUsageRows(tabApps, position)",
-            "val orderedApps = sortedApps(tabApps)",
+            "val orderedApps = sortedApps(tabApps, sort)",
             "DrawerTabOrder.swipe(visibleTabIds, selectedCategoryId, step)",
         ).forEach { assertTrue("Missing normal drawer work tab code: $it", list.contains(it)) }
         assertFalse(
@@ -245,10 +278,13 @@ class DrawerTabOrderTest {
 
     @Test
     fun `move by one step stays inside the list`() {
-        val order = listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL)
-        assertEquals(listOf(AppCategories.ALL, DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK), DrawerTabOrder.move(order, AppCategories.ALL, -2))
-        assertEquals(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), DrawerTabOrder.move(order, DrawerTabOrder.PERSONAL, -1))
-        assertEquals(listOf(DrawerTabOrder.PERSONAL, DrawerTabOrder.WORK, AppCategories.ALL), DrawerTabOrder.move(order, AppCategories.ALL, 5))
+        val order = listOf(DrawerTabOrder.WORK, AppCategories.ALL, AppCategories.COMMUNICATION)
+        assertEquals(
+            listOf(AppCategories.COMMUNICATION, DrawerTabOrder.WORK, AppCategories.ALL),
+            DrawerTabOrder.move(order, AppCategories.COMMUNICATION, -2),
+        )
+        assertEquals(order, DrawerTabOrder.move(order, DrawerTabOrder.WORK, -1))
+        assertEquals(order, DrawerTabOrder.move(order, AppCategories.COMMUNICATION, 5))
         assertEquals(order, DrawerTabOrder.move(order, "missing", 1))
     }
 
@@ -256,7 +292,7 @@ class DrawerTabOrderTest {
     fun `category order changes inside the shared order and keeps the main tabs in place`() {
         val all = categories.toSet()
         val order = listOf(
-            DrawerTabOrder.PERSONAL,
+            AppCategories.ALL,
             AppCategories.COMMUNICATION,
             DrawerTabOrder.WORK,
             AppCategories.MEDIA,
@@ -270,7 +306,7 @@ class DrawerTabOrderTest {
         )
         assertEquals(
             listOf(
-                DrawerTabOrder.PERSONAL,
+                AppCategories.ALL,
                 AppCategories.OTHER,
                 DrawerTabOrder.WORK,
                 AppCategories.COMMUNICATION,
@@ -284,9 +320,9 @@ class DrawerTabOrderTest {
     @Test
     fun `a folder belongs to work only when every app in it is a work app`() {
         assertEquals(DrawerTabOrder.WORK, DrawerTabOrder.folderOwner(listOf(true, true)))
-        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(listOf(true, false)))
-        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(listOf(false)))
-        assertEquals(DrawerTabOrder.PERSONAL, DrawerTabOrder.folderOwner(emptyList()))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.folderOwner(listOf(true, false)))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.folderOwner(listOf(false)))
+        assertEquals(AppCategories.ALL, DrawerTabOrder.folderOwner(emptyList()))
     }
 
     @Test

@@ -18,6 +18,9 @@ package app.lawnchair.slingshot.perf
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
+import android.view.ViewTreeObserver
+import com.android.launcher3.BuildConfig
 
 /**
  * Fast return-home timing and debug state. All values stay in a private preferences file.
@@ -46,6 +49,9 @@ object SlingshotPerf {
 
     @Volatile
     private var pauseUptime: Long = 0L
+
+    @Volatile
+    private var appLaunchStartUptime: Long = 0L
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -90,6 +96,72 @@ object SlingshotPerf {
     @JvmStatic
     fun onPause() {
         pauseUptime = SystemClock.uptimeMillis()
+        val launchStart = appLaunchStartUptime
+        if (launchStart > 0L) {
+            appLaunchStartUptime = 0L
+            logTiming("app_launch", launchStart)
+        }
+    }
+
+    /** Debug timing is on in debug builds so release builds do no timing log work. */
+    @JvmStatic
+    fun isTimingEnabled(): Boolean = BuildConfig.DEBUG
+
+    /**
+     * Logs one debug timing line: `SlingshotPerf: <name>_ms=<number> [detail]`. The emulator
+     * timing check (scripts/ci-perf-check.py) reads these lines.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun logTiming(name: String, startUptime: Long, detail: String = "") {
+        if (!BuildConfig.DEBUG) return
+        val elapsed = (SystemClock.uptimeMillis() - startUptime).coerceAtLeast(0L)
+        Log.i(TAG, if (detail.isEmpty()) "${name}_ms=$elapsed" else "${name}_ms=$elapsed $detail")
+    }
+
+    /** Logs [name] when [view] draws its next frame, to time an action to the visible result. */
+    @JvmStatic
+    @JvmOverloads
+    fun logOnNextDraw(view: View, name: String, startUptime: Long, detail: String = "") {
+        if (!BuildConfig.DEBUG) return
+        val observer = view.viewTreeObserver ?: return
+        val listener = object : ViewTreeObserver.OnDrawListener {
+            private var handled = false
+
+            override fun onDraw() {
+                if (handled) return
+                handled = true
+                view.post {
+                    runCatching { view.viewTreeObserver.removeOnDrawListener(this) }
+                    logTiming(name, startUptime, detail)
+                }
+            }
+        }
+        observer.addOnDrawListener(listener)
+    }
+
+    /** Logs [name] from Launcher.onPause, to show how long the launcher was in the background. */
+    @JvmStatic
+    fun logSincePause(name: String) {
+        if (!BuildConfig.DEBUG) return
+        val paused = pauseUptime
+        if (paused > 0L) logTiming(name, paused)
+    }
+
+    /** Logs [name] from the start of the process, to split up a cold start. */
+    @JvmStatic
+    @JvmOverloads
+    fun logProcessTiming(name: String, detail: String = "") {
+        if (!BuildConfig.DEBUG || processStartUptime == 0L) return
+        logTiming(name, processStartUptime, detail)
+    }
+
+    /** Called when an app icon click starts a launch; onPause logs the launcher part. */
+    @JvmStatic
+    fun markAppLaunchStart() {
+        if (!BuildConfig.DEBUG) return
+        appLaunchStartUptime = SystemClock.uptimeMillis()
+        Log.i(TAG, "app_launch_start")
     }
 
     @JvmStatic

@@ -262,7 +262,7 @@ object AppCategoryStore {
 
     fun label(context: Context, id: String): String =
         if (id == AppCategories.ALL) {
-            context.getString(R.string.slingshot_category_all)
+            context.getString(R.string.slingshot_tab_default)
         } else {
             labels(context)[id] ?: context.getString(R.string.slingshot_category_other)
         }

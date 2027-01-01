@@ -34,6 +34,7 @@ import static com.android.launcher3.pageindicators.PaginationArrow.FULLY_OPAQUE;
 import static com.android.launcher3.testing.shared.TestProtocol.FOLDER_OPENED_MESSAGE;
 import static com.android.launcher3.util.window.RefreshRateTracker.getSingleFrameMs;
 
+import app.lawnchair.slingshot.perf.SlingshotPerf;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -50,6 +51,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.input.InputManager;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.InputType;
 import android.text.Selection;
 import android.text.TextUtils;
@@ -936,6 +938,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         if (!shouldAnimateOpen(items)) {
             return;
         }
+        long perfStart = SystemClock.uptimeMillis();
         Folder openFolder = getOpen(mActivityContext);
         closeOpenFolder(openFolder);
 
@@ -1052,6 +1055,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             mActivityContext.getDragController().forceTouchMove();
         }
         mContent.verifyVisibleHighResIcons(mContent.getNextPage());
+        SlingshotPerf.logOnNextDraw(dragLayer, "folder_open", perfStart);
     }
 
     /**

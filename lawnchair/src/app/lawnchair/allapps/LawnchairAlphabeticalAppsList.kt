@@ -3,7 +3,9 @@ package app.lawnchair.allapps
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -23,6 +25,7 @@ import app.lawnchair.slingshot.categories.DrawerTabOrderStore
 import app.lawnchair.slingshot.categories.GroupKind
 import app.lawnchair.slingshot.categories.GroupStore
 import app.lawnchair.slingshot.extras.ManualOrderStore
+import app.lawnchair.slingshot.perf.SlingshotPerf
 import app.lawnchair.usage.LocationSignal
 import app.lawnchair.usage.SlingshotUsage
 import app.lawnchair.usage.UsageStore
@@ -57,7 +60,7 @@ class LawnchairAlphabeticalAppsList<T>(
     SlingshotAllAppsAdapter.CategoryPager
     where T : Context, T : ActivityContext {
 
-    /** The Work page list. The main list is the Personal page list. */
+    /** The Work page list. The main list is the Default drawer list. */
     private val isWorkList: Boolean = workProfileManager != null
     private var drawerHost: DrawerTabHost? = null
     private var tabScrollHost: TabScrollHost? = null
@@ -87,6 +90,15 @@ class LawnchairAlphabeticalAppsList<T>(
     private val installTimeCache = HashMap<String, Long>()
     private val androidCategoryCache = HashMap<String, String?>()
 
+    // Debug timing counters, logged with the list rebuild for the emulator timing check.
+    private var perfGroupLoads = 0
+    private var perfCategoryLookups = 0
+    private var perfWorkChecks = 0
+
+    // 2.0.45: one list rebuild computes each app key and category only once.
+    private val keyCache = HashMap<AppInfo, String>()
+    private val categoryCache = HashMap<AppInfo, String>()
+
     private val viewModel = FolderViewModel(context.applicationContext as Application)
     private val folderList = mutableListOf<FolderEntry>()
     private val filteredList = mutableListOf<AppInfo>()
@@ -109,7 +121,9 @@ class LawnchairAlphabeticalAppsList<T>(
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to initialize hidden apps", t)
         }
-        if (isMainList || isWorkList) {
+        // 2.0.45: only the main list is shown. The Work tab filters the main list, so the
+        // separate Work list must not rebuild on every tab or usage change.
+        if (isMainList) {
             usageStore.addListener(usageListener)
             usagePrefs.forEach { it.addListener(usagePrefsListener) }
             GroupStore.addListener(groupListener)
@@ -125,26 +139,40 @@ class LawnchairAlphabeticalAppsList<T>(
 
     override fun onDestroy(owner: LifecycleOwner) {
         context.deviceProfile.inv.removeOnChangeListener(this)
-        if (isMainList || isWorkList) {
+        if (isMainList) {
             usageStore.removeListener(usageListener)
             usagePrefs.forEach { it.removeListener(usagePrefsListener) }
             GroupStore.removeListener(groupListener)
         }
     }
 
+    override fun onAppsUpdated() {
+        if (isWorkList) return
+        super.onAppsUpdated()
+    }
+
+    override fun updateAdapterItems() {
+        if (isWorkList) return
+        val start = SystemClock.uptimeMillis()
+        super.updateAdapterItems()
+        SlingshotPerf.logTiming("list_update", start, "main=$isMainList work=$isWorkList")
+    }
+
     /** True when the shared tab row shows the Work main tab. */
     private fun hasWorkTab(): Boolean =
         if (isWorkList) true else drawerHost?.hasWorkTab() ?: DrawerTabOrderStore.hasWorkTab(context)
 
-    private fun validTabIds(): Set<String> =
-        DrawerGroups.tabGroups(GroupStore.groups(context), hasWorkTab()).map { it.id }.toSet()
+    private fun validTabIds(): Set<String> {
+        perfGroupLoads++
+        return DrawerGroups.tabGroups(GroupStore.groups(context), hasWorkTab()).map { it.id }.toSet()
+    }
 
     private fun initialSelectedTab(): String {
         val valid = validTabIds()
         GroupStore.selectedTab(context)?.let { saved ->
             if (saved in valid) return saved
         }
-        return DrawerTabOrder.PERSONAL
+        return DrawerTabOrder.ALL
     }
 
     private fun syncSelectedTab() {
@@ -155,12 +183,13 @@ class LawnchairAlphabeticalAppsList<T>(
             return
         }
         if (selectedCategoryId !in valid) {
-            selectedCategoryId = DrawerTabOrder.PERSONAL
+            selectedCategoryId = DrawerTabOrder.ALL
         }
     }
 
     override fun selectCategory(categoryId: String) {
         if (selectedCategoryId == categoryId) return
+        val start = SystemClock.uptimeMillis()
         val previousTab = selectedCategoryId
         tabScrollHost?.getActiveTabScroll()?.let { tabScrollPositions[previousTab] = it }
         selectedCategoryId = categoryId
@@ -170,6 +199,10 @@ class LawnchairAlphabeticalAppsList<T>(
         tabScrollHost?.let { host ->
             tabScrollPositions[categoryId]?.let { saved -> host.scrollToTabPosition(saved[0], saved[1]) }
             host.animateTabSwitch()
+        }
+        SlingshotPerf.logTiming("tab_switch_work", start, "tab=$categoryId")
+        (tabScrollHost as? View)?.let { view ->
+            SlingshotPerf.logOnNextDraw(view, "tab_switch", start, "tab=$categoryId")
         }
     }
 
@@ -203,12 +236,15 @@ class LawnchairAlphabeticalAppsList<T>(
         onAppsUpdated()
     }
 
-    private fun keyOf(app: AppInfo): String = app.toComponentKey().toString()
+    private fun keyOf(app: AppInfo): String = keyCache.getOrPut(app) { app.toComponentKey().toString() }
 
-    private fun isWorkUser(app: AppInfo): Boolean = runCatching {
-        val userCache = UserCache.INSTANCE.get(context)
-        userCache.getUserInfo(app.user).isWork
-    }.getOrDefault(false)
+    private fun isWorkUser(app: AppInfo): Boolean {
+        perfWorkChecks++
+        return runCatching {
+            val userCache = UserCache.INSTANCE.get(context)
+            userCache.getUserInfo(app.user).isWork
+        }.getOrDefault(false)
+    }
 
     private fun androidCategoryOf(app: AppInfo): String? {
         val pkg = app.targetPackage ?: return null
@@ -239,8 +275,7 @@ class LawnchairAlphabeticalAppsList<T>(
     }
 
     /** One sort setting for the whole drawer: A to Z, most used, recently installed or used. */
-    private fun sortedApps(apps: List<AppInfo>): List<AppInfo> {
-        val sort = GroupStore.sort(context)
+    private fun sortedApps(apps: List<AppInfo>, sort: CategorySort): List<AppInfo> {
         if (sort == CategorySort.NAME) return apps
         // Slingshot 2.0.33: Custom sort uses the manual order saved in launcher.db.
         if (sort == CategorySort.CUSTOM) {
@@ -261,6 +296,19 @@ class LawnchairAlphabeticalAppsList<T>(
         if (appList.isNullOrEmpty()) return startPosition
         filteredList.clear()
         var position = startPosition
+        val perfStart = SystemClock.uptimeMillis()
+        val perfGroupsBefore = perfGroupLoads
+        val perfCategoryBefore = perfCategoryLookups
+        val perfWorkBefore = perfWorkChecks
+        keyCache.clear()
+        categoryCache.clear()
+        var perfMark = perfStart
+        fun mark(): Long {
+            val now = SystemClock.uptimeMillis()
+            val delta = now - perfMark
+            perfMark = now
+            return delta
+        }
         val validApps = appList.mapNotNull { it }
         // 2.0.42: the Work tab is the normal drawer list filtered to work apps.
         val tabApps = if (isWorkList) {
@@ -268,16 +316,33 @@ class LawnchairAlphabeticalAppsList<T>(
         } else {
             DrawerTabOrder.appsForTab(validApps, selectedCategoryId) { isWorkUser(it) }
         }
+        val filterMs = mark()
         if (position == 0 && !hasSearchResults()) {
             position = addUsageRows(tabApps, position)
         }
+        val usageMs = mark()
         val search = hasSearchResults()
         currentOverrides = if (search) emptyMap() else GroupStore.overrides(context)
-        val groups = if (search) emptyList() else GroupStore.groups(context)
-        val orderedApps = sortedApps(tabApps)
+        val sort = GroupStore.sort(context)
+        val groups = if (search) {
+            emptyList()
+        } else {
+            perfGroupLoads++
+            GroupStore.groups(context)
+        }
+        val orderedApps = sortedApps(tabApps, sort)
+        val loadSortMs = mark()
         if (search) {
             val hiddenKeys = emptySet<String>()
-            return addAppIcons(orderedApps.filterNot { keyOf(it) in hiddenKeys }, position)
+            val result = addAppIcons(orderedApps.filterNot { keyOf(it) in hiddenKeys }, position)
+            logListBuild(
+                perfStart,
+                "filter=$filterMs usage=$usageMs load_sort=$loadSortMs search=1",
+                perfGroupsBefore,
+                perfCategoryBefore,
+                perfWorkBefore,
+            )
+            return result
         }
         // 2.0.43: every group (default and custom) uses the same model. Tabs sit at the
         // top level; folders are tiles inside their parent tab.
@@ -286,15 +351,28 @@ class LawnchairAlphabeticalAppsList<T>(
         val hiddenCategoryIds = DrawerGroups.hiddenIds(groups)
             .filter { id -> groups.firstOrNull { it.id == id }?.kind == GroupKind.CATEGORY }
             .toSet()
-        val mainApps = orderedApps.filterNot {
-            keyOf(it) in hiddenKeys ||
-                (categoryOf(it) in hiddenCategoryIds && keyOf(it) !in alsoShowInDefault)
+        // 2.0.45: most users hide nothing; skip the per-app key and category work then.
+        val mainApps = if (hiddenKeys.isEmpty() && hiddenCategoryIds.isEmpty()) {
+            orderedApps
+        } else {
+            orderedApps.filterNot { app ->
+                val key = keyOf(app)
+                key in hiddenKeys ||
+                    (
+                        hiddenCategoryIds.isNotEmpty() &&
+                            categoryOf(app) in hiddenCategoryIds &&
+                            key !in alsoShowInDefault
+                        )
+            }
         }
+        val hiddenMs = mark()
         val (existingFolders, categoryApps) = resolveDrawerFolders(mainApps)
-        val groupFolders = resolveGroupFolders(groups, orderedApps)
+        val groupFolders = resolveGroupFolders(groups, orderedApps, sort)
+        val foldersMs = mark()
         val entries = buildTabEntries(groups)
         position += addTabRow(entries)
-        return addForSelectedTab(
+        val tabsMs = mark()
+        val result = addForSelectedTab(
             apps = categoryApps,
             allApps = orderedApps,
             startPosition = position,
@@ -302,28 +380,62 @@ class LawnchairAlphabeticalAppsList<T>(
             existingFolders = existingFolders,
             groupFolders = groupFolders,
             foldersFirst = prefs.drawerFoldersBeforeApps.get(),
+            sort = sort,
+        )
+        val contentMs = mark()
+        logListBuild(
+            perfStart,
+            "filter=$filterMs usage=$usageMs load_sort=$loadSortMs hidden=$hiddenMs " +
+                "folders=$foldersMs tabs=$tabsMs content=$contentMs",
+            perfGroupsBefore,
+            perfCategoryBefore,
+            perfWorkBefore,
+        )
+        return result
+    }
+
+    /** Debug-only rebuild breakdown line for the emulator timing check. */
+    private fun logListBuild(
+        start: Long,
+        detail: String,
+        groupsBefore: Int,
+        categoryBefore: Int,
+        workBefore: Int,
+    ) {
+        if (!SlingshotPerf.isTimingEnabled()) return
+        SlingshotPerf.logTiming(
+            "list_build",
+            start,
+            "main=$isMainList work=$isWorkList $detail " +
+                "groups_read=${perfGroupLoads - groupsBefore} " +
+                "category_lookups=${perfCategoryLookups - categoryBefore} " +
+                "work_checks=${perfWorkChecks - workBefore}",
         )
     }
 
     /** Category id for one app using the unified group overrides. */
     private fun categoryOf(app: AppInfo): String {
-        val chosen = AppCategories.categoryFor(
-            app.targetPackage ?: "",
-            androidCategoryOf(app),
-            currentOverrides[keyOf(app)],
-        )
-        return if (chosen in AppCategories.BUILT_IN_ORDER) chosen else AppCategories.OTHER
+        perfCategoryLookups++
+        return categoryCache.getOrPut(app) {
+            val chosen = AppCategories.categoryFor(
+                app.targetPackage ?: "",
+                androidCategoryOf(app),
+                currentOverrides[keyOf(app)],
+            )
+            if (chosen in AppCategories.BUILT_IN_ORDER) chosen else AppCategories.OTHER
+        }
     }
 
     /** Folder tiles for folder groups (custom and category groups), with the owning main tab. */
     private fun resolveGroupFolders(
         groups: List<DrawerGroup>,
         orderedApps: List<AppInfo>,
+        sort: CategorySort,
     ): List<OwnedFolder> {
         val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
         val byKey = orderedApps.associateBy { keyOf(it) }
-        val firstTab = groups.firstOrNull { it.style == AppGroupStyle.TAB }?.id ?: DrawerTabOrder.PERSONAL
-        val customOrder = GroupStore.sort(context) == CategorySort.CUSTOM
+        val firstTab = groups.firstOrNull { it.style == AppGroupStyle.TAB }?.id ?: DrawerTabOrder.ALL
+        val customOrder = sort == CategorySort.CUSTOM
         val result = ArrayList<OwnedFolder>()
         groups.filter { it.style == AppGroupStyle.FOLDER }.forEach { group ->
             val resolvedApps = when (group.kind) {
@@ -362,7 +474,7 @@ class LawnchairAlphabeticalAppsList<T>(
     /** Launcher folder files resolved to apps in display order, with the owning main tab. */
     private fun resolveDrawerFolders(orderedApps: List<AppInfo>): Pair<List<OwnedFolder>, List<AppInfo>> {
         val pendingFolders = ArrayList<OwnedFolder>()
-        val folderMembers = ArrayList<AppInfo>()
+        val folderMembers = HashSet<AppInfo>()
         folderList.forEach { folderEntry ->
             val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
                 val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
@@ -396,10 +508,10 @@ class LawnchairAlphabeticalAppsList<T>(
         return entries
     }
 
-    /** Keeps the selected tab valid, falling back to the Personal tab when it is gone. */
+    /** Keeps the selected tab valid, falling back to the Default tab when it is gone. */
     private fun ensureSelectedTab(entries: List<Pair<String, String>>): String {
         if (entries.any { it.first == selectedCategoryId }) return selectedCategoryId
-        selectedCategoryId = DrawerTabOrder.PERSONAL
+        selectedCategoryId = DrawerTabOrder.ALL
         return selectedCategoryId
     }
 
@@ -419,6 +531,7 @@ class LawnchairAlphabeticalAppsList<T>(
         existingFolders: List<OwnedFolder>,
         groupFolders: List<OwnedFolder>,
         foldersFirst: Boolean,
+        sort: CategorySort,
     ): Int {
         var position = startPosition
         val selected = selectedCategoryId
@@ -426,7 +539,7 @@ class LawnchairAlphabeticalAppsList<T>(
         val owned = (existingFolders + groupFolders).filter { it.owner == selected }
         val directApps = when {
             selectedGroup != null && selectedGroup.kind == GroupKind.CUSTOM && selectedGroup.style == AppGroupStyle.TAB -> {
-                if (GroupStore.sort(context) == CategorySort.CUSTOM) {
+                if (sort == CategorySort.CUSTOM) {
                     val byKey = allApps.associateBy { keyOf(it) }
                     selectedGroup.appKeys.mapNotNull { byKey[it] }
                 } else {

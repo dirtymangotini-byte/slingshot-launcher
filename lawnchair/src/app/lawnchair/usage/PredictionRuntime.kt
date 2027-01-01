@@ -38,6 +38,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.CalendarContract
 import android.view.OrientationEventListener
+import com.android.launcher3.util.Executors
 import androidx.core.content.ContextCompat
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.slingshot.predictions.PredictionWidgets
@@ -382,14 +383,42 @@ object PredictionRuntime {
         }
     }
 
+    private data class SyncInputs(
+        val rules: List<AutomationRule>,
+        val legacy: List<PredictionRule>,
+        val widgetsActive: Boolean,
+    )
+
+    private fun readInputs(app: Context): SyncInputs = SyncInputs(
+        rules = runCatching { AutomationRuleStore.getInstance(app).rules }.getOrDefault(emptyList()),
+        legacy = runCatching { PredictionRuleStore.getInstance(app).rules }.getOrDefault(emptyList()),
+        widgetsActive = runCatching { PredictionWidgets.hasWidgets(app) }.getOrDefault(false),
+    )
+
     /** Starts or stops background listeners to match the current rules and widgets. */
-    @Synchronized
     fun sync(context: Context) {
         val app = context.applicationContext
+        applySync(app, readInputs(app))
+    }
+
+    /**
+     * 2.0.45: cold start reads rules and widgets on a background thread, then registers on the
+     * main thread. These database reads blocked the main thread for about one second.
+     */
+    fun syncAsync(context: Context) {
+        val app = context.applicationContext
+        Executors.ORDERED_BG_EXECUTOR.execute {
+            val inputs = readInputs(app)
+            Executors.MAIN_EXECUTOR.execute { applySync(app, inputs) }
+        }
+    }
+
+    @Synchronized
+    private fun applySync(app: Context, inputs: SyncInputs) {
         appContext = app
-        val rules = runCatching { AutomationRuleStore.getInstance(app).rules }.getOrDefault(emptyList())
-        val legacy = runCatching { PredictionRuleStore.getInstance(app).rules }.getOrDefault(emptyList())
-        val widgetsActive = PredictionWidgets.hasWidgets(app)
+        val rules = inputs.rules
+        val legacy = inputs.legacy
+        val widgetsActive = inputs.widgetsActive
         val rulesActive = rules.any { it.enabled } || legacy.any { it.enabled }
         val shouldRun = PredictionPowerPolicy.shouldListen(rulesActive, widgetsActive)
         if (!shouldRun) {

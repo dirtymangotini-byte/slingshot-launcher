@@ -28,6 +28,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.foundation.layout.Spacer
@@ -98,11 +99,14 @@ class LawnchairApp : LauncherApplication() {
     }
 
     override fun onCreate() {
+        val perfCreateStart = SystemClock.uptimeMillis()
         // A restored backup is moved into place before super.onCreate() starts loading the
         // launcher's settings and databases (see LawnchairBackup.restore).
         val isMainProcess = isMainProcess()
         if (isMainProcess) LawnchairBackup.applyPendingRestore(this)
         super.onCreate()
+        SlingshotPerf.logTiming("app_super_oncreate", perfCreateStart)
+        val perfSetupStart = SystemClock.uptimeMillis()
         instance = this
         QuickStepContract.sRecentsDisabled = !recentsEnabled
         Flowerpot.Manager.getInstance(this)
@@ -111,21 +115,36 @@ class LawnchairApp : LauncherApplication() {
         DecorReattachGuard.install(this)
         scheduleBaselineProfileInstall()
         if (isMainProcess) {
-            LawnchairBackup.finishPendingRestore(this)
+            timedSetup("app_setup_backup") { LawnchairBackup.finishPendingRestore(this) }
             // Debug builds only; the uploader checks BuildConfig.DEBUG itself.
-            DebugCrashUploader.uploadOnStart(this)
+            timedSetup("app_setup_crash_upload") { DebugCrashUploader.uploadOnStart(this) }
             // 2.0.19: listen only when a rule or prediction widget needs it.
-            PredictionRuntime.sync(this)
+            timedSetup("app_setup_predictions") { PredictionRuntime.syncAsync(this) }
             // 2.0.20: one alarm for the next snooze end, or none.
-            app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm.sync(this)
+            timedSetup("app_setup_snooze_alarm") {
+                app.lawnchair.slingshot.integrations.messages.MessageCentreAlarm.sync(this)
+            }
             // 2.0.30: rebind the message listener and reload rows after a launcher restart.
-            app.lawnchair.slingshot.integrations.messages.MessageCentreListenerWatchdog.sync(this)
+            timedSetup("app_setup_message_watchdog") {
+                app.lawnchair.slingshot.integrations.messages.MessageCentreListenerWatchdog.sync(this)
+            }
             // 2.0.30: warm the News cache in the background so the News page opens at once.
-            app.lawnchair.slingshot.news.NewsBackgroundRefresh.schedule(this)
-            app.lawnchair.slingshot.news.NewsBackgroundRefresh.refreshNow(this)
-            autoPlaceReceiver = app.lawnchair.slingshot.ui.AutoPlaceReceiver.register(this)
-            app.lawnchair.slingshot.ui.AutoPlaceReceiver.catchUp(this)
+            timedSetup("app_setup_news_schedule") { app.lawnchair.slingshot.news.NewsBackgroundRefresh.schedule(this) }
+            timedSetup("app_setup_news_refresh") { app.lawnchair.slingshot.news.NewsBackgroundRefresh.refreshNow(this) }
+            timedSetup("app_setup_autoplace_register") {
+                autoPlaceReceiver = app.lawnchair.slingshot.ui.AutoPlaceReceiver.register(this)
+            }
+            timedSetup("app_setup_autoplace_catchup") { app.lawnchair.slingshot.ui.AutoPlaceReceiver.catchUp(this) }
+            SlingshotPerf.logTiming("app_main_setup", perfSetupStart)
         }
+        SlingshotPerf.logTiming("app_oncreate", perfCreateStart)
+        SlingshotPerf.logProcessTiming("app_ready")
+    }
+
+    private fun timedSetup(name: String, block: () -> Unit) {
+        val start = SystemClock.uptimeMillis()
+        block()
+        SlingshotPerf.logTiming(name, start)
     }
 
     private fun isMainProcess(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

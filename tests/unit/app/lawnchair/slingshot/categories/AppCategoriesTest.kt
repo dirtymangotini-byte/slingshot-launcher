@@ -300,7 +300,7 @@ class AppCategoriesTest {
         val journey = File("scripts/ci-feature-journey.py").readText()
         assertTrue(journey.contains("categories filter app drawer"))
         assertTrue(journey.contains("ALL_APPS"))
-        assertTrue(journey.contains("wait_text(\"All apps\""))
+        assertTrue(journey.contains("wait_text(\"Default\""))
     }
 
     @Test

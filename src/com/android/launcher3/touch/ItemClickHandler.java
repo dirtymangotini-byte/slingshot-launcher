@@ -82,6 +82,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import app.lawnchair.gestures.folder.FolderCoverMode;
+import app.lawnchair.slingshot.perf.SlingshotPerf;
 
 /**
  * Class for handling clicks on workspace and all-apps items
@@ -387,6 +388,7 @@ public class ItemClickHandler {
     }
 
     private static void startAppShortcutOrInfoActivity(View v, ItemInfo item, Launcher launcher) {
+        SlingshotPerf.markAppLaunchStart();
         TestLogging.recordEvent(
                 TestProtocol.SEQUENCE_MAIN, "start: startAppShortcutOrInfoActivity");
         Intent intent = item.getIntent();

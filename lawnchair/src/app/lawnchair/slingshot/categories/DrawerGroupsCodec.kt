@@ -128,9 +128,10 @@ object DrawerGroupsCodec {
             }
             val hidden = root["hiddenDefaults"]?.jsonArray?.mapNotNull {
                 it.jsonPrimitive.contentOrNull
-            }?.toSet().orEmpty()
+            }?.filterNot { it == DrawerGroups.PERSONAL }?.toSet().orEmpty()
             Snapshot(
-                groups = DrawerGroups.normalize(groups),
+                // 2.0.45: old backups may still have the Personal tab; merge it into Default.
+                groups = DrawerGroups.normalize(DrawerGroups.migrateLegacyPersonal(groups)),
                 categoryOverrides = overrides,
                 sort = CategorySort.fromId(root["sort"]?.jsonPrimitive?.contentOrNull),
                 alsoShowInDefault = alsoShow,

@@ -389,6 +389,8 @@
     <string name="slingshot_flower_grid_desc">Packed flower grid in the app drawer. Fits more icons per row than the normal grid.</string>
     <string name="slingshot_flower_rows">Flower grid rows</string>
     <string name="slingshot_category_all">All apps</string>
+    <!-- 2.0.45: the first drawer tab combines the old All apps and Personal tabs. -->
+    <string name="slingshot_tab_default">Default</string>
     <string name="slingshot_category_communication">Communication</string>
     <string name="slingshot_category_media">Media</string>
     <string name="slingshot_category_games">Games</string>
@@ -1069,9 +1071,9 @@
     <string name="slingshot_tab_drag_hint">Drag the tab onto another tab to move it.</string>
     <string name="slingshot_tab_moved">Moved %1$s</string>
     <string name="slingshot_tab_order_title">Tab order</string>
-    <string name="slingshot_tab_order_desc">Drag tabs in the app drawer or use the arrows here. Personal, Work, All apps and categories share one order.</string>
+    <string name="slingshot_tab_order_desc">Drag tabs in the app drawer or use the arrows here. Default, Work and categories share one order.</string>
     <string name="slingshot_tab_order_reset">Reset tab order</string>
-    <string name="slingshot_tab_order_reset_desc">Bring back the default order: Personal, Work, All apps, categories, then your tabs.</string>
+    <string name="slingshot_tab_order_reset_desc">Bring back the default order: Default, Work, categories, then your tabs.</string>
     <string name="slingshot_tab_order_reset_done">Tab order reset</string>
     <!-- Slingshot 2.0.43: one Groups concept and Organise drawer -->
     <string name="slingshot_organise_drawer">Organise drawer</string>

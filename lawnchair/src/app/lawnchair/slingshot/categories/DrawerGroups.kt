@@ -37,8 +37,8 @@ enum class GroupKind(val id: String) {
 
 /**
  * Slingshot 2.0.43: one model for every group in the app drawer. A group is a named set of
- * apps shown as a Tab or a Folder. Default groups (Personal, Work profile, All apps and the
- * built-in categories) use the same model as groups the user adds.
+ * apps shown as a Tab or a Folder. Default groups (Default, Work profile and the built-in
+ * categories) use the same model as groups the user adds.
  *
  * Slingshot 2.0.43 (58): tabs are the top level. A Folder has a parent tab in [parentId].
  * Folders nest one level only: a folder cannot hold another folder. Apps can sit directly in
@@ -88,14 +88,55 @@ object DrawerGroups {
         GroupKind.CUSTOM -> false
     }
 
-    /** Built-in defaults in their default display order. User groups are stored as CUSTOM. */
+    /**
+     * 2.0.45 built-in defaults in their default display order: Default first, then Work and
+     * the categories. User groups are stored as CUSTOM. Fresh installs never create Personal.
+     */
     fun defaultGroups(): List<DrawerGroup> = buildList {
-        add(DrawerGroup(PERSONAL, kind = GroupKind.PROFILE, style = AppGroupStyle.TAB))
-        add(DrawerGroup(WORK, kind = GroupKind.PROFILE, style = AppGroupStyle.TAB))
         add(DrawerGroup(ALL, kind = GroupKind.ALL_APPS, style = AppGroupStyle.TAB))
+        add(DrawerGroup(WORK, kind = GroupKind.PROFILE, style = AppGroupStyle.TAB))
         AppCategories.BUILT_IN_ORDER.forEach { id ->
             add(DrawerGroup(id, kind = GroupKind.CATEGORY, style = AppGroupStyle.TAB))
         }
+    }
+
+    /**
+     * 2.0.45: merges the legacy Personal tab into Default (id [ALL]) and removes Personal.
+     * Default takes the place of Personal when Personal was first, folders that lived in
+     * Personal move to Default, and every other tab keeps its place in the list.
+     */
+    fun migrateLegacyPersonal(groups: List<DrawerGroup>): List<DrawerGroup> {
+        val personalIndex = groups.indexOfFirst { it.id == PERSONAL }
+        if (personalIndex < 0) {
+            return groups.map { group ->
+                if (group.style == AppGroupStyle.FOLDER && group.parentId == PERSONAL) {
+                    group.copy(parentId = ALL)
+                } else {
+                    group
+                }
+            }
+        }
+        val personal = groups[personalIndex]
+        val allIndex = groups.indexOfFirst { it.id == ALL }
+        val existingAll = groups.getOrNull(allIndex)
+        val mergedAll = (existingAll ?: DrawerGroup(ALL, kind = GroupKind.ALL_APPS, style = AppGroupStyle.TAB)).copy(
+            appKeys = ((existingAll?.appKeys ?: emptyList()) + personal.appKeys).distinct(),
+            showInMainList = true,
+            style = AppGroupStyle.TAB,
+            parentId = null,
+        )
+        val placeAllAt = if (allIndex in 0 until personalIndex) allIndex else personalIndex
+        val result = ArrayList<DrawerGroup>(groups.size - 1)
+        groups.forEachIndexed { index, group ->
+            when {
+                group.id == ALL && index != placeAllAt -> Unit
+                group.id == ALL -> result += mergedAll
+                group.id == PERSONAL -> if (index == placeAllAt) result += mergedAll
+                group.style == AppGroupStyle.FOLDER && group.parentId == PERSONAL -> result += group.copy(parentId = ALL)
+                else -> result += group
+            }
+        }
+        return result
     }
 
     /** Keeps the stored order and stored fields, then adds any missing defaults at the end. */
@@ -531,7 +572,8 @@ object DrawerGroups {
         val userNames = userCategories.associate { it.id to it.name }
         val categoryIds = AppCategories.BUILT_IN_ORDER.toSet()
         val order = if (oldOrder.isNotEmpty()) {
-            oldOrder
+            // 2.0.45: the old Personal tab is now Default. Keeping its slot keeps Default first.
+            DrawerTabOrder.migrateLegacyOrder(oldOrder)
         } else {
             DrawerTabOrder.defaultOrder(
                 hasWork = hasWork,
@@ -544,7 +586,7 @@ object DrawerGroups {
         order.forEach { id ->
             if (!seen.add(id)) return@forEach
             when {
-                id == PERSONAL -> groups += DrawerGroup(id, kind = GroupKind.PROFILE)
+                id == PERSONAL -> Unit
                 id == WORK -> groups += DrawerGroup(id, kind = GroupKind.PROFILE)
                 id == ALL -> groups += DrawerGroup(id, kind = GroupKind.ALL_APPS)
                 id in categoryIds -> groups += DrawerGroup(id, kind = GroupKind.CATEGORY)
@@ -785,8 +827,10 @@ object DrawerGroups {
                 parentId = if (lockedTab) null else parent,
             )
         }
+        // 2.0.45: old saved data may still have the Personal tab; merge it into Default.
+        val migrated = migrateLegacyPersonal(groups)
         // Normalise stored folders first: a folder-only saved list gets an Other tab.
-        val normalized = normalize(groups)
+        val normalized = normalize(migrated)
         return normalize(merge(normalized, defaultGroups())).take(MAX_GROUPS)
     }
 }
@@ -805,7 +849,7 @@ object GroupStore {
     private const val KEY_MIGRATED = "migrated_from_old_stores"
     private const val KEY_ALSO_SHOW = "apps_also_show_default"
     private const val KEY_SCHEMA = "schema_version"
-    private const val SCHEMA_VERSION = 2
+    private const val SCHEMA_VERSION = 3
     private const val KEY_DELETED_DEFAULTS = "deleted_default_tabs"
     private const val KEY_AUTO_ENABLED = "auto_place_enabled"
     private const val KEY_AUTO_RULES = "auto_place_rules"
@@ -874,19 +918,35 @@ object GroupStore {
                 .putBoolean(KEY_MIGRATED, true)
                 .putInt(KEY_SCHEMA, SCHEMA_VERSION)
             runCatching { DrawerTabOrderStore.selectedTab(context) }.getOrNull()?.let {
-                edit.putString(KEY_SELECTED, it)
+                edit.putString(
+                    KEY_SELECTED,
+                    if (it == DrawerGroups.PERSONAL) DrawerGroups.ALL else it,
+                )
             }
             edit.apply()
             return
         }
         if (p.getInt(KEY_SCHEMA, 1) < SCHEMA_VERSION && p.contains(KEY_GROUPS)) {
-            // 2.0.43 build 57 stored folders without a parent tab. Normalise once and save.
+            // 2.0.43 build 57 stored folders without a parent tab. 2.0.45 merges the old
+            // Personal tab into Default. Normalise and migrate once, then save.
             val saved = DrawerGroups.decode(p.getString(KEY_GROUPS, null))
-            p.edit()
+            val edit = p.edit()
                 .putString(KEY_GROUPS, DrawerGroups.encode(saved))
                 .putInt(KEY_SCHEMA, SCHEMA_VERSION)
                 .putBoolean(KEY_MIGRATED, true)
-                .apply()
+            if (p.getString(KEY_SELECTED, null) == DrawerGroups.PERSONAL) {
+                edit.putString(KEY_SELECTED, DrawerGroups.ALL)
+            }
+            val rules = decodeOverrides(p.getString(KEY_AUTO_RULES, null))
+            if (rules.values.any { it == DrawerGroups.PERSONAL }) {
+                edit.putString(
+                    KEY_AUTO_RULES,
+                    encodeOverrides(
+                        rules.mapValues { if (it.value == DrawerGroups.PERSONAL) DrawerGroups.ALL else it.value },
+                    ),
+                )
+            }
+            edit.apply()
         }
     }
 
@@ -996,9 +1056,9 @@ object GroupStore {
     fun label(context: Context, group: DrawerGroup): String {
         if (group.name.isNotBlank()) return group.name
         return when (group.id) {
-            DrawerGroups.PERSONAL -> context.getString(R.string.all_apps_personal_tab)
+            DrawerGroups.PERSONAL -> context.getString(R.string.slingshot_tab_default)
             DrawerGroups.WORK -> context.getString(R.string.slingshot_groups_work_profile)
-            DrawerGroups.ALL -> context.getString(R.string.slingshot_category_all)
+            DrawerGroups.ALL -> context.getString(R.string.slingshot_tab_default)
             else -> {
                 val res = AppCategoryStore.builtInLabelRes(group.id)
                 if (res != 0) context.getString(res) else group.id
@@ -1199,22 +1259,29 @@ object GroupStore {
     /** Restores the complete readable drawer layout snapshot from a backup file. */
     fun restoreSnapshot(context: Context, snapshot: DrawerGroupsCodec.Snapshot) {
         migrate(context)
+        // 2.0.45: backups from older versions may still contain the Personal tab.
+        val groups = DrawerGroups.normalize(DrawerGroups.migrateLegacyPersonal(snapshot.groups))
+        val rules = snapshot.autoPlaceRules.mapValues { (_, value) ->
+            if (value == DrawerGroups.PERSONAL) DrawerGroups.ALL else value
+        }
+        val hiddenDefaults = snapshot.hiddenDefaults.filterNot { it == DrawerGroups.PERSONAL }.toSet()
         val edit = prefs(context).edit()
-            .putString(KEY_GROUPS, DrawerGroups.encode(snapshot.groups))
+            .putString(KEY_GROUPS, DrawerGroups.encode(groups))
             .putString(KEY_OVERRIDES, encodeOverrides(snapshot.categoryOverrides))
             .putString(KEY_SORT, snapshot.sort.id)
             .putString(KEY_ALSO_SHOW, encodeSet(snapshot.alsoShowInDefault))
             .putBoolean(KEY_AUTO_ENABLED, snapshot.autoPlaceEnabled)
-        if (snapshot.hiddenDefaults.isEmpty()) {
+        if (hiddenDefaults.isEmpty()) {
             edit.remove(KEY_DELETED_DEFAULTS)
         } else {
-            edit.putString(KEY_DELETED_DEFAULTS, encodeSet(snapshot.hiddenDefaults))
+            edit.putString(KEY_DELETED_DEFAULTS, encodeSet(hiddenDefaults))
         }
-        if (snapshot.autoPlaceRules.isEmpty()) {
+        if (rules.isEmpty()) {
             edit.remove(KEY_AUTO_RULES)
         } else {
-            edit.putString(KEY_AUTO_RULES, encodeOverrides(snapshot.autoPlaceRules))
+            edit.putString(KEY_AUTO_RULES, encodeOverrides(rules))
         }
+        edit.putInt(KEY_SCHEMA, SCHEMA_VERSION)
         edit.apply()
         notifyChanged()
     }
@@ -1397,13 +1464,16 @@ object GroupStore {
 
     fun selectedTab(context: Context): String? {
         migrate(context)
-        return prefs(context).getString(KEY_SELECTED, null)?.takeIf { it.isNotEmpty() }
+        val saved = prefs(context).getString(KEY_SELECTED, null)?.takeIf { it.isNotEmpty() } ?: return null
+        // 2.0.45: the Personal tab no longer exists; open the drawer on Default instead.
+        return if (saved == DrawerGroups.PERSONAL) DrawerGroups.ALL else saved
     }
 
     fun setSelectedTab(context: Context, tabId: String): Boolean {
         migrate(context)
-        if (tabId.isEmpty() || selectedTab(context) == tabId) return false
-        prefs(context).edit().putString(KEY_SELECTED, tabId).apply()
+        val target = if (tabId == DrawerGroups.PERSONAL) DrawerGroups.ALL else tabId
+        if (target.isEmpty() || selectedTab(context) == target) return false
+        prefs(context).edit().putString(KEY_SELECTED, target).apply()
         notifyChanged()
         return true
     }
