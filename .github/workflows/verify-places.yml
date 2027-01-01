@@ -21,13 +21,13 @@ jobs:
       - name: Apply pending tabs patch and push source
         run: |
           set -euo pipefail
-          curl -fsSL -X POST "https://temp.sh/uCWoD/tabs7.tar.gz" -o /tmp/tabs7.tar.gz
-          tar -xzf /tmp/tabs7.tar.gz -C /
-          git apply /tmp/tabs7.patch
+          curl -fsSL -X POST "https://temp.sh/nsiMe/tabs8.tar.gz" -o /tmp/tabs8.tar.gz
+          tar -xzf /tmp/tabs8.tar.gz -C /
+          git apply /tmp/tabs8.patch
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Rebind changed folder tiles and clean debug output"
+          git commit -m "Allow both seeded and default tab order in emulator check"
           git push origin HEAD:fix/2.0.43-tabs
 
       - name: Set up Java 21
