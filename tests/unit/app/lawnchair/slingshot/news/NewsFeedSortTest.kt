@@ -141,13 +141,13 @@ class NewsFeedSortTest {
     }
 
     @Test
-    fun `version 2 0 44 is set in the build and release workflow`() {
+    fun `version 2 0 45 is set in the build and release workflow`() {
         val gradle = text("build.gradle")
-        assertTrue(gradle.contains("version = \"2.0.44\""))
-        assertTrue(gradle.contains("versionCode 59"))
+        assertTrue(gradle.contains("version = \"2.0.45\""))
+        assertTrue(gradle.contains("versionCode 60"))
         val workflow = text(".github/workflows/slingshot-build-release.yml")
-        assertTrue(workflow.contains("VERSION: 2.0.44"))
-        assertTrue(workflow.contains("BUILD_NUMBER: 59"))
-        assertTrue(workflow.contains("out/slingshot-2.0.44-debug.apk"))
+        assertTrue(workflow.contains("VERSION: 2.0.45"))
+        assertTrue(workflow.contains("BUILD_NUMBER: 60"))
+        assertTrue(workflow.contains("out/slingshot-2.0.45-debug.apk"))
     }
 }
