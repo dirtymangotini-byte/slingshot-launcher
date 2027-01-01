@@ -46,19 +46,19 @@
     <string name="slingshot_groups_folder_name_hint">Nom du dossier</string>
     <string name="slingshot_groups_which_tab">Quel onglet</string>
     <string name="slingshot_groups_folders_in_tab">Dossiers dans cet onglet</string>
-    <string name="slingshot_groups_no_folders">Aucun dossier dans cet onglet pour l'instant. Ajoutez un dossier ci-dessous.</string>
+    <string name="slingshot_groups_no_folders">Aucun dossier dans cet onglet pour l\'instant. Ajoutez un dossier ci-dessous.</string>
     <string name="slingshot_groups_tab_apps">Applications dans cet onglet</string>
-    <string name="slingshot_groups_no_tab_apps">Aucune application dans cet onglet pour l'instant. Ajoutez des applications ci-dessous.</string>
+    <string name="slingshot_groups_no_tab_apps">Aucune application dans cet onglet pour l\'instant. Ajoutez des applications ci-dessous.</string>
     <string name="slingshot_groups_folder_apps">Applications dans ce dossier</string>
-    <string name="slingshot_groups_no_folder_apps">Aucune application dans ce dossier pour l'instant. Ajoutez des applications ci-dessous.</string>
+    <string name="slingshot_groups_no_folder_apps">Aucune application dans ce dossier pour l\'instant. Ajoutez des applications ci-dessous.</string>
     <string name="slingshot_groups_drag_folder">Faites glisser %1$s pour réorganiser</string>
     <string name="slingshot_groups_placement_title">Placement</string>
     <string name="slingshot_groups_placement_desc">Choisissez où se trouve %1$s dans le tiroir.</string>
     <string name="slingshot_groups_placement_tab">Languette</string>
     <string name="slingshot_groups_placement_folder">Dossier</string>
     <string name="slingshot_groups_no_folder">Aucun dossier</string>
-    <string name="slingshot_groups_no_folder_desc">Affichez cette application directement dans l'onglet.</string>
-    <string name="slingshot_groups_also_show_default">Afficher également dans l'onglet par défaut</string>
-    <string name="slingshot_groups_also_show_default_desc">Activé : cette application reste dans l'onglet par défaut même si son onglet ou son dossier ne le fait pas. Off : il suit le paramétrage du groupe.</string>
+    <string name="slingshot_groups_no_folder_desc">Affichez cette application directement dans l\'onglet.</string>
+    <string name="slingshot_groups_also_show_default">Afficher également dans l\'onglet par défaut</string>
+    <string name="slingshot_groups_also_show_default_desc">Activé : cette application reste dans l\'onglet par défaut même si son onglet ou son dossier ne le fait pas. Off : il suit le paramétrage du groupe.</string>
     <string name="slingshot_groups_placement_open">Placement…</string>
 </resources>

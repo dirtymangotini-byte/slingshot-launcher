@@ -53,7 +53,7 @@
     <string name="slingshot_groups_no_folder_apps">এই ফোল্ডাৰত এতিয়াও কোনো এপ নাই। তলত এপসমূহ যোগ কৰক।</string>
     <string name="slingshot_groups_drag_folder">পুনৰ অৰ্ডাৰ কৰিবলৈ %1$s ড্ৰেগ কৰক</string>
     <string name="slingshot_groups_placement_title">প্লেচমেণ্ট</string>
-    <string name="slingshot_groups_placement_desc">ড্ৰয়াৰত %1$s ক'ত বহিব বাছক।</string>
+    <string name="slingshot_groups_placement_desc">ড্ৰয়াৰত %1$s ক\'ত বহিব বাছক।</string>
     <string name="slingshot_groups_placement_tab">টেব</string>
     <string name="slingshot_groups_placement_folder">ফোল্ডাৰ</string>
     <string name="slingshot_groups_no_folder">কোনো ফোল্ডাৰ নাই</string>

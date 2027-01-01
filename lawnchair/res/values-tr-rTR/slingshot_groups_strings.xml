@@ -51,9 +51,9 @@
     <string name="slingshot_groups_no_tab_apps">Bu sekmede henüz uygulama yok. Aşağıya uygulamalar ekleyin.</string>
     <string name="slingshot_groups_folder_apps">Bu klasördeki uygulamalar</string>
     <string name="slingshot_groups_no_folder_apps">Bu klasörde henüz uygulama yok. Aşağıya uygulamalar ekleyin.</string>
-    <string name="slingshot_groups_drag_folder">Yeniden sıralamak için %1$s'yi sürükleyin</string>
+    <string name="slingshot_groups_drag_folder">Yeniden sıralamak için %1$s\'yi sürükleyin</string>
     <string name="slingshot_groups_placement_title">Atama</string>
-    <string name="slingshot_groups_placement_desc">%1$s'nin çekmecede nerede duracağını seçin.</string>
+    <string name="slingshot_groups_placement_desc">%1$s\'nin çekmecede nerede duracağını seçin.</string>
     <string name="slingshot_groups_placement_tab">Sekme</string>
     <string name="slingshot_groups_placement_folder">Dosya</string>
     <string name="slingshot_groups_no_folder">Klasör yok</string>

@@ -41,7 +41,7 @@
     <string name="slingshot_groups_add_tab_desc">Crea una nuova scheda nella parte superiore del cassetto.</string>
     <string name="slingshot_groups_add_tab_title">Aggiungi scheda</string>
     <string name="slingshot_groups_add_folder">Aggiungi cartella a questa scheda</string>
-    <string name="slingshot_groups_add_folder_desc">Le cartelle si trovano all'interno di una scheda. Una cartella non può contenere un'altra cartella.</string>
+    <string name="slingshot_groups_add_folder_desc">Le cartelle si trovano all\'interno di una scheda. Una cartella non può contenere un\'altra cartella.</string>
     <string name="slingshot_groups_add_folder_title">Aggiungi cartella</string>
     <string name="slingshot_groups_folder_name_hint">Nome della cartella</string>
     <string name="slingshot_groups_which_tab">Quale scheda</string>
@@ -59,6 +59,6 @@
     <string name="slingshot_groups_no_folder">Nessuna cartella</string>
     <string name="slingshot_groups_no_folder_desc">Mostra questa app direttamente nella scheda.</string>
     <string name="slingshot_groups_also_show_default">Mostra anche nella scheda predefinita</string>
-    <string name="slingshot_groups_also_show_default_desc">On: questa app rimane nella scheda predefinita anche quando la sua scheda o cartella non lo fa. Off: segue l'impostazione del gruppo.</string>
+    <string name="slingshot_groups_also_show_default_desc">On: questa app rimane nella scheda predefinita anche quando la sua scheda o cartella non lo fa. Off: segue l\'impostazione del gruppo.</string>
     <string name="slingshot_groups_placement_open">Posizionamento...</string>
 </resources>

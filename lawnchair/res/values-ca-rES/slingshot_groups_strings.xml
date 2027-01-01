@@ -41,7 +41,7 @@
     <string name="slingshot_groups_add_tab_desc">Creeu una pestanya nova a la part superior del calaix.</string>
     <string name="slingshot_groups_add_tab_title">Afegeix una pestanya</string>
     <string name="slingshot_groups_add_folder">Afegeix una carpeta a aquesta pestanya</string>
-    <string name="slingshot_groups_add_folder_desc">Les carpetes es troben dins d'una pestanya. Una carpeta no pot contenir una altra carpeta.</string>
+    <string name="slingshot_groups_add_folder_desc">Les carpetes es troben dins d\'una pestanya. Una carpeta no pot contenir una altra carpeta.</string>
     <string name="slingshot_groups_add_folder_title">Afegeix una carpeta</string>
     <string name="slingshot_groups_folder_name_hint">Nom de la carpeta</string>
     <string name="slingshot_groups_which_tab">Quina pestanya</string>
@@ -53,7 +53,7 @@
     <string name="slingshot_groups_no_folder_apps">Encara no hi ha cap aplicació en aquesta carpeta. Afegeix aplicacions a continuació.</string>
     <string name="slingshot_groups_drag_folder">Arrossegueu %1$s per reordenar</string>
     <string name="slingshot_groups_placement_title">Col·locació</string>
-    <string name="slingshot_groups_placement_desc">Trieu on s'asseu %1$s al calaix.</string>
+    <string name="slingshot_groups_placement_desc">Trieu on s\'asseu %1$s al calaix.</string>
     <string name="slingshot_groups_placement_tab">Tab</string>
     <string name="slingshot_groups_placement_folder">Carpeta</string>
     <string name="slingshot_groups_no_folder">Cap carpeta</string>
