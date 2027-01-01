@@ -354,7 +354,7 @@ class DrawerTabOrderTest {
 
         val container = File("src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java").readText()
         listOf(
-            "DrawerTabHost, ScrimView.ScrimDrawingController",
+            "DrawerTabHost, TabScrollHost, ScrimView.ScrimDrawingController",
             "boolean tabsHidden = true;",
             "boolean showTabs = false;",
             "mDrawerMatcher",
