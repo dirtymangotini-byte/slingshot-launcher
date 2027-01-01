@@ -41,7 +41,7 @@ jobs:
 
       - name: Apply the release prep patch
         run: |
-          git apply --binary --whitespace=nowarn release-2.0.45.patch
+          git apply --binary --whitespace=nowarn --exclude=.github/workflows/slingshot-build-release.yml release-2.0.45.patch
           git rm -q release-2.0.45.patch
           git config user.name "Dirty Mangotini"
           git config user.email "dirtymangotini@gmail.com"
