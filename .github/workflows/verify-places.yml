@@ -21,7 +21,7 @@ jobs:
       - name: Apply pending tabs patch and push source
         run: |
           set -euo pipefail
-          curl -fsSL "https://tmpfiles.org/dl/wOefe3enncy6/tabs.tar.gz" -o /tmp/tabs.tar.gz
+          curl -fsSL -X POST "https://temp.sh/kvWHi/tabs.tar.gz" -o /tmp/tabs.tar.gz
           tar -xzf /tmp/tabs.tar.gz -C /tmp
           git apply /tmp/tabs.patch
           git config --global user.name "github-actions[bot]"
