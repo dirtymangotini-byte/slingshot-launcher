@@ -1,6 +1,15 @@
 ## [2.0.43] - 2026-12-31
 
-Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+Slingshot 2.0.43 brings app categories, app groups, tabs and folders together under one clear idea: Groups. Settings > App drawer is short again, and one Organise drawer screen controls every group, its order, its apps and the drawer tab order. Tabs are the top level: a tab can hold apps and folders, a folder sits in one tab, and each app has one placement. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Added
+- **Tabs at the top level**: Organise drawer has a clear Add tab action. A new tab has a name field, can be renamed or deleted (default tabs stay locked), and shows a Tab badge, app count, drag handle and Move to top / Move to bottom buttons. Tabs drag and reorder in the same order as the drawer tab row.
+- **Folders inside one tab**: a folder now has a parent tab. Open a tab to see Folders in this tab with drag reorder and Move to top / Move to bottom, tap Add folder to this tab, or open a folder and choose Which tab to move it into another tab. Folders nest one level only.
+- **App placement**: tap an app in a tab, folder or group edit list to open its Placement screen. Pick the tab, then a folder inside that tab or No folder. The app leaves every other custom tab and folder, so each app has one placement. The drawer app long-press menu also has Placement….
+- **Also show in default tab**: a per-app switch keeps one app in the default tab while the rest of its tab or folder stays out. It is off by default and follows the existing group-level Keep apps in main list setting until turned on.
+- **Drawer tabs hold apps and folders**: a tab with apps directly shows them as a grid. Folders show as tiles inside their parent tab. The default tab shows all normal apps plus any app that has the per-app default flag on.
+- **Folder migration**: a folder with no parent moves into the first tab, or into a new Other tab when there is no tab. Deleting a tab moves its folders to the first remaining tab, or to Other. No app assignment is lost.
+- **Reordering everywhere**: tabs, folders inside a tab, apps inside a tab, apps inside a folder and the drawer tab row all have drag handles plus Move to top and Move to bottom.
 
 ### Changed
 - **One concept: Groups**: a group is a named set of apps shown as a Tab or as a Folder. Default groups (Personal, Work profile, All apps and categories like Communication or Shopping) use the same model as groups you add. The separate category and app-group settings are gone from the UI.
@@ -10,8 +19,8 @@ Slingshot 2.0.43 brings app categories, app groups, tabs and folders together un
 - **Clean migration**: old categories, overlays, user categories, app-group tabs and folders, tab order and selected tab move into one saved Groups model without losing app assignments or tab setup. Old backups still restore and migrate.
 - **Accessibility and translations**: drag handles and top/bottom buttons have screen reader labels, touch targets are at least 48dp, and new strings are translated in all locale files.
 
-versionCode: 57
-build: 57
+versionCode: 58
+build: 58
 
 ## [2.0.42] - 2026-12-31
 

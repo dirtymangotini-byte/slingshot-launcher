@@ -270,14 +270,16 @@ class LawnchairAlphabeticalAppsList<T>(
             val hiddenKeys = emptySet<String>()
             return addAppIcons(orderedApps.filterNot { keyOf(it) in hiddenKeys }, position)
         }
-        // 2.0.43: every group (default and custom) uses the same model. Tabs filter the list;
-        // folders become folder tiles inside Personal and Work.
-        val hiddenKeys = DrawerGroups.hiddenFromMainList(groups)
+        // 2.0.43: every group (default and custom) uses the same model. Tabs sit at the
+        // top level; folders are tiles inside their parent tab.
+        val alsoShowInDefault = GroupStore.alsoShowInDefault(context)
+        val hiddenKeys = DrawerGroups.hiddenFromMainList(groups, alsoShowInDefault)
         val hiddenCategoryIds = DrawerGroups.hiddenIds(groups)
             .filter { id -> groups.firstOrNull { it.id == id }?.kind == GroupKind.CATEGORY }
             .toSet()
         val mainApps = orderedApps.filterNot {
-            keyOf(it) in hiddenKeys || categoryOf(it) in hiddenCategoryIds
+            keyOf(it) in hiddenKeys ||
+                (categoryOf(it) in hiddenCategoryIds && keyOf(it) !in alsoShowInDefault)
         }
         val (existingFolders, categoryApps) = resolveDrawerFolders(mainApps)
         val groupFolders = resolveGroupFolders(groups, orderedApps)
@@ -310,10 +312,17 @@ class LawnchairAlphabeticalAppsList<T>(
         orderedApps: List<AppInfo>,
     ): List<OwnedFolder> {
         val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1
+        val byKey = orderedApps.associateBy { keyOf(it) }
+        val firstTab = groups.firstOrNull { it.style == AppGroupStyle.TAB }?.id ?: DrawerTabOrder.PERSONAL
+        val customOrder = GroupStore.sort(context) == CategorySort.CUSTOM
         val result = ArrayList<OwnedFolder>()
         groups.filter { it.style == AppGroupStyle.FOLDER }.forEach { group ->
             val resolvedApps = when (group.kind) {
-                GroupKind.CUSTOM -> orderedApps.filter { keyOf(it) in group.appKeys }
+                GroupKind.CUSTOM -> if (customOrder) {
+                    group.appKeys.mapNotNull { byKey[it] }
+                } else {
+                    orderedApps.filter { keyOf(it) in group.appKeys }
+                }
                 GroupKind.CATEGORY -> orderedApps.filter { categoryOf(it) == group.id }
                 else -> emptyList()
             }
@@ -325,7 +334,7 @@ class LawnchairAlphabeticalAppsList<T>(
                 result += OwnedFolder(
                     folder = folderInfo,
                     apps = resolvedApps,
-                    owner = DrawerTabOrder.folderOwner(resolvedApps.map { isWorkUser(it) }),
+                    owner = group.parentId ?: firstTab,
                 )
             }
         }
@@ -392,7 +401,7 @@ class LawnchairAlphabeticalAppsList<T>(
         return 1
     }
 
-    /** Adds the selected group's apps and the Personal/Work folder tiles. */
+    /** Adds the selected tab's folders as tiles and its apps as a grid. */
     private fun addForSelectedTab(
         apps: List<AppInfo>,
         allApps: List<AppInfo>,
@@ -403,22 +412,26 @@ class LawnchairAlphabeticalAppsList<T>(
         foldersFirst: Boolean,
     ): Int {
         var position = startPosition
-        val selectedGroup = groups.firstOrNull { it.id == selectedCategoryId }
-        if (selectedGroup != null && selectedGroup.kind == GroupKind.CUSTOM) {
-            return addAppIcons(allApps.filter { keyOf(it) in selectedGroup.appKeys }, position)
-        }
-        if (selectedGroup != null && selectedGroup.kind == GroupKind.CATEGORY) {
-            return addAppIcons(allApps.filter { categoryOf(it) == selectedGroup.id }, position)
-        }
         val selected = selectedCategoryId
-        if (selected == DrawerTabOrder.PERSONAL || selected == DrawerTabOrder.WORK) {
-            val owned = (existingFolders + groupFolders).filter { it.owner == selected }
-            if (foldersFirst) position = addFolderTiles(owned, position)
-            position = addAppIcons(apps, position)
-            if (!foldersFirst) position = addFolderTiles(owned, position)
-            return position
+        val selectedGroup = groups.firstOrNull { it.id == selected }
+        val owned = (existingFolders + groupFolders).filter { it.owner == selected }
+        val directApps = when {
+            selectedGroup != null && selectedGroup.kind == GroupKind.CUSTOM && selectedGroup.style == AppGroupStyle.TAB -> {
+                if (GroupStore.sort(context) == CategorySort.CUSTOM) {
+                    val byKey = allApps.associateBy { keyOf(it) }
+                    selectedGroup.appKeys.mapNotNull { byKey[it] }
+                } else {
+                    allApps.filter { keyOf(it) in selectedGroup.appKeys }
+                }
+            }
+            selectedGroup != null && selectedGroup.kind == GroupKind.CATEGORY ->
+                allApps.filter { categoryOf(it) == selectedGroup.id }
+            else -> apps
         }
-        return addAppIcons(apps, position)
+        if (foldersFirst) position = addFolderTiles(owned, position)
+        position = addAppIcons(directApps, position)
+        if (!foldersFirst) position = addFolderTiles(owned, position)
+        return position
     }
 
     private fun addAppIcons(apps: List<AppInfo>, startPosition: Int): Int {

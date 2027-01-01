@@ -28,6 +28,7 @@ import app.lawnchair.preferences2.firstCached
 import app.lawnchair.slingshot.widget.PopupWidgetController
 import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
+import app.lawnchair.ui.preferences.navigation.SlingshotAppPlacement
 import app.lawnchair.views.ComposeBottomSheet
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherSettings.Favorites
@@ -161,6 +162,17 @@ class LawnchairShortcut {
                     return@Factory null
                 }
                 UnInstall(activity, itemInfo, view)
+            }
+
+        val PLACEMENT =
+            SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, originalView: View ->
+                if (itemInfo.itemType != ITEM_TYPE_APPLICATION) return@Factory null
+                if (itemInfo.container != Favorites.CONTAINER_ALL_APPS && itemInfo.container != ItemInfo.NO_ID) {
+                    return@Factory null
+                }
+                val targetComponent = itemInfo.targetComponent ?: return@Factory null
+                val launcher = activity.asContext() as? LawnchairLauncher ?: return@Factory null
+                Placement(launcher, itemInfo, originalView, targetComponent, itemInfo.user)
             }
 
         val ADD_TO_ICON_GROUP =
@@ -432,6 +444,32 @@ class LawnchairShortcut {
         override fun isEnabled(): Boolean = false
 
         override fun onClick(v: View) = Unit
+    }
+
+    class Placement(
+        target: LawnchairLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+        private val componentName: ComponentName,
+        private val user: UserHandle,
+    ) : SystemShortcut<LawnchairLauncher>(
+        R.drawable.ic_edit,
+        R.string.slingshot_groups_placement_open,
+        target,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(mTarget)
+            val key = ComponentKey(componentName, user).toString()
+            val label = getAppInfo(mTarget, mItemInfo)?.title?.toString().orEmpty()
+            mTarget.startActivity(
+                PreferenceActivity.createIntent(
+                    mTarget,
+                    SlingshotAppPlacement(key, label),
+                ),
+            )
+        }
     }
 
     class AddToIconGroup(

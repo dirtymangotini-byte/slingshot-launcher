@@ -39,6 +39,10 @@ enum class GroupKind(val id: String) {
  * Slingshot 2.0.43: one model for every group in the app drawer. A group is a named set of
  * apps shown as a Tab or a Folder. Default groups (Personal, Work profile, All apps and the
  * built-in categories) use the same model as groups the user adds.
+ *
+ * Slingshot 2.0.43 (58): tabs are the top level. A Folder has a parent tab in [parentId].
+ * Folders nest one level only: a folder cannot hold another folder. Apps can sit directly in
+ * a tab, in a folder inside a tab, or stay in the default tab through the per-app flag.
  */
 data class DrawerGroup(
     val id: String,
@@ -47,6 +51,13 @@ data class DrawerGroup(
     val style: AppGroupStyle = AppGroupStyle.TAB,
     val showInMainList: Boolean = true,
     val kind: GroupKind = GroupKind.CUSTOM,
+    val parentId: String? = null,
+)
+
+/** Where one app sits in a custom tab or folder. */
+data class AppPlacement(
+    val tabId: String?,
+    val folderId: String?,
 )
 
 /** Pure rules for the unified group model. No Android calls so unit tests run on the JVM. */
@@ -55,6 +66,7 @@ object DrawerGroups {
     const val PERSONAL = DrawerTabOrder.PERSONAL
     const val WORK = DrawerTabOrder.WORK
     const val ALL = AppCategories.ALL
+    const val OTHER = "tab:other"
     const val MAX_NAME_LENGTH = 32
     const val MAX_GROUPS = 40
 
@@ -106,23 +118,60 @@ object DrawerGroups {
         return result
     }
 
+    private fun uniqueName(groups: List<DrawerGroup>, base: String): String {
+        if (groups.none { it.name.equals(base, ignoreCase = true) }) return base
+        var index = 2
+        while (groups.any { it.name.equals("$base $index", ignoreCase = true) }) index++
+        return "$base $index"
+    }
+
+    private fun otherTab(groups: List<DrawerGroup>): DrawerGroup {
+        val baseId = OTHER
+        var id = baseId
+        var suffix = 2
+        while (groups.any { it.id == id }) {
+            id = "$baseId-$suffix"
+            suffix++
+        }
+        return DrawerGroup(
+            id = id,
+            name = uniqueName(groups, "Other"),
+            style = AppGroupStyle.TAB,
+            kind = GroupKind.CUSTOM,
+        )
+    }
+
     fun add(
         groups: List<DrawerGroup>,
         rawName: String,
         style: AppGroupStyle = AppGroupStyle.TAB,
+        parentId: String? = null,
     ): List<DrawerGroup> {
         val name = cleanName(rawName)
         if (groups.size >= MAX_GROUPS || name.isEmpty()) return groups
         if (groups.any { it.name.equals(name, ignoreCase = true) }) return groups
-        val base = "tab:" + slug(name)
+        val base = (if (style == AppGroupStyle.FOLDER) "folder:" else "tab:") + slug(name)
         var id = base
         var suffix = 2
         while (groups.any { it.id == id }) {
             id = "$base-$suffix"
             suffix++
         }
-        return groups + DrawerGroup(id = id, name = name, style = style, kind = GroupKind.CUSTOM)
+        val parent = if (style == AppGroupStyle.FOLDER) {
+            groups.firstOrNull { it.id == parentId && it.style == AppGroupStyle.TAB }?.id ?: return groups
+        } else {
+            null
+        }
+        return groups + DrawerGroup(id = id, name = name, style = style, kind = GroupKind.CUSTOM, parentId = parent)
     }
+
+    /** Adds a tab at the end of the tab order. */
+    fun addTab(groups: List<DrawerGroup>, rawName: String): List<DrawerGroup> =
+        add(groups, rawName, AppGroupStyle.TAB)
+
+    /** Adds a folder inside one tab. Folders nest one level only. */
+    fun addFolder(groups: List<DrawerGroup>, parentTabId: String, rawName: String): List<DrawerGroup> =
+        add(groups, rawName, AppGroupStyle.FOLDER, parentTabId)
 
     fun rename(groups: List<DrawerGroup>, id: String, rawName: String): List<DrawerGroup> {
         val name = cleanName(rawName)
@@ -133,16 +182,108 @@ object DrawerGroups {
         return groups.map { if (it.id == id) it.copy(name = name) else it }
     }
 
+    /**
+     * Removes a custom group. A deleted folder leaves its apps on the phone. A deleted tab
+     * moves its folders into the first remaining tab, or into a new Other tab when none remain,
+     * so no folder or app assignment is lost.
+     */
     fun remove(groups: List<DrawerGroup>, id: String): List<DrawerGroup> {
         val target = groups.firstOrNull { it.id == id } ?: return groups
         if (isLocked(target)) return groups
-        return groups.filterNot { it.id == id }
+        var next = groups.filterNot { it.id == id }
+        if (target.style == AppGroupStyle.TAB) {
+            val children = next.filter { it.style == AppGroupStyle.FOLDER && it.parentId == id }
+            if (children.isNotEmpty()) {
+                val remainingTabs = next.filter { it.style == AppGroupStyle.TAB }
+                val newParent = if (remainingTabs.isNotEmpty()) {
+                    remainingTabs.first().id
+                } else {
+                    val other = otherTab(next)
+                    next = next + other
+                    other.id
+                }
+                next = next.map {
+                    if (it.style == AppGroupStyle.FOLDER && it.parentId == id) it.copy(parentId = newParent) else it
+                }
+            }
+        }
+        return next
     }
 
+    /**
+     * Makes sure every folder has one valid parent tab. A folder with no parent goes into the
+     * first tab, or into a new Other tab when there is no tab at all. A folder never holds a
+     * folder: a nested parent is replaced by the tab above it, or by the first tab.
+     */
+    fun normalize(groups: List<DrawerGroup>): List<DrawerGroup> {
+        if (groups.isEmpty()) return groups
+        var list = groups.toList()
+        var tabs = list.filter { it.style == AppGroupStyle.TAB }
+        if (tabs.isEmpty()) {
+            val other = otherTab(list)
+            list = listOf(other) + list
+            tabs = listOf(other)
+        }
+        val primaryTab = tabs.first().id
+        return list.map { group ->
+            if (group.style != AppGroupStyle.FOLDER) {
+                if (group.parentId != null) group.copy(parentId = null) else group
+            } else {
+                var parent = group.parentId
+                val seen = HashSet<String>()
+                var valid: String? = null
+                while (parent != null && seen.add(parent)) {
+                    val node = list.firstOrNull { it.id == parent }
+                    if (node != null && node.style == AppGroupStyle.TAB && node.id != group.id) {
+                        valid = node.id
+                        break
+                    }
+                    parent = node?.parentId
+                }
+                val chosen = valid ?: primaryTab
+                if (group.parentId == chosen) group else group.copy(parentId = chosen)
+            }
+        }
+    }
+
+    /**
+     * Changes a group between Tab and Folder. A new folder gets a parent tab (the first other
+     * tab, or a new Other tab when it is the only tab). Child folders of a tab that becomes a
+     * folder move up to that same parent tab, so folders stay one level deep.
+     */
     fun setStyle(groups: List<DrawerGroup>, id: String, style: AppGroupStyle): List<DrawerGroup> {
         val target = groups.firstOrNull { it.id == id } ?: return groups
         if (target.kind == GroupKind.PROFILE || target.kind == GroupKind.ALL_APPS) return groups
-        return groups.map { if (it.id == id) it.copy(style = style) else it }
+        if (target.style == style) return groups
+        if (style == AppGroupStyle.TAB) {
+            return normalize(groups.map { if (it.id == id) it.copy(style = AppGroupStyle.TAB, parentId = null) else it })
+        }
+        var next = groups.toList()
+        val otherTabs = next.filter { it.style == AppGroupStyle.TAB && it.id != id }
+        val parent = if (otherTabs.isNotEmpty()) {
+            otherTabs.first().id
+        } else {
+            val other = otherTab(next)
+            next = next + other
+            other.id
+        }
+        next = next.map { group ->
+            when {
+                group.id == id -> group.copy(style = AppGroupStyle.FOLDER, parentId = parent)
+                group.style == AppGroupStyle.FOLDER && group.parentId == id -> group.copy(parentId = parent)
+                else -> group
+            }
+        }
+        return normalize(next)
+    }
+
+    fun setParent(groups: List<DrawerGroup>, folderId: String, tabId: String): List<DrawerGroup> {
+        val folder = groups.firstOrNull { it.id == folderId } ?: return groups
+        if (folder.style != AppGroupStyle.FOLDER) return groups
+        val tab = groups.firstOrNull { it.id == tabId } ?: return groups
+        if (tab.style != AppGroupStyle.TAB || tab.id == folderId) return groups
+        if (folder.parentId == tab.id) return groups
+        return groups.map { if (it.id == folderId) it.copy(parentId = tab.id) else it }
     }
 
     fun setShowInMainList(groups: List<DrawerGroup>, id: String, show: Boolean): List<DrawerGroup> {
@@ -163,6 +304,62 @@ object DrawerGroups {
                 group.copy(appKeys = group.appKeys - appKey)
             }
         }
+    }
+
+    /** Finds where an app sits in the custom tab/folder tree. */
+    fun placementFor(groups: List<DrawerGroup>, appKey: String): AppPlacement? {
+        if (appKey.isEmpty()) return null
+        val tab = groups.firstOrNull { it.style == AppGroupStyle.TAB && it.kind == GroupKind.CUSTOM && appKey in it.appKeys }
+        if (tab != null) return AppPlacement(tabId = tab.id, folderId = null)
+        val folder = groups.firstOrNull { it.style == AppGroupStyle.FOLDER && it.kind == GroupKind.CUSTOM && appKey in it.appKeys }
+        if (folder != null) return AppPlacement(tabId = folder.parentId, folderId = folder.id)
+        return null
+    }
+
+    /**
+     * Places an app into one tab, or into one folder inside that tab. The app leaves every
+     * other custom tab and folder first, so one app has one placement. Choosing a default or
+     * category tab removes the app from custom groups and leaves it in the normal app list.
+     */
+    fun placeApp(
+        groups: List<DrawerGroup>,
+        appKey: String,
+        tabId: String,
+        folderId: String?,
+    ): List<DrawerGroup> {
+        if (appKey.isEmpty()) return groups
+        val tab = groups.firstOrNull { it.id == tabId && it.style == AppGroupStyle.TAB } ?: return groups
+        val folder = if (folderId != null) {
+            groups.firstOrNull {
+                it.id == folderId &&
+                    it.style == AppGroupStyle.FOLDER &&
+                    it.parentId == tab.id &&
+                    tab.kind == GroupKind.CUSTOM
+            } ?: return groups
+        } else {
+            null
+        }
+        val next = groups.map { group ->
+            if (group.kind == GroupKind.CUSTOM && (group.style == AppGroupStyle.TAB || group.style == AppGroupStyle.FOLDER)) {
+                if (appKey in group.appKeys) group.copy(appKeys = group.appKeys - appKey) else group
+            } else {
+                group
+            }
+        }
+        if (tab.kind != GroupKind.CUSTOM) return next
+        return next.map { group ->
+            if (folder != null) {
+                if (group.id == folder.id) group.copy(appKeys = group.appKeys + appKey) else group
+            } else {
+                if (group.id == tab.id) group.copy(appKeys = group.appKeys + appKey) else group
+            }
+        }
+    }
+
+    /** Per-app override: the app stays in the default tab even when its group hides apps there. */
+    fun setAlsoShowInDefault(keys: Set<String>, appKey: String, show: Boolean): Set<String> {
+        if (appKey.isEmpty()) return keys
+        return if (show) keys + appKey else keys - appKey
     }
 
     fun move(groups: List<DrawerGroup>, id: String, targetIndex: Int): List<DrawerGroup> {
@@ -187,6 +384,76 @@ object DrawerGroups {
         return move(groups, fromId, to)
     }
 
+    private fun reorderSlots(
+        groups: List<DrawerGroup>,
+        slots: List<Int>,
+        from: Int,
+        to: Int,
+    ): List<DrawerGroup> {
+        if (from !in slots.indices || to !in slots.indices || from == to) return groups
+        val items = slots.map { groups[it] }.toMutableList()
+        val moved = items.removeAt(from)
+        items.add(to, moved)
+        val copy = groups.toMutableList()
+        slots.forEachIndexed { index, slot -> copy[slot] = items[index] }
+        return copy
+    }
+
+    /** Tabs are the top level. Reorder one tab among the tabs, keeping folder positions. */
+    fun moveTabAt(groups: List<DrawerGroup>, id: String, targetIndex: Int): List<DrawerGroup> {
+        val slots = groups.indices.filter { groups[it].style == AppGroupStyle.TAB }
+        val from = slots.indexOfFirst { groups[it].id == id }
+        if (from < 0 || slots.isEmpty()) return groups
+        return reorderSlots(groups, slots, from, targetIndex.coerceIn(0, slots.lastIndex))
+    }
+
+    fun moveTabTop(groups: List<DrawerGroup>, id: String): List<DrawerGroup> = moveTabAt(groups, id, 0)
+
+    fun moveTabBottom(groups: List<DrawerGroup>, id: String): List<DrawerGroup> {
+        val lastTab = groups.count { it.style == AppGroupStyle.TAB } - 1
+        return moveTabAt(groups, id, lastTab.coerceAtLeast(0))
+    }
+
+    fun moveTabTo(groups: List<DrawerGroup>, fromId: String, toId: String): List<DrawerGroup> {
+        val tabs = groups.filter { it.style == AppGroupStyle.TAB }
+        val to = tabs.indexOfFirst { it.id == toId }
+        if (to < 0) return groups
+        return moveTabAt(groups, fromId, to)
+    }
+
+    /** Reorders one folder among the folders of its parent tab. */
+    fun moveFolderAt(groups: List<DrawerGroup>, folderId: String, targetIndex: Int): List<DrawerGroup> {
+        val folder = groups.firstOrNull { it.id == folderId } ?: return groups
+        if (folder.style != AppGroupStyle.FOLDER) return groups
+        val parentId = folder.parentId
+        val slots = groups.indices.filter {
+            groups[it].style == AppGroupStyle.FOLDER && groups[it].parentId == parentId
+        }
+        val from = slots.indexOfFirst { groups[it].id == folderId }
+        if (from < 0 || slots.isEmpty()) return groups
+        return reorderSlots(groups, slots, from, targetIndex.coerceIn(0, slots.lastIndex))
+    }
+
+    fun moveFolderTop(groups: List<DrawerGroup>, folderId: String): List<DrawerGroup> =
+        moveFolderAt(groups, folderId, 0)
+
+    fun moveFolderBottom(groups: List<DrawerGroup>, folderId: String): List<DrawerGroup> {
+        val folder = groups.firstOrNull { it.id == folderId } ?: return groups
+        val count = groups.count { it.style == AppGroupStyle.FOLDER && it.parentId == folder.parentId }
+        return moveFolderAt(groups, folderId, (count - 1).coerceAtLeast(0))
+    }
+
+    fun moveFolderTo(groups: List<DrawerGroup>, fromId: String, toId: String): List<DrawerGroup> {
+        val from = groups.firstOrNull { it.id == fromId } ?: return groups
+        val to = groups.firstOrNull { it.id == toId } ?: return groups
+        if (from.style != AppGroupStyle.FOLDER || to.style != AppGroupStyle.FOLDER) return groups
+        if (from.parentId != to.parentId) return groups
+        val siblings = groups.filter { it.style == AppGroupStyle.FOLDER && it.parentId == from.parentId }
+        val toIndex = siblings.indexOfFirst { it.id == toId }
+        if (toIndex < 0) return groups
+        return moveFolderAt(groups, fromId, toIndex)
+    }
+
     /** Pure key-list move used by app lists inside a group. */
     fun moveKey(keys: List<String>, id: String, targetIndex: Int): List<String> {
         val from = keys.indexOf(id)
@@ -209,10 +476,17 @@ object DrawerGroups {
         return moveKey(keys, fromId, to)
     }
 
-    /** Component keys hidden from the main list by custom groups that turn that off. */
-    fun hiddenFromMainList(groups: List<DrawerGroup>): Set<String> =
+    /**
+     * Component keys hidden from the main list by custom tabs and folders that turn that off.
+     * A per-app flag in [alsoShowInDefault] keeps that app visible in the default tab.
+     */
+    fun hiddenFromMainList(
+        groups: List<DrawerGroup>,
+        alsoShowInDefault: Set<String> = emptySet(),
+    ): Set<String> =
         groups.filter { !it.showInMainList && it.kind == GroupKind.CUSTOM }
             .flatMap { it.appKeys }
+            .filterNot { it in alsoShowInDefault }
             .toSet()
 
     fun hiddenIds(groups: List<DrawerGroup>): Set<String> =
@@ -229,6 +503,9 @@ object DrawerGroups {
     fun folderGroups(groups: List<DrawerGroup>): List<DrawerGroup> =
         groups.filter { it.style == AppGroupStyle.FOLDER }
 
+    fun foldersInTab(groups: List<DrawerGroup>, tabId: String): List<DrawerGroup> =
+        groups.filter { it.style == AppGroupStyle.FOLDER && it.parentId == tabId }
+
     /** Result of migrating the old category and app-group stores to the unified model. */
     data class MigrationResult(
         val groups: List<DrawerGroup>,
@@ -239,7 +516,8 @@ object DrawerGroups {
     /**
      * Pure migration of 2.0.42 settings: old tab order, custom app groups (tabs and folders),
      * user categories, category overrides and sort. User categories become normal custom
-     * groups with their old overridden apps as members. No tab setup or app assignment is lost.
+     * groups with their old overridden apps as members. Folders without a parent move into
+     * the first tab, or a new Other tab when there is no tab. No app assignment is lost.
      */
     fun migrateLegacy(
         oldOrder: List<String>,
@@ -304,7 +582,7 @@ object DrawerGroups {
                 )
             }
         }
-        val merged = merge(groups, defaultGroups())
+        val merged = normalize(merge(groups, defaultGroups()))
         return MigrationResult(
             groups = merged,
             overrides = oldOverrides.filterValues { it in categoryIds },
@@ -331,6 +609,7 @@ object DrawerGroups {
                     group.style.id,
                     if (group.showInMainList) "1" else "0",
                     keys,
+                    b64(group.parentId.orEmpty()),
                 ).joinToString("\t"),
             )
         }
@@ -355,31 +634,28 @@ object DrawerGroups {
                 .filter { it.isNotBlank() }
                 .mapNotNull { unb64(it) }
             val default = defaultGroups().firstOrNull { it.id == id }
+            val lockedTab = default != null && (default.kind == GroupKind.PROFILE || default.kind == GroupKind.ALL_APPS)
+            val parent = unb64(parts.getOrNull(6).orEmpty())?.takeIf { it.isNotBlank() }
             groups += DrawerGroup(
                 id = id,
                 name = name,
                 appKeys = if (kind == GroupKind.CATEGORY) emptyList() else keys,
-                style = if (default != null && (default.kind == GroupKind.PROFILE || default.kind == GroupKind.ALL_APPS)) {
-                    AppGroupStyle.TAB
-                } else {
-                    style
-                },
-                showInMainList = if (default != null && (default.kind == GroupKind.PROFILE || default.kind == GroupKind.ALL_APPS)) {
-                    true
-                } else {
-                    show
-                },
+                style = if (lockedTab) AppGroupStyle.TAB else style,
+                showInMainList = if (lockedTab) true else show,
                 kind = default?.kind ?: kind,
+                parentId = if (lockedTab) null else parent,
             )
         }
-        return merge(groups, defaultGroups()).take(MAX_GROUPS)
+        // Normalise stored folders first: a folder-only saved list gets an Other tab.
+        val normalized = normalize(groups)
+        return normalize(merge(normalized, defaultGroups())).take(MAX_GROUPS)
     }
 }
 
 /**
- * One store for all groups, their order, category overrides, sort and selected tab. Old
- * category and app-group settings are migrated once into `slingshot_groups.xml`; a backup of
- * the old files still migrates too.
+ * One store for all groups, their order, category overrides, sort, selected tab and the
+ * per-app default-tab flag. Old category and app-group settings are migrated once into
+ * `slingshot_groups.xml`; a backup of the old files still migrates too.
  */
 object GroupStore {
     const val PREFS_NAME = "slingshot_groups"
@@ -388,6 +664,9 @@ object GroupStore {
     private const val KEY_SORT = "sort"
     private const val KEY_SELECTED = "selected_tab"
     private const val KEY_MIGRATED = "migrated_from_old_stores"
+    private const val KEY_ALSO_SHOW = "apps_also_show_default"
+    private const val KEY_SCHEMA = "schema_version"
+    private const val SCHEMA_VERSION = 2
 
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
 
@@ -409,38 +688,49 @@ object GroupStore {
     /** Reads the old 2.0.42 settings once and writes the unified model. */
     private fun migrate(context: Context) {
         val p = prefs(context)
-        if (p.getBoolean(KEY_MIGRATED, false) || p.contains(KEY_GROUPS)) return
-
-        val userCategories = runCatching { AppCategoryStore.userCategories(context) }.getOrDefault(emptyList())
-        val oldOverrides = runCatching { AppCategoryStore.overrides(context) }.getOrDefault(emptyMap())
-        val oldTabs = runCatching { DrawerTabStore.tabs(context) }.getOrDefault(emptyList())
-        val hasWork = runCatching { DrawerTabOrderStore.hasWorkTab(context) }.getOrDefault(false)
-        val oldOrder = runCatching {
-            DrawerTabOrderStore.order(
-                context,
+        if (!p.getBoolean(KEY_MIGRATED, false) && !p.contains(KEY_GROUPS)) {
+            val userCategories = runCatching { AppCategoryStore.userCategories(context) }.getOrDefault(emptyList())
+            val oldOverrides = runCatching { AppCategoryStore.overrides(context) }.getOrDefault(emptyMap())
+            val oldTabs = runCatching { DrawerTabStore.tabs(context) }.getOrDefault(emptyList())
+            val hasWork = runCatching { DrawerTabOrderStore.hasWorkTab(context) }.getOrDefault(false)
+            val oldOrder = runCatching {
+                DrawerTabOrderStore.order(
+                    context,
+                    hasWork = hasWork,
+                    groupTabs = oldTabs.filter { it.style == AppGroupStyle.TAB },
+                )
+            }.getOrDefault(emptyList())
+            val result = DrawerGroups.migrateLegacy(
+                oldOrder = oldOrder,
+                fallbackCategoryOrder = AppCategoryStore.baseOrder(context),
                 hasWork = hasWork,
-                groupTabs = oldTabs.filter { it.style == AppGroupStyle.TAB },
+                oldTabs = oldTabs,
+                oldOverrides = oldOverrides,
+                userCategories = userCategories,
+                sort = AppCategoryStore.sort(context),
             )
-        }.getOrDefault(emptyList())
-        val result = DrawerGroups.migrateLegacy(
-            oldOrder = oldOrder,
-            fallbackCategoryOrder = AppCategoryStore.baseOrder(context),
-            hasWork = hasWork,
-            oldTabs = oldTabs,
-            oldOverrides = oldOverrides,
-            userCategories = userCategories,
-            sort = AppCategoryStore.sort(context),
-        )
 
-        val edit = p.edit()
-            .putString(KEY_GROUPS, DrawerGroups.encode(result.groups))
-            .putString(KEY_OVERRIDES, encodeOverrides(result.overrides))
-            .putString(KEY_SORT, result.sort.id)
-            .putBoolean(KEY_MIGRATED, true)
-        runCatching { DrawerTabOrderStore.selectedTab(context) }.getOrNull()?.let {
-            edit.putString(KEY_SELECTED, it)
+            val edit = p.edit()
+                .putString(KEY_GROUPS, DrawerGroups.encode(result.groups))
+                .putString(KEY_OVERRIDES, encodeOverrides(result.overrides))
+                .putString(KEY_SORT, result.sort.id)
+                .putBoolean(KEY_MIGRATED, true)
+                .putInt(KEY_SCHEMA, SCHEMA_VERSION)
+            runCatching { DrawerTabOrderStore.selectedTab(context) }.getOrNull()?.let {
+                edit.putString(KEY_SELECTED, it)
+            }
+            edit.apply()
+            return
         }
-        edit.apply()
+        if (p.getInt(KEY_SCHEMA, 1) < SCHEMA_VERSION && p.contains(KEY_GROUPS)) {
+            // 2.0.43 build 57 stored folders without a parent tab. Normalise once and save.
+            val saved = DrawerGroups.decode(p.getString(KEY_GROUPS, null))
+            p.edit()
+                .putString(KEY_GROUPS, DrawerGroups.encode(saved))
+                .putInt(KEY_SCHEMA, SCHEMA_VERSION)
+                .putBoolean(KEY_MIGRATED, true)
+                .apply()
+        }
     }
 
     private fun encodeOverrides(map: Map<String, String>): String =
@@ -458,10 +748,16 @@ object GroupStore {
         return map
     }
 
+    private fun encodeSet(values: Set<String>): String =
+        values.filter { it.isNotEmpty() }.joinToString("\n")
+
+    private fun decodeSet(raw: String?): Set<String> =
+        raw.orEmpty().lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
     private fun load(context: Context): List<DrawerGroup> {
         migrate(context)
         val decoded = DrawerGroups.decode(prefs(context).getString(KEY_GROUPS, null))
-        return DrawerGroups.merge(decoded, DrawerGroups.defaultGroups())
+        return DrawerGroups.normalize(DrawerGroups.merge(decoded, DrawerGroups.defaultGroups()))
     }
 
     private fun save(context: Context, groups: List<DrawerGroup>) {
@@ -502,6 +798,22 @@ object GroupStore {
         return next.last()
     }
 
+    fun addTab(context: Context, rawName: String): DrawerGroup? {
+        val current = load(context)
+        val next = DrawerGroups.addTab(current, rawName)
+        if (next.size == current.size) return null
+        save(context, next)
+        return next.last()
+    }
+
+    fun addFolder(context: Context, parentTabId: String, rawName: String): DrawerGroup? {
+        val current = load(context)
+        val next = DrawerGroups.addFolder(current, parentTabId, rawName)
+        if (next.size == current.size) return null
+        save(context, next)
+        return next.last()
+    }
+
     fun renameGroup(context: Context, id: String, rawName: String) {
         val current = load(context)
         val next = DrawerGroups.rename(current, id, rawName)
@@ -522,6 +834,12 @@ object GroupStore {
     fun setGroupStyle(context: Context, id: String, style: AppGroupStyle) {
         val current = load(context)
         val next = DrawerGroups.setStyle(current, id, style)
+        if (next != current) save(context, next)
+    }
+
+    fun setFolderParent(context: Context, folderId: String, tabId: String) {
+        val current = load(context)
+        val next = DrawerGroups.setParent(current, folderId, tabId)
         if (next != current) save(context, next)
     }
 
@@ -555,12 +873,86 @@ object GroupStore {
         if (next != current) save(context, next)
     }
 
+    fun moveTabAt(context: Context, id: String, targetIndex: Int) {
+        val current = load(context)
+        val next = DrawerGroups.moveTabAt(current, id, targetIndex)
+        if (next != current) save(context, next)
+    }
+
+    fun moveTabTo(context: Context, fromId: String, toId: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveTabTo(current, fromId, toId)
+        if (next != current) save(context, next)
+    }
+
+    fun moveTabTop(context: Context, id: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveTabTop(current, id)
+        if (next != current) save(context, next)
+    }
+
+    fun moveTabBottom(context: Context, id: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveTabBottom(current, id)
+        if (next != current) save(context, next)
+    }
+
+    fun moveFolderAt(context: Context, folderId: String, targetIndex: Int) {
+        val current = load(context)
+        val next = DrawerGroups.moveFolderAt(current, folderId, targetIndex)
+        if (next != current) save(context, next)
+    }
+
+    fun moveFolderTo(context: Context, fromId: String, toId: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveFolderTo(current, fromId, toId)
+        if (next != current) save(context, next)
+    }
+
+    fun moveFolderTop(context: Context, folderId: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveFolderTop(current, folderId)
+        if (next != current) save(context, next)
+    }
+
+    fun moveFolderBottom(context: Context, folderId: String) {
+        val current = load(context)
+        val next = DrawerGroups.moveFolderBottom(current, folderId)
+        if (next != current) save(context, next)
+    }
+
+    fun placement(context: Context, appKey: String): AppPlacement? =
+        DrawerGroups.placementFor(load(context), appKey)
+
+    fun placeApp(context: Context, appKey: String, tabId: String, folderId: String? = null) {
+        val current = load(context)
+        val next = DrawerGroups.placeApp(current, appKey, tabId, folderId)
+        if (next != current) save(context, next)
+    }
+
+    fun alsoShowInDefault(context: Context): Set<String> {
+        migrate(context)
+        return decodeSet(prefs(context).getString(KEY_ALSO_SHOW, null))
+    }
+
+    fun isAlsoShowInDefault(context: Context, appKey: String): Boolean =
+        appKey in alsoShowInDefault(context)
+
+    fun setAlsoShowInDefault(context: Context, appKey: String, show: Boolean) {
+        if (appKey.isEmpty()) return
+        val current = alsoShowInDefault(context)
+        val next = DrawerGroups.setAlsoShowInDefault(current, appKey, show)
+        if (next == current) return
+        prefs(context).edit().putString(KEY_ALSO_SHOW, encodeSet(next)).apply()
+        notifyChanged()
+    }
+
     fun resetGroupOrder(context: Context) {
         val current = load(context)
         val saved = DrawerGroups.decode(prefs(context).getString(KEY_GROUPS, null))
         val custom = saved.filter { it.kind == GroupKind.CUSTOM }
         // Built-ins go back to the default order; custom groups keep their settings and follow.
-        val next = DrawerGroups.merge(DrawerGroups.defaultGroups() + custom, DrawerGroups.defaultGroups())
+        val next = DrawerGroups.normalize(DrawerGroups.merge(DrawerGroups.defaultGroups() + custom, DrawerGroups.defaultGroups()))
         if (next != current) save(context, next)
     }
 

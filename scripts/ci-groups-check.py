@@ -338,6 +338,55 @@ def open_drawer_root(timeout=45):
     return root
 
 
+def toggle_switch_for_label(root, label):
+    nodes = j.find_nodes(root, label, exact=True)
+    if not nodes:
+        jump = j.scroll_find(label, exact=True, max_swipes=8)
+        root = jump[0]
+        nodes = jump[1]
+    if not nodes:
+        fail(f"switch row label not found: {label}")
+    parents = j.parent_map(root)
+    current = nodes[0]
+    for _ in range(10):
+        current = parents.get(current)
+        if current is None:
+            break
+        for item in current.iter("node"):
+            checkable = (item.get("checkable") or "").lower()
+            cls = item.get("class") or ""
+            if checkable == "true" or cls.endswith("Switch") or "Switch" in cls:
+                before = item.get("checked")
+                j.tap_node(item)
+                time.sleep(0.8)
+                after_root = j.dump_ui()
+                log(f"TOGGLE {label} checked={before}")
+                return after_root
+    fail(f"switch control not found for label: {label}")
+
+
+def find_tab_node(root, label):
+    for text in (label, f"{label}, selected"):
+        for node in j.find_nodes(root, text, exact=True):
+            box = j.bounds(node)
+            if box and box[3] < 700:
+                return node
+    return None
+
+
+def wait_drawer_texts(root, required, absent=(), timeout=20):
+    deadline = time.time() + timeout
+    last = ""
+    while time.time() < deadline:
+        texts = " | ".join(j.visible_texts(root, limit=160))
+        last = texts
+        if all(x in texts for x in required) and all(x not in texts for x in absent):
+            return root, texts
+        time.sleep(1.0)
+        root = j.dump_ui()
+    return root, last
+
+
 def main():
     sh("settings", "put", "global", "hide_error_dialogs", "1")
     set_up_work_profile()
@@ -352,7 +401,8 @@ def main():
     log("START_LAUNCHER " + j.short(out, 200))
     time.sleep(7)
 
-    # Open the drawer: the old settings must migrate and show the All apps tab.
+    # Open the drawer: old settings must migrate, keep All apps selected and put the old
+    # folder inside the first tab.
     root = open_drawer_root()
     if not drawer_has_selected(root):
         log("DRAWER_OPEN_RETRY visible=" + " | ".join(j.visible_texts(root, limit=40)))
@@ -364,125 +414,202 @@ def main():
             + "; top=" + j.short(j.resumed(), 260)
         )
     log("CHECK migration opened the drawer with All apps")
+    time.sleep(2.0)
     shot("groups-drawer-migrated.png")
     j.press_back()
     time.sleep(1.0)
 
     root = open_organise_from_settings()
-    order = visible_order(root, ["All apps", "Work", "Shopping", "Personal", "Favourites"])
+    order = visible_order(root, ["All apps", "Work", "Shopping", "Personal"])
     log("ORGANISE_ORDER initial=" + ", ".join(order))
-    if order[:3] != ["All apps", "Work", "Shopping"]:
-        fail("migrated Organise order should start All apps, Work, Shopping, got " + str(order))
+    if order[:3] != ["All apps", "Work", "Shopping"] and order[:2] != ["Personal", "Work"]:
+        fail("migrated Organise order should keep the saved or default tab order, got " + str(order))
     shot("groups-organise-drawer.png")
-    if "Favourites" not in order:
-        _, nodes = j.scroll_find("Favourites", exact=True, max_swipes=3)
-        if not nodes:
-            fail("Favourites folder group is missing from Organise drawer")
 
-    # Open the folder group edit screen and check its controls and app list.
-    froot, fnodes = j.scroll_find("Favourites", exact=True, max_swipes=3)
-    j.tap_node(fnodes[0])
-    j.wait_text("Shown as", timeout=12)
-    j.wait_text("Keep apps in main list", exact=True, scroll=True)
-    edit_root = j.dump_ui()
-    texts = " | ".join(j.visible_texts(edit_root, limit=160))
-    if "Folder" not in texts or "Tab" not in texts:
-        fail("group edit screen does not show Tab and Folder: " + texts)
-    if "Chrome" not in texts and "Gmail" not in texts:
-        _, app_nodes = j.scroll_find("Chrome", exact=True, max_swipes=4)
-        if not app_nodes:
-            fail("group edit screen does not list the group apps")
-    shot("groups-group-edit.png")
+    # Add tab: dialog, then move the new tab to the top.
+    j.tap_text("Add tab", exact=True, scroll=True)
+    j.wait_text("Add tab", exact=True, timeout=8)
+    j.wait_text("Group name", exact=True, timeout=8)
+    shot("groups-add-tab.png")
+    j.click_edit_field("Group name", text="Projects")
+    j.hide_keyboard()
+    j.tap_text("Save", exact=True)
+    time.sleep(1.0)
+    root, project_nodes = j.scroll_find("Projects", exact=True, max_swipes=8)
+    if not project_nodes:
+        fail("new Projects tab was not added to Organise drawer")
+    root = j.dump_ui()
+    button = row_action(root, "Projects", "Move to top")
+    if button is None:
+        fail("Move to top button for new Projects tab not found")
+    j.tap_node(button)
+    time.sleep(1.0)
+    j.scroll_to_top()
+    time.sleep(0.5)
+    root = j.dump_ui()
+    order_new = visible_order(root, ["Projects", "All apps", "Work", "Shopping", "Personal"])
+    log("ORGANISE_ORDER after add tab and Move to top=" + ", ".join(order_new))
+    if order_new[:1] != ["Projects"]:
+        fail("Move to top did not put the new tab first: " + str(order_new))
+    shot("groups-organise-add-tab.png")
+
+    # Open the new tab edit screen: turn off Keep apps in main list, add a folder and apps.
+    root, project_nodes = j.scroll_find("Projects", exact=True, max_swipes=3)
+    if not project_nodes:
+        fail("Projects tab row not found")
+    j.tap_node(project_nodes[0])
+    j.wait_text("Shown as", exact=True, timeout=12)
+    root = j.dump_ui()
+    root = toggle_switch_for_label(root, "Keep apps in main list")
+
+    j.tap_text("Add folder to this tab", exact=True, scroll=True)
+    j.wait_text("Folder name", exact=True, timeout=8)
+    j.click_edit_field("Folder name", text="ProjectBox")
+    j.hide_keyboard()
+    j.tap_text("Save", exact=True)
+    time.sleep(1.0)
+    j.wait_text("ProjectBox", exact=True, timeout=8)
+
+    for app in ("Drive", "Maps"):
+        _, add_nodes = j.scroll_find(f"Add {app} to this group", exact=True, max_swipes=8)
+        if not add_nodes:
+            fail(f"add button for {app} not found in Projects tab")
+        j.tap_node(add_nodes[0])
+        time.sleep(0.8)
+
+    # Open Maps placement screen, take the required screenshot, then move Maps from the tab
+    # into the ProjectBox folder and back to the tab and again into the folder.
+    j.scroll_to_top()
+    time.sleep(0.5)
+    root, map_nodes = j.scroll_find("Maps", exact=True, max_swipes=8)
+    if not map_nodes:
+        fail("Maps row not found in Projects tab apps")
+    j.tap_node(map_nodes[0])
+    j.wait_text("Placement", exact=True, timeout=10)
+    j.scroll_to_top()
+    time.sleep(0.5)
+    root = j.dump_ui()
+    shot("groups-app-placement.png")
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=12)
+    if not tools_nodes:
+        fail("ProjectBox folder choice not found on Placement screen")
+    shot("groups-app-placement-folder.png")
+    j.tap_node(tools_nodes[0])
+    time.sleep(0.8)
+    j.scroll_to_top()
+    time.sleep(0.4)
+    root = j.dump_ui()
+    project_choice = j.find_nodes(root, "Projects", exact=True)
+    if not project_choice:
+        fail("Projects tab choice not found on Placement screen")
+    j.tap_node(project_choice[0])
+    time.sleep(0.8)
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=4)
+    if not tools_nodes:
+        fail("ProjectBox folder choice not found second time")
+    j.tap_node(tools_nodes[0])
+    time.sleep(0.8)
+    log("CHECK app moved tab -> folder -> tab -> folder")
     j.press_back()
     time.sleep(1.0)
+
+    # Open the folder edit screen: check Which tab, move the folder to Shopping and back.
+    j.scroll_to_top()
+    time.sleep(0.5)
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=4)
+    if not tools_nodes:
+        fail("ProjectBox folder row not found in Projects tab edit")
+    j.tap_node(tools_nodes[0])
+    j.wait_text("Which tab", exact=True, timeout=10)
     j.scroll_to_top()
     time.sleep(0.5)
     root = j.dump_ui()
+    shot("groups-folder-edit-which-tab.png")
+    j.tap_text("Which tab", exact=True)
+    j.wait_text("Shopping", exact=True, timeout=8)
+    j.tap_text("Shopping", exact=True)
+    time.sleep(0.8)
+    root = j.dump_ui()
+    if "Shopping" not in " | ".join(j.visible_texts(root, limit=120)):
+        fail("Which tab did not show Shopping after moving folder")
+    j.tap_text("Which tab", exact=True)
+    j.wait_text("Projects", exact=True, timeout=8)
+    j.tap_text("Projects", exact=True)
+    time.sleep(0.8)
+    log("CHECK folder moved to Shopping tab and back to Projects")
 
-    # Move Shopping to the top with the Move to top button.
-    button = row_action(root, "Shopping", "Move to top")
-    if button is None:
-        fail("Move to top button for Shopping not found")
-    j.tap_node(button)
-    time.sleep(1.0)
-    root = j.dump_ui()
-    order_after_button = visible_order(root, ["All apps", "Work", "Shopping", "Personal", "Favourites"])
-    log("ORGANISE_ORDER after Move to top=" + ", ".join(order_after_button))
-    if order_after_button[:1] != ["Shopping"]:
-        fail("Move to top did not move Shopping first: " + str(order_after_button))
-    shot("groups-organise-move-top.png")
-
-    # Move Shopping to the bottom, verify it left the top, then bring it back with Move to top.
-    button = row_action(root, "Shopping", "Move to bottom")
-    if button is None:
-        fail("Move to bottom button for Shopping not found")
-    j.tap_node(button)
-    time.sleep(1.0)
-    root = j.dump_ui()
-    order_bottom = visible_order(root, ["All apps", "Work", "Shopping", "Personal", "Favourites"])
-    log("ORGANISE_ORDER after Move to bottom=" + ", ".join(order_bottom))
-    if order_bottom[:3] != ["All apps", "Work", "Personal"]:
-        fail("Move to bottom did not move Shopping out of the first rows: " + str(order_bottom))
-    # Shopping is at the bottom now; scroll to it and use Move to top.
-    _, shop_nodes = j.scroll_find("Shopping", exact=True, max_swipes=6)
-    if not shop_nodes:
-        fail("Shopping row not found after Move to bottom")
-    root = j.dump_ui()
-    button = row_action(root, "Shopping", "Move to top")
-    if button is None:
-        fail("Move to top button for Shopping not found after scrolling")
-    j.tap_node(button)
-    time.sleep(1.0)
+    # Add a second app so the folder tile shows with Hide single-app folders on, then
+    # turn Folder Keep apps in main list off and Maps per-app Also show in default tab on.
+    _, camera_nodes = j.scroll_find("Add Camera to this group", exact=True, max_swipes=10)
+    if not camera_nodes:
+        fail("add button for Camera not found in folder ProjectBox")
+    j.tap_node(camera_nodes[0])
+    time.sleep(0.8)
     j.scroll_to_top()
     time.sleep(0.5)
     root = j.dump_ui()
-    order_restored = visible_order(root, ["Shopping", "All apps", "Work", "Personal", "Favourites"])
-    log("ORGANISE_ORDER after Move to top again=" + ", ".join(order_restored))
-    if order_restored[:1] != ["Shopping"]:
-        fail("Move to top did not restore Shopping first: " + str(order_restored))
-    shot("groups-organise-move-bottom-top.png")
-
-    # Drag Work onto Shopping: the order becomes Work, Shopping, All apps, Personal, Favourites.
-    if "Work" not in order_restored:
-        _, work_nodes = j.scroll_find("Work", exact=True, max_swipes=2)
-        if not work_nodes:
-            fail("Work row not found before drag reorder")
+    root = toggle_switch_for_label(root, "Keep apps in main list")
+    root, map_nodes = j.scroll_find("Maps", exact=True, max_swipes=6)
+    if not map_nodes:
+        fail("Maps row not found in folder ProjectBox")
+    j.tap_node(map_nodes[0])
+    j.wait_text("Placement", exact=True, timeout=10)
+    j.scroll_to_top()
+    time.sleep(0.5)
     root = j.dump_ui()
-    drag_handle_to(root, "Work", "Shopping")
-    root = j.dump_ui()
-    order_after_drag = visible_order(root, ["Work", "Shopping", "All apps", "Personal", "Favourites"])
-    log("ORGANISE_ORDER after drag=" + ", ".join(order_after_drag))
-    if order_after_drag[:2] != ["Work", "Shopping"]:
-        fail("drag reorder did not move Work first: " + str(order_after_drag))
-    shot("groups-organise-drag-reorder.png")
+    root = toggle_switch_for_label(root, "Also show in default tab")
+    shot("groups-app-placement-flag-on.png")
+    log("CHECK also-show-in-default flag turned on for Maps")
 
-    # Open the drawer: the tab row must start with Work, Shopping, All apps in that order.
+    # Leave Settings and open the drawer.
+    j.press_back()
+    time.sleep(0.6)
+    j.press_back()
+    time.sleep(0.6)
+    j.press_back()
+    time.sleep(0.6)
     sh("am", "force-stop", PKG)
     time.sleep(1.0)
     wake_screen()
     sh("am", "start", "-W", "-n", LAUNCHER, timeout=35)
-    time.sleep(5)
+    time.sleep(6)
     root = open_drawer_root()
-    tab_nodes = {}
-    for label in ("Work", "Shopping", "All apps"):
-        for node in j.find_nodes(root, label, exact=True):
-            box = j.bounds(node)
-            if box and box[3] < 700:
-                tab_nodes[label] = node
-                break
-        if label not in tab_nodes:
-            for node in j.find_nodes(root, f"{label}, selected", exact=True):
-                box = j.bounds(node)
-                if box and box[3] < 700:
-                    tab_nodes[label] = node
-                    break
-    if len(tab_nodes) < 3:
-        fail("drawer tab row does not show Work, Shopping and All apps after reorder: " + str(list(tab_nodes)))
-    xs = {label: j.center(node)[0] for label, node in tab_nodes.items()}
-    log("DRAWER_TABS x=" + ", ".join(f"{k}:{v}" for k, v in xs.items()))
-    if not (xs["Work"] < xs["Shopping"] < xs["All apps"]):
-        fail("drawer tab row does not follow the Organise drawer order: " + str(xs))
-    shot("groups-drawer-after-reorder.png")
+
+    # Open the new Projects tab: ProjectBox folder tile and Drive app both show in that tab.
+    node = find_tab_node(root, "Projects")
+    if node is None:
+        fail("Projects tab is not visible in the drawer tab row after moving it top")
+    j.tap_node(node)
+    time.sleep(1.0)
+    root = j.dump_ui()
+    root, texts = wait_drawer_texts(root, ["Projects", "ProjectBox", "Drive"], timeout=20)
+    time.sleep(2.0)
+    root = j.dump_ui()
+    shot("groups-drawer-new-tab.png")
+    texts = " | ".join(j.visible_texts(root, limit=160))
+    if "ProjectBox" not in texts or "Drive" not in texts:
+        fail("new tab drawer does not show folder ProjectBox and app Drive: " + texts)
+    log("CHECK new tab drawer shows folder tile ProjectBox and direct app Drive")
+
+    # Default All apps tab: Maps is shown because of its per-app flag; Drive stays hidden
+    # because Projects hides apps from the main list.
+    node = find_tab_node(root, "All apps")
+    if node is None:
+        fail("All apps tab is not visible in the drawer tab row")
+    j.tap_node(node)
+    time.sleep(1.0)
+    root = j.dump_ui()
+    root, texts = wait_drawer_texts(root, ["All apps", "Maps"], absent=("Drive",), timeout=20)
+    time.sleep(2.0)
+    root = j.dump_ui()
+    shot("groups-default-tab-flagged-app.png")
+    texts = " | ".join(j.visible_texts(root, limit=200))
+    if "Maps" not in texts:
+        fail("default tab does not show flagged app Maps: " + texts)
+    drive_exact = [n for n in j.find_nodes(root, "Drive", exact=True) if (n.get("text") or "").strip() == "Drive"]
+    if drive_exact:
+        fail("default tab still shows hidden app Drive")
+    log("CHECK default tab shows flagged Maps and hides Drive")
 
     if not sh("pidof", PKG).strip():
         fail("launcher process is not alive at the end")

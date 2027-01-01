@@ -116,7 +116,7 @@ class SlingshotAllAppsAdapter<T>(
                     when {
                         which == TAB_DRAG_LABEL -> {
                             if (!itemText.isNullOrBlank() && itemText != tabId) {
-                                GroupStore.moveGroupTo(mActivityContext, itemText, tabId)
+                                GroupStore.moveTabTo(mActivityContext, itemText, tabId)
                                 @Suppress("NotifyDataSetChanged")
                                 notifyDataSetChanged()
                                 Toast.makeText(

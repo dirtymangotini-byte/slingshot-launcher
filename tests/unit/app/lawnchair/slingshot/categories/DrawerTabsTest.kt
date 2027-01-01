@@ -118,18 +118,23 @@ class DrawerTabsTest {
         val store = File("lawnchair/src/app/lawnchair/slingshot/categories/DrawerGroups.kt").readText()
         assertTrue(store.contains("\"slingshot_groups\""))
         listOf(
-            "addGroup", "renameGroup", "moveGroupTop", "moveGroupBottom", "moveGroupTo",
-            "deleteGroup", "setGroupStyle", "setShowInMainList", "setGroupApp",
+            "addGroup", "addTab", "addFolder", "renameGroup", "deleteGroup", "setGroupStyle",
+            "setFolderParent", "setShowInMainList", "setGroupApp", "placeApp",
+            "setAlsoShowInDefault", "moveTabTo", "moveTabTop", "moveTabBottom",
+            "moveFolderTo", "moveFolderTop", "moveFolderBottom", "moveGroupTop", "moveGroupBottom",
         ).forEach {
             assertTrue("Missing store operation $it", store.contains("fun $it("))
         }
         val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt").readText()
         listOf(
-            "GroupStore.addGroup", "GroupStore.renameGroup", "GroupStore.deleteGroup",
-            "GroupStore.setGroupStyle", "GroupStore.setShowInMainList", "GroupStore.setGroupApp",
-            "GroupStore.moveGroupTo", "GroupStore.moveGroupTop", "GroupStore.moveGroupBottom",
+            "GroupStore.addTab", "GroupStore.addFolder", "GroupStore.renameGroup", "GroupStore.deleteGroup",
+            "GroupStore.setGroupStyle", "GroupStore.setFolderParent", "GroupStore.setShowInMainList",
+            "GroupStore.placeApp", "GroupStore.setAlsoShowInDefault", "GroupStore.moveTabTo",
+            "GroupStore.moveTabTop", "GroupStore.moveTabBottom", "GroupStore.moveFolderTo",
+            "GroupStore.moveFolderTop", "GroupStore.moveFolderBottom",
             "longPressDraggableHandle", "R.string.slingshot_groups_explanation",
             "R.string.slingshot_groups_keep_main", "R.string.slingshot_groups_shown_as",
+            "R.string.slingshot_groups_which_tab", "R.string.slingshot_groups_placement_title",
             "R.string.slingshot_groups_move_top", "R.string.slingshot_groups_move_bottom",
         ).forEach { assertTrue("Missing UI operation $it", ui.contains(it)) }
         assertTrue(ui.contains("AppGroupStyle.FOLDER"))
@@ -138,11 +143,14 @@ class DrawerTabsTest {
         assertTrue(strings.contains("name=\"slingshot_organise_drawer\">Organise drawer</string>"))
         assertTrue(strings.contains("name=\"slingshot_groups_explanation\">A group is a set of apps. Show it as a tab, or as a folder.</string>"))
         assertTrue(strings.contains("name=\"slingshot_groups_keep_main\">Keep apps in main list</string>"))
+        assertTrue(strings.contains("name=\"slingshot_groups_add_tab\">Add tab</string>"))
+        assertTrue(strings.contains("name=\"slingshot_groups_which_tab\">Which tab</string>"))
+        assertTrue(strings.contains("name=\"slingshot_groups_also_show_default\">Also show in default tab</string>"))
         val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
         assertTrue(list.contains("GroupStore.groups(context)"))
         assertTrue(list.contains("DrawerGroups.tabGroups"))
         assertTrue(list.contains("resolveGroupFolders"))
-        assertTrue(list.contains("DrawerGroups.hiddenFromMainList(groups)"))
+        assertTrue(list.contains("DrawerGroups.hiddenFromMainList(groups, alsoShowInDefault)"))
         assertTrue(list.contains("CategoryBarAdapterItem(entries, selectedCategoryId)"))
         assertTrue(list.contains("GroupStore.overrides(context)"))
         val appDrawer = File("lawnchair/src/app/lawnchair/ui/preferences/destinations/AppDrawerPreferences.kt").readText()
