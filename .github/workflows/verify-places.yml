@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL -X POST "https://temp.sh/kvWHi/tabs.tar.gz" -o /tmp/tabs.tar.gz
-          tar -xzf /tmp/tabs.tar.gz -C /tmp
+          tar -xzf /tmp/tabs.tar.gz -C /
           git apply /tmp/tabs.patch
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
