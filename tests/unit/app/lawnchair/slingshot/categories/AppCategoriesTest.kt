@@ -295,7 +295,7 @@ class AppCategoriesTest {
         val list = File("lawnchair/src/app/lawnchair/allapps/LawnchairAlphabeticalAppsList.kt").readText()
         assertTrue(list.contains("GroupStore.groups(context)"))
         assertTrue(list.contains("DrawerGroups.tabGroups(groups, hasWorkTab())"))
-        assertTrue(list.contains("DrawerGroups.hiddenFromMainList(groups)"))
+        assertTrue(list.contains("DrawerGroups.hiddenFromMainList(groups, alsoShowInDefault)"))
         assertTrue(list.contains("GroupStore.sort(context)"))
         val journey = File("scripts/ci-feature-journey.py").readText()
         assertTrue(journey.contains("categories filter app drawer"))

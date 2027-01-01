@@ -464,11 +464,11 @@ def main():
 
     j.tap_text("Add folder to this tab", exact=True, scroll=True)
     j.wait_text("Folder name", exact=True, timeout=8)
-    j.click_edit_field("Folder name", text="Tools")
+    j.click_edit_field("Folder name", text="ProjectBox")
     j.hide_keyboard()
     j.tap_text("Save", exact=True)
     time.sleep(1.0)
-    j.wait_text("Tools", exact=True, timeout=8)
+    j.wait_text("ProjectBox", exact=True, timeout=8)
 
     for app in ("Drive", "Maps"):
         _, add_nodes = j.scroll_find(f"Add {app} to this group", exact=True, max_swipes=8)
@@ -478,7 +478,7 @@ def main():
         time.sleep(0.8)
 
     # Open Maps placement screen, take the required screenshot, then move Maps from the tab
-    # into the Tools folder and back to the tab and again into the folder.
+    # into the ProjectBox folder and back to the tab and again into the folder.
     j.scroll_to_top()
     time.sleep(0.5)
     root, map_nodes = j.scroll_find("Maps", exact=True, max_swipes=8)
@@ -490,9 +490,10 @@ def main():
     time.sleep(0.5)
     root = j.dump_ui()
     shot("groups-app-placement.png")
-    root, tools_nodes = j.scroll_find("Tools", exact=True, max_swipes=4)
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=12)
     if not tools_nodes:
-        fail("Tools folder choice not found on Placement screen")
+        fail("ProjectBox folder choice not found on Placement screen")
+    shot("groups-app-placement-folder.png")
     j.tap_node(tools_nodes[0])
     time.sleep(0.8)
     j.scroll_to_top()
@@ -503,9 +504,9 @@ def main():
         fail("Projects tab choice not found on Placement screen")
     j.tap_node(project_choice[0])
     time.sleep(0.8)
-    root, tools_nodes = j.scroll_find("Tools", exact=True, max_swipes=4)
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=4)
     if not tools_nodes:
-        fail("Tools folder choice not found second time")
+        fail("ProjectBox folder choice not found second time")
     j.tap_node(tools_nodes[0])
     time.sleep(0.8)
     log("CHECK app moved tab -> folder -> tab -> folder")
@@ -515,9 +516,9 @@ def main():
     # Open the folder edit screen: check Which tab, move the folder to Shopping and back.
     j.scroll_to_top()
     time.sleep(0.5)
-    root, tools_nodes = j.scroll_find("Tools", exact=True, max_swipes=4)
+    root, tools_nodes = j.scroll_find("ProjectBox", exact=True, max_swipes=4)
     if not tools_nodes:
-        fail("Tools folder row not found in Projects tab edit")
+        fail("ProjectBox folder row not found in Projects tab edit")
     j.tap_node(tools_nodes[0])
     j.wait_text("Which tab", exact=True, timeout=10)
     j.scroll_to_top()
@@ -544,7 +545,7 @@ def main():
     root = toggle_switch_for_label(root, "Keep apps in main list")
     root, map_nodes = j.scroll_find("Maps", exact=True, max_swipes=6)
     if not map_nodes:
-        fail("Maps row not found in folder Tools")
+        fail("Maps row not found in folder ProjectBox")
     j.tap_node(map_nodes[0])
     j.wait_text("Placement", exact=True, timeout=10)
     j.scroll_to_top()
@@ -568,21 +569,21 @@ def main():
     time.sleep(6)
     root = open_drawer_root()
 
-    # Open the new Projects tab: Tools folder tile and Drive app both show in that tab.
+    # Open the new Projects tab: ProjectBox folder tile and Drive app both show in that tab.
     node = find_tab_node(root, "Projects")
     if node is None:
         fail("Projects tab is not visible in the drawer tab row after moving it top")
     j.tap_node(node)
     time.sleep(1.0)
     root = j.dump_ui()
-    root, texts = wait_drawer_texts(root, ["Projects", "Tools", "Drive"], timeout=20)
+    root, texts = wait_drawer_texts(root, ["Projects", "ProjectBox", "Drive"], timeout=20)
     time.sleep(2.0)
     root = j.dump_ui()
     shot("groups-drawer-new-tab.png")
     texts = " | ".join(j.visible_texts(root, limit=160))
-    if "Tools" not in texts or "Drive" not in texts:
-        fail("new tab drawer does not show folder Tools and app Drive: " + texts)
-    log("CHECK new tab drawer shows folder tile Tools and direct app Drive")
+    if "ProjectBox" not in texts or "Drive" not in texts:
+        fail("new tab drawer does not show folder ProjectBox and app Drive: " + texts)
+    log("CHECK new tab drawer shows folder tile ProjectBox and direct app Drive")
 
     # Default All apps tab: Maps is shown because of its per-app flag; Drive stays hidden
     # because Projects hides apps from the main list.

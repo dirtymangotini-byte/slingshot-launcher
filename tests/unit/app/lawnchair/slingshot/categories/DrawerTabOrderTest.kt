@@ -328,7 +328,7 @@ class DrawerTabOrderTest {
 
         val adapter = File("lawnchair/src/app/lawnchair/allapps/SlingshotAllAppsAdapter.kt").readText()
         listOf(
-            "GroupStore.moveGroupTo(mActivityContext, itemText, tabId)",
+            "GroupStore.moveTabTo(mActivityContext, itemText, tabId)",
             "private const val TAB_DRAG_LABEL = \"slingshot_tab\"",
             "chip.minimumHeight = (48 * density).toInt()",
             "chip.minimumWidth = (48 * density).toInt()",
@@ -364,9 +364,9 @@ class DrawerTabOrderTest {
 
         val ui = File("lawnchair/src/app/lawnchair/slingshot/ui/OrganiseDrawerSettings.kt").readText()
         listOf(
-            "GroupStore.moveGroupTo(context, fromId, toId)",
-            "GroupStore.moveGroupTop(context, group.id)",
-            "GroupStore.moveGroupBottom(context, group.id)",
+            "GroupStore.moveTabTo(context, fromId, toId)",
+            "GroupStore.moveTabTop(context, group.id)",
+            "GroupStore.moveTabBottom(context, group.id)",
             "longPressDraggableHandle",
             "R.string.slingshot_groups_move_top",
             "R.string.slingshot_groups_move_bottom",
