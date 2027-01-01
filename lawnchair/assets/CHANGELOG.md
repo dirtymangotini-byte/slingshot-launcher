@@ -1,7 +1,12 @@
-## [2.0.44] - Unreleased
+## [2.0.44] - 2027-01-01
+
+Slingshot 2.0.44 adds pull down to close at the top of the app drawer. A normal swipe still scrolls the apps; a continued pull down at the top of the list closes the drawer. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
 
 ### Fixed
 - **Pull down to close the app drawer**: when a drawer list is already at the very top, keep pulling down to close the drawer. A small pull does not close it, and the drawer closes before the finger lifts once the pull is clear. This works on every tab, in a folder's app list and with the Most used and Predicted rows. The top-edge pull-down close and the selected tab stay the same. Screen readers also get a Close app drawer action.
+
+versionCode: 59
+build: 59
 
 ## [2.0.43] - 2027-01-01
 
