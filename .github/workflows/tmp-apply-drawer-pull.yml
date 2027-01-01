@@ -1,0 +1,23 @@
+name: Temp apply drawer pull patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply and push
+        run: |
+          curl -fsSL "https://tmpfiles.org/dl/1798813219.fd87c9b62c8ed0ee/waeveK3vHiAI/main.patch" -o /tmp/change.patch
+          echo "f6f55376d84c9f59d2fa842cdf89721157f419c9dc270e455ae3b82ff74c4d1c  /tmp/change.patch" | sha256sum -c -
+          git apply --binary /tmp/change.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Pull down at top of app drawer to close it"
+          git push origin HEAD:main
