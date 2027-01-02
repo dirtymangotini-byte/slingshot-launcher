@@ -453,7 +453,7 @@ class LawnchairShortcut {
         private val componentName: ComponentName,
         private val user: UserHandle,
     ) : SystemShortcut<LawnchairLauncher>(
-        R.drawable.ic_edit,
+        R.drawable.ic_placement,
         R.string.slingshot_groups_placement_open,
         target,
         itemInfo,

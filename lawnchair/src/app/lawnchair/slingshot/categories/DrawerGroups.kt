@@ -374,8 +374,8 @@ object DrawerGroups {
             groups.firstOrNull {
                 it.id == folderId &&
                     it.style == AppGroupStyle.FOLDER &&
-                    it.parentId == tab.id &&
-                    tab.kind == GroupKind.CUSTOM
+                    it.kind == GroupKind.CUSTOM &&
+                    it.parentId == tab.id
             } ?: return groups
         } else {
             null
@@ -387,14 +387,40 @@ object DrawerGroups {
                 group
             }
         }
-        if (tab.kind != GroupKind.CUSTOM) return next
-        return next.map { group ->
-            if (folder != null) {
+        if (folder != null) {
+            return next.map { group ->
                 if (group.id == folder.id) group.copy(appKeys = group.appKeys + appKey) else group
-            } else {
-                if (group.id == tab.id) group.copy(appKeys = group.appKeys + appKey) else group
             }
         }
+        if (tab.kind != GroupKind.CUSTOM) return next
+        return next.map { group ->
+            if (group.id == tab.id) group.copy(appKeys = group.appKeys + appKey) else group
+        }
+    }
+
+    /** Tabs that can take a manual app placement. The Work profile tab is not a pick target. */
+    fun placementTabs(groups: List<DrawerGroup>): List<DrawerGroup> =
+        groups.filter { it.style == AppGroupStyle.TAB && it.kind != GroupKind.PROFILE }
+
+    /** Custom folders inside one tab that can hold an app. */
+    fun placementFolders(groups: List<DrawerGroup>, tabId: String): List<DrawerGroup> =
+        foldersInTab(groups, tabId).filter { it.kind == GroupKind.CUSTOM }
+
+    /**
+     * The radio state for the Placement screen: a custom tab/folder placement, else a chosen
+     * category tab, else the Default tab.
+     */
+    fun selectedPlacement(
+        groups: List<DrawerGroup>,
+        appKey: String,
+        categoryOverride: String? = null,
+    ): AppPlacement {
+        val placement = placementFor(groups, appKey)
+        if (placement != null) return placement
+        val category = categoryOverride?.takeIf { id ->
+            groups.any { it.id == id && it.style == AppGroupStyle.TAB && it.kind == GroupKind.CATEGORY }
+        }
+        return AppPlacement(tabId = category ?: ALL, folderId = null)
     }
 
     /** Per-app override: the app stays in the default tab even when its group hides apps there. */
@@ -1236,17 +1262,54 @@ object GroupStore {
         DrawerGroups.placementFor(load(context), appKey)
 
     fun placeApp(context: Context, appKey: String, tabId: String, folderId: String? = null) {
-        val current = load(context)
-        val next = DrawerGroups.placeApp(current, appKey, tabId, folderId)
-        if (next != current) save(context, next)
+        placeApps(context, listOf(appKey), tabId, folderId)
     }
 
+    /**
+     * Places one or more apps. A custom tab or folder saves the app keys. A category tab
+     * saves the category override, and the Default tab clears both the custom placement and
+     * the override. All changes share one Undo entry.
+     */
     fun placeApps(context: Context, appKeys: Collection<String>, tabId: String, folderId: String? = null) {
         val keys = appKeys.filter { it.isNotEmpty() }.distinct()
         if (keys.isEmpty()) return
         val current = load(context)
-        val next = DrawerGroups.placeApps(current, keys, tabId, folderId)
-        if (next != current) save(context, next)
+        val tab = current.firstOrNull { it.id == tabId && it.style == AppGroupStyle.TAB } ?: return
+        val folder = if (folderId != null) {
+            current.firstOrNull {
+                it.id == folderId && it.style == AppGroupStyle.FOLDER &&
+                    it.kind == GroupKind.CUSTOM && it.parentId == tab.id
+            } ?: return
+        } else {
+            null
+        }
+        val originalOverrides = overrides(context)
+        val nextOverrides = HashMap(originalOverrides)
+        var next = current
+        keys.forEach { key ->
+            val updated = DrawerGroups.placeApp(next, key, tab.id, folder?.id)
+            if (updated != next) next = updated
+            when {
+                folder != null -> nextOverrides.remove(key)
+                tab.kind == GroupKind.CATEGORY -> nextOverrides[key] = tab.id
+                else -> nextOverrides.remove(key)
+            }
+        }
+        val groupsChanged = next != current
+        val overridesChanged = nextOverrides != originalOverrides
+        if (!groupsChanged && !overridesChanged) return
+        pushUndo(context)
+        val edit = prefs(context).edit()
+        if (groupsChanged) edit.putString(KEY_GROUPS, DrawerGroups.encode(next))
+        if (overridesChanged) {
+            if (nextOverrides.isEmpty()) {
+                edit.remove(KEY_OVERRIDES)
+            } else {
+                edit.putString(KEY_OVERRIDES, encodeOverrides(nextOverrides))
+            }
+        }
+        edit.apply()
+        notifyChanged()
     }
 
     fun importGroups(context: Context, imported: List<DrawerGroups.ImportedGroup>) {

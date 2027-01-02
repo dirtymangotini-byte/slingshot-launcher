@@ -1530,13 +1530,16 @@ fun SlingshotAppPlacementPreference(
         onDispose { GroupStore.removeListener(listener) }
     }
     val groups = remember(version) { GroupStore.groups(context) }
-    val tabs = remember(version, groups) { groups.filter { it.style == AppGroupStyle.TAB } }
-    val placement = remember(version, groups) { DrawerGroups.placementFor(groups, appKey) }
+    val overrides = remember(version) { GroupStore.overrides(context) }
+    val tabs = remember(version, groups) { DrawerGroups.placementTabs(groups) }
+    val selection = remember(version, groups, overrides) {
+        DrawerGroups.selectedPlacement(groups, appKey, overrides[appKey])
+    }
     val alsoShow = remember(version) { GroupStore.isAlsoShowInDefault(context, appKey) }
-    val selectedTabId = placement?.tabId
-    val selectedFolderId = placement?.folderId
+    val selectedTabId = selection.tabId
+    val selectedFolderId = selection.folderId
     val folders = remember(version, groups, selectedTabId) {
-        if (selectedTabId == null) emptyList() else DrawerGroups.foldersInTab(groups, selectedTabId)
+        if (selectedTabId == null) emptyList() else DrawerGroups.placementFolders(groups, selectedTabId)
     }
     val label = appLabel.ifBlank { appKey }
 

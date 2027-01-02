@@ -360,6 +360,20 @@ class DrawerGroupsTest {
     }
 
     @Test
+    fun `place an app into a custom folder inside a category tab`() {
+        val base = DrawerGroups.defaultGroups()
+        var groups = DrawerGroups.addFolder(base, AppCategories.SHOPPING, "Deals")
+        val folder = groups.last()
+        groups = DrawerGroups.placeApp(groups, "app:temu", AppCategories.SHOPPING, folder.id)
+        assertEquals(AppPlacement(AppCategories.SHOPPING, folder.id), DrawerGroups.placementFor(groups, "app:temu"))
+        assertTrue("app:temu" in groups.first { it.id == folder.id }.appKeys)
+        // Choosing the category tab directly leaves the custom folder; the tab is automatic.
+        groups = DrawerGroups.placeApp(groups, "app:temu", AppCategories.SHOPPING, null)
+        assertEquals(null, DrawerGroups.placementFor(groups, "app:temu"))
+        assertFalse("app:temu" in groups.first { it.id == folder.id }.appKeys)
+    }
+
+    @Test
     fun `folders reorder inside their tab with top bottom and drag`() {
         var groups = DrawerGroups.addTab(DrawerGroups.defaultGroups(), "Tools")
         val tabId = groups.last().id

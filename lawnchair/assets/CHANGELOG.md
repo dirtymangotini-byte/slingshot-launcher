@@ -1,3 +1,14 @@
+## [2.0.46] - 2027-01-02
+
+Slingshot 2.0.46 fixes app placement selection and removes the duplicate pencil icon from the app menu. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
+
+### Fixed
+- **Placement selection (#99)**: the Placement screen now lets you pick any tab, including Default, category tabs and custom tabs, and the chosen tab and folder show as selected. Tapping a category tab moves the app to that category tab, tapping Default takes it out of custom tabs and folders, and folders inside the chosen tab are listed and selectable. The Work profile tab is left out because a normal app cannot be moved there.
+- **One pencil in the app menu (#98)**: the app long-press menu showed two pencil icons because Placement used the same Edit icon. Placement now has its own layout icon, and Edit keeps the only pencil.
+
+versionCode: 61
+build: 61
+
 ## [2.0.45] - 2027-01-01
 
 Slingshot 2.0.45 makes the launcher faster and combines the All apps and Personal tabs into one first tab called Default. Launcher database schema is still 39. The slingshot backup format is still 1. No new permission is added.
