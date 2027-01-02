@@ -1,0 +1,5 @@
+version=2.0.46
+versionCode=61
+apk=slingshot-2.0.46-debug.apk
+apkUrl=https://github.com/dirtymangotini-byte/slingshot-launcher/releases/download/v2.0.46/slingshot-2.0.46-debug.apk
+sha256=f69c5f8045ed8a2aa5d8a8661692f55521e9209c86d5b9b95576f5b4bab0cc95
